@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { formatCzPhone } from '../lib/validation';
 import axios from 'axios';
 import { Phone, Mail, MapPin, MessageCircle, Clock, Send, Loader2 } from 'lucide-react';
 import { Button } from '../components/ui/button';
@@ -242,10 +243,14 @@ const ContactPage = () => {
                       <Input
                         id="phone"
                         type="tel"
+                        inputMode="tel"
+                        autoComplete="tel"
                         value={formData.phone}
-                        onChange={(e) => setFormData(prev => ({ ...prev, phone: e.target.value }))}
+                        /* Stejné formátování jako v poptávce – zákazník píše číslice,
+                           mezery doplníme za něj. */
+                        onChange={(e) => setFormData(prev => ({ ...prev, phone: formatCzPhone(e.target.value) }))}
                         className="mt-2 h-12"
-                        placeholder="+420 123 456 789"
+                        placeholder="730 588 372"
                         data-testid="contact-input-phone"
                       />
                     </div>

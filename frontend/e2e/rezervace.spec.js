@@ -39,7 +39,7 @@ const named = (list, name) => list.filter((e) => e.name === name);
 
 async function fillContactStep(page, { email = 'jan@email.cz' } = {}) {
   await page.getByTestId('input-customer-name').fill('Jan Novák');
-  await page.getByTestId('input-customer-phone').fill('730 588 372');
+  await page.getByTestId('input-customer-phone').fill('730588372');
   if (email) await page.getByTestId('input-customer-email').fill(email);
   await page.getByTestId('input-property-address').fill('Dvůr Králové nad Labem');
   await page.getByTestId('gdpr-consent').click();
@@ -125,6 +125,33 @@ test.describe('Rezervace – konverzní tok', () => {
     expect(named(evs, 'form_error').length).toBeGreaterThanOrEqual(1);
     // Neúspěch se nesmí počítat jako konverze
     expect(named(evs, 'generate_lead')).toHaveLength(0);
+  });
+
+  test('telefon se formátuje sám, i když zákazník píše jen číslice', async ({ page }) => {
+    await page.goto('/rezervace');
+    await goToContactStep(page);
+
+    // Přesně to, co jde napsat na mobilní numerické klávesnici – žádná mezera
+    await page.getByTestId('input-customer-phone').pressSequentially('730588372');
+    await expect(page.getByTestId('input-customer-phone')).toHaveValue('730 588 372');
+
+    const attrs = await page.getByTestId('input-customer-phone').evaluate((el) => ({
+      type: el.getAttribute('type'),
+      inputMode: el.getAttribute('inputmode'),
+      autoComplete: el.getAttribute('autocomplete'),
+    }));
+    expect(attrs.type).toBe('tel');
+    expect(attrs.inputMode).toBe('tel');
+    expect(attrs.autoComplete).toBe('tel');
+
+    // A takto naformátované číslo musí projít až k odeslání
+    await page.getByTestId('input-customer-name').fill('Jan Novák');
+    await page.getByTestId('input-customer-email').fill('jan@email.cz');
+    await page.getByTestId('input-property-address').fill('Dvůr Králové');
+    await page.getByTestId('gdpr-consent').click();
+    await page.getByTestId('btn-submit').click();
+    await expect(page.getByTestId('btn-submit')).toBeHidden({ timeout: 10000 });
+    expect(named(await events(page), 'generate_lead')).toHaveLength(1);
   });
 
   test('neplatný telefon ukáže chybu přímo u pole', async ({ page }) => {

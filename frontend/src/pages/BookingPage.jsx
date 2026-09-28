@@ -29,7 +29,7 @@ import {
 } from '../lib/analytics';
 import { TEL_HREF, PHONE_DISPLAY, WHATSAPP_HREF } from '../config/contact';
 import { TrustStrip } from '../components/BookingReassurance';
-import { isValidCzPhone, isValidEmail, serviceFromParam } from '../lib/validation';
+import { isValidCzPhone, isValidEmail, formatCzPhone, serviceFromParam } from '../lib/validation';
 
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
@@ -1092,6 +1092,7 @@ const BookingPage = () => {
                       <Input
                         value={formData.customer_name}
                         data-field="customer_name"
+                        autoComplete="name"
                         aria-invalid={!!fieldErrors.customer_name}
                         onChange={(e) => updateFormData('customer_name', e.target.value)}
                         className="h-8 sm:h-9 pl-9 border-2 text-sm"
@@ -1109,12 +1110,16 @@ const BookingPage = () => {
                       <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                       <Input
                         type="tel"
+                        inputMode="tel"
+                        autoComplete="tel"
                         value={formData.customer_phone}
                         data-field="customer_phone"
                         aria-invalid={!!fieldErrors.customer_phone}
-                        onChange={(e) => updateFormData('customer_phone', e.target.value)}
+                        // Formátujeme za zákazníka – na mobilní numerické klávesnici
+                        // mezera většinou není a číslo by zůstalo jako blok.
+                        onChange={(e) => updateFormData('customer_phone', formatCzPhone(e.target.value))}
                         className="h-8 sm:h-9 pl-9 border-2 text-sm"
-                        placeholder="+420..."
+                        placeholder="730 588 372"
                         data-testid="input-customer-phone"
                       />
                     </div>
@@ -1133,6 +1138,8 @@ const BookingPage = () => {
                       type="email"
                       value={formData.customer_email}
                       data-field="customer_email"
+                      inputMode="email"
+                      autoComplete="email"
                       aria-invalid={!!fieldErrors.customer_email}
                       onChange={(e) => updateFormData('customer_email', e.target.value)}
                       className="h-8 sm:h-9 pl-9 border-2 text-sm"
