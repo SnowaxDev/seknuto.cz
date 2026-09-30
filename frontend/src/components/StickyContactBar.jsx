@@ -33,7 +33,7 @@ const StickyContactBar = () => {
   return (
     <div
       className="sticky-contact-bar md:hidden"
-      data-track-location="sticky"
+      data-track-location="sticky_bar"
       data-testid="sticky-contact-bar"
     >
       <Link

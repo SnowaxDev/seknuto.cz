@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { formatCzPhone } from '../lib/validation';
+import { trackFormStart, trackLead, trackFormError } from '../lib/analytics';
 import axios from 'axios';
 import { Phone, Mail, MapPin, MessageCircle, Clock, Send, Loader2 } from 'lucide-react';
 import { Button } from '../components/ui/button';
@@ -27,6 +28,7 @@ const ContactPage = () => {
     e.preventDefault();
     
     if (!formData.name || !formData.email || !formData.message) {
+      trackFormError('validation', 'kontakt');
       toast.error('Vyplňte prosím všechna povinná pole');
       return;
     }
@@ -34,10 +36,13 @@ const ContactPage = () => {
     setIsSubmitting(true);
     try {
       await axios.post(`${API}/contact`, formData);
+      // Konverze až po 2xx – dřív se z /kontakt v kódu neměřilo vůbec nic
+      trackLead({ formId: 'kontakt', serviceType: 'dotaz', preferredChannel: formData.phone ? 'phone' : 'email' });
       toast.success('Zpráva byla úspěšně odeslána! Brzy se vám ozveme.');
       setFormData({ name: '', email: '', phone: '', message: '' });
     } catch (error) {
       console.error('Contact form failed:', error);
+      trackFormError('submit_failed', 'kontakt');
       toast.error('Při odesílání došlo k chybě. Zkuste to prosím znovu.');
     } finally {
       setIsSubmitting(false);
@@ -201,7 +206,7 @@ const ContactPage = () => {
               
               <Card className="rounded-xl border-gray-100 shadow-lg">
                 <CardContent className="p-6 md:p-8">
-                  <form onSubmit={handleSubmit} className="space-y-5">
+                  <form onSubmit={handleSubmit} className="space-y-5" onFocus={() => trackFormStart('kontakt')}>
                     {/* Name */}
                     <div>
                       <Label htmlFor="name" className="text-sm font-medium text-[#222222]">

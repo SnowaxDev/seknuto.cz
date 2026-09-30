@@ -1,5 +1,5 @@
 import {
-  track, trackFormStart, trackLead, resetFormTracking,
+  track, trackFormStart, trackLead, resetFormTracking, locationOf,
 } from './analytics';
 
 describe('analytics.track', () => {
@@ -83,7 +83,7 @@ describe('generate_lead', () => {
     window.gtag = (...args) => calls.push(args);
     trackLead({ serviceType: 'overgrown', preferredChannel: 'whatsapp' });
     expect(calls[0][2]).toEqual({
-      form_id: 'rezervace', service_type: 'overgrown', preferred_channel: 'whatsapp',
+      form_id: 'rezervace', service_type: 'overgrown', preferred_channel: 'whatsapp', currency: 'CZK',
     });
   });
 
@@ -92,5 +92,60 @@ describe('generate_lead', () => {
     window.gtag = (...args) => calls.push(args);
     trackLead({});
     expect(calls[0][2].service_type).toBe('neuvedeno');
+  });
+
+  test('value pošle jen skutečnou kladnou částku', () => {
+    const calls = [];
+    window.gtag = (...args) => calls.push(args);
+    trackLead({ value: 0 });
+    trackLead({ value: undefined });
+    trackLead({ value: 2500 });
+    expect('value' in calls[0][2]).toBe(false);
+    expect('value' in calls[1][2]).toBe(false);
+    expect(calls[2][2].value).toBe(2500);
+  });
+
+  test('kontaktní formulář má vlastní form_id', () => {
+    const calls = [];
+    window.gtag = (...args) => calls.push(args);
+    trackLead({ formId: 'kontakt', serviceType: 'dotaz' });
+    expect(calls[0][2].form_id).toBe('kontakt');
+  });
+});
+
+describe('form_start pro víc formulářů', () => {
+  beforeEach(() => { resetFormTracking('rezervace'); resetFormTracking('kontakt'); });
+
+  test('start kontaktu nezablokuje start poptávky', () => {
+    const calls = [];
+    window.gtag = (...args) => calls.push(args);
+    trackFormStart('kontakt');
+    trackFormStart('rezervace');
+    trackFormStart('kontakt');
+    const starts = calls.filter((c) => c[1] === 'form_start').map((c) => c[2].form_id);
+    expect(starts).toEqual(['kontakt', 'rezervace']);
+  });
+});
+
+describe('locationOf', () => {
+  const place = (html) => {
+    document.body.innerHTML = html;
+    return document.querySelector('a');
+  };
+
+  test('výslovný data-track-location má přednost', () => {
+    expect(locationOf(place('<header><div data-track-location="hero"><a href="tel:1">x</a></div></header>'))).toBe('hero');
+  });
+
+  test('hlavičku a patičku pozná sám', () => {
+    expect(locationOf(place('<header><a href="tel:1">x</a></header>'))).toBe('header');
+    expect(locationOf(place('<footer><a href="https://wa.me/1">x</a></footer>'))).toBe('footer');
+  });
+
+  test('jinak použije stránku z URL', () => {
+    window.history.pushState({}, '', '/kontakt');
+    expect(locationOf(place('<main><a href="tel:1">x</a></main>'))).toBe('kontakt');
+    window.history.pushState({}, '', '/');
+    expect(locationOf(place('<main><a href="tel:1">x</a></main>'))).toBe('home');
   });
 });

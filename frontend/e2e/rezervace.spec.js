@@ -239,7 +239,7 @@ test.describe('Kontaktní odkazy a sticky lišta', () => {
     await page.getByTestId('sticky-whatsapp').click({ modifiers: ['Alt'] });
     const ev = named(await events(page), 'click_whatsapp');
     expect(ev.length).toBeGreaterThanOrEqual(1);
-    expect(ev[0].params.link_location).toBe('sticky');
+    expect(ev[0].params.location).toBe('sticky_bar');
   });
 
   test('na /rezervace se lišta neukazuje vůbec', async ({ page }) => {

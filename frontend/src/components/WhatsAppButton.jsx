@@ -13,7 +13,7 @@ const WhatsAppButton = () => {
       rel="noopener noreferrer"
       className="whatsapp-float"
       aria-label="Kontaktovat přes WhatsApp"
-      data-track-location="float"
+      data-track-location="float_button"
       data-testid="whatsapp-button"
     >
       <MessageCircle className="w-7 h-7" />

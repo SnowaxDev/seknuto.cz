@@ -48,30 +48,37 @@ export function track(eventName, params = {}) {
 
 export const FORM_ID = 'rezervace';
 
-// form_start smí přijít jen jednou za načtení stránky, jinak by se rozbil poměr
-// start → dokončení. Reset zajišťuje resetFormTracking() při novém formuláři.
-let formStarted = false;
+// form_start smí přijít jen jednou za formulář a návštěvu, jinak by se rozbil
+// poměr start → dokončení. Hlídáme každý formulář zvlášť, ať zákazník, který
+// vyplní kontakt i poptávku, nepřijde o druhý start.
+const startedForms = new Set();
 
 export function trackFormStart(formId = FORM_ID) {
-  if (formStarted) return;
-  formStarted = true;
+  if (startedForms.has(formId)) return;
+  startedForms.add(formId);
   track('form_start', { form_id: formId });
 }
 
-export function resetFormTracking() {
-  formStarted = false;
+export function resetFormTracking(formId = FORM_ID) {
+  startedForms.delete(formId);
 }
 
 export function trackFormStep(stepNumber, stepName, formId = FORM_ID) {
   track('form_step', { form_id: formId, step_number: stepNumber, step_name: stepName });
 }
 
-export function trackLead({ serviceType, preferredChannel, formId = FORM_ID }) {
-  track('generate_lead', {
+// Poptávka = skutečně uložený záznam. Volá se AŽ po 2xx odpovědi API, nikdy
+// při načtení stránky ani při kliknutí na tlačítko. `value` posíláme jen když
+// ho opravdu známe – odhad by Google Ads naučil optimalizovat na smyšlená čísla.
+export function trackLead({ serviceType, preferredChannel, formId = FORM_ID, value }) {
+  const params = {
     form_id: formId,
     service_type: serviceType || 'neuvedeno',
     preferred_channel: preferredChannel || 'neuvedeno',
-  });
+    currency: 'CZK',
+  };
+  if (typeof value === 'number' && value > 0) params.value = value;
+  track('generate_lead', params);
 }
 
 export function trackFormError(errorType, formId = FORM_ID) {
@@ -82,18 +89,25 @@ export function trackFormError(errorType, formId = FORM_ID) {
 // Jeden delegovaný listener na dokumentu: chytí i odkazy, které na stránce
 // vzniknou až později (React překresluje, sticky lišta se objevuje a mizí).
 
-function locationOf(el) {
+// Odkud zákazník klikl. Výslovné data-track-location má přednost; jinak
+// poznáme hlavičku a patičku podle elementu a zbytek podle stránky. Díky tomu
+// má každý tel:/wa.me odkaz na webu smysluplný `location` i bez ručního značení.
+export function locationOf(el) {
   const holder = el.closest('[data-track-location]');
-  return (holder && holder.getAttribute('data-track-location')) || 'neznamo';
+  if (holder) return holder.getAttribute('data-track-location');
+  if (el.closest('header')) return 'header';
+  if (el.closest('footer')) return 'footer';
+  const segment = (typeof window !== 'undefined' && window.location.pathname.split('/')[1]) || '';
+  return segment || 'home';
 }
 
 function onDocumentClick(e) {
   const link = e.target.closest && e.target.closest('a[href]');
   if (!link) return;
   const href = link.getAttribute('href') || '';
-  if (href.startsWith('tel:')) track('click_phone', { link_location: locationOf(link) });
-  else if (href.includes('wa.me') || href.includes('api.whatsapp.com')) track('click_whatsapp', { link_location: locationOf(link) });
-  else if (href.startsWith('mailto:')) track('click_email', { link_location: locationOf(link) });
+  if (href.startsWith('tel:')) track('click_phone', { location: locationOf(link) });
+  else if (href.includes('wa.me') || href.includes('api.whatsapp.com')) track('click_whatsapp', { location: locationOf(link) });
+  else if (href.startsWith('mailto:')) track('click_email', { location: locationOf(link) });
 }
 
 let listenerAttached = false;

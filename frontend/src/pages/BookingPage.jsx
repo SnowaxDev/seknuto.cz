@@ -1302,7 +1302,7 @@ const BookingPage = () => {
                     <p className="text-xs text-red-700 mt-1">
                       Zkuste to prosím znovu, nebo nám napište rovnou – vyřídíme to hned.
                     </p>
-                    <div className="flex gap-2 mt-3" data-track-location="rezervace-chyba">
+                    <div className="flex gap-2 mt-3" data-track-location="rezervace">
                       <a href={WHATSAPP_HREF} target="_blank" rel="noopener noreferrer"
                         className="flex-1 text-center text-sm font-semibold bg-[#25D366] text-[#0b3d1f] rounded-lg py-2.5">
                         Napsat na WhatsApp

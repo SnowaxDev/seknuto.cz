@@ -16,16 +16,28 @@ poznámku – je na to unit test).
 
 | Event | Kdy přesně | Parametry |
 |---|---|---|
-| `form_start` | první skutečná interakce s formulářem, **jen 1× za návštěvu** | `form_id` |
-| `form_step` | přechod na další krok | `form_id`, `step_number`, `step_name` |
-| `generate_lead` | **až po úspěšné odpovědi serveru** – ne na klik | `form_id`, `service_type`, `preferred_channel` |
+| `form_start` | první skutečná interakce s formulářem, **jen 1× za formulář a návštěvu** | `form_id` |
+| `form_step` | přechod na další krok (jen `rezervace`) | `form_id`, `step_number`, `step_name` |
+| `generate_lead` | **až po 2xx odpovědi API** – nikdy při načtení stránky ani na klik | `form_id`, `service_type`, `preferred_channel`, `currency` (`value` jen když je známá) |
 | `form_error` | selhání validace nebo odeslání | `form_id`, `error_type` |
-| `click_phone` | klik na jakýkoli `tel:` odkaz | `link_location` |
-| `click_whatsapp` | klik na WhatsApp odkaz | `link_location` |
-| `click_email` | klik na `mailto:` | `link_location` |
+| `click_phone` | klik na jakýkoli `tel:` odkaz | `location` |
+| `click_whatsapp` | klik na WhatsApp odkaz | `location` |
+| `click_email` | klik na `mailto:` | `location` |
 
-`link_location` se bere z atributu `data-track-location` na nejbližším rodiči.
-Dnes používané hodnoty: `hero`, `sticky`, `float`, `rezervace-chyba`.
+`form_id` je `rezervace` (poptávkový formulář) nebo `kontakt` (kontaktní formulář).
+
+`location` říká, odkud zákazník klikl:
+
+| Hodnota | Zdroj |
+|---|---|
+| `hero` | hlavní tlačítka na homepage (`data-track-location`) |
+| `sticky_bar` | mobilní lišta dole |
+| `float_button` | plovoucí WhatsApp bublina (desktop) |
+| `rezervace` | nabídka kontaktu po chybě odeslání poptávky |
+| `header` / `footer` | rozpozná se automaticky podle umístění odkazu |
+| název stránky (`kontakt`, `sluzby`, `home`…) | ostatní odkazy – podle URL |
+
+Výslovný atribut `data-track-location` má vždy přednost před automatikou.
 
 Kliky na kontakty hlídá **jeden delegovaný listener** na dokumentu, takže
 fungují i pro odkazy, které na stránce vzniknou až později.
