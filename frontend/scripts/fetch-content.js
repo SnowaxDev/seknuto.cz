@@ -55,6 +55,99 @@ async function fetchJson(url) {
   throw lastErr;
 }
 
+// ─── Fotky před/po na homepage (audit bod 6) ────────────────────────────────
+// Homepage neměla jedinou fotku realizace. Vybereme 2–3 nejpřesvědčivější
+// zakázky a jejich fotky stáhneme do public/ jako WebP ve třech šířkách – na
+// homepage se tak nečeká na probouzející se backend (LCP) a srcset dá mobilu
+// menší soubor.
+const SHOWCASE_DIR = path.join(__dirname, '..', 'public', 'realizace');
+// Do src/, ne do public/: homepage ho naimportuje při buildu, takže sekce je
+// v HTML hned od prvního vykreslení – bez načítání, prázdného místa a CLS.
+const SHOWCASE_FILE = path.join(__dirname, '..', 'src', 'data', 'showcase.json');
+const SHOWCASE_WIDTHS = [480, 768, 1200];
+const SHOWCASE_MAX = 3;
+// Pořadí podle zadání: túje / živý plot, zarostlý pozemek, přerostlá tráva
+const SHOWCASE_PREFERENCES = [
+  /t[uú]j|živ[ýé]\s*plot|keř/i,
+  /likvidac|zarostl|pozem/i,
+  // jen přerostlá / hrubé sekání – běžné sekání se případně doplní na konci
+  /přerostl|hrub[éý]\s*sek/i,
+];
+
+const hasPair = (p) => Array.isArray(p.before_images) && p.before_images[0]
+  && Array.isArray(p.after_images) && p.after_images[0];
+
+function pickShowcase(projects) {
+  const pool = projects.filter(hasPair);
+  const picked = [];
+  SHOWCASE_PREFERENCES.forEach((re) => {
+    const hit = pool.find((p) => !picked.includes(p) && re.test(`${p.title} ${p.category} ${p.tag || ''}`));
+    if (hit) picked.push(hit);
+  });
+  pool.forEach((p) => { if (picked.length < SHOWCASE_MAX && !picked.includes(p)) picked.push(p); });
+  return picked.slice(0, SHOWCASE_MAX);
+}
+
+// Seznam galerie posílá URL s ?w=1000 – přepíšeme na požadovanou šířku
+function withWidth(url, w) {
+  const u = new URL(url);
+  u.searchParams.set('w', String(w));
+  return u.toString();
+}
+
+async function downloadTo(url, dest) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), TIMEOUT_MS);
+  try {
+    const res = await fetch(url, { signal: ctrl.signal });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    fs.writeFileSync(dest, Buffer.from(await res.arrayBuffer()));
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function buildShowcase(projects) {
+  const picked = pickShowcase(projects);
+  if (!picked.length) {
+    console.warn('[fetch-content] VAROVÁNÍ: žádná realizace nemá fotku před i po – sekce na homepage se nezobrazí.');
+    return;
+  }
+  fs.mkdirSync(SHOWCASE_DIR, { recursive: true });
+  const items = [];
+  for (const p of picked) {
+    const key = String(p.slug || p.id).replace(/[^a-z0-9-]/gi, '-').toLowerCase();
+    const src = {};
+    try {
+      for (const kind of ['before', 'after']) {
+        src[kind] = {};
+        for (const w of SHOWCASE_WIDTHS) {
+          const file = `${key}-${kind}-${w}.webp`;
+          await downloadTo(withWidth(p[`${kind}_images`][0], w), path.join(SHOWCASE_DIR, file));
+          src[kind][w] = `/realizace/${file}`;
+        }
+      }
+    } catch (e) {
+      console.warn(`[fetch-content] fotky „${p.title}" se nepodařilo stáhnout (${e.message}) – přeskakuji.`);
+      continue;
+    }
+    items.push({
+      slug: p.slug || p.id,
+      title: p.title,
+      category: p.category || '',
+      location: p.location || '',
+      // Popisný alt: služba + obec (audit bod 6)
+      alt: [p.title, p.location].filter(Boolean).join(' – '),
+      before: src.before,
+      after: src.after,
+    });
+  }
+  if (items.length) {
+    fs.writeFileSync(SHOWCASE_FILE, `${JSON.stringify(items)}\n`);
+    console.log(`[fetch-content] ✓ showcase.json: ${items.length} realizace s fotkami (${SHOWCASE_WIDTHS.join('/')} px)`);
+  }
+}
+
 async function main() {
   fs.mkdirSync(OUT_DIR, { recursive: true });
   if (!BACKEND) {
@@ -70,6 +163,13 @@ async function main() {
       const data = src.transform(await fetchJson(`${BACKEND}${src.url}`));
       fs.writeFileSync(out, `${JSON.stringify(data)}\n`);
       console.log(`[fetch-content] ✓ ${src.file}: ${data.length} položek`);
+      if (src.file === 'gallery.json') {
+        try {
+          await buildShowcase(data);
+        } catch (e) {
+          console.warn(`[fetch-content] VAROVÁNÍ: fotky pro homepage se nepodařilo připravit (${e.message}).`);
+        }
+      }
     } catch (e) {
       const kept = fs.existsSync(out);
       if (!kept) fs.writeFileSync(out, '[]\n');
@@ -78,7 +178,11 @@ async function main() {
   }
 }
 
-main().catch((e) => {
-  // Ani nečekaná chyba nesmí shodit build – obsah je bonus, ne podmínka
-  console.warn('[fetch-content] VAROVÁNÍ:', e.message);
-});
+if (require.main === module) {
+  main().catch((e) => {
+    // Ani nečekaná chyba nesmí shodit build – obsah je bonus, ne podmínka
+    console.warn('[fetch-content] VAROVÁNÍ:', e.message);
+  });
+}
+
+module.exports = { pickShowcase, withWidth };

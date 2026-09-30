@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { WHATSAPP_HREF, PHONE_DISPLAY, REVIEWS } from '../config/contact';
 import { STATS } from '../config/business';
+import RealizaceShowcase from '../components/RealizaceShowcase';
 import { Button } from '../components/ui/button';
 import { Card, CardContent } from '../components/ui/card';
 import {
@@ -236,6 +237,9 @@ const HomePage = () => {
           </div>
         </div>
       </section>
+
+      {/* Fotky před/po ze skutečných zakázek – hned pod hero */}
+      <RealizaceShowcase />
 
       {/* Services Section */}
       <section className="py-16 md:py-24 bg-white" data-testid="services-section">
