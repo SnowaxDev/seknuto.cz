@@ -2543,6 +2543,9 @@ async def apply_booking_status(booking_id: str, new_status: str, final_price=Non
         raise HTTPException(status_code=400, detail="Pro dokončení zadejte cenu zakázky v Kč.")
 
     update["updated_at"] = datetime.now(timezone.utc).isoformat()
+    # Kdy byla zakázka dokončena – přehled podle toho počítá tržby v období
+    if new_status == "completed" and booking.get("status") != "completed":
+        update["completed_at"] = update["updated_at"]
     await db.bookings.update_one({"id": booking_id}, {"$set": update})
 
     conversion = None
@@ -3276,6 +3279,10 @@ async def stripe_webhook(request: Request):
 # ─────────────────────────────────────────────────────────────────────────────
 
 # Include the router in the main app
+# Rozšířená administrace: evidence práce, přehled, mapa, AI asistent
+from admin_ext.routes import make_router as make_admin_ext_router  # noqa: E402
+api_router.include_router(make_admin_ext_router(db, verify_admin, SERVICE_NAMES_CZ, _json_safe))
+
 app.include_router(api_router)
 
 app.add_middleware(

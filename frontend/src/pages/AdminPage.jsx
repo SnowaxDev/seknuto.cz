@@ -12,6 +12,8 @@ import {
 import { ResponsiveContainer, ComposedChart, Bar, Line, XAxis, YAxis, Tooltip as ChartTooltip, CartesianGrid, ReferenceDot } from 'recharts';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
+import JobPanel from '../admin/JobPanel';
+import { mapsHref, waHref } from '../admin/links';
 
 // Parse FastAPI/Pydantic validation errors (detail can be array or string)
 const parseError = (err) => {
@@ -1410,6 +1412,11 @@ const BookingsTab = ({ token, handle401 }) => {
                         ? `${b.final_price.toLocaleString('cs-CZ')} Kč`
                         : b.estimated_price > 0 ? `~${b.estimated_price.toLocaleString('cs-CZ')} Kč` : 'Po obhlídce'}
                     </span>
+                    {b.scheduled_date && b.status !== 'completed' && b.status !== 'cancelled' && (
+                      <span className="hidden sm:inline-flex items-center gap-1 text-xs text-sky-800 bg-sky-50 border border-sky-200 px-2 py-0.5 rounded-full" title="Naplánovaný termín">
+                        <Calendar className="w-3 h-3" />{new Date(b.scheduled_date + 'T12:00:00').toLocaleDateString('cs-CZ', { day: 'numeric', month: 'numeric' })}
+                      </span>
+                    )}
                     <span className={`text-xs px-2 py-0.5 rounded-full border font-medium ${s.color}`}>{s.label}</span>
                     <span className="text-xs text-gray-400 hidden sm:block whitespace-nowrap">
                       {new Date(b.created_at).toLocaleTimeString('cs-CZ', { hour: '2-digit', minute: '2-digit' })}
@@ -1464,7 +1471,29 @@ const BookingsTab = ({ token, handle401 }) => {
                       </div>
                     </div>
 
+                    {/* Rychlé akce na cestě: zpráva a navigace jedním klepnutím */}
+                    <div className="flex gap-2 mt-4 flex-wrap">
+                      {b.customer_phone && (
+                        <a href={waHref(b.customer_phone, `Dobrý den, ${b.customer_name?.split(' ')[0] || ''}, ozývám se ze SeknuTo.cz ohledně vaší poptávky.`)}
+                          target="_blank" rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-full bg-[#25D366]/10 text-[#128C7E] border border-[#25D366]/30">
+                          <MessageSquare className="w-3.5 h-3.5" /> WhatsApp
+                        </a>
+                      )}
+                      {b.property_address && (
+                        <a href={mapsHref(b.property_address)} target="_blank" rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-full bg-white text-gray-700 border border-gray-200">
+                          <MapPin className="w-3.5 h-3.5" /> Navigovat
+                        </a>
+                      )}
+                    </div>
+
                     <ConversionStrip booking={b} onRetry={retryConversion} />
+
+                    <JobPanel bookingId={b.id} token={token} handle401={handle401}
+                      onChanged={(job) => setBookings(list => list.map(x => (x.id === b.id
+                        ? { ...x, scheduled_date: job.scheduled_date, scheduled_time: job.scheduled_time, work_logs: job.work_logs, costs: job.costs }
+                        : x)))} />
 
                     <div className="flex items-center gap-2 mt-4 pt-4 border-t border-gray-200 flex-wrap">
                       <span className="text-xs text-gray-500 font-medium mr-2">Změnit status:</span>
