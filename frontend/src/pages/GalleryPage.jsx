@@ -101,6 +101,11 @@ export default function GalleryPage() {
         setProjects(snap.map(normalizeProject));
         setLoading(false);
       } catch { /* snapshot je jen zrychlení, nic se neděje */ }
+      finally {
+        // Při prerenderu API nevoláme – bez tohohle by prázdný snapshot nechal
+        // v HTML navždy kostru karet místo informace, že ukázky připravujeme.
+        if (window.__PRERENDER__ && !cancelled) setLoading(false);
+      }
     };
 
     // 2) Aktuální data z API – přepíšou snapshot, jakmile backend odpoví.

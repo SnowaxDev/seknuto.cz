@@ -296,6 +296,14 @@ async function run() {
           () => { const r = document.getElementById('root'); return r && r.children.length > 0; },
           { timeout: 10000 }
         ).catch(() => {});
+        // Počkej, až stránka dočte data. Kostry karet při načítání mají
+        // aria-busy="true" – dokud tam jsou, obsah ještě není. Pevná pauza
+        // nestačila: na 2jádrovém build stroji Vercelu galerie nestihla
+        // dočíst snapshot a do HTML se uložila prázdná kostra.
+        await page.waitForFunction(
+          () => !document.querySelector('[aria-busy="true"]'),
+          { timeout: 15000 }
+        ).catch(() => {});
         await new Promise((r) => setTimeout(r, 600)); // doběh helmetu / animací
 
         const result = await page.evaluate((isHome) => {

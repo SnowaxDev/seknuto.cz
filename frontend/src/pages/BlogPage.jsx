@@ -77,7 +77,7 @@ export function BlogListPage() {
       <section className="py-12 bg-gray-50">
         <div className="max-w-6xl mx-auto px-4 md:px-8">
           {loading ? (
-            <div className="flex justify-center py-20">
+            <div className="flex justify-center py-20" aria-busy="true" aria-label="Načítání článků">
               <div className="w-8 h-8 border-4 border-[#3FA34D] border-t-transparent rounded-full animate-spin" />
             </div>
           ) : posts.length === 0 ? (
