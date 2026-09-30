@@ -43,3 +43,23 @@ describe('výběr fotek na homepage', () => {
     expect(withWidth(img('a', 'before'), 480)).toBe('https://api.example/api/gallery/projects/a/image/before/0?w=480');
   });
 });
+
+describe('obálky článků z base64', () => {
+  const fs = require('fs');
+  const path = require('path');
+  const { externalizeCover } = require('../../scripts/fetch-content');
+
+  test('base64 obálka se uloží jako soubor a v datech zůstane jen cesta', () => {
+    const png = Buffer.from('89504e470d0a1a0a', 'hex').toString('base64');
+    const out = externalizeCover({ slug: 'test-obalka', cover_image: `data:image/png;base64,${png}` });
+    expect(out.cover_image).toBe('/blog-img/test-obalka.png');
+    const file = path.join(__dirname, '..', '..', 'public', 'blog-img', 'test-obalka.png');
+    expect(fs.readFileSync(file).toString('hex')).toBe('89504e470d0a1a0a');
+    fs.unlinkSync(file);
+  });
+
+  test('URL obálky zůstane beze změny', () => {
+    const post = { slug: 'a', cover_image: 'https://example.com/x.jpg' };
+    expect(externalizeCover(post)).toBe(post);
+  });
+});

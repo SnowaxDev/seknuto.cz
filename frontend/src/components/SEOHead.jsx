@@ -14,6 +14,13 @@ const DEFAULT_SEO = {
   image: DEFAULT_IMAGE,
 };
 
+// og:image a JSON-LD potřebují absolutní URL; data: URI (base64 z databáze)
+// do hlavičky nepatří – nahradí se výchozím obrázkem.
+export const absoluteImage = (src) => {
+  if (!src || typeof src !== 'string' || src.startsWith('data:')) return DEFAULT_IMAGE;
+  return src.startsWith('/') ? `${SITE_URL}${src}` : src;
+};
+
 export default function SEOHead({
   title = DEFAULT_SEO.title,
   description = DEFAULT_SEO.description,
@@ -24,6 +31,7 @@ export default function SEOHead({
   noindex = false,
 }) {
   const fullTitle = title.includes(SITE_NAME) ? title : `${title} | ${SITE_NAME}`;
+  image = absoluteImage(image);
 
   return (
     <Helmet>
@@ -181,7 +189,7 @@ export const SCHEMAS = {
     '@type': 'BlogPosting',
     headline: title,
     description,
-    image: image || `${SITE_URL}/og-image.jpg`,
+    image: absoluteImage(image),
     url: `${SITE_URL}/blog/${slug}`,
     datePublished,
     dateModified: dateModified || datePublished,

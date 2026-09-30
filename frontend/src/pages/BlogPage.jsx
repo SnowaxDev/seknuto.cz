@@ -11,6 +11,19 @@ const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
 
 // ─── BLOG LIST PAGE ───────────────────────────────────────────────────────────
+// Když API vrátí obálku jako base64 a snapshot z buildu ji má jako soubor,
+// necháme soubor (menší, cacheovaný, neblokuje stránku).
+function keepFileCovers(fresh, snapshot) {
+  const bySlug = new Map((snapshot || []).map((p) => [p && p.slug, p]));
+  return fresh.map((p) => {
+    const snap = bySlug.get(p && p.slug);
+    return p && snap && String(p.cover_image || '').startsWith('data:') && snap.cover_image
+      && !String(snap.cover_image).startsWith('data:')
+      ? { ...p, cover_image: snap.cover_image }
+      : p;
+  });
+}
+
 export function BlogListPage() {
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -39,7 +52,8 @@ export function BlogListPage() {
       .then(r => {
         if (cancelled) return;
         haveApi = true;
-        setPosts(Array.isArray(r.data) ? r.data : []);
+        // Obálky ze snapshotu jsou soubory; API u starších článků vrací base64
+        setPosts((prev) => keepFileCovers(Array.isArray(r.data) ? r.data : [], prev));
       })
       .catch(() => {})
       .finally(() => { if (!cancelled) setLoading(false); });
@@ -178,7 +192,7 @@ export function BlogDetailPage() {
     }
 
     axios.get(`${API}/blog/posts/${slug}`)
-      .then(r => { if (!cancelled) setPost(r.data); })
+      .then(r => { if (!cancelled) setPost((prev) => keepFileCovers([r.data], prev ? [prev] : [])[0]); })
       .catch(() => { if (!cancelled && !haveSnapshot) setNotFound(true); })
       .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };

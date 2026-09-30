@@ -32,7 +32,7 @@ const SOURCES = [
     // Výpis nepotřebuje celé texty článků; detail si je načte z API sám
     transform: (data) => (Array.isArray(data) ? data : [])
       .filter((p) => p && p.published !== false)
-      .map(({ content, body, html, ...rest }) => rest),
+      .map(({ content, body, html, ...rest }) => externalizeCover(rest)),
   },
 ];
 
@@ -196,6 +196,23 @@ async function buildTopicPhotos(projects) {
 const BLOG_DIR = path.join(OUT_DIR, 'blog');
 const safeSlug = (slug) => String(slug || '').replace(/[^a-z0-9-]/gi, '');
 
+// Starší obálky článků jsou v databázi uložené jako base64 (~300 kB). V HTML
+// z prerenderu se opakovaly 4× (img, og:image, twitter:image, JSON-LD) a článek
+// měl 1,25 MB. Uložíme je jako soubory a v datech necháme jen cestu.
+const BLOG_IMG_DIR = path.join(__dirname, '..', 'public', 'blog-img');
+const DATA_URI = /^data:image\/(jpeg|jpg|png|webp);base64,([\s\S]+)$/i;
+
+function externalizeCover(post) {
+  const m = post && typeof post.cover_image === 'string' && post.cover_image.match(DATA_URI);
+  const slug = post && safeSlug(post.slug);
+  if (!m || !slug) return post;
+  const ext = m[1].toLowerCase() === 'jpg' ? 'jpeg' : m[1].toLowerCase();
+  const file = `${slug}.${ext === 'jpeg' ? 'jpg' : ext}`;
+  fs.mkdirSync(BLOG_IMG_DIR, { recursive: true });
+  fs.writeFileSync(path.join(BLOG_IMG_DIR, file), Buffer.from(m[2], 'base64'));
+  return { ...post, cover_image: `/blog-img/${file}` };
+}
+
 async function fetchBlogPosts(list) {
   fs.mkdirSync(BLOG_DIR, { recursive: true });
   let ok = 0;
@@ -203,7 +220,7 @@ async function fetchBlogPosts(list) {
     const slug = safeSlug(item.slug);
     if (!slug) continue;
     try {
-      const post = await fetchJson(`${BACKEND}/api/blog/posts/${encodeURIComponent(item.slug)}`);
+      const post = externalizeCover(await fetchJson(`${BACKEND}/api/blog/posts/${encodeURIComponent(item.slug)}`));
       fs.writeFileSync(path.join(BLOG_DIR, `${slug}.json`), `${JSON.stringify(post)}\n`);
       ok += 1;
     } catch (e) {
@@ -256,4 +273,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { pickShowcase, pickTopicPhotos, withWidth };
+module.exports = { pickShowcase, pickTopicPhotos, withWidth, externalizeCover };

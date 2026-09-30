@@ -46,3 +46,12 @@ describe('tematické stránky (audit bod 17)', () => {
     expect(shared).toEqual([]);
   });
 });
+
+describe('obrázek pro sdílení', () => {
+  const { absoluteImage } = require('../components/SEOHead');
+  test('relativní cesta → absolutní URL, base64 → výchozí obrázek', () => {
+    expect(absoluteImage('/blog-img/a.jpg')).toBe('https://seknuto.cz/blog-img/a.jpg');
+    expect(absoluteImage('data:image/jpeg;base64,xxx')).toBe('https://seknuto.cz/og-image.jpg');
+    expect(absoluteImage('https://cdn.example/x.jpg')).toBe('https://cdn.example/x.jpg');
+  });
+});

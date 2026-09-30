@@ -20,6 +20,7 @@ const MIN_TEXT = Number(process.env.PRERENDER_MIN_TEXT || 1500);
 // bez patičky – má H1 a popisky polí, ale 1 500 znaků mít nemůže a mít nemá.
 // I tak nižší práh spolehlivě chytí to podstatné: prázdný #root.
 const BLOG_MIN_TEXT = 800;
+const MAX_HTML = 500 * 1024;
 const MIN_OVERRIDES = {
   '/rezervace': 400,
   // Výpisy z backendu: když Render při buildu neodpoví, zůstane uložený
@@ -65,6 +66,8 @@ function check(route) {
   const file = route === '/' ? path.join(BUILD_DIR, 'index.html') : path.join(BUILD_DIR, route, 'index.html');
   if (!fs.existsSync(file)) return { route, ok: false, reason: 'soubor neexistuje' };
   const html = fs.readFileSync(file, 'utf8');
+  // Pojistka proti vloženým base64 obrázkům (článek měl kvůli obálce 1,25 MB)
+  if (html.length > MAX_HTML) return { route, ok: false, reason: `HTML má ${Math.round(html.length / 1024)} kB (max. ${MAX_HTML / 1024} kB) – vložený obrázek?` };
   const inner = rootInner(html);
   if (inner === null) return { route, ok: false, reason: 'chybí <div id="root">' };
   const text = visibleText(inner);
