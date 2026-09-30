@@ -51,10 +51,10 @@ async function fillContactStep(page, { email = 'jan@email.cz' } = {}) {
 // Proklikání z kroku 1 až na kontakt.
 async function goToContactStep(page) {
   await page.getByTestId('step-1-content').waitFor();
+  // Výběr služby rovnou ukáže její detaily (pořád krok 1)
   await page.getByTestId('service-option-lawn_mowing').click();
-  await page.getByTestId('btn-next').click();
-  await page.getByTestId('btn-next').click(); // krok 2 → 3
-  await page.getByTestId('btn-next').click(); // krok 3 → 4
+  await page.getByTestId('step-1-details-content').waitFor();
+  await page.getByTestId('btn-next').click(); // krok 1 → 2 (kontakt)
   await page.getByTestId('input-customer-name').waitFor();
 }
 
@@ -79,7 +79,10 @@ test.describe('Rezervace – konverzní tok', () => {
     const evs = await events(page);
     expect(named(evs, 'form_start')).toHaveLength(1);
     expect(named(evs, 'generate_lead')).toHaveLength(1);
-    expect(named(evs, 'form_step').length).toBeGreaterThanOrEqual(2);
+    // 3 kroky = jediný přechod (Služba → Kontakt); z kontaktu už přijde generate_lead
+    const steps = named(evs, 'form_step');
+    expect(steps).toHaveLength(1);
+    expect(steps[0].params).toMatchObject({ step_number: 2, step_name: 'Kontakt' });
   });
 
   test('bez e-mailu poptávka neprojde a chyba je u pole', async ({ page }) => {
@@ -197,12 +200,105 @@ test.describe('Rezervace – konverzní tok', () => {
     expect(calls).toBe(1);
   });
 
-  test('?sluzba=listi předvybere službu', async ({ page }) => {
+  test('?sluzba=listi předvybere službu i odpovídající stav pozemku', async ({ page }) => {
     await page.goto('/rezervace?sluzba=listi');
-    await page.getByTestId('step-1-content').waitFor();
-    // Předvybraná služba umožní rovnou pokračovat, bez výběru dlaždice
+    // Předvybraná služba rovnou ukáže detaily – bez výběru dlaždice
+    await page.getByTestId('step-1-details-content').waitFor();
+    await expect(page.getByTestId('select-condition')).toContainText('Přerostlé');
     await page.getByTestId('btn-next').click();
-    await expect(page.getByTestId('step-1-content')).toBeHidden();
+    await expect(page.getByTestId('input-customer-name')).toBeVisible();
+  });
+
+  test('formulář má jen 3 kroky', async ({ page }) => {
+    await page.goto('/rezervace');
+    await page.getByTestId('step-1-content').waitFor();
+    await expect(page.locator('[data-testid^="step-indicator-"]')).toHaveCount(3);
+  });
+
+  test('u likvidace pozemku je předvolený zarostlý stav, ne „Běžný stav"', async ({ page }) => {
+    await page.goto('/rezervace');
+    await page.getByTestId('service-option-land_clearing').click();
+    await expect(page.getByTestId('select-condition')).toContainText('Velmi zanedbané');
+  });
+
+  test('„Změnit" vrátí k výběru služby', async ({ page }) => {
+    await page.goto('/rezervace');
+    await page.getByTestId('service-option-lawn_mowing').click();
+    await page.getByTestId('btn-change-service').click();
+    await expect(page.getByTestId('step-1-content')).toBeVisible();
+  });
+
+  test('termín je volitelný a odešle se, když ho zákazník vybere', async ({ page }) => {
+    let body = null;
+    await page.route('**/api/bookings', async (route) => {
+      body = route.request().postDataJSON();
+      await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ id: 'abc12345-uuid' }) });
+    });
+    await page.goto('/rezervace');
+    await goToContactStep(page);
+    await page.getByTestId('select-deadline').selectOption('asap');
+    await fillContactStep(page);
+    await page.getByTestId('btn-submit').click();
+    await expect.poll(() => body).not.toBeNull();
+    expect(body.deadline).toBe('asap');
+    expect(body.preferred_date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  });
+
+  test('bez výběru termínu se poptávka odešle taky', async ({ page }) => {
+    let body = null;
+    await page.route('**/api/bookings', async (route) => {
+      body = route.request().postDataJSON();
+      await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ id: 'x' }) });
+    });
+    await page.goto('/rezervace');
+    await goToContactStep(page);
+    await fillContactStep(page);
+    await page.getByTestId('btn-submit').click();
+    await expect.poll(() => body).not.toBeNull();
+    expect(body.deadline).toBeNull();
+  });
+
+  test('děkovací obrazovka nabídne WhatsApp s číslem poptávky', async ({ page }) => {
+    await page.route('**/api/bookings', (route) => route.fulfill({
+      status: 200, contentType: 'application/json', body: JSON.stringify({ id: 'abc12345-6789-uuid' }),
+    }));
+    await page.goto('/rezervace');
+    await goToContactStep(page);
+    await fillContactStep(page);
+    await page.getByTestId('btn-submit').click();
+    await expect(page.getByTestId('booking-number')).toContainText('ABC12345');
+    const href = await page.getByTestId('thanks-whatsapp').getAttribute('href');
+    expect(decodeURIComponent(href)).toContain('poptávce č. ABC12345');
+  });
+
+  test('zakázka na objednávku: vejde se a admin dostane čitelné typy prací', async ({ page }) => {
+    let body = null;
+    await page.route('**/api/bookings', async (route) => {
+      body = route.request().postDataJSON();
+      await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ id: 'x' }) });
+    });
+    await page.goto('/rezervace');
+    await page.getByTestId('section-toggle-služby-na-objednávku').click();
+    await page.getByTestId('service-option-custom-order').click();
+    const details = page.getByTestId('step-1-custom-content');
+    await expect(details).toBeVisible();
+    const over = await details.evaluate((el) => el.scrollHeight - el.clientHeight);
+    expect(over).toBeLessThanOrEqual(0);
+
+    await page.getByTestId('work-type-tree_felling').click();
+    await page.getByTestId('btn-next').click();
+    await fillContactStep(page);
+    await page.getByTestId('btn-submit').click();
+    await expect.poll(() => body).not.toBeNull();
+    // Dřív šla do poznámky interní ID „tree_felling"
+    expect(body.notes).toContain('Kácení a ořez stromů');
+    expect(body.notes).not.toContain('tree_felling');
+  });
+
+  test('placeholder telefonu není číslo firmy', async ({ page }) => {
+    await page.goto('/rezervace');
+    await goToContactStep(page);
+    await expect(page.getByTestId('input-customer-phone')).toHaveAttribute('placeholder', 'Vaše telefonní číslo');
   });
 });
 
@@ -284,7 +380,6 @@ test.describe('Rezervace se vejde na jednu obrazovku', () => {
     await page.goto('/rezervace');
     await page.getByTestId('step-1-content').waitFor();
     await page.waitForTimeout(900);
-    await page.getByTestId('service-option-lawn_mowing').click();
 
     const overflowOfCurrentStep = () => page.evaluate(() => {
       const step = document.querySelector('[data-testid^="step-"][data-testid$="-content"]');
@@ -297,13 +392,24 @@ test.describe('Rezervace se vejde na jednu obrazovku', () => {
       );
     });
 
-    for (let step = 1; step <= 4; step += 1) {
-      expect(await overflowOfCurrentStep(), `krok ${step} přetéká`).toBeLessThanOrEqual(0);
-      if (step < 4) {
-        await page.getByTestId('btn-next').click();
-        await page.waitForTimeout(700);
-      }
-    }
+    const check = async (name) => {
+      const over = await overflowOfCurrentStep();
+      expect(over, `${name}: krok nenalezen`).toBeGreaterThanOrEqual(0);
+      expect(over, `${name} přetéká`).toBeLessThanOrEqual(0);
+    };
+
+    await check('seznam služeb');
+    await page.getByTestId('service-option-lawn_mowing').click();
+    await page.waitForTimeout(500);
+    await check('detaily služby');
+    await page.getByTestId('btn-next').click();
+    await page.waitForTimeout(700);
+    await check('kontakt');
+    // Návrat přes „Změnit" – seznam i s pruhem „Vybráno"
+    await page.getByTestId('btn-back').click();
+    await page.getByTestId('btn-change-service').click();
+    await page.waitForTimeout(500);
+    await check('seznam s vybranou službou');
   });
 });
 

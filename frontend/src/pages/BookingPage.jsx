@@ -3,7 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import axios from 'axios';
 import SEOHead from '../components/SEOHead';
 import { 
-  ChevronLeft, ChevronRight, Check, Calendar as CalendarIcon,
+  ChevronLeft, ChevronRight, Check,
   Scissors, Sprout, Leaf, TreeDeciduous, Package, HelpCircle,
   User, Phone, Mail, MapPin, Loader2, Tag, CheckCircle, XCircle,
   Sun, Snowflake, Flower2, Truck, ChevronDown, ChevronUp, Banknote, Gift,
@@ -14,7 +14,6 @@ import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
 import { Textarea } from '../components/ui/textarea';
 import { Checkbox } from '../components/ui/checkbox';
-import { Calendar } from '../components/ui/calendar';
 import {
   Select,
   SelectContent,
@@ -23,11 +22,10 @@ import {
   SelectValue,
 } from '../components/ui/select';
 import { toast } from 'sonner';
-import { cs } from 'date-fns/locale';
 import {
   trackFormStart, trackFormStep, trackLead, trackFormError, resetFormTracking,
 } from '../lib/analytics';
-import { TEL_HREF, PHONE_DISPLAY, WHATSAPP_HREF } from '../config/contact';
+import { TEL_HREF, PHONE_DISPLAY, WHATSAPP_HREF, whatsappHref } from '../config/contact';
 import { TrustStrip } from '../components/BookingReassurance';
 import { isValidCzPhone, isValidEmail, formatCzPhone, serviceFromParam } from '../lib/validation';
 import { getLeadAttribution } from '../lib/attribution';
@@ -38,6 +36,45 @@ const API = `${BACKEND_URL}/api`;
 
 // Rozpracovaná poptávka přežije obnovení stránky i omylem zavřený prohlížeč.
 const DRAFT_KEY = 'seknuto_booking_draft';
+
+// Výchozí stav formuláře – jedno místo pro první načtení i „Nová poptávka"
+const INITIAL_FORM = {
+  service: '',
+  property_size: 100,
+  condition: 'normal',
+  additional_services: [],
+  preferred_date: null,
+  preferred_time: 'anytime',
+  deadline: '',
+  preferred_channel: 'phone',
+  alternative_date: null,
+  customer_name: '',
+  customer_phone: '',
+  customer_email: '',
+  property_address: '',
+  notes: '',
+  estimated_price: 0,
+  gdpr_consent: false,
+  coupon_code: '',
+  voucher_fixed_discount: 0,
+};
+
+// U zarostlých ploch dává smysl jen „zarostlý" stav – ne „Běžný stav"
+const DEFAULT_CONDITION = {
+  overgrown: 'overgrown',
+  land_clearing: 'very_neglected',
+};
+
+// „Kdy by se vám to hodilo?" – volitelné. `days` slouží k dopočtu
+// preferred_date, které backend a admin očekávají.
+const DEADLINE_CHOICES = [
+  { id: '', label: 'Kdykoli – domluvíme se', days: 14 },
+  { id: 'asap', label: 'Co nejdřív', days: 7 },
+  { id: '2weeks', label: 'Do 14 dnů', days: 14 },
+  { id: 'season', label: 'Nespěchá', days: 60 },
+];
+
+const deadlineLabel = (id) => (DEADLINE_CHOICES.find((d) => d.id === (id || '')) || DEADLINE_CHOICES[0]).label;
 
 
 // Fixní hlavička webu mění výšku podle breakpointu (61 → 76 → 81 px). Kdybychom
@@ -66,10 +103,14 @@ const BookingPage = () => {
   const [currentStep, setCurrentStep] = useState(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [fieldErrors, setFieldErrors] = useState({});
+  // Krok 1 má dva pohledy: seznam služeb → detaily vybrané služby
+  const [step1View, setStep1View] = useState('list');
   const [submitFailed, setSubmitFailed] = useState(false);
   const [showCoupon, setShowCoupon] = useState(false);
   const [showNote, setShowNote] = useState(false);
   const [bookingId, setBookingId] = useState(null);
+  // Krátké číslo poptávky, které zákazník napíše do WhatsAppu (začátek ID v adminu)
+  const bookingNumber = bookingId ? String(bookingId).slice(0, 8).toUpperCase() : '';
   const [couponCode, setCouponCode] = useState('');
   const [couponValid, setCouponValid] = useState(null);
   const [couponDiscount, setCouponDiscount] = useState(0);
@@ -85,26 +126,7 @@ const BookingPage = () => {
   const [customOrderDescription, setCustomOrderDescription] = useState('');
   const [customOrderCustomerType, setCustomOrderCustomerType] = useState('individual'); // 'individual' | 'company'
 
-  const [formData, setFormData] = useState({
-    service: '',
-    property_size: 100,
-    condition: 'normal',
-    additional_services: [],
-    preferred_date: null,
-    preferred_time: 'anytime',
-    deadline: '2weeks',
-    preferred_channel: 'phone',
-    alternative_date: null,
-    customer_name: '',
-    customer_phone: '',
-    customer_email: '',
-    property_address: '',
-    notes: '',
-    estimated_price: 0,
-    gdpr_consent: false,
-    coupon_code: '',
-    voucher_fixed_discount: 0,
-  });
+  const [formData, setFormData] = useState({ ...INITIAL_FORM });
 
   // Obnovení rozpracované poptávky a předvýběr služby z reklamy (?sluzba=)
   useEffect(() => {
@@ -119,6 +141,7 @@ const BookingPage = () => {
             // Datum se serializuje na string – vracíme ho zpět na Date
             preferred_date: parsed.preferred_date ? new Date(parsed.preferred_date) : null,
           }));
+          if (parsed.service) setStep1View('details');
         }
       }
     } catch { /* poškozený koncept ignorujeme, radši prázdný formulář */ }
@@ -126,13 +149,14 @@ const BookingPage = () => {
     const wanted = searchParams.get('sluzba');
     const preselected = serviceFromParam(wanted);
     if (preselected) {
-      setFormData(prev => ({ ...prev, service: preselected }));
+      setFormData(prev => ({ ...prev, service: preselected, condition: DEFAULT_CONDITION[preselected] || 'normal' }));
+      setStep1View('details');
     }
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Průběžné ukládání – zákazník nesmí přijít o rozepsanou poptávku
   useEffect(() => {
-    if (currentStep >= 5) return;
+    if (currentStep >= 3) return;
     try {
       sessionStorage.setItem(DRAFT_KEY, JSON.stringify(formData));
     } catch { /* private mode / plná quota – tichý no-op */ }
@@ -271,16 +295,16 @@ const BookingPage = () => {
 
   // Custom order work types
   const customOrderWorkTypes = [
-    { id: 'terrain_work', label: 'Terénní úpravy (kopání děr, vykopávky...)', icon: Shovel },
-    { id: 'lawn_mowing_custom', label: 'Sekání trávy', icon: Scissors },
-    { id: 'hedge_trimming', label: 'Stříhání keřů, živých plotů a tújí', icon: TreeDeciduous },
-    { id: 'tree_felling', label: 'Kácení a ořez stromů', icon: TreeDeciduous },
-    { id: 'garden_realization_custom', label: 'Realizace zahrady (návrh, založení trávníku)', icon: Sprout },
-    { id: 'garden_cleanup', label: 'Čištění zahrady (ozimování, úklid listí...)', icon: Leaf },
-    { id: 'planting', label: 'Výsadba (stromy, keře, záhony)', icon: Sprout },
-    { id: 'fertilizing', label: 'Hnojení', icon: Flower2 },
-    { id: 'event_prep', label: 'Příprava na akci (grill, firemní akce...)', icon: Package },
-    { id: 'other_custom', label: 'Jiné (popište níže)', icon: HelpCircle },
+    { id: 'terrain_work', label: 'Terénní úpravy (kopání děr, vykopávky...)', short: 'Terénní úpravy', icon: Shovel },
+    { id: 'lawn_mowing_custom', label: 'Sekání trávy', short: 'Sekání trávy', icon: Scissors },
+    { id: 'hedge_trimming', label: 'Stříhání keřů, živých plotů a tújí', short: 'Keře a túje', icon: TreeDeciduous },
+    { id: 'tree_felling', label: 'Kácení a ořez stromů', short: 'Kácení a ořez', icon: TreeDeciduous },
+    { id: 'garden_realization_custom', label: 'Realizace zahrady (návrh, založení trávníku)', short: 'Realizace zahrady', icon: Sprout },
+    { id: 'garden_cleanup', label: 'Čištění zahrady (ozimování, úklid listí...)', short: 'Úklid zahrady', icon: Leaf },
+    { id: 'planting', label: 'Výsadba (stromy, keře, záhony)', short: 'Výsadba', icon: Sprout },
+    { id: 'fertilizing', label: 'Hnojení', short: 'Hnojení', icon: Flower2 },
+    { id: 'event_prep', label: 'Příprava na akci (grill, firemní akce...)', short: 'Příprava na akci', icon: Package },
+    { id: 'other_custom', label: 'Jiné (popište níže)', short: 'Jiné', icon: HelpCircle },
   ];
 
   const toggleCustomOrderType = (typeId) => {
@@ -289,31 +313,12 @@ const BookingPage = () => {
     );
   };
 
-  const timeOptions = [
-    { id: 'morning', label: 'Dopoledne', time: '8:00 - 12:00' },
-    { id: 'afternoon', label: 'Odpoledne', time: '12:00 - 17:00' },
-    { id: 'anytime', label: 'Kdykoliv', time: 'Flexibilní' },
-  ];
-
-  // Zákazník většinou nezná naši obsazenost, takže výběr konkrétního dne byl
-  // zbytečné tření – a stejně se termín doladí telefonicky. Ptáme se proto na
-  // to, co opravdu potřebujeme vědět: do kdy má být hotovo.
-  // `days` slouží k dopočtu preferred_date, které backend a admin očekávají.
-  const deadlineOptions = [
-    { id: 'asap', label: 'Co nejdřív', hint: 'ideálně do týdne', days: 7, icon: '⚡' },
-    { id: '2weeks', label: 'Do 14 dnů', hint: 'běžný termín', days: 14, icon: '📅' },
-    { id: 'month', label: 'Do měsíce', hint: 'mám čas', days: 30, icon: '🗓️' },
-    { id: 'season', label: 'Nespěchá', hint: 'domluvíme se', days: 90, icon: '🌿' },
-    { id: 'date', label: 'Mám konkrétní termín', hint: 'vyberu datum', days: null, icon: '🎯' },
-  ];
-
-  // Z volby „do kdy" dopočítáme cílové datum. U konkrétního termínu bereme
-  // datum z kalendáře, jinak dnešek + počet dnů dané volby.
+  // Konkrétní den po zákazníkovi nechceme (naši obsazenost nezná a termín se
+  // stejně ladí telefonicky). Backend ale datum vyžaduje – dopočítáme ho.
   const resolveTargetDate = () => {
-    if (formData.deadline === 'date' && formData.preferred_date) return formData.preferred_date;
-    const opt = deadlineOptions.find(o => o.id === formData.deadline);
+    const choice = DEADLINE_CHOICES.find((d) => d.id === (formData.deadline || '')) || DEADLINE_CHOICES[0];
     const d = new Date();
-    d.setDate(d.getDate() + (opt?.days ?? 14));
+    d.setDate(d.getDate() + choice.days);
     return d;
   };
 
@@ -336,15 +341,22 @@ const BookingPage = () => {
     return service?.unit || 'm2';
   };
 
+  // Tři kroky: čím méně obrazovek, tím víc dokončených poptávek.
+  // Detaily služby jsou součástí 1. kroku (zobrazí se po výběru služby),
+  // termín je volitelný výběr v kontaktu.
   const steps = [
     { num: 1, title: 'Služba' },
-    { num: 2, title: 'Detaily' },
-    { num: 3, title: 'Do kdy' },
-    { num: 4, title: 'Kontakt' },
-    { num: 5, title: 'Hotovo' },
+    { num: 2, title: 'Kontakt' },
+    { num: 3, title: 'Hotovo' },
   ];
 
   const handleNext = () => {
+    // Ze seznamu služeb nejdřív na detaily vybrané služby (pořád krok 1)
+    if (currentStep === 1 && step1View === 'list') {
+      if (!formData.service) { toast.error('Vyberte prosím službu'); return; }
+      setStep1View('details');
+      return;
+    }
     if (validateStep(currentStep)) {
       const next = currentStep + 1;
       trackFormStep(next, steps.find(s => s.num === next)?.title || String(next));
@@ -363,27 +375,12 @@ const BookingPage = () => {
           toast.error('Vyberte prosím službu');
           return false;
         }
-        return true;
+        if (isCustomOrder(formData.service) && customOrderTypes.length === 0) {
+          toast.error('Vyberte alespoň jeden typ práce');
+          return false;
+        }
+        return true; // m² je jen orientační údaj pro obhlídku
       case 2:
-        if (isCustomOrder(formData.service)) {
-          if (customOrderTypes.length === 0) {
-            toast.error('Vyberte alespoň jeden typ práce');
-            return false;
-          }
-          return true;
-        }
-        return true; // m² is optional info for the inspection
-      case 3:
-        if (!formData.deadline) {
-          toast.error('Vyberte, do kdy to potřebujete');
-          return false;
-        }
-        if (formData.deadline === 'date' && !formData.preferred_date) {
-          toast.error('Vyberte konkrétní datum');
-          return false;
-        }
-        return true;
-      case 4:
         {
           const errs = {};
           if (!formData.customer_name.trim()) errs.customer_name = 'Vyplňte prosím jméno';
@@ -409,14 +406,17 @@ const BookingPage = () => {
   };
 
   const handleSubmit = async () => {
-    if (!validateStep(4)) return;
+    if (!validateStep(2)) return;
     
     setIsSubmitting(true);
     try {
       // For custom orders, build notes from the custom order form
       let notesValue = formData.notes;
       if (isCustomOrder(formData.service)) {
-        const typesText = customOrderTypes.join(', ');
+        // Do poznámky čitelné názvy – dřív tu admin viděl interní ID (terrain_work…)
+        const typesText = customOrderTypes
+          .map(t => customOrderWorkTypes.find(w => w.id === t)?.label || t)
+          .join(', ');
         const customerTypeText = customOrderCustomerType === 'company' ? 'Firma' : 'Soukromá osoba';
         notesValue = `[ZAKÁZKOVÁ PRÁCE]\nTyp zákazníka: ${customerTypeText}\nTypy prací: ${typesText}\nPopis: ${customOrderDescription}${formData.notes ? '\nPoznámka: ' + formData.notes : ''}`;
       }
@@ -425,6 +425,7 @@ const BookingPage = () => {
         ...formData,
         // Původ poptávky pro offline konverze (gclid, utm_*, GA client_id)
         attribution: getLeadAttribution(),
+        deadline: formData.deadline || null,
         notes: notesValue,
         // Backend i admin očekávají konkrétní datum – u rozsahů posíláme
         // dopočítaný cílový termín, ať zůstane kontrakt beze změny.
@@ -443,7 +444,7 @@ const BookingPage = () => {
       trackLead({ serviceType: formData.service, preferredChannel: formData.preferred_channel });
       try { sessionStorage.removeItem(DRAFT_KEY); } catch { /* private mode */ }
 
-      setCurrentStep(5);
+      setCurrentStep(3);
       toast.success('Poptávka odeslána!');
     } catch (error) {
       console.error('Booking failed:', error);
@@ -483,6 +484,10 @@ const BookingPage = () => {
 
   const selectService = (serviceId, section) => {
     updateFormData('service', serviceId);
+    // U zarostlých ploch rovnou předvolíme odpovídající stav – „Běžný stav"
+    // by tu byl nesmysl a zákazník by ho nejspíš nepřepnul
+    updateFormData('condition', DEFAULT_CONDITION[serviceId] || 'normal');
+    setStep1View('details');
     // Auto-collapse other sections when service is selected
     setExpandedSection(section);
   };
@@ -492,11 +497,6 @@ const BookingPage = () => {
     if (id === 'other') return 'Jiná služba';
     const service = [...basicServices, ...packages].find(s => s.id === id);
     return service ? service.title : id;
-  };
-
-  const getTimeName = (id) => {
-    const time = timeOptions.find(t => t.id === id);
-    return time ? time.label : id;
   };
 
   // Collapsible Section Component
@@ -545,7 +545,7 @@ const BookingPage = () => {
           <h1 className="booking-title text-base sm:text-lg font-bold text-center text-gray-900" style={{ fontFamily: 'Poppins, sans-serif' }}>
             Nezávazná poptávka
           </h1>
-          {currentStep < 5 && <div className="mt-1 mb-2 booking-trust"><TrustStrip /></div>}
+          {currentStep < 3 && <div className="mt-1 mb-2 booking-trust"><TrustStrip /></div>}
 
           {/* Progress Steps - Compact */}
           <div className="booking-progress flex items-center justify-between">
@@ -584,7 +584,7 @@ const BookingPage = () => {
         <div className="bg-white rounded-2xl shadow-lg border border-gray-100 min-h-0 max-h-full flex flex-col overflow-hidden">
           
           {/* Step 1: Service Selection - Collapsible */}
-          {currentStep === 1 && (
+          {currentStep === 1 && step1View === 'list' && (
             <div className="flex-1 min-h-0 flex flex-col overflow-hidden" data-testid="step-1-content">
               <div className="flex-1 min-h-0 overflow-y-auto">
                 {/* Basic Services Section */}
@@ -781,31 +781,38 @@ const BookingPage = () => {
           )}
 
           {/* Step 2: Custom Order Details (only for custom_order service) */}
-          {currentStep === 2 && isCustomOrder(formData.service) && (
-            <div className="flex-1 min-h-0 overflow-y-auto p-2 sm:p-4" data-testid="step-2-custom-content">
+          {currentStep === 1 && step1View === 'details' && isCustomOrder(formData.service) && (
+            <div className="flex-1 min-h-0 overflow-y-auto p-2 sm:p-4" data-testid="step-1-custom-content">
 
               <div className="space-y-3">
-                {/* Selected Service */}
-                <div className="p-3 bg-gray-50 rounded-xl">
-                  <p className="text-xs text-gray-500">Vybraná služba:</p>
-                  <p className="font-semibold text-gray-900">Služby na objednávku</p>
+                {/* Vybraná služba – s možností vrátit se k výběru */}
+                <div className="px-3 py-1.5 bg-gray-50 rounded-xl flex items-center justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="text-[11px] text-gray-500">Vybraná služba:</p>
+                    <p className="font-semibold text-gray-900 text-sm truncate">Služby na objednávku</p>
+                  </div>
+                  <button type="button" onClick={() => setStep1View('list')}
+                    className="shrink-0 text-xs font-semibold text-[#3FA34D] underline underline-offset-2"
+                    data-testid="btn-change-service">
+                    Změnit
+                  </button>
                 </div>
 
                 {/* Customer Type */}
                 <div>
-                  <Label className="text-sm font-semibold mb-2 block">Typ zákazníka *</Label>
-                  <div className="grid grid-cols-2 gap-3">
+                  <Label className="text-xs font-semibold mb-1 block">Typ zákazníka *</Label>
+                  <div className="grid grid-cols-2 gap-1.5">
                     <button
                       type="button"
                       onClick={() => setCustomOrderCustomerType('individual')}
-                      className={`p-3 rounded-xl border-2 flex items-center gap-2 transition-all ${
+                      className={`px-2 py-1.5 rounded-lg border-2 flex items-center gap-2 transition-all ${
                         customOrderCustomerType === 'individual'
                           ? 'border-[#3FA34D] bg-[#F0FDF4]'
                           : 'border-gray-200 hover:border-[#3FA34D]/50 bg-white'
                       }`}
                       data-testid="customer-type-individual"
                     >
-                      <Home className={`w-5 h-5 ${customOrderCustomerType === 'individual' ? 'text-[#3FA34D]' : 'text-gray-500'}`} />
+                      <Home className={`w-4 h-4 ${customOrderCustomerType === 'individual' ? 'text-[#3FA34D]' : 'text-gray-500'}`} />
                       <span className={`text-sm font-medium ${customOrderCustomerType === 'individual' ? 'text-[#3FA34D]' : 'text-gray-700'}`}>
                         Soukromá osoba
                       </span>
@@ -813,14 +820,14 @@ const BookingPage = () => {
                     <button
                       type="button"
                       onClick={() => setCustomOrderCustomerType('company')}
-                      className={`p-3 rounded-xl border-2 flex items-center gap-2 transition-all ${
+                      className={`px-2 py-1.5 rounded-lg border-2 flex items-center gap-2 transition-all ${
                         customOrderCustomerType === 'company'
                           ? 'border-[#3FA34D] bg-[#F0FDF4]'
                           : 'border-gray-200 hover:border-[#3FA34D]/50 bg-white'
                       }`}
                       data-testid="customer-type-company"
                     >
-                      <Building2 className={`w-5 h-5 ${customOrderCustomerType === 'company' ? 'text-[#3FA34D]' : 'text-gray-500'}`} />
+                      <Building2 className={`w-4 h-4 ${customOrderCustomerType === 'company' ? 'text-[#3FA34D]' : 'text-gray-500'}`} />
                       <span className={`text-sm font-medium ${customOrderCustomerType === 'company' ? 'text-[#3FA34D]' : 'text-gray-700'}`}>
                         Firma / Organizace
                       </span>
@@ -830,12 +837,14 @@ const BookingPage = () => {
 
                 {/* Work Types */}
                 <div>
-                  <Label className="text-sm font-semibold mb-2 block">Typy prací * <span className="text-gray-400 font-normal">(vyberte vše, co se týká)</span></Label>
-                  <div className="space-y-2">
+                  <Label className="text-xs font-semibold mb-1 block">Typy prací * <span className="text-gray-400 font-normal">(vyberte vše, co se týká)</span></Label>
+                  {/* Mřížka místo 10 celých řádků – dřív zabíraly přes 500 px */}
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-1">
                     {customOrderWorkTypes.map((type) => (
                       <label
                         key={type.id}
-                        className={`flex items-center gap-3 p-3 rounded-lg border-2 cursor-pointer transition-all ${
+                        title={type.label}
+                        className={`flex items-center gap-2 px-2 py-1.5 rounded-lg border-2 cursor-pointer transition-all ${
                           customOrderTypes.includes(type.id)
                             ? 'border-[#3FA34D] bg-[#F0FDF4]'
                             : 'border-gray-100 hover:border-gray-200'
@@ -846,8 +855,8 @@ const BookingPage = () => {
                           checked={customOrderTypes.includes(type.id)}
                           onCheckedChange={() => toggleCustomOrderType(type.id)}
                         />
-                        <type.icon className={`w-4 h-4 ${customOrderTypes.includes(type.id) ? 'text-[#3FA34D]' : 'text-gray-400'}`} />
-                        <span className="text-sm font-medium text-gray-800">{type.label}</span>
+                        <type.icon className={`w-3.5 h-3.5 shrink-0 ${customOrderTypes.includes(type.id) ? 'text-[#3FA34D]' : 'text-gray-400'}`} />
+                        <span className="text-[11px] sm:text-xs font-medium text-gray-800 leading-tight">{type.short}</span>
                       </label>
                     ))}
                   </div>
@@ -855,43 +864,41 @@ const BookingPage = () => {
 
                 {/* Description */}
                 <div>
-                  <Label htmlFor="custom-description" className="text-sm font-semibold">
+                  <Label htmlFor="custom-description" className="text-xs font-semibold">
                     Popis požadavků / rozsah prací
                   </Label>
                   <Textarea rows={2}
                     id="custom-description"
                     value={customOrderDescription}
                     onChange={(e) => setCustomOrderDescription(e.target.value)}
-                    className="mt-2 min-h-[100px] border-2 focus:border-[#3FA34D]"
-                    placeholder="Popište co potřebujete – velikost pozemku, stávající stav, vaše přání a očekávání..."
+                    className="mt-1 min-h-[52px] border-2 text-sm focus:border-[#3FA34D]"
+                    placeholder="Velikost pozemku, stávající stav, vaše přání – čím víc, tím přesnější nabídka."
                     data-testid="custom-order-description"
                   />
-                  <p className="text-xs text-gray-400 mt-1">Čím více informací, tím přesnější nabídku dostanete.</p>
                 </div>
 
                 {/* Info box */}
-                <div className="p-4 bg-[#1B4332]/5 border border-[#1B4332]/20 rounded-xl flex items-start gap-3">
-                  <CheckCircle className="w-5 h-5 text-[#3FA34D] shrink-0 mt-0.5" />
-                  <div>
-                    <p className="text-sm font-semibold text-[#1B4332]">Co se stane po odeslání?</p>
-                    <p className="text-xs text-gray-600 mt-1">
-                      Do 24 hodin vás kontaktujeme, probereme detaily a domluvíme nezávaznou prohlídku. Cena bude stanovena individuálně.
-                    </p>
-                  </div>
-                </div>
+                <p className="text-[11px] text-[#1B4332]"><strong>Co bude dál:</strong> do 24 h se ozveme a domluvíme nezávaznou prohlídku.</p>
               </div>
             </div>
           )}
 
           {/* Step 2: Property Details (standard services) */}
-          {currentStep === 2 && !isCustomOrder(formData.service) && (
-            <div className="flex-1 min-h-0 overflow-y-auto p-2 sm:p-4" data-testid="step-2-content">
+          {currentStep === 1 && step1View === 'details' && !isCustomOrder(formData.service) && (
+            <div className="flex-1 min-h-0 overflow-y-auto p-2 sm:p-4" data-testid="step-1-details-content">
               
               <div className="space-y-3">
-                {/* Selected Service */}
-                <div className="p-3 bg-gray-50 rounded-xl">
-                  <p className="text-xs text-gray-500">Vybraná služba:</p>
-                  <p className="font-semibold text-gray-900">{getServiceName(formData.service)}</p>
+                {/* Vybraná služba – s možností vrátit se k výběru */}
+                <div className="px-3 py-1.5 bg-gray-50 rounded-xl flex items-center justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="text-[11px] text-gray-500">Vybraná služba:</p>
+                    <p className="font-semibold text-gray-900 text-sm truncate">{getServiceName(formData.service)}</p>
+                  </div>
+                  <button type="button" onClick={() => setStep1View('list')}
+                    className="shrink-0 text-xs font-semibold text-[#3FA34D] underline underline-offset-2"
+                    data-testid="btn-change-service">
+                    Změnit
+                  </button>
                 </div>
 
                 {/* Property Size – always shown for all services */}
@@ -963,128 +970,9 @@ const BookingPage = () => {
             </div>
           )}
 
-          {/* Step 3: Schedule */}
-          {currentStep === 3 && (
-            <div className="flex-1 min-h-0 overflow-y-auto p-2 sm:p-4" data-testid="step-3-content">
-              
-              <div className="space-y-3">
-
-                {/* Do kdy má být hotovo */}
-                <div>
-                  <Label className="text-sm font-semibold mb-2 block">Do kdy to potřebujete? *</Label>
-                  <div className="grid grid-cols-2 gap-2" role="group" aria-label="Do kdy má být práce hotová">
-                    {deadlineOptions.map((option) => {
-                      const active = formData.deadline === option.id;
-                      return (
-                        <button
-                          key={option.id}
-                          type="button"
-                          aria-pressed={active}
-                          onClick={() => {
-                            updateFormData('deadline', option.id);
-                            // Při přepnutí zpět na rozsah zahodíme dřív vybrané datum,
-                            // ať se neodešle něco, co zákazník už nechtěl.
-                            if (option.id !== 'date') updateFormData('preferred_date', null);
-                          }}
-                          className={`p-3 rounded-xl border-2 text-left transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#3FA34D] focus-visible:ring-offset-1 ${
-                            active ? 'border-[#3FA34D] bg-[#3FA34D] text-white' : 'border-gray-200 hover:border-[#3FA34D]/50 bg-white'
-                          } ${option.id === 'date' ? 'col-span-2' : ''}`}
-                          data-testid={`deadline-option-${option.id}`}
-                        >
-                          <p className="font-semibold text-sm">{option.icon} {option.label}</p>
-                          <p className={`text-xs mt-0.5 ${active ? 'text-white/75' : 'text-gray-500'}`}>{option.hint}</p>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {/* Kalendář jen pro ty, kdo opravdu chtějí konkrétní den */}
-                {formData.deadline === 'date' && (
-                  <div>
-                    <Label className="text-sm font-semibold mb-2 block">Vyberte datum *</Label>
-                    <div className="flex justify-center">
-                      <Calendar
-                        mode="single"
-                        selected={formData.preferred_date}
-                        onSelect={(date) => {
-                          if (date) {
-                            setFormData(prev => ({ ...prev, preferred_date: date }));
-                          }
-                        }}
-                        disabled={(date) => {
-                          const today = new Date();
-                          today.setHours(0, 0, 0, 0);
-                          return date < today;
-                        }}
-                        locale={cs}
-                        className="rounded-xl border border-gray-200 bg-white shadow-sm"
-                        data-testid="calendar-preferred"
-                      />
-                    </div>
-                  </div>
-                )}
-
-                {/* Selected Date - More prominent - ABOVE time slots */}
-                {formData.preferred_date && (
-                  <div className="p-4 bg-[#3FA34D] rounded-xl text-white shadow-lg">
-                    <div className="flex items-center gap-3">
-                      <div className="w-14 h-14 bg-white/20 rounded-xl flex flex-col items-center justify-center">
-                        <span className="text-2xl font-bold">{formData.preferred_date.getDate()}</span>
-                        <span className="text-[10px] uppercase">{formData.preferred_date.toLocaleDateString('cs-CZ', { month: 'short' })}</span>
-                      </div>
-                      <div className="flex-1">
-                        <p className="text-xs text-white/70">Vybraný termín:</p>
-                        <p className="text-lg font-bold">
-                          {formData.preferred_date.toLocaleDateString('cs-CZ', { 
-                            weekday: 'long', 
-                            day: 'numeric', 
-                            month: 'long',
-                            year: 'numeric'
-                          })}
-                        </p>
-                      </div>
-                      <CheckCircle className="w-8 h-8 text-white" />
-                    </div>
-                  </div>
-                )}
-
-                {/* Time Preference */}
-                <div>
-                  <Label className="text-sm font-semibold mb-2 block">Preferovaný čas</Label>
-                  <div className="grid grid-cols-3 gap-2">
-                    {timeOptions.map((option) => (
-                      <button
-                        key={option.id}
-                        type="button"
-                        onClick={() => updateFormData('preferred_time', option.id)}
-                        className={`p-3 rounded-xl border-2 text-center transition-all ${
-                          formData.preferred_time === option.id 
-                            ? 'border-[#3FA34D] bg-[#3FA34D] text-white' 
-                            : 'border-gray-200 hover:border-[#3FA34D]/50 bg-white'
-                        }`}
-                        data-testid={`time-option-${option.id}`}
-                      >
-                        <p className="font-semibold text-sm">{option.label}</p>
-                        <p className={`text-xs mt-0.5 ${
-                          formData.preferred_time === option.id ? 'text-white/70' : 'text-gray-500'
-                        }`}>{option.time}</p>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Info note */}
-                <p className="text-xs text-gray-500 text-center">
-                  ℹ️ Pracujeme 7 dní v týdnu. Přesný čas domluvíme telefonicky.
-                </p>
-              </div>
-            </div>
-          )}
-
-          {/* Step 4: Contact Information */}
-          {currentStep === 4 && (
-            <div className="flex-1 min-h-0 overflow-y-auto p-2 sm:p-4" data-testid="step-4-content">
+          {/* Krok 2: Kontakt */}
+          {currentStep === 2 && (
+            <div className="flex-1 min-h-0 overflow-y-auto p-2 sm:p-4" data-testid="step-2-content">
               
               <div className="space-y-2">
                 <div className="grid grid-cols-2 gap-3">
@@ -1122,7 +1010,7 @@ const BookingPage = () => {
                         // mezera většinou není a číslo by zůstalo jako blok.
                         onChange={(e) => updateFormData('customer_phone', formatCzPhone(e.target.value))}
                         className="h-8 sm:h-9 pl-9 border-2 text-sm"
-                        placeholder="730 588 372"
+                        placeholder="Vaše telefonní číslo"
                         data-testid="input-customer-phone"
                       />
                     </div>
@@ -1251,6 +1139,24 @@ const BookingPage = () => {
                 )}
 
                 {/* GDPR */}
+                {/* Termín je volitelný – jeden výběr místo celého kroku s kalendářem */}
+                <div>
+                  <Label htmlFor="deadline" className="text-xs font-semibold mb-1 block">
+                    Kdy by se vám to hodilo? <span className="text-gray-400 font-normal">(nepovinné)</span>
+                  </Label>
+                  <select
+                    id="deadline"
+                    value={formData.deadline || ''}
+                    onChange={(e) => updateFormData('deadline', e.target.value)}
+                    className="w-full h-9 rounded-md border-2 border-input bg-white px-2 text-sm"
+                    data-testid="select-deadline"
+                  >
+                    {DEADLINE_CHOICES.map((d) => (
+                      <option key={d.id || 'any'} value={d.id}>{d.label}</option>
+                    ))}
+                  </select>
+                </div>
+
                 {/* Preferovaný kanál – ať víme, kudy se ozvat, a zákazník má kontrolu */}
                 <div>
                   <Label className="text-xs font-semibold mb-1 block">Jak se vám máme ozvat?</Label>
@@ -1319,34 +1225,16 @@ const BookingPage = () => {
                 )}
 
                 {/* Order Summary */}
-                <div className="p-4 bg-[#F0FDF4] rounded-xl border border-[#3FA34D]/20" data-testid="final-price-summary">
-                  <div className="flex justify-between items-center">
-                    <div>
-                      <p className="text-xs text-gray-500">{getServiceName(formData.service)}</p>
-                      <p className="text-xs text-gray-500">
-                        {formData.property_size > 0 ? `~${formData.property_size} m² • ` : ''}{formData.preferred_date?.toLocaleDateString('cs-CZ')}
-                      </p>
-                    </div>
-                    <div className="text-right">
-                      <p className="text-sm font-bold text-[#1B4332]">Cena po obhlídce</p>
-                    </div>
-                  </div>
+                <div className="px-3 py-2 bg-[#F0FDF4] rounded-lg border border-[#3FA34D]/20 flex justify-between items-center gap-2 text-xs" data-testid="final-price-summary">
+                  <span className="text-gray-600 truncate">
+                    {getServiceName(formData.service)}
+                    {/* U zakázky na objednávku plochu nezadává – výchozích 100 m² by mátlo */}
+                    {!isCustomOrder(formData.service) && formData.property_size > 0 ? ` · ~${formData.property_size} m²` : ''}
+                  </span>
+                  <span className="font-bold text-[#1B4332] shrink-0">
+                    {isCustomOrder(formData.service) ? 'Cena dle dohody' : 'Cena po obhlídce'}
+                  </span>
                 </div>
-
-                {/* Custom Order - price info */}
-                {isCustomOrder(formData.service) && (
-                  <div className="p-4 bg-amber-50 border border-amber-200 rounded-xl" data-testid="custom-order-price-info">
-                    <div className="flex items-center gap-3">
-                      <ClipboardList className="w-5 h-5 text-amber-600 shrink-0" />
-                      <div>
-                        <p className="font-semibold text-amber-800 text-sm">Cena dle dohody</p>
-                        <p className="text-xs text-amber-700 mt-0.5">
-                          Po odeslání poptávky vás kontaktujeme do 24 hodin a domluvíme cenovou nabídku.
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                )}
 
                 {/* Platba na místě – jen připomenutí, nemusí zabírat celou kartu */}
                 <p className="booking-payment-note flex items-center gap-1.5 text-[11px] text-[#1B4332]" data-testid="payment-onsite-info">
@@ -1358,82 +1246,62 @@ const BookingPage = () => {
           )}
 
           {/* Step 5: Confirmation */}
-          {currentStep === 5 && (
-            <div className="flex-1 flex flex-col items-center justify-center p-6 text-center" data-testid="step-5-content">
-              <div className="w-20 h-20 bg-[#3FA34D] rounded-full flex items-center justify-center mb-4">
-                <Check className="w-10 h-10 text-white" />
+          {/* Krok 3: Potvrzení */}
+          {currentStep === 3 && (
+            <div className="flex-1 min-h-0 overflow-y-auto flex flex-col items-center justify-center p-4 text-center" data-testid="step-3-content">
+              <div className="w-16 h-16 bg-[#3FA34D] rounded-full flex items-center justify-center mb-3">
+                <Check className="w-8 h-8 text-white" />
               </div>
-              
-              <h2 className="text-2xl font-bold text-gray-900 mb-2">Děkujeme! 🎉</h2>
-              <p className="text-gray-600 mb-6">
-                {isCustomOrder(formData.service)
-                  ? 'Vaše poptávka byla úspěšně odeslána.'
-                  : 'Rezervace byla úspěšně odeslána.'
-                }
+              <h2 className="text-xl font-bold text-gray-900">Děkujeme, poptávka dorazila!</h2>
+              {bookingNumber && (
+                <p className="text-sm text-gray-600 mt-1" data-testid="booking-number">
+                  Číslo poptávky: <strong className="text-gray-900 tracking-wide">{bookingNumber}</strong>
+                </p>
+              )}
+              <p className="text-sm text-gray-600 mt-3 max-w-sm">
+                Ozveme se do 24 hodin, obvykle dřív. Domluvíme bezplatnou obhlídku a cenu vám
+                řekneme předem.
               </p>
 
-              <div className="w-full max-w-sm bg-gray-50 rounded-xl p-4 mb-6 text-left">
-                <div className="space-y-2 text-sm">
-                  <div className="flex justify-between py-1.5 border-b border-gray-200">
-                    <span className="text-gray-500">Služba:</span>
-                    <span className="font-medium">{getServiceName(formData.service)}</span>
-                  </div>
-                  {!isCustomOrder(formData.service) && formData.property_size > 0 && (
-                    <div className="flex justify-between py-1.5 border-b border-gray-200">
-                      <span className="text-gray-500">Plocha:</span>
-                      <span className="font-medium">
-                        ~{formData.property_size} m²
-                      </span>
-                    </div>
-                  )}
-                  <div className="flex justify-between py-1.5 border-b border-gray-200">
-                    <span className="text-gray-500">Termín:</span>
-                    <span className="font-medium">{formData.preferred_date?.toLocaleDateString('cs-CZ')}</span>
-                  </div>
-                  {!isCustomOrder(formData.service) && (
-                    <div className="flex justify-between py-1.5 border-b border-gray-200">
-                      <span className="text-gray-500">Čas:</span>
-                      <span className="font-medium">{getTimeName(formData.preferred_time)}</span>
-                    </div>
-                  )}
-                  <div className="flex justify-between py-2 bg-[#F0FDF4] -mx-2 px-2 rounded">
-                    <span className="font-medium">Cena:</span>
-                    <span className="font-bold text-[#3FA34D]">Po bezplatné obhlídce</span>
-                  </div>
+              <div className="w-full max-w-sm bg-gray-50 rounded-xl p-3 mt-4 text-left text-sm space-y-1.5">
+                <div className="flex justify-between gap-3">
+                  <span className="text-gray-500">Služba:</span>
+                  <span className="font-medium text-right">{getServiceName(formData.service)}</span>
+                </div>
+                <div className="flex justify-between gap-3">
+                  <span className="text-gray-500">Kdy:</span>
+                  <span className="font-medium text-right">{deadlineLabel(formData.deadline)}</span>
                 </div>
               </div>
 
-              <p className="text-sm text-gray-500 mb-4">
-                Do 24 hodin vás kontaktujeme pro domluvení bezplatné obhlídky a upřesnění detailů.
-              </p>
+              {/* Rychlejší cesta pro ty, kdo nechtějí čekat – s číslem poptávky,
+                  ať zprávu hned spárujeme se záznamem v adminu */}
+              <a
+                href={whatsappHref(`Dobrý den, posílám doplnění k poptávce č. ${bookingNumber || ''}: `)}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-track-location="rezervace"
+                className="mt-4 w-full max-w-sm inline-flex items-center justify-center gap-2 rounded-full bg-[#25D366] text-[#0b3d1f] font-semibold h-11"
+                data-testid="thanks-whatsapp"
+              >
+                Chcete to rychleji? Napište na WhatsApp
+              </a>
 
-              <div className="w-full max-w-sm bg-[#F0FDF4] border border-[#3FA34D]/20 rounded-xl p-3 mb-4 flex items-center gap-3">
-                <Banknote className="w-5 h-5 text-[#3FA34D] shrink-0" />
-                <p className="text-sm text-[#1B4332]">
-                  <span className="font-semibold">Platba na místě</span> – hotovost nebo převodem po dokončení práce.
-                </p>
-              </div>
-
-              <div className="flex gap-3">
+              <div className="flex gap-3 mt-3">
                 <Button
                   onClick={() => navigate('/')}
                   variant="outline"
-                  className="border-2 border-[#3FA34D] text-[#3FA34D] rounded-full px-6"
+                  className="border-2 border-[#3FA34D] text-[#3FA34D] rounded-full px-5"
                   data-testid="btn-go-home"
                 >
-                  Domů
+                  Zpět na web
                 </Button>
                 <Button
                   onClick={() => {
                     setCurrentStep(1);
-                    setFormData({
-                      service: '', property_size: 100, condition: 'normal',
-                      additional_services: [], preferred_date: null, preferred_time: 'anytime',
-                      alternative_date: null, customer_name: '', customer_phone: '',
-                      customer_email: '', property_address: '', notes: '',
-                      estimated_price: 0, gdpr_consent: false, coupon_code: '',
-                      voucher_fixed_discount: 0,
-                    });
+                    setStep1View('list');
+                    setFormData({ ...INITIAL_FORM });
+                    setBookingId(null);
                     setCouponCode('');
                     setCouponValid(null);
                     setFieldErrors({});
@@ -1445,17 +1313,17 @@ const BookingPage = () => {
                     setCustomOrderDescription('');
                     setCustomOrderCustomerType('individual');
                   }}
-                  className="bg-[#3FA34D] hover:bg-[#2d7a38] rounded-full px-6"
+                  className="bg-[#3FA34D] hover:bg-[#2d7a38] rounded-full px-5"
                   data-testid="btn-new-booking"
                 >
-                  Nová rezervace
+                  Nová poptávka
                 </Button>
               </div>
             </div>
           )}
 
           {/* Navigation Buttons - Fixed at bottom */}
-          {currentStep < 5 && (
+          {currentStep < 3 && (
             <div className="flex justify-between p-4 bg-gray-50 border-t border-gray-100 mt-auto">
               {currentStep > 1 ? (
                 <Button
@@ -1471,7 +1339,7 @@ const BookingPage = () => {
                 <div />
               )}
               
-              {currentStep < 4 ? (
+              {currentStep < 2 ? (
                 <Button
                   onClick={handleNext}
                   className="bg-[#3FA34D] hover:bg-[#2d7a38] rounded-full px-6 h-11 font-semibold"

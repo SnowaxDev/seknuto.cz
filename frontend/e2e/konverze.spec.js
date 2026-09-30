@@ -28,7 +28,7 @@ test.describe('Atribuce poptávky', () => {
     await page.goto('/rezervace');
 
     await page.getByTestId('service-option-lawn_mowing').click();
-    for (let i = 0; i < 3; i += 1) await page.getByTestId('btn-next').click();
+    await page.getByTestId('btn-next').click();
     await page.getByTestId('input-customer-name').fill('Jan Novák');
     await page.getByTestId('input-customer-phone').fill('730588372');
     await page.getByTestId('input-customer-email').fill('jan@email.cz');
