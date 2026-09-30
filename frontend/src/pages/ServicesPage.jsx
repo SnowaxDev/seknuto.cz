@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { RATING_SHORT } from '../config/contact';
 import { Link } from 'react-router-dom';
 import { 
   Scissors, TreeDeciduous, Sprout, Package, Leaf,
@@ -294,7 +295,7 @@ const ServicesPage = () => {
           <div className="flex flex-wrap justify-center gap-6 text-sm text-gray-500">
             <div className="flex items-center gap-2">
               <Star className="w-4 h-4 text-yellow-500 fill-yellow-500" />
-              <span>5/5 hodnocení</span>
+              <span>{RATING_SHORT}</span>
             </div>
             <div className="flex items-center gap-2">
               <Shield className="w-4 h-4 text-[#3FA34D]" />

@@ -11,15 +11,53 @@ const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
 
 // ─── BLOG LIST PAGE ───────────────────────────────────────────────────────────
+// Když API vrátí obálku jako base64 a snapshot z buildu ji má jako soubor,
+// necháme soubor (menší, cacheovaný, neblokuje stránku).
+function keepFileCovers(fresh, snapshot) {
+  const bySlug = new Map((snapshot || []).map((p) => [p && p.slug, p]));
+  return fresh.map((p) => {
+    const snap = bySlug.get(p && p.slug);
+    return p && snap && String(p.cover_image || '').startsWith('data:') && snap.cover_image
+      && !String(snap.cover_image).startsWith('data:')
+      ? { ...p, cover_image: snap.cover_image }
+      : p;
+  });
+}
+
 export function BlogListPage() {
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    axios.get(`${API}/blog/posts`)
-      .then(r => setPosts(Array.isArray(r.data) ? r.data : []))
+    let cancelled = false;
+    let haveApi = false;
+
+    // Statický snapshot z buildu: výpis je tu hned a prerender z něj dá do HTML
+    // odkazy na všechny články (jinak je roboti bez JS vůbec nenašli).
+    fetch('/data/blog.json', { cache: 'no-cache' })
+      .then(r => (r.ok ? r.json() : []))
+      .then(snap => {
+        if (cancelled || haveApi || !Array.isArray(snap) || !snap.length) return;
+        setPosts(snap);
+        setLoading(false);
+      })
       .catch(() => {})
-      .finally(() => setLoading(false));
+      // Při prerenderu API nevoláme, takže tady musí skončit i načítání
+      .finally(() => { if (window.__PRERENDER__ && !cancelled) setLoading(false); });
+
+    // Při prerenderu je /api/ zablokované – stačí snapshot
+    if (window.__PRERENDER__) return () => { cancelled = true; };
+
+    axios.get(`${API}/blog/posts`)
+      .then(r => {
+        if (cancelled) return;
+        haveApi = true;
+        // Obálky ze snapshotu jsou soubory; API u starších článků vrací base64
+        setPosts((prev) => keepFileCovers(Array.isArray(r.data) ? r.data : [], prev));
+      })
+      .catch(() => {})
+      .finally(() => { if (!cancelled) setLoading(false); });
+    return () => { cancelled = true; };
   }, []);
 
   return (
@@ -53,7 +91,7 @@ export function BlogListPage() {
       <section className="py-12 bg-gray-50">
         <div className="max-w-6xl mx-auto px-4 md:px-8">
           {loading ? (
-            <div className="flex justify-center py-20">
+            <div className="flex justify-center py-20" aria-busy="true" aria-label="Načítání článků">
               <div className="w-8 h-8 border-4 border-[#3FA34D] border-t-transparent rounded-full animate-spin" />
             </div>
           ) : posts.length === 0 ? (
@@ -127,14 +165,41 @@ export function BlogDetailPage() {
   const [notFound, setNotFound] = useState(false);
 
   useEffect(() => {
+    let cancelled = false;
+    let haveSnapshot = false;
+    setLoading(true);
+    setNotFound(false);
+
+    // Článek z buildu je tu hned a prerender z něj vytvoří stránku s vlastním
+    // title a H1 (dřív robot bez JS dostal titulek homepage).
+    const snapshot = fetch(`/data/blog/${encodeURIComponent(slug)}.json`, { cache: 'no-cache' })
+      .then(r => (r.ok ? r.json() : null))
+      .then(data => {
+        if (cancelled || !data || !data.title) return;
+        haveSnapshot = true;
+        setPost(data);
+        setLoading(false);
+      })
+      .catch(() => {});
+
+    if (window.__PRERENDER__) {
+      snapshot.finally(() => {
+        if (cancelled || haveSnapshot) return;
+        setNotFound(true);
+        setLoading(false);
+      });
+      return () => { cancelled = true; };
+    }
+
     axios.get(`${API}/blog/posts/${slug}`)
-      .then(r => setPost(r.data))
-      .catch(() => setNotFound(true))
-      .finally(() => setLoading(false));
+      .then(r => { if (!cancelled) setPost((prev) => keepFileCovers([r.data], prev ? [prev] : [])[0]); })
+      .catch(() => { if (!cancelled && !haveSnapshot) setNotFound(true); })
+      .finally(() => { if (!cancelled) setLoading(false); });
+    return () => { cancelled = true; };
   }, [slug]);
 
   if (loading) return (
-    <div className="min-h-screen flex items-center justify-center">
+    <div className="min-h-screen flex items-center justify-center" aria-busy="true" aria-label="Načítání článku">
       <div className="w-8 h-8 border-4 border-[#3FA34D] border-t-transparent rounded-full animate-spin" />
     </div>
   );
@@ -174,7 +239,7 @@ export function BlogDetailPage() {
       <Reveal>
       {post.cover_image ? (
         <div className="relative h-64 md:h-80 overflow-hidden mt-16">
-          <img src={post.cover_image} alt={`${post.title} – zahradní tipy SeknuTo.cz`} className="w-full h-full object-cover" loading="lazy" />
+          <img src={post.cover_image} alt={`${post.title} – zahradní tipy SeknuTo.cz`} className="w-full h-full object-cover" fetchpriority="high" />
           <div className="absolute inset-0 bg-gradient-to-t from-[#1B4332]/80 to-transparent" />
           <div className="absolute bottom-8 left-0 right-0 max-w-3xl mx-auto px-4">
             <span className="text-xs font-semibold text-[#52B788] uppercase tracking-wide">{post.category}</span>

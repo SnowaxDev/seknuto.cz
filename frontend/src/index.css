@@ -1,4 +1,5 @@
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700&display=swap');
+/* Písma jsou self-hostovaná v public/fonts, @font-face je v public/index.html
+   (hned v <head>, aby je prohlížeč našel co nejdřív). */
 
 @tailwind base;
 @tailwind components;
@@ -44,7 +45,7 @@ html {
 
 body {
     margin: 0;
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-family: 'Inter', 'Inter Fallback', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     color: var(--text-primary);
     background-color: var(--background);
     line-height: 1.6;
@@ -52,7 +53,7 @@ body {
 }
 
 h1, h2, h3, h4, h5, h6 {
-    font-family: 'Poppins', sans-serif;
+    font-family: 'Poppins', 'Poppins Fallback', sans-serif;
     font-weight: 700;
     letter-spacing: -0.02em;
     line-height: 1.2;
@@ -176,6 +177,150 @@ p {
 .whatsapp-float:hover {
     transform: scale(1.1);
     box-shadow: 0 6px 30px rgba(37, 211, 102, 0.5);
+}
+
+/* Rezervace: celý formulář na jednu obrazovku ----------------------------- */
+/* Stránka má pevnou výšku viewportu mínus fixní hlavička webu (4rem).
+   Scrolluje se jen uvnitř kroku, samotná stránka nikdy – zákazník tak má
+   progres i tlačítko Pokračovat pořád na očích.
+   svh (small viewport height) je stabilní i na mobilu, kde se lišta prohlížeče
+   schovává a vh by se přepočítávalo. vh zůstává jako fallback pro starší
+   prohlížeče. */
+.booking-shell {
+    /* --site-header-h nastavuje BookingPage podle skutečné výšky hlavičky.
+       4rem je jen fallback pro první snímek, než se hodnota změří. */
+    margin-top: var(--site-header-h, 4rem);
+    height: calc(100vh - var(--site-header-h, 4rem));
+    height: calc(100svh - var(--site-header-h, 4rem));
+}
+
+/* Vzduch pod hlavičkou, ať se nadpis o menu neotírá */
+.booking-header {
+    padding-top: 0.75rem;
+    padding-bottom: 0.5rem;
+}
+
+/* Na nízkých displejích (iPhone SE apod.) by pás důvěry ukrojil místo, které
+   potřebuje samotný formulář. Krok se musí vejít celý – důvěru buduje i to,
+   že zákazník vidí všechno naráz. */
+@media (max-height: 820px) {
+    .booking-trust {
+        display: none;
+    }
+}
+
+/* Na opravdu nízkých displejích ustupuje i nadpis – co stránka dělá, říká
+   progres („Služba / Detaily / Do kdy / Kontakt") i titulek v prohlížeči. */
+@media (max-height: 790px) {
+    .booking-title {
+        display: none;
+    }
+}
+
+/* Nejmenší telefony: informace o platbě je příjemná, ale formulář má přednost.
+   Zákazník ji uvidí v potvrzovacím e-mailu i na webu. */
+@media (max-height: 680px) {
+    .booking-payment-note {
+        display: none;
+    }
+}
+
+/* Nejmenší displeje (starší Androidy ~360×640): stáhneme vertikální rytmus
+   uvnitř formuláře. Radši mírně hustší rozestupy než scrollování – krok se
+   musí vejít celý. */
+@media (max-height: 660px) {
+    /* Tailwind řeší rozestupy přes `> :not([hidden]) ~ :not([hidden])`,
+       takže stejný selektor musíme použít i tady, jinak se nepřebije. */
+    .booking-shell .space-y-2 > :not([hidden]) ~ :not([hidden]) {
+        margin-top: 0.25rem;
+    }
+    .booking-shell .space-y-3 > :not([hidden]) ~ :not([hidden]) {
+        margin-top: 0.3rem;
+    }
+    /* Menší kolečka progresu – pořadí kroku je čitelné i takto */
+    .booking-progress > div > div > div:first-child {
+        width: 1.5rem;
+        height: 1.5rem;
+        font-size: 0.7rem;
+    }
+}
+
+/* Cookie lišta ----------------------------------------------------------- */
+/* Malá plovoucí karta, ne modální okno: neblokuje obsah a nesoupeří o LCP. */
+.cookie-consent {
+    position: fixed;
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+    z-index: 1200;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+    box-shadow: 0 -2px 24px rgba(0, 0, 0, 0.12);
+    padding: 10px 12px;
+    padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+}
+
+/* Na mobilu sedí NAD sticky lištou Poptávka / WhatsApp – nepřekrývá ji. */
+@media (max-width: 767px) {
+    body.has-sticky-bar .cookie-consent {
+        bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+    }
+}
+
+/* Na desktopu vlevo dole – vpravo dole je plovoucí WhatsApp bublina. */
+@media (min-width: 768px) {
+    .cookie-consent {
+        right: auto;
+        left: 24px;
+        bottom: 24px;
+        max-width: 460px;
+    }
+}
+
+/* Sticky kontaktní lišta (jen mobil) ------------------------------------- */
+/* Na mobilu plní roli WhatsApp tlačítka lišta dole, plovoucí bublina by se
+   s ní překrývala. Proto ji do 767 px skrýváme. */
+@media (max-width: 767px) {
+    .whatsapp-float {
+        display: none;
+    }
+}
+
+.sticky-contact-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1100;
+    display: flex;
+    gap: 10px;
+    padding: 10px 12px;
+    /* Kvůli gestům na iPhonu – lišta nesmí končit pod home indikátorem */
+    padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    background: rgba(255, 255, 255, 0.97);
+    backdrop-filter: blur(8px);
+    border-top: 1px solid #e5e7eb;
+    box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.08);
+}
+
+@media (min-width: 768px) {
+    .sticky-contact-bar {
+        display: none;
+    }
+}
+
+/* Lišta je fixed, takže nezabírá místo v toku – patičku by překryla.
+   Doplníme odpovídající odsazení jen když je lišta opravdu vidět (CLS = 0,
+   protože se nemění layout, jen spodní padding). */
+body.has-sticky-bar {
+    padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+}
+
+@media (min-width: 768px) {
+    body.has-sticky-bar {
+        padding-bottom: 0;
+    }
 }
 
 /* Card hover effects */
@@ -414,6 +559,11 @@ a:hover {
 .reveal.reveal-visible {
     opacity: 1;
     transform: none;
+}
+
+/* Obsah viditelný hned při vstupu na web – bez animace (LCP, viz Reveal.jsx) */
+.reveal.reveal-instant {
+    transition: none;
 }
 
 /* Jemné plynutí pro hover karty (doplněk ke .card-hover) */

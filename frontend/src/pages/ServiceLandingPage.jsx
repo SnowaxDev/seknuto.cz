@@ -10,6 +10,12 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '..
 import SEOHead, { SCHEMAS } from '../components/SEOHead';
 import Reveal from '../components/Reveal';
 
+// Odkazy na tematické stránky (audit bod 17) – přidají se k „Dalším službám"
+const TOPIC_LINKS = {
+  'pokladani-travniku': [{ to: '/travni-koberec-hradec-kralove', label: 'Travní koberec Hradec Králové' }],
+  'strihani-keru-kaceni-stromu': [{ to: '/strihani-tuji-cena', label: 'Stříhání tújí – cena' }],
+};
+
 // Samostatné SEO landing stránky pro hlavní služby
 const SERVICE_DATA = {
   'strihani-keru-kaceni-stromu': {
@@ -440,6 +446,13 @@ const ServiceLandingPage = ({ serviceSlug: propSlug }) => {
             </h2>
           </Reveal>
           <div className="flex flex-wrap justify-center gap-2.5">
+            {(TOPIC_LINKS[slug] || []).map((t) => (
+              <Link key={t.to} to={t.to}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-[#3FA34D] text-sm font-semibold text-[#1B4332] bg-[#F0FDF4] hover:bg-white transition-all">
+                <Leaf className="w-3.5 h-3.5 text-[#3FA34D]" />
+                {t.label}
+              </Link>
+            ))}
             {Object.entries(SERVICE_DATA)
               .filter(([s]) => s !== slug)
               .map(([s, d]) => (

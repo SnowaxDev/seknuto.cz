@@ -1,4 +1,5 @@
 import { Link, useParams } from 'react-router-dom';
+import { RATING_LONG } from '../config/contact';
 import { 
   CheckCircle, ArrowRight, Phone, MessageCircle, MapPin, 
   Star, Shield, Clock, Zap, Scissors, Flame, Sprout, TreeDeciduous, Truck, Package
@@ -10,7 +11,28 @@ import SEOHead, { SCHEMAS } from '../components/SEOHead';
 import Reveal from '../components/Reveal';
 
 const CITY_DATA = {
-  'hradec-kralove': { name: 'Hradec Králové', distanceKm: 25 },
+  'hradec-kralove': {
+    name: 'Hradec Králové',
+    distanceKm: 25,
+    // Hradec je největší trh v dosahu – stránka má vlastní obsah, ne jen
+    // šablonu se jménem města (audit bod 17)
+    title: 'Sekání trávy Hradec Králové – pravidelné i jednorázové | SeknuTo.cz',
+    description: 'Sekání trávy v Hradci Králové a okolí: pravidelná údržba zahrad, jednorázové i přerostlé sekání, úklid trávy v ceně. Obhlídka a nacenění zdarma, odpověď do 24 hodin.',
+    intro: [
+      'V Hradci Králové sekáme zahrady rodinných domů, předzahrádky, zahrady u novostaveb i větší travnaté plochy. Můžete si objednat jednorázové posečení, například před prodejem domu nebo po dovolené, nebo pravidelnou údržbu, kdy k vám jezdíme podle domluvy zhruba každé dva až tři týdny a vy se o trávník nemusíte starat celou sezónu.',
+      'Posečenou trávu vždy uklidíme a odvezeme, případně ji necháme na kompostu. U zanedbaných pozemků si poradíme i s přerostlou trávou a náletem – nejdřív hrubé sekání křovinořezem, pak čistý střih sekačkou.',
+    ],
+    districts: ['Nový Hradec Králové', 'Slezské Předměstí', 'Pražské Předměstí', 'Moravské Předměstí', 'Malšovice', 'Kukleny', 'Třebeš', 'Plotiště nad Labem', 'Svobodné Dvory', 'Věkoše', 'Předměřice nad Labem', 'Smiřice', 'Černilov', 'Lochenice'],
+    extraFaq: [
+      { question: 'Jezdíte do všech částí Hradce Králové?', answer: 'Ano – do všech městských částí i do obcí v okolí, například Předměřice nad Labem, Smiřice, Černilov nebo Lochenice. Za dojezd v okruhu 50 km od Dvora Králové nic neúčtujeme.' },
+      { question: 'Jak často sekat trávník v Hradci Králové?', answer: 'V hlavní sezóně od května do července tráva roste nejrychleji a ideální je sekat každé 1–2 týdny. V srpnu a na podzim stačí každé 2–3 týdny. Pravidelný interval domluvíme podle vaší zahrady.' },
+    ],
+    related: [
+      { to: '/travni-koberec-hradec-kralove', label: 'Travní koberec Hradec Králové' },
+      { to: '/sekani-prerostle-travy', label: 'Sekání přerostlé trávy' },
+      { to: '/vertikutace-travniku', label: 'Vertikutace trávníku' },
+    ],
+  },
   trutnov:  { name: 'Trutnov',  distanceKm: 20 },
   vrchlabi: { name: 'Vrchlabí', distanceKm: 25 },
   jaromer:  { name: 'Jaroměř',  distanceKm: 22 },
@@ -35,6 +57,7 @@ const LocalLandingPage = ({ citySlug: propSlug }) => {
   const { name, distanceKm } = city;
 
   const faqItems = [
+    ...(city.extraFaq || []),
     {
       question: `Jak rychle přijedete do ${name}?`,
       answer: `Do ${name} jezdíme pravidelně. Dojezdová vzdálenost je ${distanceKm} km z Dvůra Králové. Termín domluvíme běžně do 3–5 dnů.`,
@@ -64,14 +87,14 @@ const LocalLandingPage = ({ citySlug: propSlug }) => {
     'Cena jasná před zahájením prací',
     'Rychlá odpověď do 24 hodin',
     'Profesionální vybavení a zkušený tým',
-    'Hodnocení 5/5 od zákazníků v okolí',
+    RATING_LONG,
   ];
 
   return (
     <div className="min-h-screen pt-16" data-testid={`landing-${slug}`}>
       <SEOHead
-        title={`Sekání trávy ${name} | SeknuTo.cz – Bezplatná prohlídka`}
-        description={`Profesionální sekání trávy v ${name} a okolí. Bezplatná prohlídka a kalkulace zdarma. Místní tým z Dvůra Králové. 730 588 372`}
+        title={city.title || `Sekání trávy ${name} | SeknuTo.cz – Bezplatná prohlídka`}
+        description={city.description || `Profesionální sekání trávy v ${name} a okolí. Bezplatná prohlídka a kalkulace zdarma. Místní tým z Dvůra Králové. 730 588 372`}
         canonical={`https://seknuto.cz/sekani-travy-${slug}`}
         keywords={`sekání trávy ${name}, zahradník ${name}, zahradnické služby ${name}, údržba trávníku ${name}, vertikutace ${name}, likvidace pozemků ${name}`}
         schema={[
@@ -114,6 +137,43 @@ const LocalLandingPage = ({ citySlug: propSlug }) => {
           </div>
         </Reveal>
       </section>
+
+      {/* Vlastní obsah města (zatím Hradec Králové) */}
+      {city.intro && (
+        <section className="py-10 bg-white" data-testid="city-intro">
+          <div className="max-w-3xl mx-auto px-4">
+            <h2 className="text-2xl font-bold text-gray-900 mb-4" style={{ fontFamily: 'Poppins, sans-serif' }}>
+              Sekání a údržba trávníku v {name}
+            </h2>
+            {city.intro.map((p) => (
+              <p key={p.slice(0, 32)} className="text-gray-700 leading-relaxed mb-4">{p}</p>
+            ))}
+            {city.districts && (
+              <>
+                <h3 className="font-bold text-gray-900 mt-6 mb-3">Kam jezdíme</h3>
+                <ul className="flex flex-wrap gap-2">
+                  {city.districts.map((d) => (
+                    <li key={d} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#F0FDF4] text-sm text-[#1B4332]">
+                      <MapPin className="w-3.5 h-3.5 text-[#3FA34D]" aria-hidden="true" />{d}
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+            {city.related && (
+              <p className="mt-6 text-gray-700">
+                Mohlo by vás zajímat:{' '}
+                {city.related.map((r, i) => (
+                  <span key={r.to}>
+                    {i > 0 && ' · '}
+                    <Link to={r.to} className="font-semibold text-[#2E8B3E] hover:underline">{r.label}</Link>
+                  </span>
+                ))}
+              </p>
+            )}
+          </div>
+        </section>
+      )}
 
       {/* 3 Steps */}
       <section className="py-12 bg-white">

@@ -1,4 +1,5 @@
 import { Helmet } from 'react-helmet-async';
+import { openingHoursSchema } from '../config/business';
 
 const SITE_NAME = 'SeknuTo.cz';
 const SITE_URL = 'https://seknuto.cz';
@@ -13,6 +14,13 @@ const DEFAULT_SEO = {
   image: DEFAULT_IMAGE,
 };
 
+// og:image a JSON-LD potřebují absolutní URL; data: URI (base64 z databáze)
+// do hlavičky nepatří – nahradí se výchozím obrázkem.
+export const absoluteImage = (src) => {
+  if (!src || typeof src !== 'string' || src.startsWith('data:')) return DEFAULT_IMAGE;
+  return src.startsWith('/') ? `${SITE_URL}${src}` : src;
+};
+
 export default function SEOHead({
   title = DEFAULT_SEO.title,
   description = DEFAULT_SEO.description,
@@ -23,6 +31,7 @@ export default function SEOHead({
   noindex = false,
 }) {
   const fullTitle = title.includes(SITE_NAME) ? title : `${title} | ${SITE_NAME}`;
+  image = absoluteImage(image);
 
   return (
     <Helmet>
@@ -87,27 +96,7 @@ export const SCHEMAS = {
       latitude: 50.4318,
       longitude: 15.8142,
     },
-    openingHoursSpecification: [
-      {
-        '@type': 'OpeningHoursSpecification',
-        dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
-        opens: '08:00',
-        closes: '18:00',
-      },
-      {
-        '@type': 'OpeningHoursSpecification',
-        dayOfWeek: 'Saturday',
-        opens: '09:00',
-        closes: '15:00',
-      },
-    ],
-    aggregateRating: {
-      '@type': 'AggregateRating',
-      ratingValue: '5.0',
-      reviewCount: 24,
-      bestRating: '5',
-      worstRating: '1',
-    },
+    openingHoursSpecification: openingHoursSchema(),
     areaServed: [
       { '@type': 'City', name: 'Dvůr Králové nad Labem' },
       { '@type': 'City', name: 'Hradec Králové' },
@@ -189,17 +178,9 @@ export const SCHEMAS = {
     '@type': 'Service',
     serviceType: name,
     description,
-    provider: {
-      '@type': 'LocalBusiness',
-      name: SITE_NAME,
-      telephone: SITE_PHONE,
-      url: SITE_URL,
-      address: {
-        '@type': 'PostalAddress',
-        addressLocality: 'Dvůr Králové nad Labem',
-        addressCountry: 'CZ',
-      },
-    },
+    // Odkaz na Organization z index.html – druhý LocalBusiness by vedle
+    // hlavního bloku vypadal jako jiná firma (audit bod 14)
+    provider: { '@type': 'Organization', '@id': `${SITE_URL}/#organization`, name: SITE_NAME },
     areaServed: { '@type': 'City', name: areaServed },
   }),
 
@@ -208,7 +189,7 @@ export const SCHEMAS = {
     '@type': 'BlogPosting',
     headline: title,
     description,
-    image: image || `${SITE_URL}/og-image.jpg`,
+    image: absoluteImage(image),
     url: `${SITE_URL}/blog/${slug}`,
     datePublished,
     dateModified: dateModified || datePublished,
@@ -246,35 +227,14 @@ export const SCHEMAS = {
     };
   },
 
-  reviews: (reviewItems) => reviewItems.map((r) => ({
-    '@context': 'https://schema.org',
-    '@type': 'Review',
-    author: { '@type': 'Person', name: r.name },
-    reviewRating: {
-      '@type': 'Rating',
-      ratingValue: String(r.rating),
-      bestRating: '5',
-      worstRating: '1',
-    },
-    reviewBody: r.text,
-    datePublished: r.isoDate || '2024-10-01',
-    itemReviewed: { '@type': 'LocalBusiness', name: SITE_NAME },
-  })),
 
-  localLanding: ({ cityName, citySlug }) => ({
-    '@context': 'https://schema.org',
-    '@type': ['LocalBusiness', 'LawnCareService'],
-    name: `${SITE_NAME} – ${cityName}`,
-    url: `${SITE_URL}/sekani-travy-${citySlug}`,
-    telephone: SITE_PHONE,
-    areaServed: { '@type': 'City', name: cityName },
-    address: {
-      '@type': 'PostalAddress',
-      addressLocality: 'Dvůr Králové nad Labem',
-      addressRegion: 'Královéhradecký kraj',
-      postalCode: '544 01',
-      addressCountry: 'CZ',
-    },
-    aggregateRating: { '@type': 'AggregateRating', ratingValue: '5.0', reviewCount: 24 },
-  }),
+  // Stránka města: stejná firma (stejné @id), ne „SeknuTo.cz – Trutnov" jako
+  // další podnik na téže adrese. Město jen doplníme do obsluhované oblasti.
+  localLanding: ({ cityName }) => {
+    const base = SCHEMAS.localBusiness;
+    const served = base.areaServed.some((a) => a.name === cityName)
+      ? base.areaServed
+      : [...base.areaServed, { '@type': 'City', name: cityName }];
+    return { ...base, areaServed: served };
+  },
 };

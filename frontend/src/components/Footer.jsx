@@ -1,5 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Phone, Mail, MapPin, MessageCircle } from 'lucide-react';
+import { openConsentSettings } from '../lib/consent';
+import { HOURS, hoursText } from '../config/business';
 
 const Footer = () => {
   return (
@@ -116,18 +118,12 @@ const Footer = () => {
               Pracovní doba
             </h4>
             <ul className="space-y-2 text-sm text-gray-400">
-              <li className="flex justify-between">
-                <span>Pondělí - Pátek</span>
-                <span className="text-white">8:00 - 18:00</span>
-              </li>
-              <li className="flex justify-between">
-                <span>Sobota</span>
-                <span className="text-white">9:00 - 15:00</span>
-              </li>
-              <li className="flex justify-between">
-                <span>Neděle</span>
-                <span className="text-gray-500">Zavřeno</span>
-              </li>
+              {HOURS.map((h) => (
+                <li key={h.label} className="flex justify-between">
+                  <span>{h.label}</span>
+                  <span className={h.opens ? 'text-white' : 'text-gray-500'}>{hoursText(h)}</span>
+                </li>
+              ))}
             </ul>
             <div className="mt-6 p-4 bg-[#3FA34D]/10 rounded-lg">
               <p className="text-[#3FA34D] text-sm font-medium">
@@ -183,6 +179,14 @@ const Footer = () => {
             <Link to="/obchodni-podminky" className="text-gray-500 hover:text-gray-300 transition-colors">
               Obchodní podmínky
             </Link>
+            <button
+              type="button"
+              onClick={openConsentSettings}
+              className="text-gray-500 hover:text-gray-300 transition-colors"
+              data-testid="footer-cookie-settings"
+            >
+              Nastavení cookies
+            </button>
           </div>
         </div>
       </div>

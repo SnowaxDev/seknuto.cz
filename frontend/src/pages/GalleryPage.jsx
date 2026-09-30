@@ -86,6 +86,29 @@ export default function GalleryPage() {
 
   useEffect(() => {
     let cancelled = false;
+    let haveData = !!cached;
+
+    // 1) Statický snapshot z buildu (public/data/gallery.json) je na CDN a je tu
+    //    hned – galerie se ukáže do vteřiny i když backend teprve vstává.
+    //    Prerender z něj vykreslí realizace do HTML pro vyhledávače.
+    const loadSnapshot = async () => {
+      try {
+        const r = await fetch('/data/gallery.json', { cache: 'no-cache' });
+        if (!r.ok) return;
+        const snap = await r.json();
+        if (cancelled || !Array.isArray(snap) || !snap.length || haveData) return;
+        haveData = true;
+        setProjects(snap.map(normalizeProject));
+        setLoading(false);
+      } catch { /* snapshot je jen zrychlení, nic se neděje */ }
+      finally {
+        // Při prerenderu API nevoláme – bez tohohle by prázdný snapshot nechal
+        // v HTML navždy kostru karet místo informace, že ukázky připravujeme.
+        if (window.__PRERENDER__ && !cancelled) setLoading(false);
+      }
+    };
+
+    // 2) Aktuální data z API – přepíšou snapshot, jakmile backend odpoví.
     // Zobrazujeme VÝHRADNĚ vlastní nahrané realizace. Žádné ukázkové/stock fotky –
     // při prázdnu nebo chybě raději nic (resp. hláška), ať web nepůsobí falešně.
     // Backend (Render free) se může uspat → pár pokusů, ať přežijeme studený start.
@@ -98,6 +121,7 @@ export default function GalleryPage() {
           const r = await axios.get(`${API}/gallery/projects`, { timeout: 30000 });
           if (cancelled) return;
           const data = (Array.isArray(r.data) ? r.data : []).map(normalizeProject);
+          haveData = true;
           setProjects(data);
           setError(false);
           setLoading(false);
@@ -107,10 +131,13 @@ export default function GalleryPage() {
           // zkusíme znovu; error nastavíme až po vyčerpání pokusů
         }
       }
-      // Když máme cache, necháme ji být (žádná chyba); jinak ukážeme hlášku.
-      if (!cancelled) { setLoading(false); if (!cached) setError(true); }
+      // Když máme cache nebo snapshot, necháme je být (žádná chyba); jinak hláška.
+      if (!cancelled) { setLoading(false); if (!haveData) setError(true); }
     };
-    load();
+
+    loadSnapshot();
+    // Při prerenderu je /api/ zablokované – stačí snapshot, retry by jen zdržoval
+    if (!window.__PRERENDER__) load();
     return () => { cancelled = true; };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 

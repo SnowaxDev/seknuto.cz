@@ -1,4 +1,8 @@
 import { useState } from 'react';
+import { formatCzPhone } from '../lib/validation';
+import { HOURS, hoursText, hoursSummary } from '../config/business';
+import { trackFormStart, trackLead, trackFormError } from '../lib/analytics';
+import { getLeadAttribution } from '../lib/attribution';
 import axios from 'axios';
 import { Phone, Mail, MapPin, MessageCircle, Clock, Send, Loader2 } from 'lucide-react';
 import { Button } from '../components/ui/button';
@@ -26,17 +30,21 @@ const ContactPage = () => {
     e.preventDefault();
     
     if (!formData.name || !formData.email || !formData.message) {
+      trackFormError('validation', 'kontakt');
       toast.error('Vyplňte prosím všechna povinná pole');
       return;
     }
 
     setIsSubmitting(true);
     try {
-      await axios.post(`${API}/contact`, formData);
+      await axios.post(`${API}/contact`, { ...formData, attribution: getLeadAttribution() });
+      // Konverze až po 2xx – dřív se z /kontakt v kódu neměřilo vůbec nic
+      trackLead({ formId: 'kontakt', serviceType: 'dotaz', preferredChannel: formData.phone ? 'phone' : 'email' });
       toast.success('Zpráva byla úspěšně odeslána! Brzy se vám ozveme.');
       setFormData({ name: '', email: '', phone: '', message: '' });
     } catch (error) {
       console.error('Contact form failed:', error);
+      trackFormError('submit_failed', 'kontakt');
       toast.error('Při odesílání došlo k chybě. Zkuste to prosím znovu.');
     } finally {
       setIsSubmitting(false);
@@ -49,7 +57,7 @@ const ContactPage = () => {
       title: 'Telefon',
       value: '+420 730 588 372',
       link: 'tel:+420730588372',
-      description: 'Volejte Po-Pá 8-18h',
+      description: hoursSummary(),
     },
     {
       icon: MessageCircle,
@@ -154,18 +162,12 @@ const ContactPage = () => {
                     <h3 className="font-semibold text-[#222222]">Pracovní doba</h3>
                   </div>
                   <div className="space-y-2 text-sm">
-                    <div className="flex justify-between">
-                      <span className="text-[#4B5563]">Pondělí - Pátek</span>
-                      <span className="font-medium text-[#222222]">8:00 - 18:00</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-[#4B5563]">Sobota</span>
-                      <span className="font-medium text-[#222222]">9:00 - 15:00</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-[#4B5563]">Neděle</span>
-                      <span className="text-[#9CA3AF]">Zavřeno</span>
-                    </div>
+                    {HOURS.map((h) => (
+                      <div key={h.label} className="flex justify-between">
+                        <span className="text-[#4B5563]">{h.label}</span>
+                        <span className={h.opens ? 'font-medium text-[#222222]' : 'text-[#9CA3AF]'}>{hoursText(h)}</span>
+                      </div>
+                    ))}
                   </div>
                 </CardContent>
               </Card>
@@ -200,7 +202,7 @@ const ContactPage = () => {
               
               <Card className="rounded-xl border-gray-100 shadow-lg">
                 <CardContent className="p-6 md:p-8">
-                  <form onSubmit={handleSubmit} className="space-y-5">
+                  <form onSubmit={handleSubmit} className="space-y-5" onFocus={() => trackFormStart('kontakt')}>
                     {/* Name */}
                     <div>
                       <Label htmlFor="name" className="text-sm font-medium text-[#222222]">
@@ -242,10 +244,14 @@ const ContactPage = () => {
                       <Input
                         id="phone"
                         type="tel"
+                        inputMode="tel"
+                        autoComplete="tel"
                         value={formData.phone}
-                        onChange={(e) => setFormData(prev => ({ ...prev, phone: e.target.value }))}
+                        /* Stejné formátování jako v poptávce – zákazník píše číslice,
+                           mezery doplníme za něj. */
+                        onChange={(e) => setFormData(prev => ({ ...prev, phone: formatCzPhone(e.target.value) }))}
                         className="mt-2 h-12"
-                        placeholder="+420 123 456 789"
+                        placeholder="730 588 372"
                         data-testid="contact-input-phone"
                       />
                     </div>

@@ -1,4 +1,6 @@
 import { Link } from 'react-router-dom';
+import { publishedPrices } from '../config/business';
+import { RATING_SHORT, REVIEWS } from '../config/contact';
 import { 
   CheckCircle, ArrowRight, Star, Shield, Clock,
   Scissors, Sprout, Package, Phone, Zap,
@@ -55,7 +57,7 @@ const PricingPage = () => {
   ];
 
   const benefits = [
-    { icon: Star, title: '5/5 hodnocení', desc: 'Přes 20 spokojených zákazníků nás hodnotí na plný počet hvězd.' },
+    { icon: Star, title: RATING_SHORT, desc: `Hodnocení od ${REVIEWS.count} zákazníků na nezávislém katalogu ${REVIEWS.label}.` },
     { icon: Shield, title: 'Cena vždy předem', desc: 'Nikdy nezačínáme bez odsouhlasené ceny. Žádná překvapení.' },
     { icon: Clock, title: 'Odpověď do 24h', desc: 'Na každou poptávku odpovídáme nejpozději do druhého dne.' },
     { icon: MapPin, title: 'Dvůr Králové + 50 km', desc: 'Nově i Hradec Králové. Pokrýváme Trutnov, Vrchlabí, Hostinné, Jaroměř, Náchod, Hořice, Jičín a okolí.' },
@@ -74,6 +76,8 @@ const PricingPage = () => {
     'Frekvence (jednorázově vs. pravidelně)',
     'Přístupnost pozemku',
   ];
+
+  const prices = publishedPrices();
 
   return (
     <div className="min-h-screen pt-16" data-testid="pricing-page">
@@ -100,7 +104,7 @@ const PricingPage = () => {
               <span className="text-sm font-medium text-[#3FA34D]">Bezplatná obhlídka • Cena vždy předem</span>
             </div>
             <h1 className="text-3xl md:text-4xl font-bold text-gray-900 mb-3" style={{ fontFamily: 'Poppins, sans-serif' }}>
-              Jak zjistíte cenu?
+              Ceník zahradnických prací Dvůr Králové
             </h1>
             <p className="text-gray-600 max-w-2xl mx-auto mb-6">
               Každá zahrada je jiná. Proto nabízíme <strong>bezplatnou obhlídku</strong> na místě,
@@ -111,7 +115,7 @@ const PricingPage = () => {
           <div className="flex flex-wrap justify-center gap-6 text-sm text-gray-500">
             <div className="flex items-center gap-2">
               <Star className="w-4 h-4 text-yellow-500 fill-yellow-500" />
-              <span>5/5 hodnocení</span>
+              <span>{RATING_SHORT}</span>
             </div>
             <div className="flex items-center gap-2">
               <Shield className="w-4 h-4 text-[#3FA34D]" />
@@ -124,6 +128,40 @@ const PricingPage = () => {
           </div>
         </div>
       </section>
+
+      {/* Orientační ceny „od" – zobrazí se až po doplnění v config/business.js */}
+      {prices.length > 0 && (
+        <section className="py-10 bg-white" data-testid="price-table">
+          <div className="max-w-3xl mx-auto px-4">
+            <h2 className="text-2xl font-bold text-center text-gray-900 mb-6" style={{ fontFamily: 'Poppins, sans-serif' }}>
+              Orientační ceny
+            </h2>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="border-b-2 border-gray-200 text-sm text-gray-500">
+                    <th className="py-2 pr-4 font-medium">Služba</th>
+                    <th className="py-2 font-medium text-right">Cena od</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {prices.map((p) => (
+                    <tr key={p.service} className="border-b border-gray-100">
+                      <td className="py-3 pr-4 text-gray-900">{p.service}</td>
+                      <td className="py-3 text-right font-semibold text-[#1B4332] whitespace-nowrap">
+                        od {p.from.toLocaleString('cs-CZ')} Kč / {p.unit}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p className="text-sm text-gray-500 mt-4 text-center">
+              Přesnou cenu řekneme po bezplatné obhlídce – záleží na rozsahu a stavu pozemku.
+            </p>
+          </div>
+        </section>
+      )}
 
       {/* How it works - 4 steps */}
       <section className="py-12 bg-white">
