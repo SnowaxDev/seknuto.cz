@@ -4,7 +4,8 @@ import {
   Scissors, TreeDeciduous, Sprout, Package, Truck, Calendar,
   Star, Clock, MapPin, Shield, Flame
 } from 'lucide-react';
-import { WHATSAPP_HREF, PHONE_DISPLAY } from '../config/contact';
+import { WHATSAPP_HREF, PHONE_DISPLAY, REVIEWS } from '../config/contact';
+import { STATS } from '../config/business';
 import { Button } from '../components/ui/button';
 import { Card, CardContent } from '../components/ui/card';
 import {
@@ -49,12 +50,7 @@ const HomePage = () => {
     { icon: Truck, title: 'Práce hotova', description: 'Rychle, spolehlivě a kvalitně' },
   ];
 
-  const stats = [
-    { value: '50+', label: 'Spokojených zákazníků' },
-    { value: '98%', label: 'Úspěšnost' },
-    { value: '24h', label: 'Rychlá odpověď' },
-    { value: '5★', label: 'Průměrné hodnocení' },
-  ];
+  const stats = STATS;
 
   const faqItems = [
     {
@@ -91,66 +87,6 @@ const HomePage = () => {
     },
   ];
 
-  const reviews = [
-    {
-      name: 'Markéta Horáčková',
-      location: 'Dvůr Králové n. L.',
-      date: 'Říjen 2024',
-      isoDate: '2024-10-15',
-      rating: 5,
-      text: 'Naprosto spokojená! Kluci přijeli přesně v domluveném čase, zahradu upravili do posledního detailu a po sobě vše uklidili. Cena odpovídá kvalitě. Určitě se vrátím na jarní balíček.',
-      initials: 'MH',
-      color: '#3FA34D',
-    },
-    {
-      name: 'Tomáš Beneš',
-      location: 'Trutnov',
-      date: 'Září 2024',
-      isoDate: '2024-09-20',
-      rating: 5,
-      text: 'Objednal jsem sekání přerostlé zahrady po dvou měsících – vypadalo to beznadějně. SeknuTo.cz to zvládli za odpoledne a výsledek byl úžasný. Skvělý přístup, rychlá domluva přes WhatsApp.',
-      initials: 'TB',
-      color: '#1B4332',
-    },
-    {
-      name: 'Jana Procházková',
-      location: 'Jaroměř',
-      date: 'Srpen 2024',
-      isoDate: '2024-08-10',
-      rating: 5,
-      text: 'Využívám jejich VIP celoroční servis a jsem nadšená. Nemusím na nic myslet, přijedou pravidelně a zahrada je vždy v perfektním stavu. Skvělá investice pro každého, kdo to myslí se zahradou vážně.',
-      initials: 'JP',
-      color: '#2D6A4F',
-    },
-    {
-      name: 'Pavel Novotný',
-      location: 'Náchod',
-      date: 'Červen 2024',
-      isoDate: '2024-06-15',
-      rating: 5,
-      text: 'Rychlá reakce, férová cena a profesionální práce. Rezervace online fungovala bez problémů. Oceňuji, že hned potvrdili termín a přišli přesně. Doporučuji všem sousedům v okolí!',
-      initials: 'PN',
-      color: '#52B788',
-    },
-    {
-      name: 'Alena Dvořáčková',
-      location: 'Dvůr Králové n. L.',
-      date: 'Červenec 2024',
-      rating: 5,
-      text: 'Jarní balíček byl přesně to, co jsem potřebovala po zimě. Vertikutace, hnojení, sekání – vše najednou a za rozumnou cenu. Trávník teď vypadá skvěle. Mockrát děkuji za práci!',
-      initials: 'AD',
-      color: '#3FA34D',
-    },
-    {
-      name: 'Radek Šimánek',
-      location: 'Hořice',
-      date: 'Říjen 2024',
-      rating: 5,
-      text: 'Zavolal jsem ráno, odpoledne přijeli. Zahradu uklidili od listí a připravili na zimu. Podzimní balíček za skvělou cenu. Profesionální, milý přístup. Bez váhání je doporučím dál.',
-      initials: 'RS',
-      color: '#1B4332',
-    },
-  ];
 
   return (
     <div className="min-h-screen" data-testid="home-page">
@@ -158,7 +94,7 @@ const HomePage = () => {
         title="Sekání trávy a zahradnické služby Dvůr Králové | SeknuTo.cz"
         description="Profesionální sekání trávy, údržba zahrad a likvidace zarostlých pozemků ve Dvoře Králové nad Labem a okolí. Bezplatná obhlídka a kalkulace na míru. Volejte 730 588 372."
         keywords="sekání trávy Dvůr Králové, zahradnické služby, údržba zahrad, likvidace pozemků, čištění parcel, vertikutace trávníku, sekání trávy Trutnov, sekání trávy Vrchlabí, zahradník Dvůr Králové"
-        schema={[SCHEMAS.localBusiness, SCHEMAS.faqPage(faqItems), ...SCHEMAS.reviews(reviews)]}
+        schema={[SCHEMAS.localBusiness, SCHEMAS.faqPage(faqItems)]}
       />
       {/* Hero Section */}
       <section className="relative pt-24 md:pt-28 pb-16 md:pb-24 overflow-hidden" data-testid="hero-section">
@@ -404,55 +340,47 @@ const HomePage = () => {
         </div>
       </section>
 
-      {/* Reviews Section */}
+      {/* Hodnocení – jen ze skutečného, ověřitelného zdroje.
+          Dřív tu bylo 6 recenzí datovaných 2024, tedy před vznikem webu, a text
+          „5.0 ze 5 – přes 20 recenzí". Skutečnost na Firmy.cz je jiná a zákon
+          o ochraně spotřebitele vymyšlené recenze zakazuje. */}
       <section className="py-16 md:py-24 bg-[#F0FDF4]" data-testid="reviews-section">
-        <div className="max-w-6xl mx-auto px-4 md:px-8">
-          <Reveal className="text-center mb-12">
+        <div className="max-w-3xl mx-auto px-4 md:px-8 text-center">
+          <Reveal>
             <span className="inline-block text-xs font-semibold tracking-widest text-[#3FA34D] uppercase mb-3 bg-[#3FA34D]/10 px-4 py-1.5 rounded-full">
               Hodnocení zákazníků
             </span>
-            <h2 className="text-3xl md:text-4xl font-bold text-[#222222] mb-4" style={{ fontFamily: 'Poppins, sans-serif' }}>
+            <h2 className="text-3xl md:text-4xl font-bold text-[#222222] mb-6" style={{ fontFamily: 'Poppins, sans-serif' }}>
               Co říkají naši zákazníci
             </h2>
-            <div className="flex items-center justify-center gap-1 mb-2">
-              {[...Array(5)].map((_, i) => (
-                <Star key={i} className="w-6 h-6 fill-amber-400 text-amber-400" />
-              ))}
-            </div>
-            <p className="text-[#4B5563] text-sm">Průměrné hodnocení 5.0 ze 5 — přes 20 recenzí</p>
-          </Reveal>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {reviews.map((review, idx) => (
-              <Reveal
-                key={idx}
-                delay={(idx % 3) * 110}
-                className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 hover:shadow-md transition-shadow lift-hover"
-                data-testid={`review-card-${idx}`}
+            <div className="inline-flex flex-col items-center bg-white rounded-2xl px-8 py-6 shadow-sm border border-gray-100">
+              <p className="text-5xl font-bold text-[#1B4332]" style={{ fontFamily: 'Poppins, sans-serif' }}>
+                {String(REVIEWS.rating).replace('.', ',')}
+                <span className="text-2xl text-gray-400 font-semibold"> / 5</span>
+              </p>
+              <div className="flex items-center gap-1 mt-2" aria-hidden="true">
+                {[...Array(5)].map((_, i) => (
+                  <Star key={i} className={`w-5 h-5 ${i < Math.floor(REVIEWS.rating) ? 'fill-amber-400 text-amber-400' : 'text-amber-300'}`} />
+                ))}
+              </div>
+              <p className="text-[#4B5563] text-sm mt-2">{REVIEWS.count} hodnocení na {REVIEWS.label}</p>
+              <a
+                href={REVIEWS.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#2E8B3E] hover:bg-[#256d31] text-white font-semibold px-6 h-11 transition-colors"
+                data-testid="reviews-source-link"
               >
-                <div className="flex items-center gap-1 mb-4">
-                  {[...Array(review.rating)].map((_, i) => (
-                    <Star key={i} className="w-4 h-4 fill-amber-400 text-amber-400" />
-                  ))}
-                </div>
-                <p className="text-[#374151] text-sm leading-relaxed mb-5 italic">
-                  "{review.text}"
-                </p>
-                <div className="flex items-center gap-3 pt-4 border-t border-gray-100">
-                  <div
-                    className="w-10 h-10 rounded-full flex items-center justify-center text-white text-sm font-bold shrink-0"
-                    style={{ backgroundColor: review.color }}
-                  >
-                    {review.initials}
-                  </div>
-                  <div>
-                    <p className="font-semibold text-gray-900 text-sm">{review.name}</p>
-                    <p className="text-xs text-gray-400">{review.location} · {review.date}</p>
-                  </div>
-                </div>
-              </Reveal>
-            ))}
-          </div>
+                Přečíst recenze na {REVIEWS.label}
+                <ArrowRight className="w-4 h-4" aria-hidden="true" />
+              </a>
+            </div>
+            <p className="text-xs text-gray-500 mt-5 max-w-xl mx-auto">
+              Hodnocení pochází z nezávislého katalogu {REVIEWS.label}, kde ho mohou
+              zanechat jen jeho přihlášení uživatelé. Na tomto webu recenze nevybíráme ani
+              neupravujeme – všechny najdete přímo u zdroje.
+            </p>
+          </Reveal>
         </div>
       </section>
 

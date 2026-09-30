@@ -101,13 +101,6 @@ export const SCHEMAS = {
         closes: '15:00',
       },
     ],
-    aggregateRating: {
-      '@type': 'AggregateRating',
-      ratingValue: '5.0',
-      reviewCount: 24,
-      bestRating: '5',
-      worstRating: '1',
-    },
     areaServed: [
       { '@type': 'City', name: 'Dvůr Králové nad Labem' },
       { '@type': 'City', name: 'Hradec Králové' },
@@ -246,20 +239,6 @@ export const SCHEMAS = {
     };
   },
 
-  reviews: (reviewItems) => reviewItems.map((r) => ({
-    '@context': 'https://schema.org',
-    '@type': 'Review',
-    author: { '@type': 'Person', name: r.name },
-    reviewRating: {
-      '@type': 'Rating',
-      ratingValue: String(r.rating),
-      bestRating: '5',
-      worstRating: '1',
-    },
-    reviewBody: r.text,
-    datePublished: r.isoDate || '2024-10-01',
-    itemReviewed: { '@type': 'LocalBusiness', name: SITE_NAME },
-  })),
 
   localLanding: ({ cityName, citySlug }) => ({
     '@context': 'https://schema.org',
@@ -275,6 +254,5 @@ export const SCHEMAS = {
       postalCode: '544 01',
       addressCountry: 'CZ',
     },
-    aggregateRating: { '@type': 'AggregateRating', ratingValue: '5.0', reviewCount: 24 },
   }),
 };
