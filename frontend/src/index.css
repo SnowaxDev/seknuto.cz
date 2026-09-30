@@ -579,6 +579,11 @@ a:hover {
     transform: none;
 }
 
+/* Obsah viditelný hned při vstupu na web – bez animace (LCP, viz Reveal.jsx) */
+.reveal.reveal-instant {
+    transition: none;
+}
+
 /* Jemné plynutí pro hover karty (doplněk ke .card-hover) */
 .lift-hover {
     transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
