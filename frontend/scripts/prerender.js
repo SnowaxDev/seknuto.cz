@@ -36,6 +36,7 @@ const BUILD_DIR = path.join(__dirname, '..', 'build');
 const SNAPSHOT_PATH = path.join(__dirname, 'seo-snapshot.json');
 const PORT = 45678;
 const ALLOW_FALLBACK = process.env.PRERENDER_ALLOW_FALLBACK === '1';
+const MAX_ATTEMPTS = 3;
 
 // Selhání prerenderu: buď vědomě povolená záloha, nebo konec buildu.
 function failOrFallback(routes, reason) {
@@ -61,6 +62,8 @@ const ROUTES = [
   '/rezervace',
   '/o-nas',
   '/kontakt',
+  '/gdpr',
+  '/obchodni-podminky',
   // Služby (samostatné SEO landing stránky)
   '/likvidace-pozemku',
   '/sekani-prerostle-travy',
@@ -230,7 +233,7 @@ function runFallback(routes, reason) {
 async function resolveLaunchOptions() {
   const common = ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage'];
   if (process.env.PUPPETEER_EXECUTABLE_PATH) {
-    return { headless: true, executablePath: process.env.PUPPETEER_EXECUTABLE_PATH, args: common };
+    return { headless: true, protocolTimeout: 120000, executablePath: process.env.PUPPETEER_EXECUTABLE_PATH, args: common };
   }
   if (process.platform !== 'linux') {
     throw new Error('Na tomto systému nastav PUPPETEER_EXECUTABLE_PATH na lokální Chrome.');
@@ -240,6 +243,7 @@ async function resolveLaunchOptions() {
   const { default: chromium } = await import('@sparticuz/chromium');
   return {
     headless: true,
+    protocolTimeout: 120000,
     executablePath: await chromium.executablePath(),
     args: [...new Set([...chromium.args, ...common])],
   };
@@ -275,100 +279,116 @@ async function run() {
     const failed = [];
     const snapshot = {};
     for (const route of ROUTES) {
-      try {
-        const page = await browser.newPage();
-        // Komponenty podle tohoto příznaku vykreslí finální stav bez animací –
-        // např. počítadla nesmí v HTML zůstat na „0+".
-        await page.evaluateOnNewDocument(() => { window.__PRERENDER__ = true; });
-        // Nečekáme na backend/analytics – ať prerender nevisí.
-        await page.setRequestInterception(true);
-        page.on('request', (r) => {
-          const u = r.url();
-          if (/\/api\//.test(u) || /google-analytics|googletagmanager|vercel\.live|vitals\.vercel/.test(u)) {
-            return r.abort();
-          }
-          return r.continue();
-        });
-
-        await page.goto(`http://localhost:${PORT}${route}`, { waitUntil: 'networkidle2', timeout: 20000 });
-        // Počkej, až React vyrenderuje obsah do #root.
-        await page.waitForFunction(
-          () => { const r = document.getElementById('root'); return r && r.children.length > 0; },
-          { timeout: 10000 }
-        ).catch(() => {});
-        // Počkej, až stránka dočte data. Kostry karet při načítání mají
-        // aria-busy="true" – dokud tam jsou, obsah ještě není. Pevná pauza
-        // nestačila: na 2jádrovém build stroji Vercelu galerie nestihla
-        // dočíst snapshot a do HTML se uložila prázdná kostra.
-        await page.waitForFunction(
-          () => !document.querySelector('[aria-busy="true"]'),
-          { timeout: 15000 }
-        ).catch(() => {});
-        await new Promise((r) => setTimeout(r, 600)); // doběh helmetu / animací
-
-        const result = await page.evaluate((isHome) => {
-          // Deduplikace hlavičky: statické tagy z index.html (homepage defaults)
-          // a react-helmet-async se v prerenderu sčítají → konfliktní canonical/og.
-          // Helmet aplikuje korektní per-page hodnotu jako poslední, proto u
-          // každého klíče (meta name/property, canonical) ponecháme jen POSLEDNÍ výskyt.
-          const keyFor = (el) => {
-            if (el.tagName === 'META') {
-              if (el.getAttribute('name')) return 'name:' + el.getAttribute('name');
-              if (el.getAttribute('property')) return 'prop:' + el.getAttribute('property');
+      // Chrome občas zaškobrtne (např. „Network.enable timed out" u první
+      // stránky na vytíženém stroji). Kvůli jednomu záškubu nesmí spadnout
+      // celý deploy – každou stránku zkusíme až třikrát.
+      let done = false;
+      for (let attempt = 1; attempt <= MAX_ATTEMPTS && !done; attempt += 1) {
+        let page;
+        try {
+          page = await browser.newPage();
+          // Komponenty podle tohoto příznaku vykreslí finální stav bez animací –
+          // např. počítadla nesmí v HTML zůstat na „0+".
+          await page.evaluateOnNewDocument(() => { window.__PRERENDER__ = true; });
+          // Nečekáme na backend/analytics – ať prerender nevisí.
+          await page.setRequestInterception(true);
+          page.on('request', (r) => {
+            const u = r.url();
+            if (/\/api\//.test(u) || /google-analytics|googletagmanager|vercel\.live|vitals\.vercel/.test(u)) {
+              return r.abort();
             }
-            if (el.tagName === 'LINK' && el.getAttribute('rel') === 'canonical') return 'canonical';
-            return null;
-          };
-          const byKey = {};
-          document.querySelectorAll('head meta[name], head meta[property], head link[rel="canonical"]')
-            .forEach((el) => {
-              const k = keyFor(el);
-              if (!k) return;
-              (byKey[k] = byKey[k] || []).push(el);
-            });
-          Object.values(byKey).forEach((list) => {
-            list.slice(0, -1).forEach((el) => el.remove()); // smaž vše kromě posledního
+            return r.continue();
           });
 
-          // Noscript blok z index.html nese H1 a text homepage. Na prerenderované
-          // stránce je obsah už vykreslený v #root, takže je blok nadbytečný – a na
-          // podstránkách přímo škodí (robot bez JS by četl cizí H1 jako první).
-          // Jen blok se SEO obsahem (má H1) – ostatní noscripty (fallback pro
-          // fonty apod.) musí zůstat.
-          if (!isHome) {
-            document.querySelectorAll('body > noscript').forEach((el) => {
-              if (/<h1[\s>]/i.test(el.textContent || '')) el.remove();
+          await page.goto(`http://localhost:${PORT}${route}`, { waitUntil: 'networkidle2', timeout: 20000 });
+          // Počkej, až React vyrenderuje obsah do #root.
+          await page.waitForFunction(
+            () => { const r = document.getElementById('root'); return r && r.children.length > 0; },
+            { timeout: 10000 }
+          ).catch(() => {});
+          // Počkej, až stránka dočte data. Kostry karet při načítání mají
+          // aria-busy="true" – dokud tam jsou, obsah ještě není. Pevná pauza
+          // nestačila: na 2jádrovém build stroji Vercelu galerie nestihla
+          // dočíst snapshot a do HTML se uložila prázdná kostra.
+          await page.waitForFunction(
+            () => !document.querySelector('[aria-busy="true"]'),
+            { timeout: 15000 }
+          ).catch(() => {});
+          await new Promise((r) => setTimeout(r, 600)); // doběh helmetu / animací
+
+          const result = await page.evaluate((isHome) => {
+            // Deduplikace hlavičky: statické tagy z index.html (homepage defaults)
+            // a react-helmet-async se v prerenderu sčítají → konfliktní canonical/og.
+            // Helmet aplikuje korektní per-page hodnotu jako poslední, proto u
+            // každého klíče (meta name/property, canonical) ponecháme jen POSLEDNÍ výskyt.
+            const keyFor = (el) => {
+              if (el.tagName === 'META') {
+                if (el.getAttribute('name')) return 'name:' + el.getAttribute('name');
+                if (el.getAttribute('property')) return 'prop:' + el.getAttribute('property');
+              }
+              if (el.tagName === 'LINK' && el.getAttribute('rel') === 'canonical') return 'canonical';
+              return null;
+            };
+            const byKey = {};
+            document.querySelectorAll('head meta[name], head meta[property], head link[rel="canonical"]')
+              .forEach((el) => {
+                const k = keyFor(el);
+                if (!k) return;
+                (byKey[k] = byKey[k] || []).push(el);
+              });
+            Object.values(byKey).forEach((list) => {
+              list.slice(0, -1).forEach((el) => el.remove()); // smaž vše kromě posledního
             });
-          }
 
-          const attr = (sel, a) => { const el = document.querySelector(sel); return el ? el.getAttribute(a) : ''; };
-          // H1 a úvodní odstavec si uložíme do snapshotu – z nich pak umí záložní
-          // režim (bez prohlížeče) postavit krátký, ale pro danou stránku správný obsah.
-          const root = document.getElementById('root');
-          const h1El = root ? root.querySelector('h1') : null;
-          const pEl = root
-            ? Array.from(root.querySelectorAll('p')).find((e) => (e.textContent || '').trim().length > 60)
-            : null;
-          return {
-            html: '<!doctype html>\n' + document.documentElement.outerHTML,
-            meta: {
-              title: document.title || '',
-              description: attr('head meta[name="description"]', 'content') || '',
-              canonical: attr('head link[rel="canonical"]', 'href') || '',
-              h1: h1El ? (h1El.textContent || '').trim().slice(0, 160) : '',
-              intro: pEl ? (pEl.textContent || '').trim().slice(0, 320) : '',
-            },
-          };
-        }, route === '/');
-        await page.close();
+            // Noscript blok z index.html nese H1 a text homepage. Na prerenderované
+            // stránce je obsah už vykreslený v #root, takže je blok nadbytečný – a na
+            // podstránkách přímo škodí (robot bez JS by četl cizí H1 jako první).
+            // Jen blok se SEO obsahem (má H1) – ostatní noscripty (fallback pro
+            // fonty apod.) musí zůstat.
+            if (!isHome) {
+              document.querySelectorAll('body > noscript').forEach((el) => {
+                if (/<h1[\s>]/i.test(el.textContent || '')) el.remove();
+              });
+            }
 
-        writeRoute(route, result.html);
-        snapshot[route] = result.meta;
-        ok += 1;
-        console.log(`[prerender] ✓ ${route}`);
-      } catch (err) {
-        failed.push(route);
-        console.warn(`[prerender] ✗ ${route}: ${err.message}`);
+            // Skripty, které si React vkládá sám za běhu (značka Google, Vercel
+            // Analytics a Speed Insights), do HTML nepatří – u návštěvníka by se
+            // načetly jednou z HTML a podruhé z Reactu.
+            document
+              .querySelectorAll('script[src*="googletagmanager.com"], script[src*="/_vercel/"]')
+              .forEach((el) => el.remove());
+
+            const attr = (sel, a) => { const el = document.querySelector(sel); return el ? el.getAttribute(a) : ''; };
+            // H1 a úvodní odstavec si uložíme do snapshotu – z nich pak umí záložní
+            // režim (bez prohlížeče) postavit krátký, ale pro danou stránku správný obsah.
+            const root = document.getElementById('root');
+            const h1El = root ? root.querySelector('h1') : null;
+            const pEl = root
+              ? Array.from(root.querySelectorAll('p')).find((e) => (e.textContent || '').trim().length > 60)
+              : null;
+            return {
+              html: '<!doctype html>\n' + document.documentElement.outerHTML,
+              meta: {
+                title: document.title || '',
+                description: attr('head meta[name="description"]', 'content') || '',
+                canonical: attr('head link[rel="canonical"]', 'href') || '',
+                h1: h1El ? (h1El.textContent || '').trim().slice(0, 160) : '',
+                intro: pEl ? (pEl.textContent || '').trim().slice(0, 320) : '',
+              },
+            };
+          }, route === '/');
+          await page.close();
+
+          writeRoute(route, result.html);
+          snapshot[route] = result.meta;
+          ok += 1;
+          done = true;
+          console.log(`[prerender] ✓ ${route}${attempt > 1 ? ` (pokus ${attempt})` : ''}`);
+        } catch (err) {
+          if (page) await page.close().catch(() => {});
+          console.warn(`[prerender] ✗ ${route} (pokus ${attempt}/${MAX_ATTEMPTS}): ${err.message}`);
+          if (attempt === MAX_ATTEMPTS) failed.push(route);
+        }
       }
     }
 
