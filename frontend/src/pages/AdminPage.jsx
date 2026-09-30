@@ -2,17 +2,15 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import axios from 'axios';
 import SEOHead from '../components/SEOHead';
 import {
-  LayoutDashboard, Ticket, Tag, ClipboardList, LogOut,
-  Plus, Trash2, Check, X, RefreshCw, Eye, EyeOff, Copy,
-  TrendingUp, Users, Leaf, CreditCard, ChevronDown, ChevronUp,
-  Calendar, Phone, Mail, MapPin, Edit3, FileText, Bold, Italic, Image,
-  MessageSquare, Upload, CheckCheck, Archive, ExternalLink,
-  Search, Download, ChevronLeft, ChevronRight, Send
+  LayoutDashboard, Ticket, Tag, ClipboardList, Plus, Trash2, Check, X, RefreshCw, Eye, EyeOff, Copy, TrendingUp, Users, Leaf, CreditCard, ChevronDown, ChevronUp, Calendar, Phone, Mail, MapPin, Edit3, FileText, Image, MessageSquare, Upload, CheckCheck, Archive, ExternalLink, Search, Download, ChevronLeft, ChevronRight, Send, Sparkles, Map as MapIcon
 } from 'lucide-react';
-import { ResponsiveContainer, ComposedChart, Bar, Line, XAxis, YAxis, Tooltip as ChartTooltip, CartesianGrid, ReferenceDot } from 'recharts';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import JobPanel from '../admin/JobPanel';
+import AdminShell from '../admin/AdminShell';
+import Dashboard from '../admin/Dashboard';
+import MapView from '../admin/MapView';
+import AiAssistant from '../admin/AiAssistant';
 import { mapsHref, waHref } from '../admin/links';
 
 // Parse FastAPI/Pydantic validation errors (detail can be array or string)
@@ -136,233 +134,6 @@ const LoginScreen = ({ onLogin }) => {
 };
 
 // ─── STATS CARD ───────────────────────────────────────────────────────────────
-const StatCard = ({ icon: Icon, label, value, color }) => (
-  <div className="bg-white rounded-xl border border-gray-100 p-5 shadow-sm">
-    <div className="flex items-center justify-between mb-3">
-      <span className="text-sm text-gray-500 font-medium">{label}</span>
-      <div className={`w-9 h-9 rounded-lg flex items-center justify-center ${color}`}>
-        <Icon className="w-5 h-5 text-white" />
-      </div>
-    </div>
-    <p className="text-3xl font-bold text-gray-900" style={{ fontFamily: 'Poppins, sans-serif' }}>{value}</p>
-  </div>
-);
-
-// ─── OVERVIEW TAB ─────────────────────────────────────────────────────────────
-// ─── Graf objednávek: rozsahy, agregace a tooltip ────────────────────────────
-const CHART_RANGES = [
-  { days: 7, label: '7 dní' },
-  { days: 30, label: '30 dní' },
-  { days: 90, label: '90 dní' },
-  { days: 365, label: 'Rok' },
-];
-
-const WEEKDAY_NAMES = ['neděle', 'pondělí', 'úterý', 'středa', 'čtvrtek', 'pátek', 'sobota'];
-
-const CZ_DATE = (iso, opts) => new Date(iso + 'T12:00:00').toLocaleDateString('cs-CZ', opts);
-const SHORT = (iso) => `${iso.slice(8, 10)}.${iso.slice(5, 7)}.`;
-
-// Denní data pro 7/30 dní, týdenní součty pro 90 dní, měsíční pro rok
-const aggregateSeries = (series, rangeDays) => {
-  const KEYS = ['count', 'pending', 'confirmed', 'completed', 'cancelled'];
-  if (rangeDays <= 30) {
-    return series.map(d => ({
-      ...d,
-      label: SHORT(d.date),
-      tooltipLabel: CZ_DATE(d.date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),
-    }));
-  }
-  if (rangeDays <= 90) {
-    const out = [];
-    for (let i = 0; i < series.length; i += 7) {
-      const chunk = series.slice(i, i + 7);
-      const first = chunk[0].date, last = chunk[chunk.length - 1].date;
-      const bucket = { date: first, label: SHORT(first), tooltipLabel: `Týden ${SHORT(first)} – ${SHORT(last)}${last.slice(0, 4)}` };
-      KEYS.forEach(k => { bucket[k] = chunk.reduce((a, d) => a + (d[k] || 0), 0); });
-      out.push(bucket);
-    }
-    return out;
-  }
-  const byMonth = new Map();
-  series.forEach(d => {
-    const m = d.date.slice(0, 7);
-    if (!byMonth.has(m)) {
-      byMonth.set(m, {
-        date: d.date,
-        label: CZ_DATE(d.date, { month: 'short', year: '2-digit' }),
-        tooltipLabel: CZ_DATE(d.date, { month: 'long', year: 'numeric' }),
-        count: 0, pending: 0, confirmed: 0, completed: 0, cancelled: 0,
-      });
-    }
-    const slot = byMonth.get(m);
-    KEYS.forEach(k => { slot[k] += d[k] || 0; });
-  });
-  return [...byMonth.values()];
-};
-
-// Klouzavý průměr přes `window` bodů – vyhladí trend mezi výkyvy
-const withMovingAverage = (data, window) => data.map((d, i) => {
-  const from = Math.max(0, i - window + 1);
-  const slice = data.slice(from, i + 1);
-  return { ...d, ma: +(slice.reduce((a, x) => a + x.count, 0) / slice.length).toFixed(1) };
-});
-
-const OrdersTooltip = ({ active, payload }) => {
-  if (!active || !payload?.length) return null;
-  const d = payload[0].payload;
-  return (
-    <div className="bg-white border border-gray-200 rounded-lg shadow-lg px-3 py-2 text-xs space-y-1">
-      <p className="font-semibold text-gray-900">{d.tooltipLabel || d.label}</p>
-      <p className="font-bold text-[#1B4332] text-sm">{d.count} objedn{d.count === 1 ? 'ávka' : d.count >= 2 && d.count <= 4 ? 'ávky' : 'ávek'}</p>
-      {d.count > 0 && (
-        <div className="text-gray-500 space-y-0.5 pt-1 border-t border-gray-100">
-          {d.completed > 0 && <p><span className="inline-block w-2 h-2 rounded-full bg-[#3FA34D] mr-1.5" />Dokončené: {d.completed}</p>}
-          {d.confirmed > 0 && <p><span className="inline-block w-2 h-2 rounded-full bg-blue-400 mr-1.5" />Potvrzené: {d.confirmed}</p>}
-          {d.pending > 0 && <p><span className="inline-block w-2 h-2 rounded-full bg-amber-400 mr-1.5" />Čeká: {d.pending}</p>}
-          {d.cancelled > 0 && <p><span className="inline-block w-2 h-2 rounded-full bg-red-400 mr-1.5" />Zrušené: {d.cancelled}</p>}
-        </div>
-      )}
-      {typeof d.ma === 'number' && <p className="text-gray-400 pt-0.5">Ø trend: {d.ma}/den</p>}
-    </div>
-  );
-};
-
-const OverviewTab = ({ token, handle401, onNavigate }) => {
-  const [stats, setStats] = useState(null);
-  const [newMessages, setNewMessages] = useState(0);
-  const [analytics, setAnalytics] = useState(null);
-  const [chartRange, setChartRange] = useState(30);
-  const [chartLoading, setChartLoading] = useState(false);
-  const [statsError, setStatsError] = useState(false);
-  const headers = { 'X-Admin-Token': token };
-
-  useEffect(() => {
-    axios.get(`${API}/admin/stats`, { headers })
-      .then(r => setStats(r.data))
-      .catch(err => { if (!handle401(err)) setStatsError(true); });
-    axios.get(`${API}/admin/contact`, { headers })
-      .then(r => setNewMessages(r.data.filter(m => m.status === 'new').length))
-      .catch(() => {}); // non-critical
-  }, []); // eslint-disable-line
-
-  useEffect(() => {
-    setChartLoading(true);
-    axios.get(`${API}/admin/analytics`, { headers, params: { days: chartRange } })
-      .then(r => setAnalytics(r.data))
-      .catch(() => {}) // chart is optional — older backend may not have it
-      .finally(() => setChartLoading(false));
-  }, [chartRange]); // eslint-disable-line
-
-  if (statsError) return (
-    <div className="bg-white rounded-xl border p-10 text-center text-gray-500 text-sm">
-      Nepodařilo se načíst statistiky. <button onClick={() => window.location.reload()} className="text-[#3FA34D] font-medium hover:underline">Zkusit znovu</button>
-    </div>
-  );
-  if (!stats) return <div className="flex justify-center py-12"><RefreshCw className="w-6 h-6 animate-spin text-[#3FA34D]" /></div>;
-
-  const dailySeries = analytics?.series || [];
-  const chartTotal = dailySeries.reduce((a, d) => a + d.count, 0);
-  const showMA = chartRange <= 30;
-  const aggregated = analytics ? aggregateSeries(dailySeries, chartRange) : [];
-  const chartData = showMA ? withMovingAverage(aggregated, 7) : aggregated;
-  const peak = chartData.reduce((m, d) => (d.count > (m?.count || 0) ? d : m), null);
-  const avgPerDay = dailySeries.length ? chartTotal / dailySeries.length : 0;
-  const weekdayTotals = [0, 0, 0, 0, 0, 0, 0];
-  dailySeries.forEach(d => { weekdayTotals[new Date(d.date + 'T12:00:00').getDay()] += d.count; });
-  const bestWeekday = chartTotal > 0 ? weekdayTotals.indexOf(Math.max(...weekdayTotals)) : -1;
-
-  return (
-    <div className="space-y-6">
-      <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
-        <StatCard icon={ClipboardList} label="Objednávek celkem" value={stats.total_bookings} color="bg-[#3FA34D]" />
-        <StatCard icon={Calendar} label="Čeká na potvrzení" value={stats.pending_bookings} color="bg-amber-500" />
-        <StatCard icon={MessageSquare} label="Nových zpráv" value={newMessages} color="bg-blue-500" />
-        <StatCard icon={CheckCheck} label="Dokončených zakázek" value={stats.completed_bookings ?? '–'} color="bg-teal-600" />
-        <StatCard icon={Users} label="Odběratelů" value={stats.total_subscribers} color="bg-[#1B4332]" />
-        <StatCard icon={TrendingUp} label="Obrat (dokončené)" value={`${(stats.total_revenue_estimate ?? 0).toLocaleString('cs-CZ')} Kč`} color="bg-emerald-600" />
-      </div>
-
-      {/* Detailní vývoj objednávek s volbou období */}
-      {analytics && (
-        <div className="bg-white rounded-xl border border-gray-100 p-5 shadow-sm">
-          <div className="flex items-center justify-between mb-3 flex-wrap gap-3">
-            <h3 className="font-semibold text-gray-900" style={{ fontFamily: 'Poppins, sans-serif' }}>Vývoj objednávek</h3>
-            <div className="flex gap-1 bg-gray-50 border border-gray-100 rounded-full p-1">
-              {CHART_RANGES.map(r => (
-                <button key={r.days} onClick={() => setChartRange(r.days)}
-                  className={`text-xs px-3 py-1 rounded-full font-medium transition-all ${chartRange === r.days ? 'bg-[#1B4332] text-white' : 'text-gray-500 hover:text-gray-800'}`}
-                  data-testid={`chart-range-${r.days}`}>
-                  {r.label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="flex gap-x-5 gap-y-1 text-xs text-gray-500 mb-4 flex-wrap">
-            <span><b className="text-gray-900">{chartTotal}</b> poptávek celkem</span>
-            <span>Ø <b className="text-gray-900">{avgPerDay.toFixed(1)}</b> denně</span>
-            {peak && peak.count > 0 && (
-              <span>🏆 Nejvíce: <b className="text-gray-900">{peak.count}</b> · {peak.tooltipLabel || peak.label}</span>
-            )}
-            {bestWeekday >= 0 && (
-              <span>Nejsilnější den v týdnu: <b className="text-gray-900">{WEEKDAY_NAMES[bestWeekday]}</b></span>
-            )}
-          </div>
-
-          <div style={{ width: '100%', height: 240 }} className={`transition-opacity ${chartLoading ? 'opacity-40' : ''}`}>
-            <ResponsiveContainer>
-              <ComposedChart data={chartData} margin={{ top: 8, right: 8, bottom: 0, left: -18 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" vertical={false} />
-                <XAxis dataKey="label" tick={{ fontSize: 11, fill: '#9CA3AF' }} tickLine={false} axisLine={false}
-                  minTickGap={18} interval="preserveStartEnd" />
-                <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#9CA3AF' }} tickLine={false} axisLine={false} />
-                <ChartTooltip content={<OrdersTooltip />} cursor={{ fill: 'rgba(63,163,77,0.08)' }} />
-                <Bar dataKey="count" fill="#3FA34D" fillOpacity={0.8} radius={[4, 4, 0, 0]} maxBarSize={26} />
-                {showMA && (
-                  <Line type="monotone" dataKey="ma" stroke="#1B4332" strokeWidth={2} strokeDasharray="6 3" dot={false} activeDot={false} />
-                )}
-                {peak && peak.count > 0 && (
-                  <ReferenceDot x={peak.label} y={peak.count} r={5} fill="#F59E0B" stroke="#fff" strokeWidth={2} />
-                )}
-              </ComposedChart>
-            </ResponsiveContainer>
-          </div>
-          <p className="text-[11px] text-gray-400 mt-2">
-            {showMA
-              ? 'Sloupce = objednávky za den · čárkovaná linka = průměrný trend (7 dní) · oranžový bod = rekordní den. Najetím na sloupec uvidíte rozpad podle stavů.'
-              : `Sloupce = souhrn za ${chartRange === 90 ? 'týden' : 'měsíc'} · oranžový bod = nejsilnější období. Najetím na sloupec uvidíte rozpad podle stavů.`}
-          </p>
-        </div>
-      )}
-
-      <div className="bg-white rounded-xl border border-gray-100 p-5 shadow-sm">
-        <h3 className="font-semibold text-gray-900 mb-1" style={{ fontFamily: 'Poppins, sans-serif' }}>Rychlé akce</h3>
-        <p className="text-sm text-gray-500 mb-4">Nejčastěji používané funkce</p>
-        <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
-          <button onClick={() => onNavigate('vouchers')} className="flex items-center gap-3 p-3 rounded-lg border-2 border-[#3FA34D]/30 bg-[#F0FDF4] hover:border-[#3FA34D] transition-colors text-left" data-testid="quick-vouchers">
-            <Ticket className="w-5 h-5 text-[#3FA34D]" />
-            <span className="text-sm font-medium text-[#1B4332]">Nový poukaz</span>
-          </button>
-          <button onClick={() => onNavigate('coupons')} className="flex items-center gap-3 p-3 rounded-lg border-2 border-blue-200 bg-blue-50 hover:border-blue-400 transition-colors text-left" data-testid="quick-coupons">
-            <Tag className="w-5 h-5 text-blue-600" />
-            <span className="text-sm font-medium text-blue-800">Nový kupón</span>
-          </button>
-          <button onClick={() => onNavigate('bookings')} className="flex items-center gap-3 p-3 rounded-lg border-2 border-amber-200 bg-amber-50 hover:border-amber-400 transition-colors text-left" data-testid="quick-bookings">
-            <ClipboardList className="w-5 h-5 text-amber-600" />
-            <span className="text-sm font-medium text-amber-800">Objednávky</span>
-          </button>
-          <button onClick={() => onNavigate('contact')} className={`flex items-center gap-3 p-3 rounded-lg border-2 transition-colors text-left ${newMessages > 0 ? 'border-blue-400 bg-blue-50' : 'border-gray-200 bg-gray-50 hover:border-gray-400'}`} data-testid="quick-contact">
-            <MessageSquare className={`w-5 h-5 ${newMessages > 0 ? 'text-blue-600' : 'text-gray-400'}`} />
-            <span className={`text-sm font-medium ${newMessages > 0 ? 'text-blue-800' : 'text-gray-600'}`}>
-              Zprávy {newMessages > 0 && <span className="ml-1 bg-blue-500 text-white text-xs font-bold px-1.5 py-0.5 rounded-full">{newMessages}</span>}
-            </span>
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-};
-
 // ─── VOUCHERS TAB ─────────────────────────────────────────────────────────────
 const VouchersTab = ({ token, handle401 }) => {
   const [vouchers, setVouchers] = useState([]);
@@ -1796,7 +1567,7 @@ const ClientsTab = ({ token, handle401 }) => {
     setLoading(true);
     try {
       const res = await axios.get(`${API}/admin/clients`, { headers, params: search.trim() ? { q: search.trim() } : {} });
-      setClients(res.data);
+      setClients(Array.isArray(res.data) ? res.data : []);
     } catch (err) { if (!handle401(err)) toast.error('Nepodařilo se načíst klienty'); }
     finally { setLoading(false); }
   };
@@ -3424,21 +3195,53 @@ const CampaignTab = ({ token, handle401 }) => {
   );
 };
 
-const TABS = [
-  { id: 'overview', label: 'Přehled', icon: LayoutDashboard },
-  { id: 'contact', label: 'Zprávy', icon: MessageSquare },
-  { id: 'vouchers', label: 'Poukazů', icon: Ticket },
-  { id: 'coupons', label: 'Kupóny', icon: Tag },
-  { id: 'bookings', label: 'Objednávky', icon: ClipboardList },
-  { id: 'clients', label: 'Klienti', icon: Users },
-  { id: 'campaign', label: 'Rozesílka', icon: Send },
-  { id: 'gallery', label: 'Galerie', icon: Image },
-  { id: 'blog', label: 'Blog', icon: FileText },
+// Navigace ve skupinách (desktop) a nejčastější záložky pro spodní lištu (mobil).
+// `hash` je česká kotva v adrese – funguje tlačítko Zpět i obnovení stránky.
+const NAV_GROUPS = [
+  { label: null, items: [
+    { id: 'overview', hash: 'prehled', label: 'Přehled', icon: LayoutDashboard, subtitle: 'Jak se daří – tržby, zakázky, termíny' },
+    { id: 'ai', hash: 'ai', label: 'AI asistent', short: 'AI', icon: Sparkles, subtitle: 'Zeptejte se na data nebo nechte AI připravit zápis' },
+  ] },
+  { label: 'Zakázky', items: [
+    { id: 'bookings', hash: 'objednavky', label: 'Objednávky', short: 'Zakázky', icon: ClipboardList, subtitle: 'Poptávky, termíny, evidence práce' },
+    { id: 'contact', hash: 'zpravy', label: 'Zprávy', icon: MessageSquare, subtitle: 'Kontaktní formulář' },
+    { id: 'clients', hash: 'klienti', label: 'Klienti', icon: Users, subtitle: 'Databáze zákazníků a jejich historie' },
+    { id: 'map', hash: 'mapa', label: 'Mapa', icon: MapIcon, subtitle: 'Odkud jsou zákazníci a kde jsme pracovali' },
+  ] },
+  { label: 'Marketing', items: [
+    { id: 'campaign', hash: 'rozesilka', label: 'Rozesílka', icon: Send, subtitle: 'Hromadné e-maily klientům a odběratelům' },
+    { id: 'vouchers', hash: 'poukazy', label: 'Poukazy', icon: Ticket },
+    { id: 'coupons', hash: 'kupony', label: 'Kupóny', icon: Tag },
+  ] },
+  { label: 'Web', items: [
+    { id: 'gallery', hash: 'galerie', label: 'Galerie', icon: Image, subtitle: 'Realizace před a po' },
+    { id: 'blog', hash: 'blog', label: 'Blog', icon: FileText },
+  ] },
 ];
+const NAV_ITEMS = NAV_GROUPS.flatMap(g => g.items);
+const MOBILE_PRIMARY = ['overview', 'bookings', 'map', 'ai'];
+const tabFromHash = () => {
+  const h = (typeof window !== 'undefined' ? window.location.hash : '').replace('#', '');
+  return (NAV_ITEMS.find(i => i.hash === h) || NAV_ITEMS[0]).id;
+};
 
 export default function AdminPage() {
   const [token, setToken] = useState(() => localStorage.getItem('admin_token'));
-  const [activeTab, setActiveTab] = useState('overview');
+  const [activeTab, setActiveTabState] = useState(tabFromHash);
+  const [counts, setCounts] = useState({ pending: 0, messages: 0 });
+
+  // Záložka v adrese: Zpět v prohlížeči / na telefonu vrátí předchozí sekci
+  const setActiveTab = useCallback((id) => {
+    const item = NAV_ITEMS.find(i => i.id === id) || NAV_ITEMS[0];
+    if (window.location.hash !== `#${item.hash}`) window.history.pushState(null, '', `#${item.hash}`);
+    setActiveTabState(item.id);
+    window.scrollTo(0, 0);
+  }, []);
+  useEffect(() => {
+    const onPop = () => setActiveTabState(tabFromHash());
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
 
   const handleLogout = (silent = false) => {
     localStorage.removeItem('admin_token');
@@ -3455,7 +3258,7 @@ export default function AdminPage() {
     return false;
   }, []); // eslint-disable-line
 
-  // Upozornění na nové objednávky – každou minutu porovná počet se stavem z minula
+  // Počty do odznaků + upozornění na nové objednávky (každou minutu)
   const prevCountsRef = useRef(null);
   useEffect(() => {
     if (!token) return;
@@ -3463,116 +3266,38 @@ export default function AdminPage() {
       try {
         const r = await axios.get(`${API}/admin/stats`, { headers: { 'X-Admin-Token': token } });
         const cur = { bookings: r.data.total_bookings, pending: r.data.pending_bookings };
+        setCounts({ pending: r.data.pending_bookings || 0, messages: r.data.new_messages || 0 });
         const prev = prevCountsRef.current;
         if (prev && cur.bookings > prev.bookings) {
           const diff = cur.bookings - prev.bookings;
           toast.success(diff === 1 ? '🔔 Nová objednávka!' : `🔔 ${diff} nové objednávky!`, { duration: 10000 });
         }
         prevCountsRef.current = cur;
-      } catch { /* tichý poll – chyby neřešíme */ }
+      } catch (err) { handle401(err); }
     };
     check();
     const id = setInterval(check, 60000);
     return () => clearInterval(id);
-  }, [token]);
+  }, [token, handle401]);
 
   if (!token) return <LoginScreen onLogin={setToken} />;
 
+  const props = { token, handle401 };
   return (
-    <div className="min-h-screen bg-gray-50" data-testid="admin-dashboard">
-      {/* Sidebar + main layout */}
-      <div className="flex h-screen">
-        {/* Sidebar */}
-        <aside className="w-56 bg-[#1B4332] flex flex-col shrink-0 hidden md:flex">
-          <div className="p-5 border-b border-[#2D6A4F]">
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 bg-[#3FA34D] rounded-full flex items-center justify-center">
-                <Leaf className="w-5 h-5 text-white" />
-              </div>
-              <div>
-                <p className="text-white font-bold text-sm" style={{ fontFamily: 'Poppins, sans-serif' }}>
-                  SeknuTo<span className="text-[#52B788]">.cz</span>
-                </p>
-                <p className="text-[#52B788] text-xs">Admin</p>
-              </div>
-            </div>
-          </div>
-          <nav className="flex-1 p-3 space-y-1">
-            {TABS.map(tab => (
-              <button
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
-                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all ${
-                  activeTab === tab.id
-                    ? 'bg-[#3FA34D] text-white'
-                    : 'text-[#A7C4B2] hover:bg-[#2D6A4F] hover:text-white'
-                }`}
-                data-testid={`admin-tab-${tab.id}`}
-              >
-                <tab.icon className="w-4 h-4" />
-                {tab.label}
-              </button>
-            ))}
-          </nav>
-          <div className="p-3 border-t border-[#2D6A4F]">
-            <button
-              onClick={handleLogout}
-              className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-[#A7C4B2] hover:bg-[#2D6A4F] hover:text-white transition-all"
-              data-testid="admin-logout-btn"
-            >
-              <LogOut className="w-4 h-4" />
-              Odhlásit se
-            </button>
-          </div>
-        </aside>
-
-        {/* Mobile bottom nav */}
-        <div className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-[#1B4332] flex border-t border-[#2D6A4F]">
-          {TABS.map(tab => (
-            <button
-              key={tab.id}
-              onClick={() => setActiveTab(tab.id)}
-              className={`flex-1 flex flex-col items-center py-2 text-xs font-medium transition-all ${
-                activeTab === tab.id ? 'text-[#52B788]' : 'text-[#A7C4B2]'
-              }`}
-            >
-              <tab.icon className="w-5 h-5 mb-0.5" />
-              {tab.label}
-            </button>
-          ))}
-        </div>
-
-        {/* Main content */}
-        <main className="flex-1 overflow-y-auto">
-          {/* Top bar */}
-          <div className="sticky top-0 z-10 bg-white border-b border-gray-100 px-6 py-4 flex items-center justify-between">
-            <div>
-              <h2 className="font-bold text-gray-900" style={{ fontFamily: 'Poppins, sans-serif' }}>
-                {TABS.find(t => t.id === activeTab)?.label}
-              </h2>
-              <p className="text-xs text-gray-500">SeknuTo.cz administrace</p>
-            </div>
-            <button
-              onClick={handleLogout}
-              className="md:hidden flex items-center gap-2 text-sm text-gray-500 hover:text-red-600"
-            >
-              <LogOut className="w-4 h-4" />
-            </button>
-          </div>
-
-          <div className="p-6 pb-24 md:pb-6">
-            {activeTab === 'overview' && <OverviewTab token={token} handle401={handle401} onNavigate={setActiveTab} />}
-            {activeTab === 'contact' && <ContactTab token={token} handle401={handle401} />}
-            {activeTab === 'vouchers' && <VouchersTab token={token} handle401={handle401} />}
-            {activeTab === 'coupons' && <CouponsTab token={token} handle401={handle401} />}
-            {activeTab === 'bookings' && <BookingsTab token={token} handle401={handle401} />}
-            {activeTab === 'clients' && <ClientsTab token={token} handle401={handle401} />}
-            {activeTab === 'campaign' && <CampaignTab token={token} handle401={handle401} />}
-            {activeTab === 'gallery' && <GalleryTab token={token} handle401={handle401} />}
-            {activeTab === 'blog' && <BlogTab token={token} handle401={handle401} />}
-          </div>
-        </main>
-      </div>
-    </div>
+    <AdminShell groups={NAV_GROUPS} mobilePrimary={MOBILE_PRIMARY} active={activeTab} onSelect={setActiveTab}
+      badges={{ bookings: { n: counts.pending }, contact: { n: counts.messages, tone: 'blue' } }}
+      onLogout={handleLogout}>
+      {activeTab === 'overview' && <Dashboard {...props} onNavigate={setActiveTab} />}
+      {activeTab === 'ai' && <AiAssistant {...props} onNavigate={setActiveTab} />}
+      {activeTab === 'map' && <MapView {...props} />}
+      {activeTab === 'contact' && <ContactTab {...props} />}
+      {activeTab === 'vouchers' && <VouchersTab {...props} />}
+      {activeTab === 'coupons' && <CouponsTab {...props} />}
+      {activeTab === 'bookings' && <BookingsTab {...props} />}
+      {activeTab === 'clients' && <ClientsTab {...props} />}
+      {activeTab === 'campaign' && <CampaignTab {...props} />}
+      {activeTab === 'gallery' && <GalleryTab {...props} />}
+      {activeTab === 'blog' && <BlogTab {...props} />}
+    </AdminShell>
   );
 }

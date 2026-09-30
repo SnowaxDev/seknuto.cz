@@ -2007,6 +2007,7 @@ async def admin_stats(request: Request):
     active_vouchers = await db.vouchers.count_documents({"status": "active"})
     total_coupons = await db.coupons.count_documents({})
     total_subscribers = await db.subscribers.count_documents({})
+    new_messages = await db.contact_messages.count_documents({"status": "new"})
 
     completed_bookings = await db.bookings.count_documents({"status": "completed"})
 
@@ -2025,6 +2026,7 @@ async def admin_stats(request: Request):
         "total_coupons": total_coupons,
         "total_subscribers": total_subscribers,
         "total_revenue_estimate": total_revenue,
+        "new_messages": new_messages,
     }
 
 # ─── ADMIN BOOKINGS ───────────────────────────────────────────────────────────

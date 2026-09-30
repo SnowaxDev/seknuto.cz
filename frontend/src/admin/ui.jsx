@@ -6,9 +6,9 @@ import { ArrowDownRight, ArrowUpRight, Minus } from 'lucide-react';
  */
 
 export const Panel = ({ title, subtitle, action, children, className = '', bodyClass = 'p-4 sm:p-5', ...rest }) => (
-  <section className={`bg-white rounded-2xl border border-gray-200/70 shadow-[0_1px_2px_rgba(16,24,40,0.04)] ${className}`} {...rest}>
+  <section className={`min-w-0 bg-white rounded-2xl border border-gray-200/70 shadow-[0_1px_2px_rgba(16,24,40,0.04)] ${className}`} {...rest}>
     {(title || action) && (
-      <header className="flex items-start justify-between gap-3 px-4 sm:px-5 pt-4 sm:pt-5">
+      <header className="flex items-start justify-between gap-x-3 gap-y-2 flex-wrap px-4 sm:px-5 pt-4 sm:pt-5">
         <div className="min-w-0">
           {title && <h3 className="font-semibold text-gray-900 text-[15px] leading-tight" style={{ fontFamily: 'Poppins, sans-serif' }}>{title}</h3>}
           {subtitle && <p className="text-xs text-gray-500 mt-0.5">{subtitle}</p>}
@@ -42,7 +42,7 @@ export const KpiTile = ({ label, value, hint, delta, goodWhenUp, icon: Icon, tes
   const Tag = onClick ? 'button' : 'div';
   return (
     <Tag onClick={onClick} data-testid={testId}
-      className={`text-left bg-white rounded-2xl border border-gray-200/70 p-4 shadow-[0_1px_2px_rgba(16,24,40,0.04)] ${onClick ? 'hover:border-[#2E8B3E]/40 transition-colors' : ''}`}>
+      className={`min-w-0 text-left bg-white rounded-2xl border border-gray-200/70 p-4 shadow-[0_1px_2px_rgba(16,24,40,0.04)] ${onClick ? 'hover:border-[#2E8B3E]/40 transition-colors' : ''}`}>
       <div className="flex items-center justify-between gap-2">
         <span className="text-xs font-medium text-gray-500">{label}</span>
         {Icon && <Icon className="w-4 h-4 text-gray-400" aria-hidden="true" />}

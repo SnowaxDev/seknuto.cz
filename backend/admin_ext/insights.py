@@ -57,6 +57,15 @@ def lead_source(b: dict) -> str:
     return "Web (přímo / neznámo)"
 
 
+def plural(n: int, one: str, few: str, many: str) -> str:
+    return one if n == 1 else few if 2 <= n <= 4 else many
+
+
+def _age(hours: float) -> str:
+    days = int(hours // 24)
+    return f"{days} {plural(days, 'den', 'dny', 'dní')}"
+
+
 def _pct(part, whole) -> Optional[float]:
     return round(100 * part / whole, 1) if whole else None
 
@@ -199,30 +208,31 @@ def compute_insights(bookings: list, messages: list, period: str = "month",
         stale.sort(key=lambda x: -x[0])
         alerts.append({
             "kind": "stale_pending", "level": "serious", "count": len(stale),
-            "text": f"{len(stale)} poptávek čeká na reakci déle než 24 h (nejstarší {int(stale[0][0] // 24)} dní).",
+            "text": (f"{len(stale)} {plural(len(stale), 'poptávka čeká', 'poptávky čekají', 'poptávek čeká')} "
+                     f"na reakci déle než 24 h (nejstarší {_age(stale[0][0])})."),
             "ids": [b.get("id") for _, b in stale[:20]],
         })
     unscheduled = [b for b in bookings if b.get("status") == "confirmed" and not b.get("scheduled_date")]
     if unscheduled:
         alerts.append({"kind": "unscheduled", "level": "warning", "count": len(unscheduled),
-                       "text": f"{len(unscheduled)} potvrzených zakázek nemá termín.",
+                       "text": f"{len(unscheduled)} {plural(len(unscheduled), 'potvrzená zakázka nemá', 'potvrzené zakázky nemají', 'potvrzených zakázek nemá')} termín.",
                        "ids": [b.get("id") for b in unscheduled[:20]]})
     no_logs = [b for b in bookings if b.get("status") == "completed" and not b.get("work_logs")
                and _in(job_day(b), start, end)]
     if no_logs:
         alerts.append({"kind": "no_logs", "level": "info", "count": len(no_logs),
-                       "text": f"{len(no_logs)} dokončených zakázek nemá zapsané hodiny – bez nich nevidíte výnosnost.",
+                       "text": f"{len(no_logs)} {plural(len(no_logs), 'dokončená zakázka nemá', 'dokončené zakázky nemají', 'dokončených zakázek nemá')} zapsané hodiny – bez nich nevidíte výnosnost.",
                        "ids": [b.get("id") for b in no_logs[:20]]})
     conv_err = [b for b in bookings
                 if any((v or {}).get("status") in ("error", "retry") for v in (b.get("conversions") or {}).values())]
     if conv_err:
         alerts.append({"kind": "conversion_errors", "level": "warning", "count": len(conv_err),
-                       "text": f"{len(conv_err)} zakázek má neodeslanou konverzi do Google Ads.",
+                       "text": f"{len(conv_err)} {plural(len(conv_err), 'zakázka má', 'zakázky mají', 'zakázek má')} neodeslanou konverzi do Google Ads.",
                        "ids": [b.get("id") for b in conv_err[:20]]})
     new_msgs = sum(1 for m in messages if m.get("status") == "new")
     if new_msgs:
         alerts.append({"kind": "new_messages", "level": "info", "count": new_msgs,
-                       "text": f"{new_msgs} nepřečtených zpráv z kontaktního formuláře."})
+                       "text": f"{new_msgs} {plural(new_msgs, 'nepřečtená zpráva', 'nepřečtené zprávy', 'nepřečtených zpráv')} z kontaktního formuláře."})
 
     # Stálí zákazníci: telefon/e-mail s víc než jednou dokončenou zakázkou
     per_customer = Counter()

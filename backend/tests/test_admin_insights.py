@@ -101,3 +101,12 @@ def test_prehled_kpi_srovnani_a_upozorneni():
     assert out["customers"]["repeat"] == 1  # stejné číslo s mezerami i bez
     assert out["services"][0]["label"] == "Sekání trávy"
     assert len(out["monthly"]) == 12 and out["monthly"][-1]["revenue"] == 6000
+
+
+def test_upozorneni_ceskym_sklonovanim():
+    one = compute_insights([booking(id="x", created_at="2026-09-25T08:00:00+00:00")], [], "month", now=NOW)
+    assert one["alerts"][0]["text"].startswith("1 poptávka čeká na reakci")
+    assert "(nejstarší 5 dní)" in one["alerts"][0]["text"]
+    three = compute_insights([booking(id=str(i), created_at="2026-09-28T08:00:00+00:00") for i in range(3)], [], "month", now=NOW)
+    assert three["alerts"][0]["text"].startswith("3 poptávky čekají")
+    assert "(nejstarší 2 dny)" in three["alerts"][0]["text"]
