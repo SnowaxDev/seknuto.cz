@@ -86,12 +86,16 @@ export function GdprPage() {
         </Section>
 
         <Section id="prijemci" title="Komu údaje předáváme">
-          <p>Údaje neprodáváme. Pracují s nimi jen poskytovatelé služeb, bez kterých web nefunguje:</p>
+          <p>Údaje neprodáváme. Pracují s nimi jen poskytovatelé služeb, které pro provoz webu a vyřizování zakázek používáme:</p>
           <ul className="list-disc pl-5 space-y-1">
             <li><strong>Vercel Inc.</strong> – provoz webu, anonymní měření návštěvnosti a rychlosti bez cookies</li>
             <li><strong>Render Services, Inc.</strong> – provoz serveru, který přijímá poptávky</li>
             <li><strong>Databáze MongoDB</strong> – uložení poptávek a zpráv</li>
             <li><strong>Resend</strong> – odesílání potvrzovacích a informačních e-mailů</li>
+            <li><strong>Anthropic PBC</strong> – AI asistent v naší interní administraci (pomáhá s evidencí
+              zakázek); údaje nepoužívá k trénování modelů</li>
+            <li><strong>OpenStreetMap Foundation</strong> (případně Seznam.cz – Mapy.cz) – dohledání polohy
+              adresy zakázky pro interní mapu; posílá se jen text adresy, bez jména a kontaktu</li>
             <li><strong>Google</strong> – Google Analytics a Google Ads, jen s vaším souhlasem (viz cookies)</li>
           </ul>
           <p>Někteří z nich sídlí v USA. Předání probíhá na základě rozhodnutí Evropské komise
