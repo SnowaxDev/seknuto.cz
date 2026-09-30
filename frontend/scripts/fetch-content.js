@@ -148,6 +148,30 @@ async function buildShowcase(projects) {
   }
 }
 
+// ─── Plné texty článků (audit bod 13) ───────────────────────────────────────
+// Detail článku se načítal jen z API, takže ho prerender neuměl vygenerovat a
+// robot bez JS dostal index.html s titulkem homepage. Uložíme každý článek
+// zvlášť; prerender z nich udělá samostatné stránky s vlastním title a H1.
+const BLOG_DIR = path.join(OUT_DIR, 'blog');
+const safeSlug = (slug) => String(slug || '').replace(/[^a-z0-9-]/gi, '');
+
+async function fetchBlogPosts(list) {
+  fs.mkdirSync(BLOG_DIR, { recursive: true });
+  let ok = 0;
+  for (const item of list) {
+    const slug = safeSlug(item.slug);
+    if (!slug) continue;
+    try {
+      const post = await fetchJson(`${BACKEND}/api/blog/posts/${encodeURIComponent(item.slug)}`);
+      fs.writeFileSync(path.join(BLOG_DIR, `${slug}.json`), `${JSON.stringify(post)}\n`);
+      ok += 1;
+    } catch (e) {
+      console.warn(`[fetch-content] článek „${item.slug}" se nepodařilo stáhnout (${e.message}).`);
+    }
+  }
+  console.log(`[fetch-content] ✓ články: ${ok}/${list.length}`);
+}
+
 async function main() {
   fs.mkdirSync(OUT_DIR, { recursive: true });
   if (!BACKEND) {
@@ -170,6 +194,7 @@ async function main() {
           console.warn(`[fetch-content] VAROVÁNÍ: fotky pro homepage se nepodařilo připravit (${e.message}).`);
         }
       }
+      if (src.file === 'blog.json') await fetchBlogPosts(data);
     } catch (e) {
       const kept = fs.existsSync(out);
       if (!kept) fs.writeFileSync(out, '[]\n');

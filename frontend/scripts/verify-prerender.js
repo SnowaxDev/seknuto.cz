@@ -19,21 +19,20 @@ const MIN_TEXT = Number(process.env.PRERENDER_MIN_TEXT || 1500);
 // Výjimky z minima. /rezervace je záměrně kompaktní formulář na jednu obrazovku
 // bez patičky – má H1 a popisky polí, ale 1 500 znaků mít nemůže a mít nemá.
 // I tak nižší práh spolehlivě chytí to podstatné: prázdný #root.
+const BLOG_MIN_TEXT = 800;
 const MIN_OVERRIDES = {
   '/rezervace': 400,
+  // Výpisy z backendu: když Render při buildu neodpoví, zůstane uložený
+  // snapshot (i prázdný) a stránka má jen nadpis, úvod a patičku. Build na
+  // backendu záviset nesmí (viz fetch-content.js) – prázdný #root se chytí i tak.
+  '/nase-prace': 1000,
+  '/blog': 1000,
 };
 
-// Stejné routy jako prerender (a sitemap). Držíme je tu výslovně, aby
-// kontrola odhalila i stránku, která se vůbec nevygenerovala.
-const ROUTES = [
-  '/', '/sluzby', '/cenik', '/rezervace', '/o-nas', '/kontakt', '/gdpr', '/obchodni-podminky',
-  '/likvidace-pozemku', '/sekani-prerostle-travy', '/strihani-keru-kaceni-stromu',
-  '/vertikutace-travniku', '/realizace-zahrad', '/pokladani-travniku',
-  '/udrzba-zahrady', '/odvoz-bioodpadu',
-  '/sekani-travy-hradec-kralove', '/sekani-travy-trutnov', '/sekani-travy-vrchlabi',
-  '/sekani-travy-jaromer', '/sekani-travy-nachod', '/sekani-travy-hostinne',
-  '/nase-prace', '/blog',
-];
+// Stejné routy jako prerender (statické výslovně + články blogu ze snapshotu),
+// aby kontrola odhalila i stránku, která se vůbec nevygenerovala.
+const { allRoutes } = require('./routes');
+const ROUTES = allRoutes(BUILD_DIR);
 
 // Obsah <div id="root">…</div> s ohledem na zanoření divů
 function rootInner(html) {
@@ -71,14 +70,29 @@ function check(route) {
   const text = visibleText(inner);
   const h1 = /<h1[\s>]/i.test(inner);
   if (!text) return { route, ok: false, reason: '#root je prázdný', length: 0 };
-  const min = MIN_OVERRIDES[route] ?? MIN_TEXT;
+  // Krátký článek blogu je v pořádku – hlídáme hlavně prázdný #root.
+  const min = MIN_OVERRIDES[route] ?? (route.startsWith('/blog/') ? BLOG_MIN_TEXT : MIN_TEXT);
   if (text.length < min) return { route, ok: false, reason: `jen ${text.length} znaků textu (min. ${min})`, length: text.length };
   if (!h1) return { route, ok: false, reason: 'v #root chybí H1', length: text.length };
-  return { route, ok: true, length: text.length };
+  const titles = html.match(/<title[^>]*>[\s\S]*?<\/title>/gi) || [];
+  if (titles.length !== 1) return { route, ok: false, reason: `${titles.length}× <title> (má být 1)`, length: text.length };
+  const title = titles[0].replace(/<[^>]+>/g, '').trim();
+  const descMatch = html.match(/<meta[^>]*name="description"[^>]*content="([^"]*)"/i);
+  return { route, ok: true, length: text.length, title, description: descMatch ? descMatch[1] : '' };
 }
 
 function main() {
   const results = ROUTES.map(check);
+  // Title a description musí být na každé stránce vlastní – dřív podstránky
+  // bez prerenderu dědily ty z homepage a byly pro vyhledávače duplicitní.
+  for (const key of ['title', 'description']) {
+    const seen = new Map();
+    results.filter((r) => r.ok).forEach((r) => {
+      if (!r[key]) { Object.assign(r, { ok: false, reason: `chybí ${key}` }); return; }
+      if (seen.has(r[key])) Object.assign(r, { ok: false, reason: `stejný ${key} jako ${seen.get(r[key])}` });
+      else seen.set(r[key], r.route);
+    });
+  }
   const bad = results.filter((r) => !r.ok);
   results.forEach((r) => {
     console.log(`[verify-prerender] ${r.ok ? '✓' : '✗'} ${r.route.padEnd(32)} ${r.ok ? `${r.length} znaků` : r.reason}`);

@@ -50,40 +50,10 @@ function failOrFallback(routes, reason) {
   process.exit(1);
 }
 
-// Veřejné, staticky vykreslitelné routy (bez /admin a bez dynamických detailů
-// z databáze – ty se renderují klientsky proti API).
-// Pořadí = priorita prerenderu. Statické SEO stránky (služby, města) první,
-// datově náročné /nase-prace a /blog až na konec – kdyby některá zdržovala,
-// důležité stránky už jsou hotové.
-const ROUTES = [
-  '/',
-  '/sluzby',
-  '/cenik',
-  '/rezervace',
-  '/o-nas',
-  '/kontakt',
-  '/gdpr',
-  '/obchodni-podminky',
-  // Služby (samostatné SEO landing stránky)
-  '/likvidace-pozemku',
-  '/sekani-prerostle-travy',
-  '/strihani-keru-kaceni-stromu',
-  '/vertikutace-travniku',
-  '/realizace-zahrad',
-  '/pokladani-travniku',
-  '/udrzba-zahrady',
-  '/odvoz-bioodpadu',
-  // Města
-  '/sekani-travy-hradec-kralove',
-  '/sekani-travy-trutnov',
-  '/sekani-travy-vrchlabi',
-  '/sekani-travy-jaromer',
-  '/sekani-travy-nachod',
-  '/sekani-travy-hostinne',
-  // Datově náročné (fetch z backendu) – až na konec
-  '/nase-prace',
-  '/blog',
-];
+// Veřejné routy (statické stránky + články blogu se snapshotem) – viz routes.js.
+// /admin a detaily realizací se dál renderují klientsky proti API.
+const { allRoutes, blogRoutes } = require('./routes');
+const ROUTES = allRoutes(BUILD_DIR);
 
 const MIME = {
   '.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css',
@@ -97,8 +67,14 @@ function startServer() {
     const server = http.createServer((req, res) => {
       const urlPath = decodeURIComponent(req.url.split('?')[0]);
       let filePath = path.join(BUILD_DIR, urlPath);
-      if (!fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
-        filePath = path.join(BUILD_DIR, 'index.html'); // SPA fallback
+      if (!fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()
+          || path.resolve(filePath) === path.join(BUILD_DIR, 'index.html')) {
+        // SPA fallback = VŽDY čistá šablona z paměti. build/index.html je po
+        // prerenderu '/' už vykreslená homepage a její <title> a obsah by se
+        // propsaly do všech dalších stránek (dřív měly podstránky tři <title>).
+        res.setHeader('Content-Type', 'text/html');
+        res.end(PRISTINE_SHELL || fs.readFileSync(path.join(BUILD_DIR, 'index.html')));
+        return;
       }
       res.setHeader('Content-Type', MIME[path.extname(filePath)] || 'application/octet-stream');
       fs.createReadStream(filePath).pipe(res);
@@ -249,6 +225,37 @@ async function resolveLaunchOptions() {
   };
 }
 
+// Články blogu přibývají v administraci, statická sitemap.xml je nezná.
+// Doplníme je do build/sitemap.xml (jen ty, které mají prerenderovanou stránku).
+function appendBlogToSitemap() {
+  const file = path.join(BUILD_DIR, 'sitemap.xml');
+  if (!fs.existsSync(file)) return;
+  let xml = fs.readFileSync(file, 'utf8');
+  let list = [];
+  try {
+    list = JSON.parse(fs.readFileSync(path.join(BUILD_DIR, 'data', 'blog.json'), 'utf8'));
+  } catch (e) { /* bez seznamu nic nepřidáme */ }
+  const bySlug = new Map((Array.isArray(list) ? list : []).map((p) => [String(p.slug), p]));
+  const entries = blogRoutes(BUILD_DIR)
+    .filter((route) => !xml.includes(`<loc>https://seknuto.cz${route}</loc>`))
+    .map((route) => {
+      const post = bySlug.get(route.slice('/blog/'.length)) || {};
+      const date = String(post.updated_at || post.published_at || '').slice(0, 10);
+      return [
+        '  <url>',
+        `    <loc>https://seknuto.cz${route}</loc>`,
+        /^\d{4}-\d{2}-\d{2}$/.test(date) ? `    <lastmod>${date}</lastmod>` : '',
+        '    <changefreq>monthly</changefreq>',
+        '    <priority>0.60</priority>',
+        '  </url>',
+      ].filter(Boolean).join('\n');
+    });
+  if (!entries.length) return;
+  xml = xml.replace('</urlset>', `${entries.join('\n\n')}\n\n</urlset>`);
+  fs.writeFileSync(file, xml, 'utf8');
+  console.log(`[prerender] sitemap.xml: +${entries.length} článků blogu`);
+}
+
 async function run() {
   const indexPath = path.join(BUILD_DIR, 'index.html');
   if (!fs.existsSync(indexPath)) {
@@ -340,6 +347,15 @@ async function run() {
               list.slice(0, -1).forEach((el) => el.remove()); // smaž vše kromě posledního
             });
 
+            // Stejně <title>: statický z index.html + ten od helmetu. Necháme
+            // jediný s hodnotou, kterou stránka opravdu nastavila.
+            const titles = Array.from(document.querySelectorAll('title'));
+            if (titles.length > 1) {
+              const finalTitle = document.title;
+              titles.slice(1).forEach((el) => el.remove());
+              titles[0].textContent = finalTitle;
+            }
+
             // Noscript blok z index.html nese H1 a text homepage. Na prerenderované
             // stránce je obsah už vykreslený v #root, takže je blok nadbytečný – a na
             // podstránkách přímo škodí (robot bez JS by četl cizí H1 jako první).
@@ -403,6 +419,7 @@ async function run() {
 
     if (failed.length) failOrFallback(failed, `${failed.length} stránek se nevykreslilo: ${failed.join(', ')}`);
 
+    appendBlogToSitemap();
     console.log(`[prerender] Hotovo: ${ok}/${ROUTES.length} stránek.`);
     if (ok < ROUTES.length) {
       console.warn(`[prerender] VAROVÁNÍ: ${ROUTES.length - ok} stránek nemá plný prerender: ${failed.join(', ')}`);

@@ -151,14 +151,41 @@ export function BlogDetailPage() {
   const [notFound, setNotFound] = useState(false);
 
   useEffect(() => {
+    let cancelled = false;
+    let haveSnapshot = false;
+    setLoading(true);
+    setNotFound(false);
+
+    // Článek z buildu je tu hned a prerender z něj vytvoří stránku s vlastním
+    // title a H1 (dřív robot bez JS dostal titulek homepage).
+    const snapshot = fetch(`/data/blog/${encodeURIComponent(slug)}.json`, { cache: 'no-cache' })
+      .then(r => (r.ok ? r.json() : null))
+      .then(data => {
+        if (cancelled || !data || !data.title) return;
+        haveSnapshot = true;
+        setPost(data);
+        setLoading(false);
+      })
+      .catch(() => {});
+
+    if (window.__PRERENDER__) {
+      snapshot.finally(() => {
+        if (cancelled || haveSnapshot) return;
+        setNotFound(true);
+        setLoading(false);
+      });
+      return () => { cancelled = true; };
+    }
+
     axios.get(`${API}/blog/posts/${slug}`)
-      .then(r => setPost(r.data))
-      .catch(() => setNotFound(true))
-      .finally(() => setLoading(false));
+      .then(r => { if (!cancelled) setPost(r.data); })
+      .catch(() => { if (!cancelled && !haveSnapshot) setNotFound(true); })
+      .finally(() => { if (!cancelled) setLoading(false); });
+    return () => { cancelled = true; };
   }, [slug]);
 
   if (loading) return (
-    <div className="min-h-screen flex items-center justify-center">
+    <div className="min-h-screen flex items-center justify-center" aria-busy="true" aria-label="Načítání článku">
       <div className="w-8 h-8 border-4 border-[#3FA34D] border-t-transparent rounded-full animate-spin" />
     </div>
   );
@@ -198,7 +225,7 @@ export function BlogDetailPage() {
       <Reveal>
       {post.cover_image ? (
         <div className="relative h-64 md:h-80 overflow-hidden mt-16">
-          <img src={post.cover_image} alt={`${post.title} – zahradní tipy SeknuTo.cz`} className="w-full h-full object-cover" loading="lazy" />
+          <img src={post.cover_image} alt={`${post.title} – zahradní tipy SeknuTo.cz`} className="w-full h-full object-cover" fetchpriority="high" />
           <div className="absolute inset-0 bg-gradient-to-t from-[#1B4332]/80 to-transparent" />
           <div className="absolute bottom-8 left-0 right-0 max-w-3xl mx-auto px-4">
             <span className="text-xs font-semibold text-[#52B788] uppercase tracking-wide">{post.category}</span>
