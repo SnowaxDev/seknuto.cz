@@ -21,8 +21,12 @@
  * seo-snapshot.json se automaticky přepisuje po každém úspěšném prerenderu,
  * takže záloha zůstává v souladu s tím, co reálně generuje aplikace.
  *
- * Build nikdy neshodíme (Vercel deploy musí projít), ale do logu píšeme
- * jednoznačné VAROVÁNÍ, ať je případný problém okamžitě vidět.
+ * Když plný prerender neproběhne, build SELŽE (exit 1). Dřív jen varoval a
+ * nasadil záložní verzi s prázdným #root – a to tak šlo do produkce týdny,
+ * aniž by si toho kdokoli všiml. Selhaný build nechá na Vercelu běžet
+ * předchozí funkční nasazení, což je bezpečnější než rozbité SEO.
+ *
+ * Záložní režim zůstává jen jako vědomá nouzová volba: PRERENDER_ALLOW_FALLBACK=1.
  */
 const http = require('http');
 const fs = require('fs');
@@ -31,6 +35,19 @@ const path = require('path');
 const BUILD_DIR = path.join(__dirname, '..', 'build');
 const SNAPSHOT_PATH = path.join(__dirname, 'seo-snapshot.json');
 const PORT = 45678;
+const ALLOW_FALLBACK = process.env.PRERENDER_ALLOW_FALLBACK === '1';
+
+// Selhání prerenderu: buď vědomě povolená záloha, nebo konec buildu.
+function failOrFallback(routes, reason) {
+  if (ALLOW_FALLBACK) {
+    runFallback(routes, reason);
+    return;
+  }
+  console.error(`[prerender] CHYBA: ${reason}`);
+  console.error('[prerender] Build končí chybou, aby se nenasadil web s prázdným obsahem.');
+  console.error('[prerender] Nouzově lze nasadit se zálohou: PRERENDER_ALLOW_FALLBACK=1.');
+  process.exit(1);
+}
 
 // Veřejné, staticky vykreslitelné routy (bez /admin a bez dynamických detailů
 // z databáze – ty se renderují klientsky proti API).
@@ -211,7 +228,7 @@ async function run() {
   try {
     puppeteer = require('puppeteer');
   } catch (e) {
-    runFallback(ROUTES, `puppeteer není nainstalovaný: ${e.message}`);
+    failOrFallback(ROUTES, `puppeteer není nainstalovaný: ${e.message}`);
     return;
   }
 
@@ -225,7 +242,7 @@ async function run() {
         args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage'],
       });
     } catch (e) {
-      runFallback(ROUTES, `prohlížeč se nepodařilo spustit: ${e.message}`);
+      failOrFallback(ROUTES, `prohlížeč se nepodařilo spustit: ${e.message}`);
       return;
     }
 
@@ -235,6 +252,9 @@ async function run() {
     for (const route of ROUTES) {
       try {
         const page = await browser.newPage();
+        // Komponenty podle tohoto příznaku vykreslí finální stav bez animací –
+        // např. počítadla nesmí v HTML zůstat na „0+".
+        await page.evaluateOnNewDocument(() => { window.__PRERENDER__ = true; });
         // Nečekáme na backend/analytics – ať prerender nevisí.
         await page.setRequestInterception(true);
         page.on('request', (r) => {
@@ -328,7 +348,7 @@ async function run() {
       }
     }
 
-    if (failed.length) runFallback(failed, `${failed.length} stránek se nevykreslilo`);
+    if (failed.length) failOrFallback(failed, `${failed.length} stránek se nevykreslilo: ${failed.join(', ')}`);
 
     console.log(`[prerender] Hotovo: ${ok}/${ROUTES.length} stránek.`);
     if (ok < ROUTES.length) {
@@ -341,8 +361,5 @@ async function run() {
 }
 
 run().catch((e) => {
-  console.warn('[prerender] VAROVÁNÍ: prerender selhal:', e.message);
-  try { runFallback(ROUTES, e.message); } catch (_) { /* záloha je best-effort */ }
-  // Nikdy nevracíme nenulový kód – build nesmí spadnout kvůli prerenderu.
-  process.exit(0);
+  failOrFallback(ROUTES, `prerender selhal: ${e.message}`);
 });

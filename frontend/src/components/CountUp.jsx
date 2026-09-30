@@ -31,7 +31,17 @@ const CountUp = ({ value, suffix = '', duration = 1600, className = '', ...rest 
     };
 
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
-    if (reducedMotion || !('IntersectionObserver' in window)) {
+    // Při prerenderu musí v HTML zůstat finální hodnota. Jinak se uloží
+    // výchozí „0+ / 0% / 0★" a přesně to pak vidí roboti i náhledy odkazů.
+    if (window.__PRERENDER__ || reducedMotion || !('IntersectionObserver' in window)) {
+      setDisplay(text);
+      return;
+    }
+
+    // Na 0 skočíme jen tehdy, když počítadlo zatím není vidět – kdo ho má
+    // na obrazovce hned po načtení, neuvidí problik z hodnoty na nulu.
+    const rect = el.getBoundingClientRect();
+    if (rect.top < window.innerHeight && rect.bottom > 0) {
       setDisplay(text);
       return;
     }

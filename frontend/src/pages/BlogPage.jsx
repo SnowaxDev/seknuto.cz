@@ -16,10 +16,34 @@ export function BlogListPage() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    axios.get(`${API}/blog/posts`)
-      .then(r => setPosts(Array.isArray(r.data) ? r.data : []))
+    let cancelled = false;
+    let haveApi = false;
+
+    // Statický snapshot z buildu: výpis je tu hned a prerender z něj dá do HTML
+    // odkazy na všechny články (jinak je roboti bez JS vůbec nenašli).
+    fetch('/data/blog.json', { cache: 'no-cache' })
+      .then(r => (r.ok ? r.json() : []))
+      .then(snap => {
+        if (cancelled || haveApi || !Array.isArray(snap) || !snap.length) return;
+        setPosts(snap);
+        setLoading(false);
+      })
       .catch(() => {})
-      .finally(() => setLoading(false));
+      // Při prerenderu API nevoláme, takže tady musí skončit i načítání
+      .finally(() => { if (window.__PRERENDER__ && !cancelled) setLoading(false); });
+
+    // Při prerenderu je /api/ zablokované – stačí snapshot
+    if (window.__PRERENDER__) return () => { cancelled = true; };
+
+    axios.get(`${API}/blog/posts`)
+      .then(r => {
+        if (cancelled) return;
+        haveApi = true;
+        setPosts(Array.isArray(r.data) ? r.data : []);
+      })
+      .catch(() => {})
+      .finally(() => { if (!cancelled) setLoading(false); });
+    return () => { cancelled = true; };
   }, []);
 
   return (

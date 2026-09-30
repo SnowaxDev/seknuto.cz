@@ -62,8 +62,9 @@
   },
   "scripts": {
     "start": "craco start",
+    "prebuild": "node scripts/ensure-chrome.js && node scripts/fetch-content.js",
     "build": "craco build",
-    "postbuild": "node scripts/prerender.js || true",
+    "postbuild": "node scripts/prerender.js && node scripts/verify-prerender.js",
     "test": "craco test",
     "test:unit": "craco test --watchAll=false",
     "test:e2e": "playwright test"
