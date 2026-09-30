@@ -60,27 +60,23 @@ test('pracovní doba je v patičce i na /kontakt stejná', async ({ page }) => {
   expect(main).not.toContain('7 dní v týdnu');
 });
 
-const SEASONS = [
-  { label: 'léto (červen)', date: '2026-06-15T10:00:00', h1: 'Perfektní sekání', notH1: 'Kácení a ořez', first: 'Sekání trávy' },
-  { label: 'podzim (říjen)', date: '2026-10-15T10:00:00', h1: 'Kácení a ořez', notH1: 'Perfektní sekání', first: 'Stříhání keřů a kácení stromů' },
-  { label: 'zima (únor)', date: '2027-02-15T10:00:00', h1: 'Kácení a ořez', notH1: 'Perfektní sekání', first: 'Stříhání keřů a kácení stromů' },
-  { label: 'jaro (březen)', date: '2027-03-01T10:00:00', h1: 'Perfektní sekání', notH1: 'Kácení a ořez', first: 'Sekání trávy' },
-];
-
-for (const s of SEASONS) {
-  test(`sezónní homepage – ${s.label}`, async ({ page }) => {
-    await page.clock.install({ time: new Date(s.date) });
+// Homepage má celý rok stejný nadpis a slogan – hlavní službou je sekání.
+// (Sezónní varianta s „Kácení a ořez“ se majiteli nelíbila a byla odstraněna.)
+for (const date of ['2026-06-15T10:00:00', '2026-10-15T10:00:00', '2027-02-15T10:00:00']) {
+  test(`homepage má stálý nadpis a slogan – ${date.slice(0, 7)}`, async ({ page }) => {
+    await page.clock.install({ time: new Date(date) });
     await page.goto('/');
-    // innerText respektuje display:none – vidíme jen to, co opravdu vidí návštěvník
-    const h1 = await page.locator('h1').first().innerText();
-    expect(h1).toContain(s.h1);
-    expect(h1).not.toContain(s.notH1);
     await expect(page.locator('h1')).toHaveCount(1);
+    await expect(page.locator('h1')).toHaveText('Perfektní sekání vašeho trávníku');
+    const hero = await page.getByTestId('hero-section').innerText();
+    expect(hero).toContain('Sekání, údržba zahrad, likvidace zarostlých pozemků – rychle a za férové ceny.');
+    expect(hero).toContain('Spoléhejte na mladý, energický tým z Dvora Králové nad Labem.');
+    expect(hero).not.toContain('Kácení a ořez');
 
     const firstService = await page.$$eval('[data-testid^="service-card-"]', (cards) => cards
       .map((c) => ({ r: c.getBoundingClientRect(), t: c.querySelector('h3')?.textContent?.trim() || '' }))
       .sort((a, b) => (a.r.top - b.r.top) || (a.r.left - b.r.left))[0].t);
-    expect(firstService).toBe(s.first);
+    expect(firstService).toBe('Sekání trávy');
   });
 }
 

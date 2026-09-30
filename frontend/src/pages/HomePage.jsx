@@ -24,7 +24,6 @@ const HomePage = () => {
     {
       icon: Scissors,
       title: 'Sekání trávy',
-      order: { summer: 1, winter: 3 },
       description: 'Profesionální sekání trávníků všech velikostí. Pravidelná údržba nebo jednorázová služba.',
       price: 'Cena po obhlídce',
       features: ['Sekání bez hnojení', 'Sekání s hnojením NPK', 'Hrubé sekání přerostlé trávy'],
@@ -32,7 +31,6 @@ const HomePage = () => {
     {
       icon: TreeDeciduous,
       title: 'Stříhání keřů a kácení stromů',
-      order: { summer: 2, winter: 1 },
       description: 'Stříhání a tvarování keřů, tújí a živých plotů, ořez a kácení stromů.',
       price: 'Cena po obhlídce',
       features: ['Stříhání keřů, tújí a živých plotů', 'Ořez a tvarování stromů', 'Kácení stromů a odvoz větví'],
@@ -40,7 +38,6 @@ const HomePage = () => {
     {
       icon: Flame,
       title: 'Likvidace a čištění pozemků',
-      order: { summer: 3, winter: 2 },
       description: 'Kompletní vyčištění zarostlých pozemků, parcel a zahrad – křoviny, nálety, přerostlá vegetace.',
       price: 'Cena po obhlídce',
       features: ['Kácení křovin a náletů', 'Sekání a mulčování vysoké trávy', 'Odvoz a ekologická likvidace'],
@@ -126,25 +123,12 @@ const HomePage = () => {
                 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black text-[#111827] leading-[1.1] mb-6"
                 style={{ fontFamily: 'Poppins, sans-serif' }}
               >
-                {/* Sezónní varianty v jednom H1 – přepíná je CSS podle html[data-season] */}
-                <span className="season-summer">
-                  Perfektní sekání{' '}
-                  <span className="text-[#2E8B3E]">vašeho trávníku</span>
-                </span>
-                <span className="season-winter">
-                  Kácení a ořez{' '}
-                  <span className="text-[#2E8B3E]">stromů i tújí</span>
-                </span>
+                Perfektní sekání{' '}
+                <span className="text-[#2E8B3E]">vašeho trávníku</span>
               </h1>
               
               <p className="text-base sm:text-lg md:text-xl text-[#374151] mb-8 leading-relaxed max-w-xl font-medium">
-                <span className="season-summer">
-                  Sekání, údržba zahrad, likvidace zarostlých pozemků – rychle a za férové ceny.{' '}
-                </span>
-                <span className="season-winter">
-                  Kácení a ořez stromů, stříhání tújí a živých plotů, likvidace zarostlých pozemků
-                  i odvoz bioodpadu – rychle a za férové ceny.{' '}
-                </span>
+                Sekání, údržba zahrad, likvidace zarostlých pozemků – rychle a za férové ceny. 
                 Spoléhejte na mladý, energický tým z Dvora Králové nad Labem.
               </p>
 
@@ -256,9 +240,7 @@ const HomePage = () => {
 
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
             {services.map((service, idx) => (
-              // Pořadí přepíná CSS podle sezóny (html[data-season]) – bez JS a bez posunu layoutu
-              <Reveal key={idx} delay={idx * 110} variant="reveal-scale"
-                className={`so-s${service.order.summer} so-w${service.order.winter}`}>
+              <Reveal key={idx} delay={idx * 110} variant="reveal-scale">
               <Card
                 className="card-hover bg-white border-2 border-gray-100 rounded-2xl overflow-hidden hover:border-[#2E8B3E]/30 h-full"
                 data-testid={`service-card-${idx}`}

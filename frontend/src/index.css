@@ -245,24 +245,6 @@ p {
     }
 }
 
-/* Sezónní obsah homepage ------------------------------------------------- */
-/* Atribut data-season na <html> nastaví skript v index.html ještě před
-   vykreslením – podle aktuálního měsíce, ne podle data buildu. Proto nevzniká
-   posun layoutu a platí to i pro prerenderované HTML.
-   březen–září = summer (sekání), říjen–únor = winter (kácení, túje, pozemky).
-   Bez JavaScriptu (atribut chybí) se ukáže letní varianta. */
-html:not([data-season="winter"]) .season-winter,
-html[data-season="winter"] .season-summer {
-    display: none;
-}
-
-.so-s1 { order: 1; }
-.so-s2 { order: 2; }
-.so-s3 { order: 3; }
-html[data-season="winter"] .so-w1 { order: 1; }
-html[data-season="winter"] .so-w2 { order: 2; }
-html[data-season="winter"] .so-w3 { order: 3; }
-
 /* Cookie lišta ----------------------------------------------------------- */
 /* Malá plovoucí karta, ne modální okno: neblokuje obsah a nesoupeří o LCP. */
 .cookie-consent {
