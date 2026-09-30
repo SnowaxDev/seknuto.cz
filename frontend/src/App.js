@@ -17,6 +17,7 @@ import ErrorBoundary from "./components/ErrorBoundary";
 import StickyContactBar from "./components/StickyContactBar";
 import CookieConsent from "./components/CookieConsent";
 import { initContactTracking } from "./lib/analytics";
+import { initAttribution } from "./lib/attribution";
 
 // Homepage se načítá hned (první dojem); ostatní stránky lazy –
 // návštěvník nestahuje admin, rezervaci ani blog, dokud na ně nejde
@@ -94,7 +95,8 @@ const PageLoader = () => (
 
 function App() {
   // Jeden delegovaný listener na tel:/wa.me/mailto odkazy v celé aplikaci
-  useEffect(() => { initContactTracking(); }, []);
+  // + zachycení původu návštěvy (gclid, utm_*) hned při vstupu na web
+  useEffect(() => { initContactTracking(); initAttribution(); }, []);
 
   return (
     <HelmetProvider>

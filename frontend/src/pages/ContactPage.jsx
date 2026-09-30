@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { formatCzPhone } from '../lib/validation';
 import { trackFormStart, trackLead, trackFormError } from '../lib/analytics';
+import { getLeadAttribution } from '../lib/attribution';
 import axios from 'axios';
 import { Phone, Mail, MapPin, MessageCircle, Clock, Send, Loader2 } from 'lucide-react';
 import { Button } from '../components/ui/button';
@@ -35,7 +36,7 @@ const ContactPage = () => {
 
     setIsSubmitting(true);
     try {
-      await axios.post(`${API}/contact`, formData);
+      await axios.post(`${API}/contact`, { ...formData, attribution: getLeadAttribution() });
       // Konverze až po 2xx – dřív se z /kontakt v kódu neměřilo vůbec nic
       trackLead({ formId: 'kontakt', serviceType: 'dotaz', preferredChannel: formData.phone ? 'phone' : 'email' });
       toast.success('Zpráva byla úspěšně odeslána! Brzy se vám ozveme.');

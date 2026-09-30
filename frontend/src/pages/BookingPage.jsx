@@ -30,6 +30,7 @@ import {
 import { TEL_HREF, PHONE_DISPLAY, WHATSAPP_HREF } from '../config/contact';
 import { TrustStrip } from '../components/BookingReassurance';
 import { isValidCzPhone, isValidEmail, formatCzPhone, serviceFromParam } from '../lib/validation';
+import { getLeadAttribution } from '../lib/attribution';
 
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
@@ -422,6 +423,8 @@ const BookingPage = () => {
 
       const payload = {
         ...formData,
+        // Původ poptávky pro offline konverze (gclid, utm_*, GA client_id)
+        attribution: getLeadAttribution(),
         notes: notesValue,
         // Backend i admin očekávají konkrétní datum – u rozsahů posíláme
         // dopočítaný cílový termín, ať zůstane kontrakt beze změny.

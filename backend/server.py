@@ -5,6 +5,7 @@ from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
 from pymongo.errors import OperationFailure
+from pymongo import ReturnDocument
 from slowapi import Limiter, _rate_limit_exceeded_handler
 from slowapi.util import get_remote_address
 from slowapi.errors import RateLimitExceeded
@@ -279,6 +280,48 @@ ID rezervace: {booking.id}""",
 
 # ============== MODELS ==============
 
+class LeadAttribution(BaseModel):
+    """Odkud poptávka přišla – kvůli offline konverzím v GA4 / Google Ads.
+
+    ga_client_id a ga_session_id jsou z cookies _ga a _ga_<ID>. Existují jen
+    se souhlasem s analytickými cookies; bez nich se konverze Googlu neposílá.
+    Neobsahuje nic, co by identifikovalo člověka (jméno, telefon, e-mail).
+    """
+    ga_client_id: Optional[str] = None
+    ga_session_id: Optional[str] = None
+    gclid: Optional[str] = None
+    gbraid: Optional[str] = None
+    wbraid: Optional[str] = None
+    utm_source: Optional[str] = None
+    utm_medium: Optional[str] = None
+    utm_campaign: Optional[str] = None
+    utm_term: Optional[str] = None
+    utm_content: Optional[str] = None
+    landing_page: Optional[str] = None
+    consent_state: Optional[str] = None
+
+    @field_validator('*', mode='before')
+    @classmethod
+    def trim(cls, v):
+        # Hodnoty přicházejí z URL a cookies – ořízneme je, ať se do DB
+        # nedostane nic přerostlého
+        if v is None:
+            return None
+        v = str(v).strip()[:500]
+        return v or None
+
+    @field_validator('ga_client_id')
+    @classmethod
+    def client_id_format(cls, v):
+        # GA4 client_id má tvar "číslo.číslo" – cokoli jiného by MP zahodil
+        return v if v and re.fullmatch(r"\d+\.\d+", v) else None
+
+    @field_validator('ga_session_id')
+    @classmethod
+    def session_id_format(cls, v):
+        return v if v and v.isdigit() else None
+
+
 class BookingCreate(BaseModel):
     service: str
     property_size: int
@@ -301,6 +344,7 @@ class BookingCreate(BaseModel):
     gdpr_consent: bool = True
     coupon_code: Optional[str] = None
     voucher_fixed_discount: Optional[int] = 0
+    attribution: Optional[LeadAttribution] = None
 
     @field_validator('service')
     @classmethod
@@ -345,6 +389,7 @@ class Booking(BaseModel):
     discount_applied: int = 0
     coupon_code: Optional[str] = None
     status: str = "pending"
+    attribution: Optional[LeadAttribution] = None
     created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
 
 class PriceCalculation(BaseModel):
@@ -358,6 +403,7 @@ class ContactForm(BaseModel):
     email: EmailStr
     phone: Optional[str] = ""
     message: str
+    attribution: Optional[LeadAttribution] = None
 
 class EmailSubscription(BaseModel):
     email: EmailStr
@@ -1008,6 +1054,7 @@ async def submit_contact_form(form: ContactForm):
         "email": form.email,
         "phone": form.phone,
         "message": form.message,
+        "attribution": form.attribution.model_dump() if form.attribution else None,
         "created_at": datetime.now(timezone.utc).isoformat(),
         "status": "new"
     }
@@ -2003,8 +2050,13 @@ async def admin_update_booking(booking_id: str, request: Request):
     allowed = {"final_price", "estimated_price", "notes", "customer_name", "customer_phone",
                "customer_email", "property_address", "preferred_date", "preferred_time", "status"}
     update = {k: v for k, v in body.items() if k in allowed}
-    if "status" in update and update["status"] not in VALID_BOOKING_STATUSES:
-        raise HTTPException(status_code=400, detail="Invalid status")
+    # Stav se mění jen přes apply_booking_status – jinak by šlo konverzi obejít
+    new_status = update.pop("status", None)
+    if new_status is not None:
+        applied = await apply_booking_status(booking_id, new_status, update.get("final_price"))
+        update.pop("final_price", None)
+        if not update:
+            return {"success": True, "conversion": applied["conversion"]}
     for pf in ("final_price", "estimated_price"):
         if pf in update and update[pf] not in (None, ""):
             try:
@@ -2348,22 +2400,168 @@ async def admin_sync_clients(request: Request):
     return {"created": created, "total": total}
 
 
+# ─── OFFLINE KONVERZE (GA4 MEASUREMENT PROTOCOL) ─────────────────────────────
+# Google Ads se má učit na skutečně objednaných zakázkách, ne na načtení
+# stránky. Při změně stavu v adminu proto pošleme GA4 událost, kterou si Ads
+# importuje jako konverzi:
+#   confirmed → qualify_lead        (obhlídka domluvena / nabídka odeslána)
+#   completed → close_convert_lead  (zakázka hotová, s cenou v Kč)
+#   cancelled → disqualify_lead     (jen pro reporting)
+#
+# API secret patří do env proměnné GA4_MP_API_SECRET na serveru, kde běží
+# TENTO backend (Render) – ne do Vercelu a nikdy do repozitáře.
+
+import httpx  # noqa: E402
+
+GA4_MEASUREMENT_ID = os.environ.get("GA4_MEASUREMENT_ID", "G-PCB2R0BRNX")
+GA4_MP_API_SECRET = os.environ.get("GA4_MP_API_SECRET", "")
+GA4_MP_ENDPOINT = "https://www.google-analytics.com/mp/collect"
+
+STATUS_CONVERSION_EVENT = {
+    "confirmed": "qualify_lead",
+    "completed": "close_convert_lead",
+    "cancelled": "disqualify_lead",
+}
+
+
+def _build_mp_payload(booking: dict, event: str, value: Optional[int]) -> Optional[dict]:
+    attr = booking.get("attribution") or {}
+    client_id = attr.get("ga_client_id")
+    if not client_id:
+        return None
+    params = {
+        "lead_id": booking.get("id"),
+        "form_id": "rezervace",
+        "service_type": booking.get("service") or "neuvedeno",
+        # Bez engagement_time_msec GA4 událost nezapočítá do relace
+        "engagement_time_msec": 1,
+    }
+    if attr.get("ga_session_id"):
+        params["session_id"] = int(attr["ga_session_id"])
+    if event == "close_convert_lead" and value:
+        params["value"] = int(value)
+        params["currency"] = "CZK"
+    # Consent Mode i pro serverové události: reklamní signály jen se souhlasem
+    ads = "GRANTED" if attr.get("consent_state") == "granted" else "DENIED"
+    return {
+        "client_id": client_id,
+        "timestamp_micros": int(datetime.now(timezone.utc).timestamp() * 1_000_000),
+        "consent": {"ad_user_data": ads, "ad_personalization": ads},
+        "events": [{"name": event, "params": params}],
+    }
+
+
+async def send_lead_conversion(booking_id: str, event: str, value: Optional[int] = None) -> dict:
+    """Pošle konverzi do GA4 nejvýš jednou. Výsledek uloží k objednávce, aby ho
+    admin viděl a mohl případně zopakovat. Nikdy nevyhazuje výjimku – změna
+    stavu zakázky nesmí selhat kvůli Googlu."""
+    now = datetime.now(timezone.utc).isoformat()
+    field = f"conversions.{event}"
+
+    # Atomický zámek: odešle jen ten, kdo stav přepne na "sending". Dvě rychlé
+    # změny stavu po sobě tak nepošlou stejnou konverzi dvakrát.
+    claimed = await db.bookings.find_one_and_update(
+        {"id": booking_id, f"{field}.status": {"$nin": ["sent", "sending"]}},
+        {"$set": {f"{field}.status": "sending", f"{field}.at": now}},
+        projection={"_id": 0},
+        return_document=ReturnDocument.AFTER,
+    )
+    if not claimed:
+        current = await db.bookings.find_one({"id": booking_id}, {"_id": 0, field: 1})
+        return ((current or {}).get("conversions") or {}).get(event) or {"status": "unknown"}
+
+    payload = _build_mp_payload(claimed, event, value)
+    if payload is None:
+        result = {"status": "skipped", "reason": "no_client_id", "at": now}
+    elif not GA4_MP_API_SECRET:
+        result = {"status": "failed", "error": "Na serveru chybí GA4_MP_API_SECRET", "at": now}
+    else:
+        try:
+            async with httpx.AsyncClient(timeout=10) as client:
+                r = await client.post(
+                    GA4_MP_ENDPOINT,
+                    params={"measurement_id": GA4_MEASUREMENT_ID, "api_secret": GA4_MP_API_SECRET},
+                    json=payload,
+                )
+            if 200 <= r.status_code < 300:
+                result = {"status": "sent", "at": now, "value": payload["events"][0]["params"].get("value")}
+            else:
+                result = {"status": "failed", "error": f"HTTP {r.status_code}", "at": now}
+        except Exception as e:  # síť, timeout…
+            result = {"status": "failed", "error": str(e)[:200], "at": now}
+
+    if result["status"] == "failed":
+        logger.warning(f"Konverze {event} pro {booking_id} selhala: {result.get('error')}")
+    await db.bookings.update_one({"id": booking_id}, {"$set": {field: result}})
+    return result
+
+
+async def apply_booking_status(booking_id: str, new_status: str, final_price=None) -> dict:
+    """Jediné místo, kde se mění stav objednávky. Všechny cesty v adminu
+    (tlačítka stavu, úprava objednávky, e-mail s „změnit stav") vedou sem,
+    takže konverze nejde obejít."""
+    if new_status not in VALID_BOOKING_STATUSES:
+        raise HTTPException(status_code=400, detail="Invalid status")
+    booking = await db.bookings.find_one({"id": booking_id}, {"_id": 0})
+    if not booking:
+        raise HTTPException(status_code=404, detail="Booking not found")
+
+    update = {"status": new_status}
+    if final_price not in (None, ""):
+        try:
+            final_price = int(final_price)
+        except (TypeError, ValueError):
+            raise HTTPException(status_code=400, detail="Cena musí být číslo v Kč")
+        update["final_price"] = final_price
+    price = final_price if final_price not in (None, "") else booking.get("final_price")
+
+    # Dokončená zakázka bez ceny by Googlu nahlásila konverzi bez hodnoty –
+    # a z té se chytré nabízení nemá co učit.
+    if new_status == "completed" and not (price and int(price) > 0):
+        raise HTTPException(status_code=400, detail="Pro dokončení zadejte cenu zakázky v Kč.")
+
+    update["updated_at"] = datetime.now(timezone.utc).isoformat()
+    await db.bookings.update_one({"id": booking_id}, {"$set": update})
+
+    conversion = None
+    event = STATUS_CONVERSION_EVENT.get(new_status)
+    if event:
+        conversion = await send_lead_conversion(booking_id, event, price if new_status == "completed" else None)
+    return {"booking": {**booking, **update}, "conversion": conversion}
+
+
+@api_router.post("/admin/bookings/{booking_id}/conversions/{event}/retry")
+async def admin_retry_conversion(booking_id: str, event: str, request: Request):
+    """Znovu odešle konverzi, která selhala (např. před nastavením API secretu)."""
+    await verify_admin(request)
+    if event not in STATUS_CONVERSION_EVENT.values():
+        raise HTTPException(status_code=400, detail="Neznámá konverze")
+    booking = await db.bookings.find_one({"id": booking_id}, {"_id": 0, "final_price": 1, "conversions": 1})
+    if not booking:
+        raise HTTPException(status_code=404, detail="Booking not found")
+    state = (booking.get("conversions") or {}).get(event) or {}
+    if state.get("status") == "sent":
+        return {"conversion": state}
+    # Uvolníme zámek po selhání / uvíznutém "sending"
+    await db.bookings.update_one({"id": booking_id}, {"$set": {f"conversions.{event}.status": "retry"}})
+    value = booking.get("final_price") if event == "close_convert_lead" else None
+    return {"conversion": await send_lead_conversion(booking_id, event, value)}
+
+
 @api_router.patch("/admin/bookings/{booking_id}/status")
 async def admin_update_booking_status(booking_id: str, request: Request):
     await verify_admin(request)
     body = await request.json()
     new_status = body.get("status")
-    if new_status not in ["pending", "confirmed", "completed", "cancelled"]:
-        raise HTTPException(status_code=400, detail="Invalid status")
-    result = await db.bookings.update_one({"id": booking_id}, {"$set": {"status": new_status}})
-    if result.matched_count == 0:
-        raise HTTPException(status_code=404, detail="Booking not found")
+    # Změna stavu + případná konverze do GA4 (Dokončeno vyžaduje cenu)
+    applied = await apply_booking_status(booking_id, new_status, body.get("final_price"))
 
     # E-mail zákazníkovi se posílá JEN když si to admin výslovně přeje (notify=true).
     # Změna kategorie je jinak tichá – nechceme klienta zbytečně obtěžovat.
+    # Konverze výš se odešle nezávisle na tom, jestli e-mail jde, nebo ne.
     notify = bool(body.get("notify"))
     if notify and resend and RESEND_API_KEY:
-        booking_doc = await db.bookings.find_one({"id": booking_id}, {"_id": 0})
+        booking_doc = applied["booking"]
         if booking_doc and booking_doc.get("customer_email"):
             email_map = {
                 "confirmed": {
@@ -2390,8 +2588,8 @@ async def admin_update_booking_status(booking_id: str, request: Request):
                     logger.info(f"Status email '{new_status}' sent to {booking_doc['customer_email']}")
                 except Exception as e:
                     logger.error(f"Status email failed for booking {booking_id}: {str(e)}")
-    
-    return {"success": True}
+
+    return {"success": True, "conversion": applied["conversion"]}
 
 
 # ─── ADMIN CUSTOM EMAIL TO CUSTOMER ──────────────────────────────────────────
@@ -2822,6 +3020,11 @@ async def admin_send_custom_email(booking_id: str, data: AdminEmailRequest, requ
         raise HTTPException(status_code=400, detail="Zákazník nemá email")
 
     subject = ("[TEST] " + data.subject) if is_test else data.subject
+    wants_status = (not is_test and data.set_status in VALID_BOOKING_STATUSES) and data.set_status
+    # Cenu ověříme PŘED odesláním – jinak by e-mail odešel a admin by pak
+    # dostal matoucí chybu, že se odeslat nepodařil.
+    if wants_status == "completed" and not (booking_doc.get("final_price") or 0) > 0:
+        raise HTTPException(status_code=400, detail="Pro dokončení zadejte nejdřív cenu zakázky v Kč.")
     try:
         await asyncio.to_thread(resend.Emails.send, {
             "from": SENDER_EMAIL,
@@ -2830,15 +3033,18 @@ async def admin_send_custom_email(booking_id: str, data: AdminEmailRequest, requ
             "html": email_html,
         })
         logger.info(f"Admin email {'(test) ' if is_test else ''}sent to {recipient} for booking {booking_id}")
-        # Real send only: optionally advance the booking status (no 2nd auto email).
-        status_changed = None
-        if not is_test and data.set_status and data.set_status in VALID_BOOKING_STATUSES:
-            await db.bookings.update_one({"id": booking_id}, {"$set": {"status": data.set_status}})
-            status_changed = data.set_status
-        return {"success": True, "message": f"Email odeslán na {recipient}", "status": status_changed, "test": is_test}
     except Exception as e:
         logger.error(f"Admin custom email failed: {str(e)}")
         raise HTTPException(status_code=500, detail=f"Nepodařilo se odeslat email: {str(e)}")
+
+    # Real send only: optionally advance the booking status (no 2nd auto email).
+    # Stejná cesta jako tlačítka stavu, takže se odešle i konverze.
+    status_changed, conversion = None, None
+    if wants_status:
+        applied = await apply_booking_status(booking_id, wants_status)
+        status_changed, conversion = wants_status, applied["conversion"]
+    return {"success": True, "message": f"Email odeslán na {recipient}", "status": status_changed,
+            "conversion": conversion, "test": is_test}
 
 # ─── ADMIN COUPONS ────────────────────────────────────────────────────────────
 

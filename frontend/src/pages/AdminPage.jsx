@@ -1002,6 +1002,55 @@ const EMAIL_TEMPLATES = [
   },
 ];
 
+// Stav offline konverzí u zakázky (co odešlo do Google Ads a co ne)
+const CONVERSION_LABELS = {
+  qualify_lead: 'Obhlídka / nabídka',
+  close_convert_lead: 'Dokončená zakázka',
+  disqualify_lead: 'Zrušeno',
+};
+const CONVERSION_STATES = {
+  sent: { text: 'odesláno', cls: 'bg-[#F0FDF4] text-[#1B4332] border-[#3FA34D]/30' },
+  failed: { text: 'neodesláno', cls: 'bg-red-50 text-red-700 border-red-200' },
+  skipped: { text: 'přeskočeno', cls: 'bg-gray-50 text-gray-500 border-gray-200' },
+  sending: { text: 'odesílá se', cls: 'bg-amber-50 text-amber-700 border-amber-200' },
+  retry: { text: 'čeká na opakování', cls: 'bg-amber-50 text-amber-700 border-amber-200' },
+};
+
+const ConversionStrip = ({ booking, onRetry }) => {
+  const conversions = Object.entries(booking.conversions || {});
+  const hasClientId = !!booking.attribution?.ga_client_id;
+  const fromAd = booking.attribution?.gclid || booking.attribution?.gbraid || booking.attribution?.wbraid;
+  return (
+    <div className="flex flex-wrap items-center gap-2 mt-3 text-xs" data-testid={`conversions-${booking.id}`}>
+      <span className="text-gray-500 font-medium">Google Ads:</span>
+      {fromAd && <span className="px-2 py-0.5 rounded-full border border-blue-200 bg-blue-50 text-blue-700">z reklamy</span>}
+      {!hasClientId && (
+        <span
+          className="px-2 py-0.5 rounded-full border border-gray-200 bg-gray-50 text-gray-500"
+          title="Poptávka nemá identifikátor Google Analytics – zadaná ručně, z telefonu, nebo zákazník nedal souhlas s cookies. Konverze se pro ni neposílají."
+        >
+          bez identifikátoru – konverze se neposílají
+        </span>
+      )}
+      {conversions.map(([event, state]) => {
+        const look = CONVERSION_STATES[state?.status] || CONVERSION_STATES.skipped;
+        return (
+          <span key={event} className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full border ${look.cls}`}
+            title={state?.error || state?.reason || ''}>
+            {CONVERSION_LABELS[event] || event}: {look.text}
+            {state?.status === 'sent' && state?.value ? ` (${Number(state.value).toLocaleString('cs-CZ')} Kč)` : ''}
+            {(state?.status === 'failed' || state?.status === 'retry') && (
+              <button type="button" onClick={() => onRetry(booking, event)} className="underline font-semibold">
+                zkusit znovu
+              </button>
+            )}
+          </span>
+        );
+      })}
+    </div>
+  );
+};
+
 const BookingsTab = ({ token, handle401 }) => {
   const [bookings, setBookings] = useState([]);
   const [total, setTotal] = useState(0);
@@ -1059,15 +1108,38 @@ const BookingsTab = ({ token, handle401 }) => {
     return () => clearTimeout(t);
   }, [page, statusFilter, dateFrom, dateTo, search]); // eslint-disable-line
 
-  const updateStatus = async (id, status) => {
+  // Oznámení podle výsledku offline konverze, ať admin ví, co odešlo do Googlu
+  const announceConversion = (conv) => {
+    if (!conv) return;
+    if (conv.status === 'sent') toast.success('Konverze odeslána do Google Ads');
+    else if (conv.status === 'skipped') toast.info('Konverze se neposlala – poptávka nemá identifikátor Google (zadaná ručně nebo bez souhlasu s cookies).');
+    else if (conv.status === 'failed') toast.error(`Konverzi se nepodařilo odeslat: ${conv.error || 'neznámá chyba'}. Zkuste to znovu v detailu zakázky.`);
+  };
+
+  const updateStatus = async (b, status) => {
     if (status === 'cancelled' && !window.confirm('Opravdu označit objednávku jako zrušenou?')) return;
-    setUpdatingId(id);
+    // Dokončená zakázka se hlásí Googlu i s cenou – bez ní ji nepustíme dál
+    if (status === 'completed' && !(b.final_price > 0)) {
+      setPriceModal({ ...b, completeOnSave: true });
+      setPriceValue('');
+      return;
+    }
+    setUpdatingId(b.id);
     try {
-      await axios.patch(`${API}/admin/bookings/${id}/status`, { status, notify: notifyOnStatus }, { headers });
+      const r = await axios.patch(`${API}/admin/bookings/${b.id}/status`, { status, notify: notifyOnStatus }, { headers });
       toast.success(notifyOnStatus ? 'Status aktualizován + e-mail odeslán' : 'Status aktualizován');
+      announceConversion(r.data?.conversion);
       load();
-    } catch (err) { if (!handle401(err)) toast.error('Chyba'); }
+    } catch (err) { if (!handle401(err)) toast.error(err.response?.data?.detail || 'Chyba'); }
     finally { setUpdatingId(null); }
+  };
+
+  const retryConversion = async (b, event) => {
+    try {
+      const r = await axios.post(`${API}/admin/bookings/${b.id}/conversions/${event}/retry`, {}, { headers });
+      announceConversion(r.data?.conversion);
+      load();
+    } catch (err) { if (!handle401(err)) toast.error(err.response?.data?.detail || 'Opakování se nepovedlo'); }
   };
 
   const deleteBooking = async (b) => {
@@ -1089,8 +1161,17 @@ const BookingsTab = ({ token, handle401 }) => {
     if (!priceValue || Number.isNaN(num) || num < 0) { toast.error('Zadejte platnou cenu v Kč'); return; }
     setSavingPrice(true);
     try {
-      await axios.patch(`${API}/admin/bookings/${priceModal.id}`, { final_price: num }, { headers });
-      toast.success('Konečná cena uložena');
+      if (priceModal.completeOnSave) {
+        // Cena + Dokončeno v jednom kroku → backend pošle close_convert_lead s hodnotou
+        if (num <= 0) { toast.error('Pro dokončení zadejte cenu vyšší než 0 Kč'); return; }
+        const r = await axios.patch(`${API}/admin/bookings/${priceModal.id}/status`,
+          { status: 'completed', final_price: num, notify: notifyOnStatus }, { headers });
+        toast.success('Zakázka dokončena');
+        announceConversion(r.data?.conversion);
+      } else {
+        await axios.patch(`${API}/admin/bookings/${priceModal.id}`, { final_price: num }, { headers });
+        toast.success('Konečná cena uložena');
+      }
       setPriceModal(null);
       load();
     } catch (err) { if (!handle401(err)) toast.error(err.response?.data?.detail || 'Chyba při ukládání ceny'); }
@@ -1200,14 +1281,21 @@ const BookingsTab = ({ token, handle401 }) => {
     if (!emailModal || !emailMessage.trim()) { toast.error('Vyplňte zprávu'); return; }
     const tpl = EMAIL_TEMPLATES.find(x => x.key === emailTemplate);
     const willSetStatus = emailSetStatus && tpl?.status;
+    // Dokončení bez ceny backend odmítne ještě před odesláním e-mailu – řekneme
+    // to rovnou tady, ať admin neodesílá naprázdno.
+    if (willSetStatus && tpl.status === 'completed' && !(emailModal.final_price > 0)) {
+      toast.error('Pro dokončení nejdřív zadejte cenu zakázky (tlačítko „Zadat cenu").');
+      return;
+    }
     setSendingEmail(true);
     try {
-      await axios.post(`${API}/admin/bookings/${emailModal.id}/email`,
+      const r = await axios.post(`${API}/admin/bookings/${emailModal.id}/email`,
         buildEmailPayload(willSetStatus ? { set_status: tpl.status } : {}), { headers });
       persistReviewLinks();
       toast.success(willSetStatus
         ? `Email odeslán · stav → ${STATUS_LABELS[tpl.status]?.label}`
         : `Email odeslán na ${emailModal.customer_email}`);
+      announceConversion(r.data?.conversion);
       setEmailModal(null);
       if (willSetStatus) load();
     } catch (err) {
@@ -1376,12 +1464,14 @@ const BookingsTab = ({ token, handle401 }) => {
                       </div>
                     </div>
 
+                    <ConversionStrip booking={b} onRetry={retryConversion} />
+
                     <div className="flex items-center gap-2 mt-4 pt-4 border-t border-gray-200 flex-wrap">
                       <span className="text-xs text-gray-500 font-medium mr-2">Změnit status:</span>
                       {['pending', 'confirmed', 'completed', 'cancelled'].map(st => (
                         <button
                           key={st}
-                          onClick={() => updateStatus(b.id, st)}
+                          onClick={() => updateStatus(b, st)}
                           disabled={b.status === st || updatingId === b.id}
                           className={`text-xs px-3 py-1.5 rounded-full border font-medium transition-all ${
                             b.status === st
@@ -1595,10 +1685,16 @@ const BookingsTab = ({ token, handle401 }) => {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50">
           <div className="bg-white rounded-2xl shadow-2xl max-w-sm w-full overflow-hidden" data-testid="price-modal">
             <div className="bg-[#1B4332] px-6 py-4">
-              <h3 className="text-white font-bold">Konečná cena zakázky</h3>
+              <h3 className="text-white font-bold">{priceModal.completeOnSave ? 'Dokončit zakázku' : 'Konečná cena zakázky'}</h3>
               <p className="text-white/70 text-xs">{priceModal.customer_name} – {SERVICE_NAMES[priceModal.service] || priceModal.service}</p>
             </div>
             <div className="p-6 space-y-4">
+              {priceModal.completeOnSave && (
+                <p className="text-sm text-[#1B4332] bg-[#F0FDF4] border border-[#3FA34D]/20 rounded-lg px-3 py-2">
+                  Zadejte, kolik zakázka stála. Hodnota odejde do Google Ads, aby se reklama
+                  učila na skutečně vydělané peníze.
+                </p>
+              )}
               {priceModal.estimated_price > 0 && (
                 <p className="text-sm text-gray-500">Původní odhad: ~{priceModal.estimated_price.toLocaleString('cs-CZ')} Kč</p>
               )}
@@ -1630,7 +1726,7 @@ const BookingsTab = ({ token, handle401 }) => {
                   className="px-4 py-2 text-sm bg-[#1B4332] text-white rounded-lg hover:bg-[#2D6A4F] disabled:opacity-50 font-medium"
                   data-testid="price-save-btn"
                 >
-                  {savingPrice ? 'Ukládám...' : 'Uložit cenu'}
+                  {savingPrice ? 'Ukládám...' : priceModal.completeOnSave ? 'Uložit a dokončit' : 'Uložit cenu'}
                 </button>
               </div>
             </div>
