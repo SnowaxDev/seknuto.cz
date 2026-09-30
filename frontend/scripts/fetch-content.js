@@ -24,7 +24,9 @@ const SOURCES = [
     file: 'gallery.json',
     url: '/api/gallery/projects',
     // Jen publikované realizace – koncepty do veřejného souboru nepatří
-    transform: (data) => (Array.isArray(data) ? data : []).filter((p) => p && p.published !== false),
+    transform: (data) => (Array.isArray(data) ? data : [])
+      .filter((p) => p && p.published !== false)
+      .map(stripInlineImages),
   },
   {
     file: 'blog.json',
@@ -35,6 +37,29 @@ const SOURCES = [
       .map(({ content, body, html, ...rest }) => externalizeCover(rest)),
   },
 ];
+
+// Starší backend vracel v seznamu i pole before_image/after_image s base64
+// kopií první fotky (21 realizací ≈ 15 MB JSONu i HTML /nase-prace). Do
+// snapshotu base64 nikdy nepustíme; chybějící fotku nahradí URL obrázku z API.
+const isInline = (v) => typeof v === 'string' && v.startsWith('data:');
+function stripInlineImages(p) {
+  const out = { ...p };
+  ['before', 'after'].forEach((kind) => {
+    const arr = (out[`${kind}_images`] || []).filter((v) => !isInline(v));
+    const legacy = out[`${kind}_image`];
+    if (!arr.length && legacy && out.id) {
+      arr.push(isInline(legacy)
+        ? `${BACKEND}/api/gallery/projects/${out.id}/image/${kind}/0?w=1000`
+        : legacy);
+    }
+    out[`${kind}_images`] = arr;
+    delete out[`${kind}_image`];
+  });
+  ['extra_images', 'videos'].forEach((k) => {
+    if (Array.isArray(out[k])) out[k] = out[k].filter((v) => !isInline(v));
+  });
+  return out;
+}
 
 async function fetchJson(url) {
   let lastErr;
@@ -273,4 +298,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { pickShowcase, pickTopicPhotos, withWidth, externalizeCover };
+module.exports = { pickShowcase, pickTopicPhotos, withWidth, externalizeCover, stripInlineImages };

@@ -1503,6 +1503,7 @@ class GalleryProjectCreate(BaseModel):
 # below, which streams a single image (optionally downscaled to WebP) with an
 # immutable cache header — so the JSON stays tiny and images load lazily + cached.
 _GALLERY_IMG_FIELDS = {"before": "before_images", "after": "after_images", "extra": "extra_images"}
+_GALLERY_LEGACY_FIELDS = {"before_images": "before_image", "after_images": "after_image"}
 _GALLERY_THUMB_W = 1000   # card thumbnails in the list
 _GALLERY_DETAIL_W = 1600  # larger images on the detail page
 
@@ -1522,6 +1523,12 @@ async def _render_gallery_image(project_id: str, field: str, idx: int, w: int):
         {"_id": 0, field: {"$slice": [idx, 1]}},
     )
     arr = (proj or {}).get(field) or []
+    if not arr and idx == 0 and field in _GALLERY_LEGACY_FIELDS:
+        # Starší projekty mají fotku jen v jednom poli before_image/after_image
+        legacy = _GALLERY_LEGACY_FIELDS[field]
+        doc = await db.gallery_projects.find_one(
+            {"$or": [{"id": project_id}, {"slug": project_id}]}, {"_id": 0, legacy: 1})
+        arr = [(doc or {}).get(legacy)] if (doc or {}).get(legacy) else []
     if not arr or not isinstance(arr[0], str):
         return None
     val = arr[0]
@@ -1620,11 +1627,20 @@ async def list_gallery_projects(request: Request):
                 {"$size": {"$ifNull": ["$extra_images", []]}},
             ]},
             "video_count": {"$size": {"$ifNull": ["$videos", []]}},
-            "has_before": {"$gt": [{"$size": {"$ifNull": ["$before_images", []]}}, 0]},
-            "has_after": {"$gt": [{"$size": {"$ifNull": ["$after_images", []]}}, 0]},
+            "has_before": {"$or": [
+                {"$gt": [{"$size": {"$ifNull": ["$before_images", []]}}, 0]},
+                {"$gt": [{"$strLenCP": {"$ifNull": ["$before_image", ""]}}, 0]},
+            ]},
+            "has_after": {"$or": [
+                {"$gt": [{"$size": {"$ifNull": ["$after_images", []]}}, 0]},
+                {"$gt": [{"$strLenCP": {"$ifNull": ["$after_image", ""]}}, 0]},
+            ]},
         }},
-        # Drop the heavy base64 arrays entirely — the client gets URLs instead.
-        {"$project": {"_id": 0, "before_images": 0, "after_images": 0, "extra_images": 0, "videos": 0}},
+        # Drop the heavy base64 entirely — the client gets URLs instead. The legacy
+        # single fields before_image/after_image hold a base64 copy of the first
+        # photo too (21 projects ≈ 15 MB of JSON and prerendered HTML).
+        {"$project": {"_id": 0, "before_images": 0, "after_images": 0, "extra_images": 0, "videos": 0,
+                      "before_image": 0, "after_image": 0}},
     ]
     try:
         projects = await db.gallery_projects.aggregate(pipeline).to_list(100)
@@ -1641,10 +1657,12 @@ async def list_gallery_projects(request: Request):
             videos = d.get("videos") or []
             d["photo_count"] = len(before) + len(after) + len(extra)
             d["video_count"] = len(videos)
-            d["has_before"] = len(before) > 0
-            d["has_after"] = len(after) > 0
+            d["has_before"] = len(before) > 0 or bool(d.get("before_image"))
+            d["has_after"] = len(after) > 0 or bool(d.get("after_image"))
             d.pop("extra_images", None)
             d.pop("videos", None)
+            d.pop("before_image", None)
+            d.pop("after_image", None)
             out.append(_to_urls(d))  # overwrites base64 before/after arrays with URLs
         return [_json_safe(p) for p in out]
     except Exception as e:
@@ -1665,7 +1683,11 @@ async def get_gallery_project(slug_or_id: str, request: Request):
     pid = project.get("id")
     for kind, field in _GALLERY_IMG_FIELDS.items():
         count = len(project.get(field) or [])
+        if count == 0 and project.get(_GALLERY_LEGACY_FIELDS.get(field, "")):
+            count = 1
         project[field] = [_gallery_image_url(base, pid, kind, i, _GALLERY_DETAIL_W) for i in range(count)]
+    project.pop("before_image", None)
+    project.pop("after_image", None)
     return _json_safe(project)
 
 @api_router.post("/admin/gallery/projects")

@@ -63,3 +63,20 @@ describe('obálky článků z base64', () => {
     expect(externalizeCover(post)).toBe(post);
   });
 });
+
+describe('snapshot galerie bez base64', () => {
+  const { stripInlineImages } = require('../../scripts/fetch-content');
+  const B64 = 'data:image/jpeg;base64,AAAA';
+
+  test('zastaralá pole s base64 zmizí, URL fotek zůstanou', () => {
+    const out = stripInlineImages({ id: 'p1', before_image: B64, after_image: B64, before_images: ['https://a/b'], after_images: ['https://a/c'] });
+    expect(JSON.stringify(out)).not.toContain('data:image');
+    expect(out.before_images).toEqual(['https://a/b']);
+  });
+
+  test('projekt jen se starým polem dostane URL obrázku z API', () => {
+    const out = stripInlineImages({ id: 'p2', before_image: B64, after_image: B64 });
+    expect(out.before_images[0]).toMatch(/\/api\/gallery\/projects\/p2\/image\/before\/0\?w=1000$/);
+    expect(JSON.stringify(out)).not.toContain('data:image');
+  });
+});
