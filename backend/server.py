@@ -63,6 +63,8 @@ except ImportError:
     logger.warning("Google Calendar libraries not available")
 
 # Create the main app
+import emails  # noqa: E402  – jednotný vzhled e-mailů
+
 app = FastAPI(title="SeknuTo.cz API", version="1.0.0")
 
 # Rate limiter
@@ -569,237 +571,29 @@ TIME_NAMES_CZ = {
 # ============== EMAIL TEMPLATES ==============
 
 def get_customer_email_html(booking: Booking) -> str:
-    service_name = SERVICE_NAMES_CZ.get(booking.service, booking.service)
-    time_name = TIME_NAMES_CZ.get(booking.preferred_time, booking.preferred_time)
-    
-    return f"""<!DOCTYPE html>
-<html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
-<body style="font-family:'Segoe UI',Arial,sans-serif;background:#f4f7f4;margin:0;padding:20px;">
-<div style="max-width:580px;margin:0 auto;">
-  <div style="background:linear-gradient(135deg,#2E8B3E,#3FA34D);padding:36px 32px;border-radius:16px 16px 0 0;text-align:center;">
-    <div style="width:56px;height:56px;background:rgba(255,255,255,0.2);border-radius:50%;display:inline-flex;align-items:center;justify-content:center;margin-bottom:16px;">
-      <span style="font-size:28px;">✓</span>
-    </div>
-    <h1 style="color:white;margin:0;font-size:24px;font-weight:700;">Rezervace přijata!</h1>
-    <p style="color:rgba(255,255,255,0.85);margin:8px 0 0;font-size:14px;">SeknuTo.cz – profesionální péče o trávník</p>
-  </div>
-  <div style="background:white;padding:32px;border:1px solid #e5e7eb;border-top:none;">
-    <p style="font-size:16px;color:#374151;margin:0 0 8px;">Dobrý den, <strong>{booking.customer_name}</strong>,</p>
-    <p style="font-size:14px;color:#6b7280;margin:0 0 24px;">vaše objednávka byla úspěšně přijata. Brzy vás budeme kontaktovat pro potvrzení termínu.</p>
-    <div style="background:#f9fafb;border:1px solid #e5e7eb;border-radius:12px;padding:20px;margin-bottom:24px;">
-      <h3 style="color:#2E8B3E;margin:0 0 16px;font-size:15px;">Přehled rezervace</h3>
-      <table style="width:100%;border-collapse:collapse;font-size:14px;">
-        <tr><td style="padding:8px 0;color:#6b7280;border-bottom:1px solid #f3f4f6;">Služba</td><td style="padding:8px 0;font-weight:600;color:#111827;border-bottom:1px solid #f3f4f6;text-align:right;">{service_name}</td></tr>
-        <tr><td style="padding:8px 0;color:#6b7280;border-bottom:1px solid #f3f4f6;">Datum</td><td style="padding:8px 0;font-weight:600;color:#111827;border-bottom:1px solid #f3f4f6;text-align:right;">{booking.preferred_date}</td></tr>
-        <tr><td style="padding:8px 0;color:#6b7280;border-bottom:1px solid #f3f4f6;">Čas</td><td style="padding:8px 0;font-weight:600;color:#111827;border-bottom:1px solid #f3f4f6;text-align:right;">{time_name}</td></tr>
-        <tr><td style="padding:8px 0;color:#6b7280;border-bottom:1px solid #f3f4f6;">Adresa</td><td style="padding:8px 0;font-weight:600;color:#111827;border-bottom:1px solid #f3f4f6;text-align:right;">{booking.property_address}</td></tr>
-        <tr><td style="padding:8px 0;color:#6b7280;">Cena</td><td style="padding:8px 0;font-weight:700;color:#2E8B3E;font-size:16px;text-align:right;">Po bezplatné obhlídce</td></tr>
-      </table>
-    </div>
-    <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:16px;margin-bottom:24px;">
-      <p style="margin:0;font-size:14px;color:#166534;"><strong>Co dál?</strong><br>Zavoláme vám na <strong>{booking.customer_phone}</strong> pro finální potvrzení.</p>
-    </div>
-    <p style="font-size:13px;color:#9ca3af;margin:0;">Dotazy? <a href="https://wa.me/420730588372" style="color:#2E8B3E;font-weight:600;">WhatsApp: 730 588 372</a> &nbsp;|&nbsp; <a href="mailto:info@seknuto.cz" style="color:#2E8B3E;">info@seknuto.cz</a></p>
-  </div>
-  <div style="background:#1a2e1a;padding:20px;text-align:center;border-radius:0 0 16px 16px;">
-    <p style="color:white;margin:0 0 4px;font-size:14px;font-weight:600;">Tým SeknuTo.cz</p>
-    <p style="color:#3FA34D;margin:0;font-size:12px;">Trávník bez starostí!</p>
-  </div>
-</div>
-</body></html>"""
-
+    return emails.customer_received(booking.model_dump(), SERVICE_NAMES_CZ.get(booking.service, booking.service))
 
 def get_customer_confirmed_email_html(booking_doc: dict) -> str:
-    """Email zákazníkovi: rezervace potvrzena adminem"""
-    service_name = SERVICE_NAMES_CZ.get(booking_doc.get('service',''), booking_doc.get('service',''))
-    time_name = TIME_NAMES_CZ.get(booking_doc.get('preferred_time',''), booking_doc.get('preferred_time',''))
-    return f"""<!DOCTYPE html>
-<html><head><meta charset="UTF-8"></head>
-<body style="font-family:'Segoe UI',Arial,sans-serif;background:#f4f7f4;margin:0;padding:20px;">
-<div style="max-width:580px;margin:0 auto;">
-  <div style="background:linear-gradient(135deg,#0ea5e9,#0284c7);padding:36px 32px;border-radius:16px 16px 0 0;text-align:center;">
-    <div style="font-size:40px;margin-bottom:12px;">📅</div>
-    <h1 style="color:white;margin:0;font-size:24px;font-weight:700;">Termín potvrzen!</h1>
-    <p style="color:rgba(255,255,255,0.85);margin:8px 0 0;font-size:14px;">Vaše rezervace je oficiálně potvrzena</p>
-  </div>
-  <div style="background:white;padding:32px;border:1px solid #e5e7eb;border-top:none;">
-    <p style="font-size:16px;color:#374151;margin:0 0 8px;">Dobrý den, <strong>{booking_doc.get('customer_name','')}</strong>,</p>
-    <p style="font-size:14px;color:#6b7280;margin:0 0 24px;">rádi vám potvrzujeme, že váš termín byl schválen. Těšíme se na vás!</p>
-    <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;padding:20px;margin-bottom:24px;">
-      <h3 style="color:#1d4ed8;margin:0 0 16px;font-size:15px;">Potvrzené detaily</h3>
-      <table style="width:100%;border-collapse:collapse;font-size:14px;">
-        <tr><td style="padding:8px 0;color:#6b7280;border-bottom:1px solid #f3f4f6;">Služba</td><td style="padding:8px 0;font-weight:600;text-align:right;">{service_name}</td></tr>
-        <tr><td style="padding:8px 0;color:#6b7280;border-bottom:1px solid #f3f4f6;">Datum</td><td style="padding:8px 0;font-weight:700;color:#1d4ed8;font-size:16px;text-align:right;">{booking_doc.get('preferred_date','')}</td></tr>
-        <tr><td style="padding:8px 0;color:#6b7280;border-bottom:1px solid #f3f4f6;">Čas</td><td style="padding:8px 0;font-weight:600;text-align:right;">{time_name}</td></tr>
-        <tr><td style="padding:8px 0;color:#6b7280;">Adresa</td><td style="padding:8px 0;font-weight:600;text-align:right;">{booking_doc.get('property_address','')}</td></tr>
-      </table>
-    </div>
-    <div style="background:#fefce8;border:1px solid #fde68a;border-radius:10px;padding:16px;margin-bottom:24px;">
-      <p style="margin:0;font-size:14px;color:#92400e;"><strong>Připomínka:</strong> Ujistěte se prosím, že je přístup na pozemek volný. Děkujeme!</p>
-    </div>
-    <p style="font-size:13px;color:#9ca3af;margin:0;">Dotazy? <a href="https://wa.me/420730588372" style="color:#2E8B3E;font-weight:600;">WhatsApp: 730 588 372</a></p>
-  </div>
-  <div style="background:#1a2e1a;padding:20px;text-align:center;border-radius:0 0 16px 16px;">
-    <p style="color:white;margin:0 0 4px;font-size:14px;font-weight:600;">Tým SeknuTo.cz</p>
-    <p style="color:#3FA34D;margin:0;font-size:12px;">Trávník bez starostí!</p>
-  </div>
-</div>
-</body></html>"""
-
+    """Email zákazníkovi: zakázka potvrzena adminem"""
+    return emails.customer_confirmed(booking_doc, SERVICE_NAMES_CZ.get(booking_doc.get('service', ''), booking_doc.get('service', '')))
 
 def get_customer_completed_email_html(booking_doc: dict) -> str:
     """Email zákazníkovi: práce dokončena"""
-    service_name = SERVICE_NAMES_CZ.get(booking_doc.get('service',''), booking_doc.get('service',''))
-    return f"""<!DOCTYPE html>
-<html><head><meta charset="UTF-8"></head>
-<body style="font-family:'Segoe UI',Arial,sans-serif;background:#f4f7f4;margin:0;padding:20px;">
-<div style="max-width:580px;margin:0 auto;">
-  <div style="background:linear-gradient(135deg,#2E8B3E,#16a34a);padding:36px 32px;border-radius:16px 16px 0 0;text-align:center;">
-    <div style="font-size:44px;margin-bottom:12px;">🌱</div>
-    <h1 style="color:white;margin:0;font-size:24px;font-weight:700;">Práce dokončena!</h1>
-    <p style="color:rgba(255,255,255,0.85);margin:8px 0 0;font-size:14px;">Váš trávník vypadá skvěle</p>
-  </div>
-  <div style="background:white;padding:32px;border:1px solid #e5e7eb;border-top:none;">
-    <p style="font-size:16px;color:#374151;margin:0 0 8px;">Dobrý den, <strong>{booking_doc.get('customer_name','')}</strong>,</p>
-    <p style="font-size:14px;color:#6b7280;margin:0 0 24px;">práce na vašem pozemku byly úspěšně dokončeny. Doufáme, že jste spokojeni s výsledkem!</p>
-    <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;padding:20px;margin-bottom:24px;">
-      <p style="margin:0;font-size:15px;color:#166534;"><strong>Hotová služba:</strong> {service_name}</p>
-      <p style="margin:8px 0 0;font-size:13px;color:#15803d;">Datum: {booking_doc.get('preferred_date','')}</p>
-    </div>
-    <div style="text-align:center;background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:24px;margin-bottom:24px;">
-      <p style="font-size:16px;color:#92400e;font-weight:600;margin:0 0 8px;">Jak jste spokojeni?</p>
-      <p style="font-size:13px;color:#b45309;margin:0 0 16px;">Vaše hodnocení nám velmi pomáhá! Stačí nám napsat zprávu.</p>
-      <a href="https://wa.me/420730588372?text=Hodnocení+SeknuTo.cz:+{booking_doc.get('id','')}" style="display:inline-block;background:#2E8B3E;color:white;padding:12px 28px;border-radius:50px;text-decoration:none;font-weight:700;font-size:14px;">
-        Ohodnotit přes WhatsApp
-      </a>
-    </div>
-    <div style="background:#f9fafb;border-radius:10px;padding:16px;text-align:center;margin-bottom:16px;">
-      <p style="margin:0 0 8px;font-size:14px;color:#374151;font-weight:600;">Příští sekání</p>
-      <p style="margin:0;font-size:13px;color:#6b7280;">Trávník sekáme každé 2–3 týdny. Rezervujte předem a zabezpečte si termín!</p>
-      <a href="https://seknuto.cz/rezervace" style="display:inline-block;margin-top:12px;background:#f0fdf4;color:#2E8B3E;border:1px solid #2E8B3E;padding:8px 20px;border-radius:50px;text-decoration:none;font-weight:600;font-size:13px;">
-        Rezervovat znovu
-      </a>
-    </div>
-    <p style="font-size:13px;color:#9ca3af;margin:0;">Dotazy? <a href="https://wa.me/420730588372" style="color:#2E8B3E;font-weight:600;">WhatsApp: 730 588 372</a></p>
-  </div>
-  <div style="background:#1a2e1a;padding:20px;text-align:center;border-radius:0 0 16px 16px;">
-    <p style="color:white;margin:0 0 4px;font-size:14px;font-weight:600;">Tým SeknuTo.cz</p>
-    <p style="color:#3FA34D;margin:0;font-size:12px;">Trávník bez starostí!</p>
-  </div>
-</div>
-</body></html>"""
-
+    return emails.customer_completed(booking_doc, SERVICE_NAMES_CZ.get(booking_doc.get('service', ''), booking_doc.get('service', '')),
+                                     os.environ.get('REVIEW_URL', 'https://www.firmy.cz/detail/13988364'))
 
 def get_customer_cancelled_email_html(booking_doc: dict) -> str:
-    """Email zákazníkovi: rezervace zrušena"""
-    service_name = SERVICE_NAMES_CZ.get(booking_doc.get('service',''), booking_doc.get('service',''))
-    return f"""<!DOCTYPE html>
-<html><head><meta charset="UTF-8"></head>
-<body style="font-family:'Segoe UI',Arial,sans-serif;background:#f4f7f4;margin:0;padding:20px;">
-<div style="max-width:580px;margin:0 auto;">
-  <div style="background:linear-gradient(135deg,#dc2626,#b91c1c);padding:36px 32px;border-radius:16px 16px 0 0;text-align:center;">
-    <div style="font-size:40px;margin-bottom:12px;">❌</div>
-    <h1 style="color:white;margin:0;font-size:24px;font-weight:700;">Rezervace zrušena</h1>
-    <p style="color:rgba(255,255,255,0.85);margin:8px 0 0;font-size:14px;">Omlouváme se za komplikace</p>
-  </div>
-  <div style="background:white;padding:32px;border:1px solid #e5e7eb;border-top:none;">
-    <p style="font-size:16px;color:#374151;margin:0 0 8px;">Dobrý den, <strong>{booking_doc.get('customer_name','')}</strong>,</p>
-    <p style="font-size:14px;color:#6b7280;margin:0 0 24px;">bohužel musíme vaši rezervaci na <strong>{service_name}</strong> zrušit. Omlouváme se za nepříjemnosti.</p>
-    <div style="background:#fef2f2;border:1px solid #fecaca;border-radius:12px;padding:20px;margin-bottom:24px;">
-      <p style="margin:0;font-size:14px;color:#991b1b;">Zrušená rezervace: <strong>{booking_doc.get('preferred_date','')}</strong></p>
-    </div>
-    <div style="text-align:center;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;padding:24px;margin-bottom:24px;">
-      <p style="font-size:15px;color:#166534;font-weight:600;margin:0 0 12px;">Nový termín?</p>
-      <p style="font-size:13px;color:#15803d;margin:0 0 16px;">Rádi si pro vás najdeme náhradní termín!</p>
-      <a href="https://seknuto.cz/rezervace" style="display:inline-block;background:#2E8B3E;color:white;padding:12px 28px;border-radius:50px;text-decoration:none;font-weight:700;font-size:14px;">
-        Rezervovat nový termín
-      </a>
-    </div>
-    <p style="font-size:13px;color:#6b7280;margin:0;">Nebo nás kontaktujte přímo: <a href="https://wa.me/420730588372" style="color:#2E8B3E;font-weight:600;">WhatsApp: 730 588 372</a></p>
-  </div>
-  <div style="background:#1a2e1a;padding:20px;text-align:center;border-radius:0 0 16px 16px;">
-    <p style="color:white;margin:0 0 4px;font-size:14px;font-weight:600;">Tým SeknuTo.cz</p>
-    <p style="color:#3FA34D;margin:0;font-size:12px;">Trávník bez starostí!</p>
-  </div>
-</div>
-</body></html>"""
-
+    """Email zákazníkovi: zakázka zrušena"""
+    return emails.customer_cancelled(booking_doc, SERVICE_NAMES_CZ.get(booking_doc.get('service', ''), booking_doc.get('service', '')))
 
 def get_contact_ack_email_html(name: str) -> str:
     """Auto-reply zákazníkovi po odeslání kontaktního formuláře"""
-    return f"""<!DOCTYPE html>
-<html><head><meta charset="UTF-8"></head>
-<body style="font-family:'Segoe UI',Arial,sans-serif;background:#f4f7f4;margin:0;padding:20px;">
-<div style="max-width:580px;margin:0 auto;">
-  <div style="background:linear-gradient(135deg,#2E8B3E,#3FA34D);padding:36px 32px;border-radius:16px 16px 0 0;text-align:center;">
-    <div style="font-size:40px;margin-bottom:12px;">📬</div>
-    <h1 style="color:white;margin:0;font-size:24px;font-weight:700;">Zpráva přijata!</h1>
-    <p style="color:rgba(255,255,255,0.85);margin:8px 0 0;font-size:14px;">Děkujeme za kontakt</p>
-  </div>
-  <div style="background:white;padding:32px;border:1px solid #e5e7eb;border-top:none;">
-    <p style="font-size:16px;color:#374151;margin:0 0 8px;">Dobrý den, <strong>{name}</strong>,</p>
-    <p style="font-size:14px;color:#6b7280;margin:0 0 24px;">přijali jsme vaši zprávu a brzy se vám ozveme – obvykle do <strong>24 hodin</strong>.</p>
-    <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;padding:20px;margin-bottom:24px;">
-      <p style="margin:0;font-size:14px;color:#166534;">Potřebujete rychlejší odpověď? Napište nám přes WhatsApp a odpovíme ihned!</p>
-      <a href="https://wa.me/420730588372" style="display:inline-block;margin-top:12px;background:#25D366;color:white;padding:10px 24px;border-radius:50px;text-decoration:none;font-weight:700;font-size:14px;">
-        WhatsApp: 730 588 372
-      </a>
-    </div>
-    <p style="font-size:13px;color:#9ca3af;margin:0;">Nebo rovnou objednejte: <a href="https://seknuto.cz/rezervace" style="color:#2E8B3E;font-weight:600;">seknuto.cz/rezervace</a></p>
-  </div>
-  <div style="background:#1a2e1a;padding:20px;text-align:center;border-radius:0 0 16px 16px;">
-    <p style="color:white;margin:0 0 4px;font-size:14px;font-weight:600;">Tým SeknuTo.cz</p>
-    <p style="color:#3FA34D;margin:0;font-size:12px;">Trávník bez starostí!</p>
-  </div>
-</div>
-</body></html>"""
+    return emails.contact_ack(name)
 
 def get_admin_email_html(booking: Booking) -> str:
-    service_name = SERVICE_NAMES_CZ.get(booking.service, booking.service)
-    time_name = TIME_NAMES_CZ.get(booking.preferred_time, booking.preferred_time)
-    additional = ", ".join(booking.additional_services) if booking.additional_services else "Žádné"
-    
-    return f"""
-    <!DOCTYPE html>
-    <html>
-    <head>
-        <meta charset="UTF-8">
-    </head>
-    <body style="font-family: Arial, sans-serif; line-height: 1.6; color: #222222; max-width: 600px; margin: 0 auto; padding: 20px;">
-        <div style="background: #FF6B35; padding: 20px; text-align: center; border-radius: 10px 10px 0 0;">
-            <h1 style="color: white; margin: 0;">🆕 NOVÁ REZERVACE!</h1>
-        </div>
-        
-        <div style="background: #fff; padding: 25px; border: 2px solid #FF6B35; border-top: none; border-radius: 0 0 10px 10px;">
-            <h2 style="color: #222; margin-top: 0;">Zákazník: {booking.customer_name}</h2>
-            
-            <table style="width: 100%; border-collapse: collapse; margin: 20px 0;">
-                <tr style="background: #f8f9fa;"><td style="padding: 12px; border: 1px solid #dee2e6;"><strong>📞 Telefon:</strong></td><td style="padding: 12px; border: 1px solid #dee2e6;"><a href="tel:{booking.customer_phone}">{booking.customer_phone}</a></td></tr>
-                <tr><td style="padding: 12px; border: 1px solid #dee2e6;"><strong>📧 Email:</strong></td><td style="padding: 12px; border: 1px solid #dee2e6;"><a href="mailto:{booking.customer_email}">{booking.customer_email}</a></td></tr>
-                <tr style="background: #f8f9fa;"><td style="padding: 12px; border: 1px solid #dee2e6;"><strong>📍 Adresa:</strong></td><td style="padding: 12px; border: 1px solid #dee2e6;">{booking.property_address}</td></tr>
-            </table>
-            
-            <h3 style="color: #3FA34D;">Detaily objednávky</h3>
-            <table style="width: 100%; border-collapse: collapse;">
-                <tr><td style="padding: 8px; border-bottom: 1px solid #eee;"><strong>Služba:</strong></td><td style="padding: 8px; border-bottom: 1px solid #eee;">{service_name}</td></tr>
-                <tr><td style="padding: 8px; border-bottom: 1px solid #eee;"><strong>Velikost:</strong></td><td style="padding: 8px; border-bottom: 1px solid #eee;">{booking.property_size} m²</td></tr>
-                <tr><td style="padding: 8px; border-bottom: 1px solid #eee;"><strong>Stav:</strong></td><td style="padding: 8px; border-bottom: 1px solid #eee;">{booking.condition}</td></tr>
-                <tr><td style="padding: 8px; border-bottom: 1px solid #eee;"><strong>Termín:</strong></td><td style="padding: 8px; border-bottom: 1px solid #eee;">{booking.preferred_date} - {time_name}</td></tr>
-                <tr><td style="padding: 8px; border-bottom: 1px solid #eee;"><strong>Doplňkové:</strong></td><td style="padding: 8px; border-bottom: 1px solid #eee;">{additional}</td></tr>
-                <tr><td style="padding: 8px;"><strong>Cena:</strong></td><td style="padding: 8px; color: #3FA34D; font-size: 18px; font-weight: bold;">~{booking.estimated_price} Kč</td></tr>
-            </table>
-            
-            {f'<div style="background: #FFF3CD; padding: 15px; border-radius: 8px; margin: 20px 0;"><strong>📝 Poznámka od zákazníka:</strong><br>{booking.notes}</div>' if booking.notes else ''}
-            
-            <div style="background: #D4EDDA; padding: 15px; border-radius: 8px; margin: 20px 0; text-align: center;">
-                <strong>⚡ AKCE POTŘEBNÁ:</strong><br>
-                → Zavolat zákazníkovi pro potvrzení<br>
-                → Zapsat do kalendáře
-            </div>
-        </div>
-    </body>
-    </html>
-    """
+    doc = booking.model_dump()
+    from admin_ext.insights import lead_source
+    return emails.admin_new_booking(doc, SERVICE_NAMES_CZ.get(booking.service, booking.service), lead_source(doc))
 
 # ============== API ENDPOINTS ==============
 
@@ -1075,30 +869,7 @@ async def submit_contact_form(form: ContactForm):
                 "from": SENDER_EMAIL,
                 "to": [ADMIN_EMAIL],
                 "subject": f"Nová zpráva od {form.name} - SeknuTo.cz",
-                "html": f"""<!DOCTYPE html>
-<html><head><meta charset="UTF-8"></head>
-<body style="font-family:'Segoe UI',Arial,sans-serif;background:#f4f7f4;margin:0;padding:20px;">
-<div style="max-width:580px;margin:0 auto;">
-  <div style="background:linear-gradient(135deg,#f97316,#ea580c);padding:28px 32px;border-radius:16px 16px 0 0;text-align:center;">
-    <div style="font-size:36px;margin-bottom:8px;">📬</div>
-    <h2 style="color:white;margin:0;font-size:20px;">Nová zpráva z kontaktního formuláře</h2>
-  </div>
-  <div style="background:white;padding:28px;border:1px solid #e5e7eb;border-top:none;border-radius:0 0 16px 16px;">
-    <table style="width:100%;border-collapse:collapse;font-size:14px;">
-      <tr><td style="padding:10px;background:#f9fafb;font-weight:600;width:120px;">Jméno</td><td style="padding:10px;border-bottom:1px solid #f3f4f6;">{form.name}</td></tr>
-      <tr><td style="padding:10px;background:#f9fafb;font-weight:600;">Email</td><td style="padding:10px;border-bottom:1px solid #f3f4f6;"><a href="mailto:{form.email}" style="color:#2E8B3E;">{form.email}</a></td></tr>
-      <tr><td style="padding:10px;background:#f9fafb;font-weight:600;">Telefon</td><td style="padding:10px;border-bottom:1px solid #f3f4f6;">{form.phone or 'Neuvedeno'}</td></tr>
-    </table>
-    <div style="background:#f9fafb;border-radius:8px;padding:16px;margin-top:16px;">
-      <p style="font-weight:600;margin:0 0 8px;color:#374151;">Zpráva:</p>
-      <p style="margin:0;color:#4b5563;white-space:pre-wrap;">{form.message}</p>
-    </div>
-    <div style="text-align:center;margin-top:20px;">
-      <a href="mailto:{form.email}?subject=Re: Váš dotaz – SeknuTo.cz" style="display:inline-block;background:#2E8B3E;color:white;padding:12px 28px;border-radius:50px;text-decoration:none;font-weight:700;font-size:14px;">Odpovědět emailem</a>
-    </div>
-  </div>
-</div>
-</body></html>"""
+                "html": emails.admin_contact(form.name, form.email, form.phone or "", form.message),
             }
             await asyncio.to_thread(resend.Emails.send, params)
         except Exception as e:
@@ -2652,60 +2423,11 @@ def _email_button(label: str, url: str, c1: str, c2: str) -> str:
 
 
 def _render_booking_email(customer_name, service_name, booking_doc, data) -> str:
-    message_html = (data.message or "").replace("\n", "<br>")
-
-    cta_block = ""
-    if (data.cta_label or "").strip() and (data.cta_url or "").strip():
-        cta_block = ('<div style="text-align:center;margin:4px 0 24px;">'
-                     + _email_button(data.cta_label.strip(), data.cta_url.strip(), "#2E8B3E", "#3FA34D")
-                     + '</div>')
-
-    review_buttons = ""
-    if (data.review_google or "").strip() or (data.review_seznam or "").strip():
-        btns = ""
-        if (data.review_google or "").strip():
-            btns += _email_button("★ Ohodnotit na Google", data.review_google.strip(), "#2E8B3E", "#4CAF50")
-        if (data.review_seznam or "").strip():
-            btns += _email_button("★ Ohodnotit na Seznamu", data.review_seznam.strip(), "#c8102e", "#e23b54")
-        review_buttons = (
-            '<div style="text-align:center;margin:8px 0 24px;padding:20px;background:#f0fdf4;'
-            'border:1px solid #d6f0dc;border-radius:14px;">'
-            '<p style="font-size:15px;color:#1B4332;margin:0 0 14px;font-weight:700;">'
-            'Byli jste spokojeni? Budeme moc rádi za hodnocení 🙏</p>'
-            f'{btns}</div>'
-        )
-
-    return f"""<!DOCTYPE html>
-<html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
-<body style="font-family:'Segoe UI',Arial,sans-serif;background:#eef2ee;margin:0;padding:20px;">
-<div style="max-width:600px;margin:0 auto;">
-  <div style="background-color:#2E8B3E;background-image:linear-gradient(135deg,#1B4332,#3FA34D);padding:30px 32px;border-radius:18px 18px 0 0;text-align:center;">
-    <div style="display:inline-block;width:44px;height:44px;line-height:44px;background:rgba(255,255,255,0.16);border-radius:50%;font-size:22px;">🌿</div>
-    <h2 style="color:#ffffff;margin:10px 0 0;font-size:22px;letter-spacing:0.3px;">SeknuTo<span style="color:#c8f5d2;">.cz</span></h2>
-    <p style="color:rgba(255,255,255,0.85);margin:6px 0 0;font-size:13px;">Zpráva k vaší zakázce</p>
-  </div>
-  <div style="background:#ffffff;padding:30px;border:1px solid #e5e7eb;border-top:none;">
-    <p style="font-size:15px;color:#374151;margin:0 0 8px;">Dobrý den, <strong>{customer_name}</strong>,</p>
-    <div style="font-size:15px;color:#4b5563;line-height:1.75;margin:16px 0 22px;">{message_html}</div>
-    {cta_block}
-    {review_buttons}
-    <div style="background:#f7faf7;border-left:4px solid #3FA34D;border-radius:8px;padding:14px 16px;margin-bottom:22px;font-size:13px;color:#6b7280;">
-      <strong style="color:#374151;">Služba:</strong> {service_name}<br>
-      <strong style="color:#374151;">Termín:</strong> {booking_doc.get('preferred_date','') or '–'}<br>
-      <strong style="color:#374151;">Adresa:</strong> {booking_doc.get('property_address','') or '–'}
-    </div>
-    <p style="font-size:13px;color:#9ca3af;margin:0;text-align:center;">
-      Máte dotaz? <a href="https://wa.me/420730588372" style="color:#2E8B3E;font-weight:600;text-decoration:none;">WhatsApp 730 588 372</a>
-      &nbsp;·&nbsp; <a href="mailto:info@seknuto.cz" style="color:#2E8B3E;text-decoration:none;">info@seknuto.cz</a>
-    </p>
-  </div>
-  <div style="background:#12210f;padding:18px;text-align:center;border-radius:0 0 18px 18px;">
-    <p style="color:#7fce90;margin:0;font-size:12px;font-weight:600;">SeknuTo.cz — Trávník bez starostí!</p>
-    <p style="color:#5a6b57;margin:6px 0 0;font-size:11px;">Dušan Macháček · IČO 24889229 · Dvůr Králové nad Labem</p>
-  </div>
-</div>
-</body></html>"""
-
+    return emails.custom_message(
+        customer_name, data.message, service_name, booking_doc,
+        cta_label=data.cta_label or "", cta_url=data.cta_url or "",
+        review_links=[("Ohodnotit na Google", data.review_google or ""), ("Ohodnotit na Seznamu", data.review_seznam or "")],
+    )
 
 def _voucher_card_html(code, discount_text, valid_until_cz, url) -> str:
     return (
@@ -2720,53 +2442,12 @@ def _voucher_card_html(code, discount_text, valid_until_cz, url) -> str:
 
 
 def _render_marketing_email(name, message, cta_label, cta_url, review_google, review_seznam, unsubscribe_url, voucher_html="") -> str:
-    """Branded bulk/marketing e-mail. Like the booking e-mail but without the
-    per-booking info box and WITH an unsubscribe link in the footer (anti-spam)."""
-    message_html = (message or "").replace("\n", "<br>")
-
-    cta_block = ""
-    if (cta_label or "").strip() and (cta_url or "").strip():
-        cta_block = ('<div style="text-align:center;margin:8px 0 24px;">'
-                     + _email_button(cta_label.strip(), cta_url.strip(), "#2E8B3E", "#3FA34D")
-                     + '</div>')
-
-    review_buttons = ""
-    if (review_google or "").strip() or (review_seznam or "").strip():
-        btns = ""
-        if (review_google or "").strip():
-            btns += _email_button("★ Ohodnotit na Google", review_google.strip(), "#2E8B3E", "#4CAF50")
-        if (review_seznam or "").strip():
-            btns += _email_button("★ Ohodnotit na Seznamu", review_seznam.strip(), "#c8102e", "#e23b54")
-        review_buttons = ('<div style="text-align:center;margin:8px 0 24px;">' + btns + '</div>')
-
-    return f"""<!DOCTYPE html>
-<html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
-<body style="font-family:'Segoe UI',Arial,sans-serif;background:#eef2ee;margin:0;padding:20px;">
-<div style="max-width:600px;margin:0 auto;">
-  <div style="background-color:#2E8B3E;background-image:linear-gradient(135deg,#1B4332,#3FA34D);padding:30px 32px;border-radius:18px 18px 0 0;text-align:center;">
-    <div style="display:inline-block;width:44px;height:44px;line-height:44px;background:rgba(255,255,255,0.16);border-radius:50%;font-size:22px;">🌿</div>
-    <h2 style="color:#ffffff;margin:10px 0 0;font-size:22px;letter-spacing:0.3px;">SeknuTo<span style="color:#c8f5d2;">.cz</span></h2>
-    <p style="color:rgba(255,255,255,0.85);margin:6px 0 0;font-size:13px;">Nabídka &amp; novinky</p>
-  </div>
-  <div style="background:#ffffff;padding:30px;border:1px solid #e5e7eb;border-top:none;">
-    <p style="font-size:15px;color:#374151;margin:0 0 8px;">Dobrý den, <strong>{name}</strong>,</p>
-    <div style="font-size:15px;color:#4b5563;line-height:1.75;margin:16px 0 22px;">{message_html}</div>
-    {voucher_html}
-    {cta_block}
-    {review_buttons}
-    <p style="font-size:13px;color:#9ca3af;margin:0;text-align:center;">
-      Máte dotaz? <a href="https://wa.me/420730588372" style="color:#2E8B3E;font-weight:600;text-decoration:none;">WhatsApp 730 588 372</a>
-      &nbsp;·&nbsp; <a href="mailto:info@seknuto.cz" style="color:#2E8B3E;text-decoration:none;">info@seknuto.cz</a>
-    </p>
-  </div>
-  <div style="background:#12210f;padding:18px;text-align:center;border-radius:0 0 18px 18px;">
-    <p style="color:#7fce90;margin:0;font-size:12px;font-weight:600;">SeknuTo.cz — Trávník bez starostí!</p>
-    <p style="color:#5a6b57;margin:6px 0 0;font-size:11px;">Dušan Macháček · IČO 24889229 · Dvůr Králové nad Labem</p>
-    <p style="margin:10px 0 0;font-size:11px;"><a href="{unsubscribe_url}" style="color:#5a6b57;text-decoration:underline;">Odhlásit se z nabídek</a></p>
-  </div>
-</div>
-</body></html>"""
-
+    """Hromadný e-mail – jednotný vzhled, s odkazem na odhlášení (anti-spam)."""
+    return emails.marketing(
+        name, message, cta_label or "", cta_url or "",
+        review_links=[("Ohodnotit na Google", review_google or ""), ("Ohodnotit na Seznamu", review_seznam or "")],
+        unsubscribe_url=unsubscribe_url, voucher_html=voucher_html,
+    )
 
 class BulkEmailRequest(BaseModel):
     subject: str
