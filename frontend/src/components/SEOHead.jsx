@@ -1,4 +1,5 @@
 import { Helmet } from 'react-helmet-async';
+import { openingHoursSchema } from '../config/business';
 
 const SITE_NAME = 'SeknuTo.cz';
 const SITE_URL = 'https://seknuto.cz';
@@ -87,20 +88,7 @@ export const SCHEMAS = {
       latitude: 50.4318,
       longitude: 15.8142,
     },
-    openingHoursSpecification: [
-      {
-        '@type': 'OpeningHoursSpecification',
-        dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
-        opens: '08:00',
-        closes: '18:00',
-      },
-      {
-        '@type': 'OpeningHoursSpecification',
-        dayOfWeek: 'Saturday',
-        opens: '09:00',
-        closes: '15:00',
-      },
-    ],
+    openingHoursSpecification: openingHoursSchema(),
     areaServed: [
       { '@type': 'City', name: 'Dvůr Králové nad Labem' },
       { '@type': 'City', name: 'Hradec Králové' },

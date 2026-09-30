@@ -34,6 +34,11 @@ export const REVIEWS = {
   label: 'Firmy.cz',
 };
 
+// Jak hodnocení zobrazit – všude stejně a vždy s uvedením zdroje
+const ratingCz = () => String(REVIEWS.rating).replace('.', ',');
+export const RATING_SHORT = `${ratingCz()}/5 na ${REVIEWS.label}`;
+export const RATING_LONG = `${ratingCz()}/5 z ${REVIEWS.count} hodnocení na ${REVIEWS.label}`;
+
 export default {
   PHONE_E164, PHONE_DISPLAY, WHATSAPP_PHONE, EMAIL,
   TEL_HREF, MAILTO_HREF, WHATSAPP_HREF, whatsappHref, REVIEWS,

@@ -1,4 +1,5 @@
 import { Link, useParams } from 'react-router-dom';
+import { RATING_LONG } from '../config/contact';
 import { 
   CheckCircle, ArrowRight, Phone, MessageCircle, MapPin, 
   Star, Shield, Clock, Zap, Scissors, Flame, Sprout, TreeDeciduous, Truck, Package
@@ -64,7 +65,7 @@ const LocalLandingPage = ({ citySlug: propSlug }) => {
     'Cena jasná před zahájením prací',
     'Rychlá odpověď do 24 hodin',
     'Profesionální vybavení a zkušený tým',
-    'Hodnocení 5/5 od zákazníků v okolí',
+    RATING_LONG,
   ];
 
   return (

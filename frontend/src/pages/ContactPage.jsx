@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { formatCzPhone } from '../lib/validation';
+import { HOURS, hoursText, hoursSummary } from '../config/business';
 import { trackFormStart, trackLead, trackFormError } from '../lib/analytics';
 import { getLeadAttribution } from '../lib/attribution';
 import axios from 'axios';
@@ -56,7 +57,7 @@ const ContactPage = () => {
       title: 'Telefon',
       value: '+420 730 588 372',
       link: 'tel:+420730588372',
-      description: 'Volejte Po-Pá 8-18h',
+      description: hoursSummary(),
     },
     {
       icon: MessageCircle,
@@ -161,18 +162,12 @@ const ContactPage = () => {
                     <h3 className="font-semibold text-[#222222]">Pracovní doba</h3>
                   </div>
                   <div className="space-y-2 text-sm">
-                    <div className="flex justify-between">
-                      <span className="text-[#4B5563]">Pondělí - Pátek</span>
-                      <span className="font-medium text-[#222222]">8:00 - 18:00</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-[#4B5563]">Sobota</span>
-                      <span className="font-medium text-[#222222]">9:00 - 15:00</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-[#4B5563]">Neděle</span>
-                      <span className="text-[#9CA3AF]">Zavřeno</span>
-                    </div>
+                    {HOURS.map((h) => (
+                      <div key={h.label} className="flex justify-between">
+                        <span className="text-[#4B5563]">{h.label}</span>
+                        <span className={h.opens ? 'font-medium text-[#222222]' : 'text-[#9CA3AF]'}>{hoursText(h)}</span>
+                      </div>
+                    ))}
                   </div>
                 </CardContent>
               </Card>
