@@ -71,4 +71,31 @@ const job = (over = {}) => ({
 
 const stats = { total_bookings: 74, pending_bookings: 3, completed_bookings: 61, active_vouchers: 2, total_coupons: 1, total_subscribers: 40, total_revenue_estimate: 312000, new_messages: 2 };
 
-module.exports = { insights, booking, job, stats, iso };
+const pt = (id, kind, lat, lng, city, extra = {}) => ({
+  id, type: kind === 'client' ? 'client' : 'booking', kind, status: kind === 'job' ? 'completed' : 'pending',
+  lat, lng, city, name: `Zákazník ${id}`, address: `${city} ${id}`, service: 'lawn_mowing',
+  service_label: 'Sekání trávy (bez hnojení)', revenue: kind === 'job' ? 4000 : 0, km: 10, source: 'nominatim', ...extra,
+});
+const map = {
+  home: { lat: 50.4318, lng: 15.8142, name: 'Dvůr Králové nad Labem' },
+  radius_km: 50,
+  points: [
+    pt('m1', 'job', 50.432, 15.815, 'Dvůr Králové nad Labem', { km: 0.1 }),
+    pt('m2', 'job', 50.5605, 15.9127, 'Trutnov', { revenue: 9000, km: 16 }),
+    pt('m3', 'lead', 50.3527, 15.9306, 'Jaroměř', { km: 11 }),
+    pt('m4', 'job', 50.2092, 15.8328, 'Hradec Králové', { revenue: 12000, km: 24.8 }),
+    pt('m5', 'client', 50.44, 15.80, 'Dvůr Králové nad Labem'),
+  ],
+  cities: [
+    { city: 'Dvůr Králové nad Labem', leads: 12, jobs: 9, revenue: 38000, share_leads: 46.2, share_revenue: 40.1, win_rate: 90, avg_order: 4222, km: 1.2, lat: 50.432, lng: 15.815 },
+    { city: 'Trutnov', leads: 6, jobs: 4, revenue: 27000, share_leads: 23.1, share_revenue: 28.5, win_rate: 80, avg_order: 6750, km: 16, lat: 50.56, lng: 15.91 },
+    { city: 'Hradec Králové', leads: 5, jobs: 3, revenue: 24000, share_leads: 19.2, share_revenue: 25.3, win_rate: 75, avg_order: 8000, km: 24.8, lat: 50.21, lng: 15.83 },
+    { city: 'Jaroměř', leads: 3, jobs: 1, revenue: 5800, share_leads: 11.5, share_revenue: 6.1, win_rate: 50, avg_order: 5800, km: 11, lat: 50.35, lng: 15.93 },
+  ],
+  summary: { cities: 4, jobs: 17, avg_km: 9.4, within_10km_pct: 58.8, outside_radius: 0, top_revenue_city: 'Dvůr Králové nad Labem', farthest_job: { city: 'Hradec Králové', km: 24.8 } },
+  missing: 3,
+  failed: [{ type: 'booking', id: 'f1', name: 'Pan Novák', address: 'u rybníka' }],
+  provider: 'nominatim',
+};
+
+module.exports = { insights, booking, job, stats, iso, map };

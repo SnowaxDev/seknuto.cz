@@ -7,6 +7,7 @@ const fx = require('./admin-fixtures');
 
 async function mockAdmin(page, overrides = {}) {
   const calls = [];
+  await page.route('**/tile.openstreetmap.org/**', (r) => r.fulfill({ status: 200, contentType: 'image/png', body: '' }));
   await page.addInitScript(() => {
     localStorage.setItem('admin_token', 'test-token');
     localStorage.setItem('seknuto_consent_v1', JSON.stringify({ version: 1, analytics: false, marketing: false }));
@@ -23,6 +24,8 @@ async function mockAdmin(page, overrides = {}) {
     if (path === '/admin/stats') return json(fx.stats);
     if (path === '/admin/bookings') return json({ bookings: [fx.booking()], total: 1 });
     if (path === '/admin/contact' || path === '/admin/clients') return json([]);
+    if (path === '/admin/map') return json(fx.map);
+    if (path === '/admin/geo/refresh') return json({ done: 3, failed: 0, remaining: 0, provider: 'nominatim' });
     if (/\/admin\/bookings\/b1\/work-logs$/.test(path) && req.method() === 'POST') {
       const b = req.postDataJSON();
       job = { ...job, work_logs: [...job.work_logs, { id: 'l2', ...b, hours: 3 }],
@@ -79,7 +82,7 @@ test('mobil: „Více“ otevře ostatní sekce', async ({ page }) => {
 
 test('žádná sekce nepřetéká do strany', async ({ page }) => {
   await mockAdmin(page);
-  for (const hash of ['prehled', 'objednavky']) {
+  for (const hash of ['prehled', 'objednavky', 'mapa']) {
     await page.goto(`/admin#${hash}`);
     await page.waitForTimeout(600);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
@@ -100,4 +103,28 @@ test('evidence práce: zápis hodin a počtu lidí', async ({ page }) => {
   await expect(panel.getByTestId('job-metrics')).toContainText('14 čh');
   const post = calls.find((c) => c.method === 'POST' && c.path.endsWith('/work-logs'));
   expect(post.body).toMatchObject({ hours: '3', workers: 3 });
+});
+
+test('mapa: vrstvy, obce, doplnění poloh a ruční umístění', async ({ page }) => {
+  const calls = await mockAdmin(page);
+  await page.goto('/admin#mapa');
+  await expect(page.getByTestId('map-view')).toContainText('Dvůr Králové nad Labem');
+  const markers = page.locator('.leaflet-interactive');
+  const before = await markers.count();
+  await page.getByTestId('map-layer-client').click();
+  await expect.poll(() => markers.count()).toBe(before + 1);
+
+  await expect(page.getByTestId('city-table')).toContainText('Trutnov');
+  await page.getByTestId('city-sort-revenue').click();
+  await expect(page.getByTestId('city-table').locator('tbody tr').first()).toContainText('Dvůr Králové');
+
+  await page.getByTestId('map-fill').click();
+  await expect.poll(() => calls.filter((c) => c.path === '/admin/geo/refresh').length).toBe(1);
+
+  await page.getByRole('button', { name: 'Umístit' }).click();
+  await expect(page.getByTestId('map-placing')).toContainText('Pan Novák');
+  await page.locator('.leaflet-container').click({ position: { x: 150, y: 150 } });
+  await expect.poll(() => calls.some((c) => c.method === 'PATCH' && c.path === '/admin/geo/booking/f1')).toBe(true);
+  const patch = calls.find((c) => c.method === 'PATCH' && c.path === '/admin/geo/booking/f1');
+  expect(patch.body.lat).toBeGreaterThan(48);
 });

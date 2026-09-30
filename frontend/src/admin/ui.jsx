@@ -38,7 +38,7 @@ export const Delta = ({ value, goodWhenUp = true }) => {
   );
 };
 
-export const KpiTile = ({ label, value, hint, delta, goodWhenUp, icon: Icon, testId, onClick }) => {
+export const KpiTile = ({ label, value, hint, delta, goodWhenUp, icon: Icon, testId, onClick, compact = false }) => {
   const Tag = onClick ? 'button' : 'div';
   return (
     <Tag onClick={onClick} data-testid={testId}
@@ -48,7 +48,7 @@ export const KpiTile = ({ label, value, hint, delta, goodWhenUp, icon: Icon, tes
         {Icon && <Icon className="w-4 h-4 text-gray-400" aria-hidden="true" />}
       </div>
       <div className="mt-2 flex items-baseline gap-2 flex-wrap">
-        <span className="text-2xl font-bold text-gray-900 tabular-nums" style={{ fontFamily: 'Poppins, sans-serif' }}>{value}</span>
+        <span className={`${compact ? 'text-base leading-snug' : 'text-2xl'} font-bold text-gray-900 tabular-nums break-words`} style={{ fontFamily: 'Poppins, sans-serif' }}>{value}</span>
         <Delta value={delta} goodWhenUp={goodWhenUp} />
       </div>
       {hint && <p className="text-[11px] text-gray-500 mt-1 leading-snug">{hint}</p>}

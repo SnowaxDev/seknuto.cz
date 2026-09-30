@@ -2090,7 +2090,10 @@ async def admin_update_booking(booking_id: str, request: Request):
     if not update:
         raise HTTPException(status_code=400, detail="Žádná změna")
     update["updated_at"] = datetime.now(timezone.utc).isoformat()
-    result = await db.bookings.update_one({"id": booking_id}, {"$set": update})
+    ops = {"$set": update}
+    if "property_address" in update:
+        ops["$unset"] = {"geo": ""}  # nová adresa → poloha na mapě se dohledá znovu
+    result = await db.bookings.update_one({"id": booking_id}, ops)
     if result.matched_count == 0:
         raise HTTPException(status_code=404, detail="Booking not found")
     return {"success": True}
@@ -2374,7 +2377,10 @@ async def admin_update_client(client_id: str, request: Request):
     if not update:
         raise HTTPException(status_code=400, detail="Žádná změna")
     update["updated_at"] = datetime.now(timezone.utc).isoformat()
-    result = await db.clients.update_one({"id": client_id}, {"$set": update})
+    ops = {"$set": update}
+    if "address" in update:
+        ops["$unset"] = {"geo": ""}  # nová adresa → poloha na mapě se dohledá znovu
+    result = await db.clients.update_one({"id": client_id}, ops)
     if result.matched_count == 0:
         raise HTTPException(status_code=404, detail="Klient nenalezen")
     return {"success": True}
