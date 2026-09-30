@@ -6,7 +6,7 @@ from typing import Callable
 
 from fastapi import APIRouter, HTTPException, Request
 
-from . import geo, jobs
+from . import ai, geo, jobs
 from .geocoder import fill_missing, provider as geocoder_provider
 from .insights import PERIODS, compute_insights
 
@@ -18,8 +18,14 @@ BOOKING_FIELDS_FOR_INSIGHTS = {
 }
 
 
-def make_router(db, verify_admin: Callable, service_names: dict, json_safe: Callable) -> APIRouter:
+def make_router(db, verify_admin: Callable, service_names: dict, json_safe: Callable,
+                deps: dict | None = None, ai_client_factory: Callable | None = None) -> APIRouter:
+    """deps: funkce ze server.py, které AI používá při potvrzení návrhu
+    (upsert_client, apply_booking_status) – stejná cesta jako ruční úprava."""
     router = APIRouter(prefix="/admin")
+    deps = deps or {}
+    ai_client_factory = ai_client_factory or ai.make_client
+    ai_state: dict = {}
 
     async def _booking(booking_id: str) -> dict:
         b = await db.bookings.find_one({"id": booking_id}, {"_id": 0})
@@ -163,5 +169,92 @@ def make_router(db, verify_admin: Callable, service_names: dict, json_safe: Call
             "lat": float(body["lat"]), "lng": float(body["lng"]), "city": city, "source": "manual",
             "at": datetime.now(timezone.utc).isoformat()}}})
         return {"success": True}
+
+    # ─── AI asistent ────────────────────────────────────────────────────────
+    def _ai_client():
+        if "client" not in ai_state:
+            ai_state["client"] = ai_client_factory()
+        return ai_state["client"]
+
+    @router.get("/ai/status")
+    async def ai_status(request: Request):
+        await verify_admin(request)
+        return {"configured": ai.is_configured(), "model": ai.MODEL}
+
+    @router.get("/ai/conversations")
+    async def ai_conversations(request: Request):
+        await verify_admin(request)
+        rows = await db.ai_conversations.find({}, {"_id": 0, "id": 1, "title": 1, "updated_at": 1, "created_at": 1}) \
+            .sort("updated_at", -1).to_list(30)
+        return json_safe(rows)
+
+    @router.get("/ai/conversations/{conversation_id}")
+    async def ai_conversation(conversation_id: str, request: Request):
+        await verify_admin(request)
+        conv = await db.ai_conversations.find_one({"id": conversation_id}, {"_id": 0, "messages": 0})
+        if not conv:
+            raise HTTPException(status_code=404, detail="Konverzace nenalezena")
+        ids = [pid for item in conv.get("ui", []) for pid in item.get("proposal_ids", [])]
+        props = await db.ai_proposals.find({"id": {"$in": ids}}, {"_id": 0}).to_list(500) if ids else []
+        return json_safe({**conv, "proposals": props})
+
+    @router.post("/ai/chat")
+    async def ai_chat(request: Request):
+        await verify_admin(request)
+        if not ai.is_configured():
+            raise HTTPException(status_code=503, detail="AI není nastavená – chybí ANTHROPIC_API_KEY na serveru.")
+        body = await request.json()
+        text = str(body.get("message") or "").strip()
+        if not text:
+            raise HTTPException(status_code=400, detail="Napište zprávu.")
+        if len(text) > 8000:
+            raise HTTPException(status_code=400, detail="Zpráva je moc dlouhá (max. 8 000 znaků).")
+        try:
+            out = await ai.Assistant(db, _ai_client(), service_names).chat(body.get("conversation_id"), text)
+        except Exception as e:
+            import anthropic
+            if isinstance(e, anthropic.RateLimitError):
+                raise HTTPException(status_code=429, detail="AI je teď přetížená, zkuste to za chvíli.")
+            if isinstance(e, anthropic.APIStatusError):
+                raise HTTPException(status_code=502, detail=f"AI odpověděla chybou ({e.status_code}).")
+            if isinstance(e, anthropic.APIConnectionError):
+                raise HTTPException(status_code=502, detail="Nepodařilo se spojit s AI.")
+            raise
+        return json_safe(out)
+
+    async def _proposal(pid: str) -> dict:
+        p = await db.ai_proposals.find_one({"id": pid}, {"_id": 0})
+        if not p:
+            raise HTTPException(status_code=404, detail="Návrh nenalezen")
+        if p["status"] != "pending":
+            raise HTTPException(status_code=409, detail="Návrh už byl vyřízen.")
+        return p
+
+    @router.post("/ai/proposals/{pid}/apply")
+    async def ai_apply(pid: str, request: Request):
+        await verify_admin(request)
+        p = await _proposal(pid)
+        # Zámek proti dvojkliku: jen první požadavek návrh převezme
+        claimed = await db.ai_proposals.update_one({"id": pid, "status": "pending"}, {"$set": {"status": "applying"}})
+        if claimed.modified_count == 0:
+            raise HTTPException(status_code=409, detail="Návrh už byl vyřízen.")
+        try:
+            result = await ai.apply_proposal(db, p, deps)
+        except HTTPException as e:
+            await db.ai_proposals.update_one({"id": pid}, {"$set": {"status": "pending"}})
+            raise e
+        except ValueError as e:
+            await db.ai_proposals.update_one({"id": pid}, {"$set": {"status": "pending"}})
+            raise HTTPException(status_code=400, detail=str(e))
+        now = datetime.now(timezone.utc).isoformat()
+        await db.ai_proposals.update_one({"id": pid}, {"$set": {"status": "applied", "applied_at": now, "result": result}})
+        return json_safe({**p, "status": "applied", "applied_at": now, "result": result})
+
+    @router.post("/ai/proposals/{pid}/reject")
+    async def ai_reject(pid: str, request: Request):
+        await verify_admin(request)
+        p = await _proposal(pid)
+        await db.ai_proposals.update_one({"id": pid}, {"$set": {"status": "rejected"}})
+        return {**p, "status": "rejected"}
 
     return router

@@ -3289,7 +3289,10 @@ async def stripe_webhook(request: Request):
 # Include the router in the main app
 # Rozšířená administrace: evidence práce, přehled, mapa, AI asistent
 from admin_ext.routes import make_router as make_admin_ext_router  # noqa: E402
-api_router.include_router(make_admin_ext_router(db, verify_admin, SERVICE_NAMES_CZ, _json_safe))
+api_router.include_router(make_admin_ext_router(
+    db, verify_admin, SERVICE_NAMES_CZ, _json_safe,
+    deps={"upsert_client": _upsert_client, "apply_booking_status": apply_booking_status},
+))
 
 app.include_router(api_router)
 

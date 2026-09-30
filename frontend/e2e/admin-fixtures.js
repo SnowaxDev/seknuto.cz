@@ -98,4 +98,12 @@ const map = {
   provider: 'nominatim',
 };
 
-module.exports = { insights, booking, job, stats, iso, map };
+const aiReply = {
+  conversation_id: 'c1',
+  reply: 'Našel jsem zakázku **Jana Nováková** (sekání, Husova 12).\n\n- 3 h na místě\n- 2 lidé\n\nZápis čeká na vaše potvrzení.',
+  tools: ['search_bookings', 'propose_add_work_log'],
+  proposals: [{ id: 'p1', tool: 'propose_add_work_log', status: 'pending', summary: 'Zapsat práci – Jana Nováková: 2026-09-29, 3 h × 2 lidí',
+    args: { booking_id: 'b1', date: '2026-09-29', hours: 3, workers: 2, note: null } }],
+};
+
+module.exports = { insights, booking, job, stats, iso, map, aiReply };

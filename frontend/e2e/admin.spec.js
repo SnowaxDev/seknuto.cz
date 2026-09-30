@@ -26,6 +26,10 @@ async function mockAdmin(page, overrides = {}) {
     if (path === '/admin/contact' || path === '/admin/clients') return json([]);
     if (path === '/admin/map') return json(fx.map);
     if (path === '/admin/geo/refresh') return json({ done: 3, failed: 0, remaining: 0, provider: 'nominatim' });
+    if (path === '/admin/ai/status') return json({ configured: true, model: 'claude-sonnet-5-5' });
+    if (path === '/admin/ai/conversations') return json([]);
+    if (path === '/admin/ai/chat') return json(fx.aiReply);
+    if (/\/admin\/ai\/proposals\/p1\/apply$/.test(path)) return json({ ...fx.aiReply.proposals[0], status: 'applied' });
     if (/\/admin\/bookings\/b1\/work-logs$/.test(path) && req.method() === 'POST') {
       const b = req.postDataJSON();
       job = { ...job, work_logs: [...job.work_logs, { id: 'l2', ...b, hours: 3 }],
@@ -82,7 +86,7 @@ test('mobil: „Více“ otevře ostatní sekce', async ({ page }) => {
 
 test('žádná sekce nepřetéká do strany', async ({ page }) => {
   await mockAdmin(page);
-  for (const hash of ['prehled', 'objednavky', 'mapa']) {
+  for (const hash of ['prehled', 'objednavky', 'mapa', 'ai']) {
     await page.goto(`/admin#${hash}`);
     await page.waitForTimeout(600);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
@@ -127,4 +131,26 @@ test('mapa: vrstvy, obce, doplnění poloh a ruční umístění', async ({ page
   await expect.poll(() => calls.some((c) => c.method === 'PATCH' && c.path === '/admin/geo/booking/f1')).toBe(true);
   const patch = calls.find((c) => c.method === 'PATCH' && c.path === '/admin/geo/booking/f1');
   expect(patch.body.lat).toBeGreaterThan(48);
+});
+
+test('AI: odpověď, návrh změny a jeho potvrzení', async ({ page }) => {
+  const calls = await mockAdmin(page);
+  await page.goto('/admin#ai');
+  await page.getByTestId('ai-input').fill('Zapiš u Novákové včera 3 hodiny, byli jsme dva');
+  await page.getByTestId('ai-send').click();
+  await expect(page.getByTestId('ai-messages')).toContainText('čeká na vaše potvrzení');
+  const card = page.getByTestId('ai-proposal-p1');
+  await expect(card).toContainText('Zapsat práci – Jana Nováková');
+  await expect(card).toContainText('Návrh změny – čeká na potvrzení');
+  await card.getByTestId('ai-proposal-apply').click();
+  await expect(card).toContainText('Uloženo do databáze');
+  const chat = calls.find((c) => c.path === '/admin/ai/chat');
+  expect(chat.body).toMatchObject({ conversation_id: null, message: 'Zapiš u Novákové včera 3 hodiny, byli jsme dva' });
+  expect(calls.some((c) => c.path === '/admin/ai/proposals/p1/apply')).toBe(true);
+});
+
+test('AI bez klíče ukáže, jak ji zapnout', async ({ page }) => {
+  await mockAdmin(page, { '/admin/ai/status': () => ({ configured: false }) });
+  await page.goto('/admin#ai');
+  await expect(page.getByTestId('ai-not-configured')).toContainText('ANTHROPIC_API_KEY');
 });

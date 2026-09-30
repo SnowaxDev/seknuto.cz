@@ -183,6 +183,10 @@ V sekci **Environment Variables** přidejte tyto proměnné:
 | `GOOGLE_CLIENT_SECRET` | `GOCSPX-xxxxxxxxxxxxxxx` | Google OAuth Client Secret |
 | `GOOGLE_REDIRECT_URI` | `https://seknuto-backend.onrender.com/api/auth/google/callback` | Musí přesně odpovídat nastavení v Google Cloud! |
 | `ADMIN_PASSWORD` | `VašeNovéSilnéHeslo2025!` | Heslo do admin panelu |
+| `GA4_MP_API_SECRET` | *(z GA4 → Datové proudy → Measurement Protocol)* | Offline konverze z adminu (nepovinné) |
+| `ANTHROPIC_API_KEY` | `sk-ant-…` z platform.claude.com | AI asistent v adminu (nepovinné – bez něj je sekce AI vypnutá) |
+| `ANTHROPIC_MODEL` | `claude-sonnet-5-5` | Model AI asistenta (nepovinné, toto je výchozí) |
+| `MAPYCZ_API_KEY` | *(z developer.mapy.cz)* | Přesnější hledání adres pro mapu (nepovinné – bez něj se použije OpenStreetMap) |
 
 > **Kde najdu `RESEND_AUDIENCE_ID`?**
 > Resend dashboard → **Audiences** → klikněte na vaši audience → ID je v URL nebo v detailu.
