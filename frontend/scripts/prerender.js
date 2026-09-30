@@ -216,6 +216,35 @@ function runFallback(routes, reason) {
   return done;
 }
 
+/**
+ * Který Chrome spustit.
+ *
+ * Na Vercelu nelze použít běžný Chrome: build image nemá jeho systémové
+ * knihovny (build log: "libnspr4.so: cannot open shared object file").
+ * @sparticuz/chromium je Chromium sestavený pro Amazon Linux 2023, na kterém
+ * Vercel builduje, a potřebné knihovny si nese s sebou.
+ *
+ *  1) PUPPETEER_EXECUTABLE_PATH – lokální vývoj a testy (vlastní Chrome)
+ *  2) @sparticuz/chromium – Vercel a jiné Linuxy bez Chromu
+ */
+async function resolveLaunchOptions() {
+  const common = ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage'];
+  if (process.env.PUPPETEER_EXECUTABLE_PATH) {
+    return { headless: true, executablePath: process.env.PUPPETEER_EXECUTABLE_PATH, args: common };
+  }
+  if (process.platform !== 'linux') {
+    throw new Error('Na tomto systému nastav PUPPETEER_EXECUTABLE_PATH na lokální Chrome.');
+  }
+  // Balíček je čistý ES modul – ze CommonJS skriptu ho načteme dynamicky.
+  // Už samotný import nastaví LD_LIBRARY_PATH na přibalené knihovny.
+  const { default: chromium } = await import('@sparticuz/chromium');
+  return {
+    headless: true,
+    executablePath: await chromium.executablePath(),
+    args: [...new Set([...chromium.args, ...common])],
+  };
+}
+
 async function run() {
   const indexPath = path.join(BUILD_DIR, 'index.html');
   if (!fs.existsSync(indexPath)) {
@@ -226,9 +255,9 @@ async function run() {
 
   let puppeteer;
   try {
-    puppeteer = require('puppeteer');
+    puppeteer = require('puppeteer-core');
   } catch (e) {
-    failOrFallback(ROUTES, `puppeteer není nainstalovaný: ${e.message}`);
+    failOrFallback(ROUTES, `puppeteer-core není nainstalovaný: ${e.message}`);
     return;
   }
 
@@ -236,11 +265,7 @@ async function run() {
   let browser;
   try {
     try {
-      browser = await puppeteer.launch({
-        headless: 'new',
-        executablePath: process.env.PUPPETEER_EXECUTABLE_PATH || undefined,
-        args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage'],
-      });
+      browser = await puppeteer.launch(await resolveLaunchOptions());
     } catch (e) {
       failOrFallback(ROUTES, `prohlížeč se nepodařilo spustit: ${e.message}`);
       return;
