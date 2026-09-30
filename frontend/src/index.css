@@ -244,6 +244,39 @@ p {
     }
 }
 
+/* Cookie lišta ----------------------------------------------------------- */
+/* Malá plovoucí karta, ne modální okno: neblokuje obsah a nesoupeří o LCP. */
+.cookie-consent {
+    position: fixed;
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+    z-index: 1200;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+    box-shadow: 0 -2px 24px rgba(0, 0, 0, 0.12);
+    padding: 10px 12px;
+    padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+}
+
+/* Na mobilu sedí NAD sticky lištou Poptávka / WhatsApp – nepřekrývá ji. */
+@media (max-width: 767px) {
+    body.has-sticky-bar .cookie-consent {
+        bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+    }
+}
+
+/* Na desktopu vlevo dole – vpravo dole je plovoucí WhatsApp bublina. */
+@media (min-width: 768px) {
+    .cookie-consent {
+        right: auto;
+        left: 24px;
+        bottom: 24px;
+        max-width: 460px;
+    }
+}
+
 /* Sticky kontaktní lišta (jen mobil) ------------------------------------- */
 /* Na mobilu plní roli WhatsApp tlačítka lišta dole, plovoucí bublina by se
    s ní překrývala. Proto ji do 767 px skrýváme. */

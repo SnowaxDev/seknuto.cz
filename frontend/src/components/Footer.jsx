@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Phone, Mail, MapPin, MessageCircle } from 'lucide-react';
+import { openConsentSettings } from '../lib/consent';
 
 const Footer = () => {
   return (
@@ -183,6 +184,14 @@ const Footer = () => {
             <Link to="/obchodni-podminky" className="text-gray-500 hover:text-gray-300 transition-colors">
               Obchodní podmínky
             </Link>
+            <button
+              type="button"
+              onClick={openConsentSettings}
+              className="text-gray-500 hover:text-gray-300 transition-colors"
+              data-testid="footer-cookie-settings"
+            >
+              Nastavení cookies
+            </button>
           </div>
         </div>
       </div>

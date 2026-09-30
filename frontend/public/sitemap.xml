@@ -114,6 +114,20 @@
   </url>
 
   <url>
+    <loc>https://seknuto.cz/gdpr</loc>
+    <lastmod>2026-10-01</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
+
+  <url>
+    <loc>https://seknuto.cz/obchodni-podminky</loc>
+    <lastmod>2026-10-01</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
+
+  <url>
     <loc>https://seknuto.cz/sekani-travy-hradec-kralove</loc>
     <lastmod>2026-06-15</lastmod>
     <changefreq>monthly</changefreq>

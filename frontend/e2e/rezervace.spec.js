@@ -10,12 +10,15 @@ const { test, expect } = require('@playwright/test');
  */
 
 // Stub gtag musí být na stránce dřív, než se načte React.
+// Návštěvník už má uloženou volbu cookies (jinak by lišta překrývala tlačítka
+// v testech, které s ní nesouvisí). Samotnou lištu testuje cookies.spec.js.
 async function stubAnalytics(page) {
   await page.addInitScript(() => {
     window.__events = [];
     window.gtag = (...args) => {
       if (args[0] === 'event') window.__events.push({ name: args[1], params: args[2] || {} });
     };
+    localStorage.setItem('seknuto_consent_v1', JSON.stringify({ version: 1, analytics: true, marketing: true }));
   });
 }
 

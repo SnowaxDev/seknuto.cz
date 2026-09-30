@@ -26,7 +26,7 @@ const MIN_OVERRIDES = {
 // Stejné routy jako prerender (a sitemap). Držíme je tu výslovně, aby
 // kontrola odhalila i stránku, která se vůbec nevygenerovala.
 const ROUTES = [
-  '/', '/sluzby', '/cenik', '/rezervace', '/o-nas', '/kontakt',
+  '/', '/sluzby', '/cenik', '/rezervace', '/o-nas', '/kontakt', '/gdpr', '/obchodni-podminky',
   '/likvidace-pozemku', '/sekani-prerostle-travy', '/strihani-keru-kaceni-stromu',
   '/vertikutace-travniku', '/realizace-zahrad', '/pokladani-travniku',
   '/udrzba-zahrady', '/odvoz-bioodpadu',

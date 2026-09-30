@@ -15,6 +15,7 @@ import EmailPopup from "./components/EmailPopup";
 import GoogleAnalytics from "./components/GoogleAnalytics";
 import ErrorBoundary from "./components/ErrorBoundary";
 import StickyContactBar from "./components/StickyContactBar";
+import CookieConsent from "./components/CookieConsent";
 import { initContactTracking } from "./lib/analytics";
 
 // Homepage se načítá hned (první dojem); ostatní stránky lazy –
@@ -35,6 +36,8 @@ const BlogListPage = lazy(() => import("./pages/BlogPage").then(m => ({ default:
 const BlogDetailPage = lazy(() => import("./pages/BlogPage").then(m => ({ default: m.BlogDetailPage })));
 const LocalLandingPage = lazy(() => import("./pages/LocalLandingPage"));
 const ServiceLandingPage = lazy(() => import("./pages/ServiceLandingPage"));
+const GdprPage = lazy(() => import("./pages/LegalPage").then(m => ({ default: m.GdprPage })));
+const TermsPage = lazy(() => import("./pages/LegalPage").then(m => ({ default: m.TermsPage })));
 
 // Set axios base timeout
 axios.defaults.timeout = 15000;
@@ -139,12 +142,15 @@ function App() {
                   <Route path="/vertikutace-travniku" element={<ServiceLandingPage serviceSlug="vertikutace-travniku" />} />
                   <Route path="/udrzba-zahrady" element={<ServiceLandingPage serviceSlug="udrzba-zahrady" />} />
                   <Route path="/odvoz-bioodpadu" element={<ServiceLandingPage serviceSlug="odvoz-bioodpadu" />} />
+                  <Route path="/gdpr" element={<GdprPage />} />
+                  <Route path="/obchodni-podminky" element={<TermsPage />} />
                 </Routes>
                 </PageFade>
               </main>
               <SiteChrome />
               <WhatsAppButton />
               <StickyContactBar />
+              <CookieConsent />
             </>
           } />
         </Routes>
