@@ -64,11 +64,15 @@ def _obj(props: dict, required: list[str]) -> dict:
     return {"type": "object", "properties": props, "required": required, "additionalProperties": False}
 
 
-NULLABLE_STR = {"type": ["string", "null"]}
+# Striktní nástroje mají v API limit 16 parametrů s „union“ typem (anyOf nebo
+# ["string", "null"]) napříč všemi nástroji – dřív jich tu bylo 20 a API
+# každý dotaz odmítlo chybou 400. Prázdnou hodnotu proto vyjadřuje "" nebo 0.
+EMPTY_STR = {"type": "string", "description": "prázdný řetězec, pokud není"}
 
 
-def nullable_enum(values: list[str]) -> dict:
-    return {"anyOf": [{"type": "string", "enum": values}, {"type": "null"}]}
+def optional_enum(values: list[str], note: str = "prázdný řetězec = bez filtru") -> dict:
+    return {"type": "string", "enum": values + [""], "description": note}
+
 
 TOOLS: list[dict] = [
     {
@@ -84,11 +88,11 @@ TOOLS: list[dict] = [
         "description": "Najde zakázky/poptávky. Všechny filtry jsou nepovinné (null). Vrací stručný seznam "
                        "od nejnovějších včetně odpracovaných člověkohodin a zisku.",
         "input_schema": _obj({
-            "query": {**NULLABLE_STR, "description": "část jména, telefonu, e-mailu nebo adresy"},
-            "status": nullable_enum(STATUSES),
-            "service": nullable_enum(SERVICE_KEYS + ["custom_order"]),
-            "created_from": {**NULLABLE_STR, "description": "YYYY-MM-DD"},
-            "created_to": {**NULLABLE_STR, "description": "YYYY-MM-DD"},
+            "query": {"type": "string", "description": "část jména, telefonu, e-mailu nebo adresy; prázdné = vše"},
+            "status": optional_enum(STATUSES),
+            "service": optional_enum(SERVICE_KEYS + ["custom_order"]),
+            "created_from": {"type": "string", "description": "YYYY-MM-DD, prázdné = bez omezení"},
+            "created_to": {"type": "string", "description": "YYYY-MM-DD, prázdné = bez omezení"},
             "limit": {"type": "integer", "description": "max. počet, 1–50"},
         }, ["query", "status", "service", "created_from", "created_to", "limit"]),
     },
@@ -114,8 +118,8 @@ TOOLS: list[dict] = [
         "name": "propose_create_client",
         "description": "Navrhne nového klienta do databáze. Zapíše se až po potvrzení majitelem.",
         "input_schema": _obj({
-            "name": {"type": "string"}, "phone": NULLABLE_STR, "email": NULLABLE_STR,
-            "address": NULLABLE_STR, "note": NULLABLE_STR,
+            "name": {"type": "string"}, "phone": EMPTY_STR, "email": EMPTY_STR,
+            "address": EMPTY_STR, "note": EMPTY_STR,
         }, ["name", "phone", "email", "address", "note"]),
     },
     {
@@ -123,14 +127,14 @@ TOOLS: list[dict] = [
         "description": "Navrhne novou zakázku/poptávku (např. z textu zprávy od zákazníka). "
                        "Zapíše se až po potvrzení.",
         "input_schema": _obj({
-            "customer_name": {"type": "string"}, "customer_phone": NULLABLE_STR, "customer_email": NULLABLE_STR,
-            "property_address": NULLABLE_STR,
+            "customer_name": {"type": "string"}, "customer_phone": EMPTY_STR, "customer_email": EMPTY_STR,
+            "property_address": EMPTY_STR,
             "service": {"type": "string", "enum": SERVICE_KEYS},
             "status": {"type": "string", "enum": ["pending", "confirmed", "completed"]},
-            "scheduled_date": {**NULLABLE_STR, "description": "termín realizace YYYY-MM-DD"},
-            "final_price": {"type": ["integer", "null"], "description": "dohodnutá cena v Kč"},
-            "property_size": {"type": ["integer", "null"], "description": "plocha v m²"},
-            "notes": NULLABLE_STR,
+            "scheduled_date": {"type": "string", "description": "termín realizace YYYY-MM-DD, prázdné = nedomluven"},
+            "final_price": {"type": "integer", "description": "dohodnutá cena v Kč, 0 = zatím není"},
+            "property_size": {"type": "integer", "description": "plocha v m², 0 = neznámá"},
+            "notes": EMPTY_STR,
         }, ["customer_name", "customer_phone", "customer_email", "property_address", "service", "status",
             "scheduled_date", "final_price", "property_size", "notes"]),
     },
@@ -140,7 +144,7 @@ TOOLS: list[dict] = [
         "input_schema": _obj({
             "booking_id": {"type": "string"},
             "status": {"type": "string", "enum": STATUSES},
-            "final_price": {"type": ["integer", "null"], "description": "Kč – povinné, pokud zakázka cenu nemá"},
+            "final_price": {"type": "integer", "description": "Kč; 0 = ponechat stávající cenu (dokončení bez ceny nejde)"},
         }, ["booking_id", "status", "final_price"]),
     },
     {
@@ -149,7 +153,7 @@ TOOLS: list[dict] = [
         "input_schema": _obj({
             "booking_id": {"type": "string"}, "date": {"type": "string", "description": "YYYY-MM-DD"},
             "hours": {"type": "number", "description": "hodiny na místě"},
-            "workers": {"type": "integer", "description": "počet lidí"}, "note": NULLABLE_STR,
+            "workers": {"type": "integer", "description": "počet lidí"}, "note": EMPTY_STR,
         }, ["booking_id", "date", "hours", "workers", "note"]),
     },
     {
@@ -158,7 +162,7 @@ TOOLS: list[dict] = [
         "input_schema": _obj({
             "booking_id": {"type": "string"},
             "category": {"type": "string", "enum": list(jobs.COST_CATEGORIES)},
-            "amount": {"type": "integer", "description": "Kč"}, "label": NULLABLE_STR,
+            "amount": {"type": "integer", "description": "Kč"}, "label": EMPTY_STR,
         }, ["booking_id", "category", "amount", "label"]),
     },
     {
@@ -166,7 +170,7 @@ TOOLS: list[dict] = [
         "description": "Navrhne termín realizace zakázky.",
         "input_schema": _obj({
             "booking_id": {"type": "string"}, "scheduled_date": {"type": "string", "description": "YYYY-MM-DD"},
-            "scheduled_time": NULLABLE_STR,
+            "scheduled_time": EMPTY_STR,
         }, ["booking_id", "scheduled_date", "scheduled_time"]),
     },
 ]
@@ -174,6 +178,28 @@ for _t in TOOLS:
     _t["strict"] = True
 
 PROPOSAL_TOOLS = {t["name"] for t in TOOLS if t["name"].startswith("propose_")}
+
+_FALLBACK_STATE = {"disabled": False}
+
+
+def api_error_text(e) -> str:
+    """Čitelný důvod chyby z Anthropic API (místo holého kódu)."""
+    status = getattr(e, "status_code", None)
+    body = getattr(e, "body", None)
+    msg = ""
+    if isinstance(body, dict):
+        msg = (body.get("error") or {}).get("message") or ""
+    msg = msg or getattr(e, "message", "") or str(e)
+    low = msg.lower()
+    if "credit balance" in low or "billing" in low:
+        return "Na účtu Anthropic došel kredit – dobijte ho na platform.claude.com → Billing."
+    if status == 401:
+        return "ANTHROPIC_API_KEY na serveru je neplatný – vytvořte nový klíč a uložte ho na Renderu."
+    if status == 403:
+        return "Klíč nemá oprávnění k tomuto modelu nebo funkci."
+    if status == 404 and "model" in low:
+        return f"Model {MODEL} není pro tento účet dostupný (lze změnit proměnnou ANTHROPIC_MODEL)."
+    return f"AI odpověděla chybou ({status}): {msg[:300]}"
 
 
 def today_note(now: Optional[datetime] = None) -> str:
@@ -256,6 +282,26 @@ class Assistant:
         self.client = client
         self.names = service_names
         self.now = now or (lambda: datetime.now(timezone.utc))
+
+    async def _create(self, messages: list):
+        """Požadavek na model. Server-side fallback (záložní model při odmítnutí)
+        je beta – když ho účet/API nepřijme, pošle se dotaz znovu bez něj."""
+        base = dict(
+            model=MODEL, max_tokens=16000,
+            system=[{"type": "text", "text": SYSTEM_PROMPT, "cache_control": {"type": "ephemeral"}}],
+            tools=TOOLS, messages=messages, cache_control={"type": "ephemeral"},
+            output_config={"effort": "medium"},
+        )
+        if not _FALLBACK_STATE["disabled"]:
+            try:
+                return await self.client.beta.messages.create(
+                    **base, betas=["server-side-fallback-2026-07-01"], fallbacks="default")
+            except Exception as e:
+                if not (getattr(e, "status_code", None) == 400 and "fallback" in str(e).lower()):
+                    raise
+                logger.warning(f"AI: server-side fallback nepřijat, pokračuji bez něj ({e})")
+                _FALLBACK_STATE["disabled"] = True
+        return await self.client.beta.messages.create(**base)
 
     # ─── nástroje pro čtení ──────────────────────────────────────────────
     async def _bookings(self, query: dict | None = None, limit: int = 10000) -> list:
@@ -361,17 +407,7 @@ class Assistant:
         reply_parts: list[str] = []
         refused = False
         for _ in range(MAX_TOOL_ROUNDS):
-            response = await self.client.beta.messages.create(
-                model=MODEL,
-                max_tokens=16000,
-                system=[{"type": "text", "text": SYSTEM_PROMPT, "cache_control": {"type": "ephemeral"}}],
-                tools=TOOLS,
-                messages=messages,
-                cache_control={"type": "ephemeral"},
-                output_config={"effort": "medium"},
-                betas=["server-side-fallback-2026-07-01"],
-                fallbacks="default",
-            )
+            response = await self._create(messages)
             messages.append({"role": "assistant", "content": [block_to_dict(b) for b in response.content]})
             reply_parts += [b.text for b in response.content if getattr(b, "type", None) == "text" and b.text.strip()]
             if response.stop_reason == "refusal":
@@ -449,7 +485,8 @@ async def apply_proposal(db, proposal: dict, deps: dict) -> dict:
         return {"booking_id": booking["id"]}
 
     if tool == "propose_set_status":
-        applied = await deps["apply_booking_status"](a["booking_id"], a["status"], a.get("final_price"))
+        # 0 = ponechat stávající cenu (nikdy nezapsat 0 Kč)
+        applied = await deps["apply_booking_status"](a["booking_id"], a["status"], a.get("final_price") or None)
         return {"conversion": applied.get("conversion")}
 
     b = await db.bookings.find_one({"id": a.get("booking_id")}, {"_id": 0, "id": 1})

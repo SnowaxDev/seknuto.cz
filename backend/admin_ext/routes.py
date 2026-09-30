@@ -220,7 +220,9 @@ def make_router(db, verify_admin: Callable, service_names: dict, json_safe: Call
             if isinstance(e, anthropic.RateLimitError):
                 raise HTTPException(status_code=429, detail="AI je teď přetížená, zkuste to za chvíli.")
             if isinstance(e, anthropic.APIStatusError):
-                raise HTTPException(status_code=502, detail=f"AI odpověděla chybou ({e.status_code}).")
+                import logging
+                logging.getLogger(__name__).warning(f"AI chat error {e.status_code}: {e}")
+                raise HTTPException(status_code=502, detail=ai.api_error_text(e))
             if isinstance(e, anthropic.APIConnectionError):
                 raise HTTPException(status_code=502, detail="Nepodařilo se spojit s AI.")
             raise

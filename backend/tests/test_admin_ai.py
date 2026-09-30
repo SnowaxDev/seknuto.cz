@@ -174,3 +174,57 @@ def test_nastroje_maji_striktni_schemata():
         schema = t["input_schema"]
         assert schema["additionalProperties"] is False
         assert set(schema["required"]) == set(schema["properties"]), t["name"]
+
+
+def test_nastroje_splnuji_limity_striktniho_rezimu_api():
+    """API: max 20 striktních nástrojů, 24 nepovinných a 16 „union“ parametrů
+    napříč schématy – jinak každý dotaz skončí chybou 400."""
+    strict = [t for t in ai.TOOLS if t.get("strict")]
+    assert len(strict) <= 20
+    optional = union = 0
+    for t in strict:
+        schema = t["input_schema"]
+        optional += len(set(schema["properties"]) - set(schema["required"]))
+        for prop in schema["properties"].values():
+            if "anyOf" in prop or isinstance(prop.get("type"), list):
+                union += 1
+    assert optional <= 24 and union <= 16, (optional, union)
+
+
+def test_nula_u_ceny_nezapise_0_kc():
+    seen = {}
+
+    async def apply_status(bid, status, price):
+        seen["price"] = price
+        return {}
+
+    run(ai.apply_proposal(make_db(), {"tool": "propose_set_status", "args": {"booking_id": "b1", "status": "confirmed", "final_price": 0}},
+                          deps={"apply_booking_status": apply_status}))
+    assert seen["price"] is None
+
+
+class Err400(Exception):
+    status_code = 400
+
+
+def test_bez_fallbacku_kdyz_ho_api_neprijme():
+    ai._FALLBACK_STATE["disabled"] = False
+    calls = []
+
+    async def create(**kw):
+        calls.append(kw)
+        if "fallbacks" in kw:
+            raise Err400("fallbacks: unsupported for this model")
+        return SimpleNamespace(content=[text("OK")], stop_reason="end_turn")
+
+    client = SimpleNamespace(beta=SimpleNamespace(messages=SimpleNamespace(create=create)))
+    out = run(ai.Assistant(make_db(), client, NAMES).chat(None, "ahoj"))
+    assert out["reply"] == "OK" and "fallbacks" in calls[0] and "fallbacks" not in calls[1]
+    ai._FALLBACK_STATE["disabled"] = False
+
+
+def test_citelna_chyba_api():
+    e = SimpleNamespace(status_code=400, body={"error": {"message": "Your credit balance is too low to access the Anthropic API."}})
+    assert "došel kredit" in ai.api_error_text(e)
+    e2 = SimpleNamespace(status_code=400, body={"error": {"message": "tools.3: something"}})
+    assert ai.api_error_text(e2) == "AI odpověděla chybou (400): tools.3: something"
