@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import logging
 import os
 from datetime import datetime, timezone
@@ -9,7 +10,7 @@ from typing import Optional
 
 import httpx
 
-from .geo import build_query, normalize_query, parse_mapycz, parse_nominatim, valid_point
+from .geo import build_query, city_from_address, normalize_query, parse_mapycz, parse_nominatim, valid_point
 
 logger = logging.getLogger(__name__)
 
@@ -62,41 +63,105 @@ async def geocode(db, client: httpx.AsyncClient, address: str) -> tuple[Optional
     return hit, True
 
 
-async def fill_missing(db, max_items: int = 15, time_budget: float = 22.0) -> dict:
-    """Doplní polohu objednávkám a klientům bez `geo`. Běží po dávkách, aby se
-    vešel do limitu HTTP požadavku; frontend volá opakovaně, dokud zbývá."""
-    todo = []
-    async for b in db.bookings.find({"geo": {"$exists": False}, "property_address": {"$nin": [None, ""]}},
-                                    {"_id": 0, "id": 1, "property_address": 1}).limit(max_items):
-        todo.append(("bookings", b["id"], b["property_address"]))
-    if len(todo) < max_items:
-        async for c in db.clients.find({"geo": {"$exists": False}, "address": {"$nin": [None, ""]}},
-                                       {"_id": 0, "id": 1, "address": 1}).limit(max_items - len(todo)):
-            todo.append(("clients", c["id"], c["address"]))
+# Verze pravidel hledání – adresy nenalezené starší verzí se zkusí znovu
+GEO_VERSION = 2
 
-    done = failed = 0
+# Co se na mapu dohledává: kolekce → pole s adresou
+SOURCES = [
+    ("bookings", "property_address", {}),
+    ("clients", "address", {}),
+    ("gallery_projects", "location", {"published": True}),
+]
+
+
+def pending_filter(field: str, extra: dict) -> dict:
+    """Bez polohy, nebo nenalezené starší verzí hledání (zkusí se znovu se zálohou podle obce)."""
+    return {**extra, field: {"$nin": [None, ""]},
+            "$or": [{"geo": {"$exists": False}}, {"geo.failed": True, "geo.v": {"$ne": GEO_VERSION}}]}
+
+
+async def geocode_with_fallback(db, client, address: str) -> tuple[Optional[dict], int, bool]:
+    """Nejdřív celá adresa, pak jen obec. Vrací (poloha, počet dotazů ven, jen_obec)."""
+    hit, ext = await geocode(db, client, address)
+    calls = int(ext)
+    if hit:
+        return hit, calls, False
+    city = city_from_address(address)
+    if city and normalize_query(city) != normalize_query(address):
+        if calls:
+            await asyncio.sleep(min_interval())
+        hit, ext2 = await geocode(db, client, city)
+        calls += int(ext2)
+        if hit:
+            return {**hit, "city": hit.get("city") or city}, calls, True
+    return None, calls, False
+
+
+async def count_pending(db) -> int:
+    total = 0
+    for coll, field, extra in SOURCES:
+        total += await db[coll].count_documents(pending_filter(field, extra))
+    return total
+
+
+async def fill_missing(db, max_items: int = 15, time_budget: float = 22.0, http_client=None) -> dict:
+    """Doplní polohu objednávkám, klientům a realizacím z galerie. Běží po
+    dávkách, aby se vešel do limitu HTTP požadavku; volá se opakovaně
+    (tlačítko v adminu i automatické doplňování na pozadí)."""
+    todo = []
+    for coll, field, extra in SOURCES:
+        if len(todo) >= max_items:
+            break
+        async for d in db[coll].find(pending_filter(field, extra), {"_id": 0, "id": 1, field: 1}).limit(max_items - len(todo)):
+            if d.get("id") and d.get(field):
+                todo.append((coll, d["id"], d[field]))
+
+    done = approx = failed = 0
     loop = asyncio.get_event_loop()
     started = loop.time()
-    async with httpx.AsyncClient(timeout=10) as client:
+    ctx = contextlib.nullcontext(http_client) if http_client else httpx.AsyncClient(timeout=10)
+    async with ctx as client:
         for coll, _id, address in todo:
             if loop.time() - started > time_budget:
                 break
             try:
-                hit, external = await geocode(db, client, address)
+                hit, calls, only_city = await geocode_with_fallback(db, client, address)
             except Exception as e:  # síť, limit – zkusí se příště
                 logger.warning(f"Geocoding failed for {coll}/{_id}: {e}")
                 break
             now = datetime.now(timezone.utc).isoformat()
             if hit:
-                geo = {**hit, "source": provider(), "q": address, "at": now}
+                geo = {**hit, "source": provider(), "q": address, "at": now, "v": GEO_VERSION}
+                if only_city:
+                    geo["approx"] = True  # jen střed obce – přesné místo jde doladit ručně
+                    approx += 1
                 done += 1
             else:
-                geo = {"failed": True, "q": address, "at": now}
+                geo = {"failed": True, "q": address, "at": now, "v": GEO_VERSION}
                 failed += 1
             await db[coll].update_one({"id": _id}, {"$set": {"geo": geo}})
-            if external:
+            if calls:
                 await asyncio.sleep(min_interval())
 
-    remaining = (await db.bookings.count_documents({"geo": {"$exists": False}, "property_address": {"$nin": [None, ""]}})
-                 + await db.clients.count_documents({"geo": {"$exists": False}, "address": {"$nin": [None, ""]}}))
-    return {"done": done, "failed": failed, "remaining": remaining, "provider": provider()}
+    return {"done": done, "approx": approx, "failed": failed, "remaining": await count_pending(db), "provider": provider()}
+
+
+async def backfill_loop(db, sync_clients=None, first_delay: float = 45.0, period_hours: float = 6.0):
+    """Na pozadí: z historie objednávek doplní klienty a polohy na mapě.
+
+    Běží po startu serveru a pak pravidelně, takže se na mapu dostanou i nové
+    objednávky bez klikání. Chyby jen loguje – nikdy neshodí server."""
+    await asyncio.sleep(first_delay)
+    while True:
+        try:
+            if sync_clients:
+                res = await sync_clients()
+                logger.info(f"Backfill: klienti z historie – nově {res.get('created', 0)}")
+            for _ in range(200):  # strop proti nekonečné smyčce
+                res = await fill_missing(db, max_items=25, time_budget=45.0)
+                if not res["remaining"] or (res["done"] + res["failed"]) == 0:
+                    break
+            logger.info(f"Backfill: polohy doplněny, zbývá {res['remaining']}")
+        except Exception as e:
+            logger.warning(f"Backfill selhal (zkusí se znovu později): {e}")
+        await asyncio.sleep(period_hours * 3600)

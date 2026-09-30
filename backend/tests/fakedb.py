@@ -94,6 +94,15 @@ class Collection:
     async def insert_one(self, doc):
         self.docs.append(copy.deepcopy(doc))
 
+    async def replace_one(self, flt, doc, upsert=False):
+        for i, d in enumerate(self.docs):
+            if matches(d, flt):
+                self.docs[i] = copy.deepcopy(doc)
+                return UpdateResult(1)
+        if upsert:
+            self.docs.append(copy.deepcopy(doc))
+        return UpdateResult(0)
+
     async def count_documents(self, flt=None):
         return sum(1 for d in self.docs if matches(d, flt))
 

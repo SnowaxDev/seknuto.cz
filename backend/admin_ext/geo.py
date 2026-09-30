@@ -104,7 +104,7 @@ def city_from_address(address: str) -> str:
     return re.sub(r"\s+\d+[a-z]?$", "", last).strip()
 
 
-def map_points(bookings: list, clients: list, revenue_of) -> list:
+def map_points(bookings: list, clients: list, revenue_of, gallery: Optional[list] = None) -> list:
     points = []
     for b in bookings:
         g = b.get("geo") or {}
@@ -118,7 +118,7 @@ def map_points(bookings: list, clients: list, revenue_of) -> list:
             "city": g.get("city") or city_from_address(b.get("property_address")),
             "name": b.get("customer_name") or "", "address": b.get("property_address") or "",
             "service": b.get("service"), "revenue": revenue_of(b),
-            "date": (b.get("created_at") or "")[:10], "source": g.get("source"),
+            "date": (b.get("created_at") or "")[:10], "source": g.get("source"), "approx": bool(g.get("approx")),
             "km": distance_from_home(g["lat"], g["lng"]),
         })
     for c in clients:
@@ -129,6 +129,20 @@ def map_points(bookings: list, clients: list, revenue_of) -> list:
             "id": c.get("id"), "type": "client", "kind": "client", "lat": g["lat"], "lng": g["lng"],
             "city": g.get("city") or city_from_address(c.get("address")),
             "name": c.get("name") or "", "address": c.get("address") or "", "source": g.get("source"),
+            "approx": bool(g.get("approx")),
+            "km": distance_from_home(g["lat"], g["lng"]),
+        })
+    # Realizace z galerie (obec v poli location) – na mapě jako realizace,
+    # do statistik obcí se nepočítají (mohou být i mezi objednávkami)
+    for p in gallery or []:
+        g = p.get("geo") or {}
+        if not valid_point(g.get("lat"), g.get("lng")):
+            continue
+        points.append({
+            "id": p.get("id"), "type": "gallery", "kind": "job", "lat": g["lat"], "lng": g["lng"],
+            "city": g.get("city") or p.get("location") or "", "name": p.get("title") or "",
+            "address": p.get("location") or "", "service_label": p.get("category") or "",
+            "slug": p.get("slug"), "source": g.get("source"), "approx": bool(g.get("approx")),
             "km": distance_from_home(g["lat"], g["lng"]),
         })
     return points

@@ -96,6 +96,7 @@ const map = {
   missing: 3,
   failed: [{ type: 'booking', id: 'f1', name: 'Pan Novák', address: 'u rybníka' }],
   provider: 'nominatim',
+  approx: 2,
 };
 
 const aiReply = {

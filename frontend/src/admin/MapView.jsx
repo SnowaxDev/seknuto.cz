@@ -55,6 +55,15 @@ export default function MapView({ token, handle401 }) {
   }, [api, handle401]);
   useEffect(() => { load(); }, [load]);
 
+  // Mapa se naplní sama z historie objednávek: když něco nemá polohu,
+  // dohledávání se spustí automaticky (jednou za otevření mapy)
+  const autoFillRef = useRef(false);
+  useEffect(() => {
+    if (!data || autoFillRef.current || !data.missing) return;
+    autoFillRef.current = true;
+    fillMissing({ silent: true });
+  }, [data]); // eslint-disable-line react-hooks/exhaustive-deps
+
   // Inicializace mapy (jednou)
   useEffect(() => {
     if (!data || mapRef.current || !mapEl.current) return;
@@ -108,10 +117,10 @@ export default function MapView({ token, handle401 }) {
       });
       const lines = [
         `<b>${esc(p.name || '(bez jména)')}</b>`,
-        `<span style="color:#6b7280">${esc(st.label)}${p.service_label ? ` · ${esc(p.service_label)}` : ''}</span>`,
+        `<span style="color:#6b7280">${p.type === 'gallery' ? 'Realizace z galerie' : esc(st.label)}${p.service_label ? ` · ${esc(p.service_label)}` : ''}</span>`,
         esc(p.address),
         p.revenue ? `<b>${esc(czk(p.revenue))}</b>` : '',
-        `${esc(num(p.km, 1))} km od Dvora Králové${p.source === 'manual' ? ' · poloha ručně' : ''}`,
+        `${esc(num(p.km, 1))} km od Dvora Králové${p.source === 'manual' ? ' · poloha ručně' : ''}${p.approx ? ' · <i>poloha jen podle obce</i>' : ''}`,
         `<button data-move="${esc(p.type)}|${esc(p.id)}" style="margin-top:6px;color:#1B4332;font-weight:600;text-decoration:underline">Upravit polohu</button>`,
       ].filter(Boolean);
       m.bindPopup(lines.join('<br>'));
@@ -139,19 +148,21 @@ export default function MapView({ token, handle401 }) {
     mapRef.current.fitBounds(L.latLngBounds(pts.map((p) => [p.lat, p.lng])).pad(0.15));
   };
 
-  const fillMissing = async () => {
+  const fillMissing = async ({ silent = false } = {}) => {
     setFilling({ done: 0, failed: 0, remaining: data?.missing || 0 });
-    let total = { done: 0, failed: 0 };
+    let total = { done: 0, failed: 0, approx: 0 };
     try {
       for (let i = 0; i < 40; i += 1) {
         const r = await api.post('/admin/geo/refresh', {}, { timeout: 60000 });
-        total = { done: total.done + r.data.done, failed: total.failed + r.data.failed };
+        total = { done: total.done + r.data.done, failed: total.failed + r.data.failed, approx: total.approx + (r.data.approx || 0) };
+        // Průběžně překreslit mapu, ať body přibývají před očima
+        if (r.data.done) load();
         setFilling({ ...total, remaining: r.data.remaining });
         if (!r.data.remaining || (r.data.done + r.data.failed === 0)) break;
       }
-      toast.success(`Poloha doplněna: ${total.done} adres${total.failed ? `, ${total.failed} se nepodařilo najít` : ''}`);
+      toast.success(`Na mapě přibylo ${total.done} míst${total.approx ? ` (${total.approx} jen podle obce)` : ''}${total.failed ? `, ${total.failed} adres se nenašlo` : ''}.`);
     } catch (err) {
-      if (!handle401(err)) toast.error(errorText(err, 'Doplnění polohy se přerušilo – zkuste to znovu.'));
+      if (!handle401(err) && !silent) toast.error(errorText(err, 'Doplnění polohy se přerušilo – zkuste to znovu.'));
     } finally {
       setFilling(null);
       load();
@@ -213,14 +224,20 @@ export default function MapView({ token, handle401 }) {
           {!data && <div className="absolute inset-0 flex items-center justify-center bg-gray-50"><RefreshCw className="w-6 h-6 animate-spin text-[#2E8B3E]" /></div>}
         </div>
 
+        {data && data.approx > 0 && !filling && (
+          <p className="px-4 py-2 border-t border-gray-100 text-xs text-gray-500" data-testid="map-approx">
+            {data.approx} {data.approx === 1 ? 'místo má' : data.approx < 5 ? 'místa mají' : 'míst má'} polohu jen podle obce
+            (přesná adresa se nenašla). Přesné místo nastavíte klepnutím na bod → Upravit polohu.
+          </p>
+        )}
         {data && (data.missing > 0 || filling) && (
           <div className="px-4 py-3 border-t border-gray-100 flex items-center gap-3 flex-wrap text-sm">
             <span className="text-gray-600 flex-1 min-w-[12rem]">
               {filling
-                ? `Dohledávám polohu… hotovo ${filling.done}, zbývá ${filling.remaining}`
+                ? `Doplňuji mapu z historie objednávek… hotovo ${filling.done}, zbývá ${filling.remaining}`
                 : `${data.missing} adres zatím nemá polohu na mapě.`}
             </span>
-            <button type="button" onClick={fillMissing} disabled={!!filling} data-testid="map-fill"
+            <button type="button" onClick={() => fillMissing()} disabled={!!filling} data-testid="map-fill"
               className="h-9 px-4 rounded-full bg-[#1B4332] text-white text-sm font-semibold disabled:opacity-60 inline-flex items-center gap-2">
               {filling && <RefreshCw className="w-4 h-4 animate-spin" />} Doplnit polohy
             </button>

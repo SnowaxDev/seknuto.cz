@@ -110,3 +110,10 @@ def test_upozorneni_ceskym_sklonovanim():
     three = compute_insights([booking(id=str(i), created_at="2026-09-28T08:00:00+00:00") for i in range(3)], [], "month", now=NOW)
     assert three["alerts"][0]["text"].startswith("3 poptávky čekají")
     assert "(nejstarší 2 dny)" in three["alerts"][0]["text"]
+
+
+def test_stara_dokoncena_zakazka_se_pocita_podle_posledni_upravy():
+    b = booking(status="completed", created_at="2026-05-02T08:00:00+00:00", updated_at="2026-06-20T08:00:00+00:00")
+    assert jobs.job_day(b) == "2026-06-20"
+    pending = booking(status="pending", created_at="2026-05-02T08:00:00+00:00", updated_at="2026-06-20T08:00:00+00:00")
+    assert jobs.job_day(pending) == "2026-05-02"

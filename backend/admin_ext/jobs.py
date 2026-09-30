@@ -131,7 +131,13 @@ def job_day(booking: dict) -> Optional[str]:
     logs = [l.get("date") for l in booking.get("work_logs") or [] if l.get("date")]
     if logs:
         return max(logs)
-    for key in ("scheduled_date", "completed_at", "created_at"):
+    keys = ["scheduled_date", "completed_at"]
+    # Starší dokončené zakázky nemají completed_at – stav se měnil při
+    # poslední úpravě, takže updated_at je lepší odhad než datum poptávky
+    if booking.get("status") == "completed":
+        keys.append("updated_at")
+    keys.append("created_at")
+    for key in keys:
         day = parse_day(booking.get(key))
         if day:
             return day

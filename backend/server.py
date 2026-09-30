@@ -2179,6 +2179,11 @@ async def admin_sync_clients(request: Request):
     Idempotent — matching is by normalized phone/e-mail, so re-running never
     creates duplicates."""
     await verify_admin(request)
+    return await sync_clients_from_history()
+
+
+async def sync_clients_from_history() -> dict:
+    """Doplní databázi klientů z historie objednávek a zpráv (volá i proces na pozadí)."""
     created = 0
     bookings = await db.bookings.find(
         {}, {"_id": 0, "customer_name": 1, "customer_phone": 1,
@@ -3029,6 +3034,16 @@ async def startup_db_client():
         logger.info("Gallery indexes created successfully")
     except Exception as e:
         logger.warning(f"Gallery index creation warning (may already exist): {str(e)}")
+
+@app.on_event("startup")
+async def start_backfill():
+    """Z historie objednávek doplní na pozadí klienty a polohy na mapě
+    (hned po startu a pak každých 6 hodin). Vypnout: AUTO_BACKFILL=0."""
+    if os.environ.get("AUTO_BACKFILL", "1") == "0":
+        return
+    from admin_ext.geocoder import backfill_loop
+    app.state.backfill_task = asyncio.create_task(backfill_loop(db, sync_clients_from_history))
+
 
 @app.on_event("shutdown")
 async def shutdown_db_client():

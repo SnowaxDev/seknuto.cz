@@ -7,7 +7,7 @@ from typing import Callable
 from fastapi import APIRouter, HTTPException, Request
 
 from . import ai, geo, jobs
-from .geocoder import fill_missing, provider as geocoder_provider
+from .geocoder import count_pending, fill_missing, provider as geocoder_provider
 from .insights import PERIODS, compute_insights
 
 BOOKING_FIELDS_FOR_INSIGHTS = {
@@ -125,11 +125,14 @@ def make_router(db, verify_admin: Callable, service_names: dict, json_safe: Call
             "_id": 0, "id": 1, "status": 1, "service": 1, "customer_name": 1, "property_address": 1,
             "final_price": 1, "estimated_price": 1, "created_at": 1, "geo": 1}).to_list(10000)
         clients = await db.clients.find({}, {"_id": 0, "id": 1, "name": 1, "address": 1, "geo": 1}).to_list(10000)
-        points = geo.map_points(bookings, clients, jobs.revenue_of)
+        gallery = await db.gallery_projects.find(
+            {"published": True}, {"_id": 0, "id": 1, "slug": 1, "title": 1, "location": 1, "category": 1, "geo": 1},
+        ).to_list(1000)
+        points = geo.map_points(bookings, clients, jobs.revenue_of, gallery)
         for p in points:
-            p["service_label"] = service_names.get(p.get("service"), p.get("service") or "")
-        missing = (sum(1 for b in bookings if b.get("property_address") and not b.get("geo"))
-                   + sum(1 for c in clients if c.get("address") and not c.get("geo")))
+            if p["type"] != "gallery":
+                p["service_label"] = service_names.get(p.get("service"), p.get("service") or "")
+        missing = await count_pending(db)
         failed = [
             {"type": "booking", "id": b["id"], "name": b.get("customer_name"), "address": b.get("property_address")}
             for b in bookings if (b.get("geo") or {}).get("failed")
@@ -141,6 +144,7 @@ def make_router(db, verify_admin: Callable, service_names: dict, json_safe: Call
             "home": geo.HOME, "radius_km": geo.SERVICE_RADIUS_KM, "points": points,
             **geo.city_stats(points), "missing": missing, "failed": failed[:100],
             "provider": geocoder_provider(),
+            "approx": sum(1 for p in points if p.get("approx")),
         })
 
     @router.post("/geo/refresh")
@@ -152,7 +156,7 @@ def make_router(db, verify_admin: Callable, service_names: dict, json_safe: Call
     async def geo_manual(kind: str, item_id: str, request: Request):
         """Ruční poloha – po přetažení špendlíku, nebo když geokodér adresu nenašel."""
         await verify_admin(request)
-        coll = {"booking": "bookings", "client": "clients"}.get(kind)
+        coll = {"booking": "bookings", "client": "clients", "gallery": "gallery_projects"}.get(kind)
         if not coll:
             raise HTTPException(status_code=404, detail="Neznámý typ")
         body = await request.json()
@@ -167,7 +171,7 @@ def make_router(db, verify_admin: Callable, service_names: dict, json_safe: Call
         city = str(body.get("city") or (doc.get("geo") or {}).get("city") or "").strip()[:80]
         await db[coll].update_one({"id": item_id}, {"$set": {"geo": {
             "lat": float(body["lat"]), "lng": float(body["lng"]), "city": city, "source": "manual",
-            "at": datetime.now(timezone.utc).isoformat()}}})
+            "at": datetime.now(timezone.utc).isoformat(), "v": 2}}})
         return {"success": True}
 
     # ─── AI asistent ────────────────────────────────────────────────────────

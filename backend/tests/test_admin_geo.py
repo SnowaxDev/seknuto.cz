@@ -110,3 +110,87 @@ def test_mapycz_s_klicem(monkeypatch):
 @pytest.mark.parametrize("addr", ["", "   ", "12", "č.p. 5"])
 def test_kratke_adresy_se_neposilaji(addr):
     assert geo.build_query(addr) is None
+
+
+# ─── Doplnění mapy z historie ────────────────────────────────────────────────
+
+def test_doplneni_z_historie_vcetne_zalohy_podle_obce_a_galerie(monkeypatch):
+    from fakedb import FakeDb
+    monkeypatch.delenv("MAPYCZ_API_KEY", raising=False)
+    monkeypatch.setattr(geocoder, "min_interval", lambda: 0)
+    known = {
+        "Husova": {"lat": "50.43", "lon": "15.81", "address": {"town": "Dvůr Králové nad Labem"}},
+        "Kocbeře": {"lat": "50.45", "lon": "15.86", "address": {"village": "Kocbeře"}},
+        "Trutnov": {"lat": "50.56", "lon": "15.91", "address": {"town": "Trutnov"}},
+    }
+
+    def handler(request):
+        q = request.url.params["q"]
+        if "rybníka" in q:  # celá adresa se nenajde, obec ano
+            return httpx.Response(200, json=[])
+        for key, hit in known.items():
+            if key in q:
+                return httpx.Response(200, json=[hit])
+        return httpx.Response(200, json=[])
+
+    db = FakeDb(
+        bookings=[
+            {"id": "b1", "property_address": "Husova 12, Dvůr Králové"},
+            {"id": "b2", "property_address": "u rybníka, Kocbeře"},
+            {"id": "b3", "property_address": "Neznámá 1, Nikde"},
+            {"id": "b4", "property_address": ""},
+            # nenalezeno starší verzí hledání → zkusí se znovu
+            {"id": "b5", "property_address": "Horská 5, Trutnov", "geo": {"failed": True}},
+        ],
+        clients=[{"id": "c1", "address": "Husova 12, Dvůr Králové"}],
+        gallery_projects=[{"id": "g1", "location": "Trutnov", "published": True},
+                          {"id": "g2", "location": "Trutnov", "published": False}],
+    )
+
+    async def go():
+        async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+            return await geocoder.fill_missing(db, max_items=50, http_client=client)
+
+    out = asyncio.run(go())
+    geo_of = {d["id"]: d.get("geo") for coll in ("bookings", "clients", "gallery_projects") for d in db[coll].docs}
+    assert geo_of["b1"]["city"] == "Dvůr Králové nad Labem" and not geo_of["b1"].get("approx")
+    assert geo_of["b2"]["approx"] is True and geo_of["b2"]["city"] == "Kocbeře"
+    assert geo_of["b3"]["failed"] is True
+    assert geo_of["b4"] is None  # prázdná adresa se nehledá
+    assert geo_of["b5"]["city"] == "Trutnov"
+    assert geo_of["c1"]["lat"] == 50.43 and geo_of["g1"]["city"] == "Trutnov"
+    assert geo_of["g2"] is None  # nezveřejněné realizace ne
+    assert out["remaining"] == 0 and out["approx"] == 1 and out["failed"] == 1
+
+    # Druhý běh už nic nehledá (nenalezené s aktuální verzí se neopakují)
+    again = asyncio.run(go())
+    assert again["done"] == 0 and again["failed"] == 0
+
+    pts = geo.map_points(db.bookings.docs, db.clients.docs, revenue_of,
+                         [p for p in db.gallery_projects.docs if p.get("published")])
+    assert any(p["type"] == "gallery" and p["kind"] == "job" for p in pts)
+    assert any(p.get("approx") for p in pts)
+    # Galerie se do statistik obcí nepočítá
+    assert all(c["leads"] >= 1 for c in geo.city_stats(pts)["cities"])
+
+
+def test_proces_na_pozadi_doplni_klienty_i_polohy(monkeypatch):
+    calls = {"sync": 0, "fill": 0}
+
+    async def sync():
+        calls["sync"] += 1
+        return {"created": 2}
+
+    async def fake_fill(db, **kw):
+        calls["fill"] += 1
+        return {"done": 1, "failed": 0, "remaining": 0 if calls["fill"] >= 2 else 5}
+
+    monkeypatch.setattr(geocoder, "fill_missing", fake_fill)
+
+    async def go():
+        task = asyncio.create_task(geocoder.backfill_loop(object(), sync, first_delay=0, period_hours=1))
+        await asyncio.sleep(0.05)
+        task.cancel()
+
+    asyncio.run(go())
+    assert calls == {"sync": 1, "fill": 2}  # dávky běží, dokud něco zbývá

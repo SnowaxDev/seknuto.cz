@@ -126,8 +126,9 @@ test('mapa: vrstvy, obce, doplnění poloh a ruční umístění', async ({ page
   await page.getByTestId('city-sort-revenue').click();
   await expect(page.getByTestId('city-table').locator('tbody tr').first()).toContainText('Dvůr Králové');
 
-  await page.getByTestId('map-fill').click();
-  await expect.poll(() => calls.filter((c) => c.path === '/admin/geo/refresh').length).toBe(1);
+  // Mapa se z historie objednávek doplní sama – bez kliknutí
+  await expect.poll(() => calls.filter((c) => c.path === '/admin/geo/refresh').length).toBeGreaterThanOrEqual(1);
+  await expect(page.getByTestId('map-approx')).toContainText('2 místa mají polohu jen podle obce');
 
   await page.getByRole('button', { name: 'Umístit' }).click();
   await expect(page.getByTestId('map-placing')).toContainText('Pan Novák');

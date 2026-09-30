@@ -187,6 +187,7 @@ V sekci **Environment Variables** přidejte tyto proměnné:
 | `ANTHROPIC_API_KEY` | `sk-ant-…` z platform.claude.com | AI asistent v adminu (nepovinné – bez něj je sekce AI vypnutá) |
 | `ANTHROPIC_MODEL` | `claude-sonnet-5-5` | Model AI asistenta (nepovinné, toto je výchozí) |
 | `MAPYCZ_API_KEY` | *(z developer.mapy.cz)* | Přesnější hledání adres pro mapu (nepovinné – bez něj se použije OpenStreetMap) |
+| `AUTO_BACKFILL` | `1` | Na pozadí doplňuje z historie objednávek klienty a polohy na mapě (po startu a každých 6 h). `0` = vypnuto |
 
 > **Kde najdu `RESEND_AUDIENCE_ID`?**
 > Resend dashboard → **Audiences** → klikněte na vaši audience → ID je v URL nebo v detailu.
