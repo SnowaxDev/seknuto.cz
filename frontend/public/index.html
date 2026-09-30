@@ -2,6 +2,15 @@
 <html lang="cs">
     <head>
         <meta charset="utf-8" />
+        <!-- Sezóna homepage (hero a pořadí služeb): nastaví se před vykreslením
+             podle aktuálního měsíce – bez posunu layoutu a nezávisle na datu buildu.
+             březen–září = summer, říjen–únor = winter. -->
+        <script>
+            (function () {
+                var m = new Date().getMonth() + 1;
+                document.documentElement.setAttribute('data-season', m >= 3 && m <= 9 ? 'summer' : 'winter');
+            })();
+        </script>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="theme-color" content="#3FA34D" />
         <meta name="seznam-wmt" content="PC31mMP43hbujEAW4Q9Yz5dzZoBg2Jzy" />
