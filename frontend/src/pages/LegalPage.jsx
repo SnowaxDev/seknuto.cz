@@ -119,8 +119,8 @@ export function GdprPage() {
           </ul>
           <p>Používáme režim souhlasu Google (Consent Mode v2): dokud souhlas nedáte, Google cookies
             neukládá a dostává jen anonymní signály bez identifikátorů.</p>
-          <p>Web také načítá písma z Google Fonts a videa z YouTube v režimu bez cookies
-            (youtube-nocookie.com); tyto služby vidí vaši IP adresu.</p>
+          <p>Písma máme uložená přímo na našem webu, Google Fonts nepoužíváme. Videa z YouTube
+            načítáme v režimu bez cookies (youtube-nocookie.com); YouTube přitom vidí vaši IP adresu.</p>
           <p>
             <button
               type="button"
