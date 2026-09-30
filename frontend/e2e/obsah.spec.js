@@ -90,3 +90,17 @@ test('počítadla ukazují ověřitelné údaje', async ({ page }) => {
   expect(body).not.toContain('Úspěšnost');
   expect(body).toContain('Hodnocení na Firmy.cz');
 });
+
+for (const url of ['/', '/kontakt', '/sekani-travy-trutnov', '/sluzby', '/sekani-prerostle-travy']) {
+  test(`${url}: nejvýš jeden LocalBusiness JSON-LD`, async ({ page }) => {
+    await page.goto(url);
+    await page.waitForTimeout(400);
+    const blocks = await page.$$eval('script[type="application/ld+json"]', (els) => els.map((e) => e.textContent));
+    const withBusiness = blocks.filter((b) => /"LocalBusiness"/.test(b));
+    expect(withBusiness.length).toBeLessThanOrEqual(1);
+    if (url === '/' || url === '/kontakt' || url.startsWith('/sekani-travy-')) {
+      expect(withBusiness).toHaveLength(1);
+      expect(withBusiness[0]).toContain('"@id":"https://seknuto.cz/#business"');
+    }
+  });
+}

@@ -76,6 +76,10 @@ function check(route) {
   if (!h1) return { route, ok: false, reason: 'v #root chybí H1', length: text.length };
   const titles = html.match(/<title[^>]*>[\s\S]*?<\/title>/gi) || [];
   if (titles.length !== 1) return { route, ok: false, reason: `${titles.length}× <title> (má být 1)`, length: text.length };
+  // Audit bod 14: nejvýš jeden LocalBusiness na stránku
+  const ldBlocks = html.match(/<script[^>]*application\/ld\+json[^>]*>[\s\S]*?<\/script>/gi) || [];
+  const localBusinesses = ldBlocks.filter((b) => /"LocalBusiness"/.test(b)).length;
+  if (localBusinesses > 1) return { route, ok: false, reason: `${localBusinesses}× LocalBusiness JSON-LD (max. 1)`, length: text.length };
   const title = titles[0].replace(/<[^>]+>/g, '').trim();
   const descMatch = html.match(/<meta[^>]*name="description"[^>]*content="([^"]*)"/i);
   return { route, ok: true, length: text.length, title, description: descMatch ? descMatch[1] : '' };

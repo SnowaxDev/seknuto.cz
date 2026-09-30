@@ -170,17 +170,9 @@ export const SCHEMAS = {
     '@type': 'Service',
     serviceType: name,
     description,
-    provider: {
-      '@type': 'LocalBusiness',
-      name: SITE_NAME,
-      telephone: SITE_PHONE,
-      url: SITE_URL,
-      address: {
-        '@type': 'PostalAddress',
-        addressLocality: 'Dvůr Králové nad Labem',
-        addressCountry: 'CZ',
-      },
-    },
+    // Odkaz na Organization z index.html – druhý LocalBusiness by vedle
+    // hlavního bloku vypadal jako jiná firma (audit bod 14)
+    provider: { '@type': 'Organization', '@id': `${SITE_URL}/#organization`, name: SITE_NAME },
     areaServed: { '@type': 'City', name: areaServed },
   }),
 
@@ -228,19 +220,13 @@ export const SCHEMAS = {
   },
 
 
-  localLanding: ({ cityName, citySlug }) => ({
-    '@context': 'https://schema.org',
-    '@type': ['LocalBusiness', 'LawnCareService'],
-    name: `${SITE_NAME} – ${cityName}`,
-    url: `${SITE_URL}/sekani-travy-${citySlug}`,
-    telephone: SITE_PHONE,
-    areaServed: { '@type': 'City', name: cityName },
-    address: {
-      '@type': 'PostalAddress',
-      addressLocality: 'Dvůr Králové nad Labem',
-      addressRegion: 'Královéhradecký kraj',
-      postalCode: '544 01',
-      addressCountry: 'CZ',
-    },
-  }),
+  // Stránka města: stejná firma (stejné @id), ne „SeknuTo.cz – Trutnov" jako
+  // další podnik na téže adrese. Město jen doplníme do obsluhované oblasti.
+  localLanding: ({ cityName }) => {
+    const base = SCHEMAS.localBusiness;
+    const served = base.areaServed.some((a) => a.name === cityName)
+      ? base.areaServed
+      : [...base.areaServed, { '@type': 'City', name: cityName }];
+    return { ...base, areaServed: served };
+  },
 };
