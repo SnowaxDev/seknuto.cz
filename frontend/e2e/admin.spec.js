@@ -19,7 +19,11 @@ async function mockAdmin(page, overrides = {}) {
     const path = url.pathname.replace(/^.*\/api/, '');
     calls.push({ method: req.method(), path, query: Object.fromEntries(url.searchParams), body: req.postDataJSON?.() });
     const json = (body, status = 200) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) });
-    if (overrides[path]) return json(await overrides[path](req));
+    if (overrides[path]) {
+      const out = await overrides[path](req);
+      return out && out.__status ? json(out.body || { detail: 'Not Found' }, out.__status) : json(out);
+    }
+    if (path === '/health') return json({ status: 'ok', features: ['admin-ext', 'map', 'ai', 'job-log'] });
     if (path === '/admin/insights') return json(fx.insights);
     if (path === '/admin/stats') return json(fx.stats);
     if (path === '/admin/bookings') return json({ bookings: [fx.booking()], total: 1 });
@@ -153,4 +157,30 @@ test('AI bez klíče ukáže, jak ji zapnout', async ({ page }) => {
   await mockAdmin(page, { '/admin/ai/status': () => ({ configured: false }) });
   await page.goto('/admin#ai');
   await expect(page.getByTestId('ai-not-configured')).toContainText('ANTHROPIC_API_KEY');
+});
+
+test('starý backend: jasné vysvětlení místo „nepodařilo se načíst“', async ({ page }) => {
+  await mockAdmin(page, {
+    '/health': () => ({ status: 'ok', service: 'SeknuTo.cz API', version: '1.0.0' }),
+    '/admin/map': () => ({ __status: 404 }),
+    '/admin/insights': () => ({ __status: 404 }),
+    '/admin/ai/status': () => ({ __status: 404 }),
+  });
+  await page.setViewportSize({ width: Math.max(page.viewportSize().width, 390), height: 900 });
+  await page.goto('/admin#mapa');
+  await expect(page.getByTestId('backend-outdated')).toContainText('Backend na Renderu je starší');
+  await expect(page.getByTestId('map-error')).toContainText('Backend tuhle funkci ještě nezná');
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+  await page.goto('/admin#prehled');
+  await expect(page.getByTestId('dashboard-error')).toContainText('Kód 404');
+  await page.goto('/admin#ai');
+  await expect(page.getByTestId('ai-error')).toContainText('Backend tuhle funkci ještě nezná');
+});
+
+test('server spí: hláška o probouzení backendu', async ({ page }) => {
+  await mockAdmin(page);
+  await page.route('**/api/admin/map', (r) => r.abort('connectionrefused'));
+  await page.goto('/admin#mapa');
+  await expect(page.getByTestId('map-error')).toContainText('Server neodpovídá');
 });

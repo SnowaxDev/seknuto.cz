@@ -3,9 +3,9 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { toast } from 'sonner';
 import { Crosshair, LocateFixed, MapPinned, RefreshCw, Route, Trophy, Target } from 'lucide-react';
-import { adminClient, errorText } from './api';
+import { adminClient, describeError, errorText } from './api';
 import { czk, num, pct } from './format';
-import { Empty, KpiTile, Panel, Segmented, Skeleton } from './ui';
+import { Empty, ErrorState, KpiTile, Panel, Segmented, Skeleton } from './ui';
 
 /**
  * Mapa: odkud jsou zákazníci a kde jsme pracovali.
@@ -51,7 +51,7 @@ export default function MapView({ token, handle401 }) {
     setError(false);
     return api.get('/admin/map')
       .then((r) => setData(r.data))
-      .catch((err) => { if (!handle401(err)) setError(true); });
+      .catch((err) => { if (!handle401(err)) setError(describeError(err)); });
   }, [api, handle401]);
   useEffect(() => { load(); }, [load]);
 
@@ -159,7 +159,7 @@ export default function MapView({ token, handle401 }) {
   };
 
   if (error) {
-    return <Panel><Empty icon={MapPinned} title="Mapu se nepodařilo načíst" action={<button onClick={load} className="text-sm font-semibold text-[#2E8B3E]">Zkusit znovu</button>} /></Panel>;
+    return <Panel><ErrorState error={error} onRetry={load} testId="map-error" /></Panel>;
   }
 
   const s = data?.summary;

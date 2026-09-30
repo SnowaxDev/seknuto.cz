@@ -28,7 +28,7 @@ const NavButton = ({ item, active, onSelect, badge }) => (
   </button>
 );
 
-export default function AdminShell({ groups, mobilePrimary, active, onSelect, badges = {}, onLogout, children }) {
+export default function AdminShell({ groups, mobilePrimary, active, onSelect, badges = {}, onLogout, notice, children }) {
   const [moreOpen, setMoreOpen] = useState(false);
   const all = groups.flatMap((g) => g.items);
   const current = all.find((i) => i.id === active) || all[0];
@@ -90,6 +90,7 @@ export default function AdminShell({ groups, mobilePrimary, active, onSelect, ba
         </header>
 
         <main className="px-3 sm:px-4 md:px-8 py-4 md:py-6 pb-28 md:pb-10 max-w-[1400px]">
+          {notice}
           {children}
         </main>
       </div>

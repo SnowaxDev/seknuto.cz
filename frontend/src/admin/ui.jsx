@@ -1,4 +1,4 @@
-import { ArrowDownRight, ArrowUpRight, Minus } from 'lucide-react';
+import { AlertTriangle, ArrowDownRight, ArrowUpRight, Minus } from 'lucide-react';
 
 /**
  * Stavební prvky nového adminu. Jeden vzhled pro všechny obrazovky:
@@ -123,3 +123,14 @@ export const Field = ({ label, children, hint }) => (
 );
 
 export const inputCls = 'w-full h-10 px-3 rounded-xl border border-gray-200 bg-white text-sm focus:border-[#2E8B3E] focus:ring-2 focus:ring-[#2E8B3E]/15 focus:outline-none';
+
+// Chybová obrazovka s vysvětlením (viz describeError v api.js)
+export const ErrorState = ({ error, onRetry, testId = 'error-state' }) => (
+  <div className="text-center py-8 px-4" data-testid={testId}>
+    <AlertTriangle className="w-8 h-8 text-amber-500 mx-auto mb-2" aria-hidden="true" />
+    <p className="text-sm font-semibold text-gray-900">{error?.title || 'Něco se nepovedlo'}</p>
+    {error?.hint && <p className="text-xs text-gray-600 mt-1 max-w-md mx-auto">{error.hint}</p>}
+    {error?.code && <p className="text-[11px] text-gray-400 mt-1">Kód {error.code}</p>}
+    {onRetry && <button type="button" onClick={onRetry} className="mt-3 text-sm font-semibold text-[#2E8B3E]">Zkusit znovu</button>}
+  </div>
+);

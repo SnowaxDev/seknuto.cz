@@ -3,8 +3,8 @@ import { toast } from 'sonner';
 import {
   ArrowUp, Check, CheckCircle2, ClipboardCopy, History, KeyRound, MessageSquarePlus, RefreshCw, Sparkles, X, XCircle,
 } from 'lucide-react';
-import { adminClient, errorText } from './api';
-import { Panel } from './ui';
+import { adminClient, describeError, errorText } from './api';
+import { ErrorState, Panel } from './ui';
 
 /**
  * AI asistent (Claude Sonnet 5.5 přes backend).
@@ -115,7 +115,8 @@ export default function AiAssistant({ token, handle401 }) {
   const loadList = () => api.get('/admin/ai/conversations').then((r) => setConversations(Array.isArray(r.data) ? r.data : [])).catch(() => {});
 
   useEffect(() => {
-    api.get('/admin/ai/status').then((r) => setStatus(r.data)).catch((err) => { if (!handle401(err)) setStatus({ configured: false }); });
+    api.get('/admin/ai/status').then((r) => setStatus(r.data))
+      .catch((err) => { if (!handle401(err)) setStatus({ error: describeError(err) }); });
     loadList();
   }, [api]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -171,6 +172,10 @@ export default function AiAssistant({ token, handle401 }) {
       send();
     }
   };
+
+  if (status?.error) {
+    return <Panel><ErrorState error={status.error} testId="ai-error" onRetry={() => window.location.reload()} /></Panel>;
+  }
 
   if (status && !status.configured) {
     return (

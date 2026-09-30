@@ -11,6 +11,7 @@ import AdminShell from '../admin/AdminShell';
 import Dashboard from '../admin/Dashboard';
 import MapView from '../admin/MapView';
 import AiAssistant from '../admin/AiAssistant';
+import { REQUIRED_BACKEND_FEATURES } from '../admin/api';
 import { mapsHref, waHref } from '../admin/links';
 
 // Parse FastAPI/Pydantic validation errors (detail can be array or string)
@@ -3280,13 +3281,31 @@ export default function AdminPage() {
     return () => clearInterval(id);
   }, [token, handle401]);
 
+  // Verze backendu: když Render nasadil starší větev než Vercel, nové sekce
+  // (přehled, mapa, AI) by jen hlásily chybu – řekneme to rovnou nahoře.
+  const [backend, setBackend] = useState(null);
+  useEffect(() => {
+    if (!token) return;
+    axios.get(`${API}/health`, { timeout: 60000 })
+      .then(r => setBackend(r.data || {}))
+      .catch(() => setBackend(null));
+  }, [token]);
+  const backendMissing = backend && REQUIRED_BACKEND_FEATURES.some(f => !(backend.features || []).includes(f));
+
   if (!token) return <LoginScreen onLogin={setToken} />;
 
   const props = { token, handle401 };
+  const notice = backendMissing ? (
+    <div className="mb-4 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900" data-testid="backend-outdated">
+      <b>Backend na Renderu je starší než administrace.</b> Přehled, mapa, evidence práce a AI nebudou fungovat,
+      dokud na Renderu nenasadíte stejnou větev jako na Vercelu
+      {backend.branch ? <> (teď běží větev <code className="bg-white/70 px-1 rounded">{backend.branch}</code>{backend.commit ? `, commit ${backend.commit}` : ''})</> : ''}.
+    </div>
+  ) : null;
   return (
     <AdminShell groups={NAV_GROUPS} mobilePrimary={MOBILE_PRIMARY} active={activeTab} onSelect={setActiveTab}
       badges={{ bookings: { n: counts.pending }, contact: { n: counts.messages, tone: 'blue' } }}
-      onLogout={handleLogout}>
+      onLogout={handleLogout} notice={notice}>
       {activeTab === 'overview' && <Dashboard {...props} onNavigate={setActiveTab} />}
       {activeTab === 'ai' && <AiAssistant {...props} onNavigate={setActiveTab} />}
       {activeTab === 'map' && <MapView {...props} />}

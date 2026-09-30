@@ -1726,7 +1726,14 @@ async def admin_delete_post(post_id: str, request: Request):
 @api_router.get("/health")
 async def health_check():
     """Health check endpoint for Render deployment"""
-    return {"status": "ok", "service": "SeknuTo.cz API", "version": "1.0.0"}
+    # Render doplňuje větev a commit nasazení – podle nich admin pozná, že
+    # backend zaostává za frontendem (nové sekce by vracely 404).
+    return {
+        "status": "ok", "service": "SeknuTo.cz API", "version": "1.0.0",
+        "branch": os.environ.get("RENDER_GIT_BRANCH", ""),
+        "commit": os.environ.get("RENDER_GIT_COMMIT", "")[:7],
+        "features": ["admin-ext", "map", "ai", "job-log"],
+    }
 
 # ─── ADMIN AUTH ───────────────────────────────────────────────────────────────
 

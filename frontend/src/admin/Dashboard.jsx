@@ -4,9 +4,9 @@ import {
   AlertTriangle, CalendarDays, CheckCircle2, ChevronRight, Clock, Info, MapPin, MessageSquare,
   RefreshCw, Sparkles, Ticket, Tag, TrendingUp, Wallet, Users, Target, Hourglass,
 } from 'lucide-react';
-import { adminClient } from './api';
+import { adminClient, describeError } from './api';
 import { czk, czkShort, monthLabel, num, pct, plural, relativeDay } from './format';
-import { BarRow, Empty, KpiTile, Panel, Segmented, Skeleton, StatusPill, STATUS } from './ui';
+import { BarRow, Empty, ErrorState, KpiTile, Panel, Segmented, Skeleton, StatusPill, STATUS } from './ui';
 import { mapsHref, waHref } from './links';
 
 const PERIODS = [
@@ -55,19 +55,13 @@ export default function Dashboard({ token, handle401, onNavigate }) {
     setError(false);
     api.get('/admin/insights', { params: { period } })
       .then((r) => setData(r.data))
-      .catch((err) => { if (!handle401(err)) setError(true); })
+      .catch((err) => { if (!handle401(err)) setError(describeError(err)); })
       .finally(() => setLoading(false));
   };
   useEffect(load, [period]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (error) {
-    return (
-      <Panel>
-        <Empty icon={AlertTriangle} title="Přehled se nepodařilo načíst"
-          text="Backend možná právě startuje (Render ho po nečinnosti uspává). Zkuste to za pár vteřin."
-          action={<button onClick={load} className="text-sm font-semibold text-[#2E8B3E]">Zkusit znovu</button>} />
-      </Panel>
-    );
+    return <Panel><ErrorState error={error} onRetry={load} testId="dashboard-error" /></Panel>;
   }
 
   const k = data?.kpis;
