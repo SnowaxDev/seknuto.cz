@@ -40,14 +40,18 @@ export const openingHoursSchema = () => HOURS
 // TODO(majitel): doplnit `from` v Kč. Dokud je všude null, tabulka se na webu
 // NEZOBRAZÍ – vymyšlená čísla by byla horší než žádná.
 export const PRICES = [
-  { service: 'Sekání trávy', unit: 'm²', from: null },
-  { service: 'Stříhání tújí a živých plotů', unit: 'bm', from: null },
-  { service: 'Kácení stromů', unit: 'strom', from: null },
-  { service: 'Likvidace zarostlého pozemku', unit: 'm²', from: null },
-  { service: 'Odvoz bioodpadu', unit: 'm³', from: null },
+  { key: 'mowing', service: 'Sekání trávy', unit: 'm²', from: null },
+  { key: 'hedges', service: 'Stříhání tújí a živých plotů', unit: 'bm', from: null },
+  { key: 'trees', service: 'Kácení stromů', unit: 'strom', from: null },
+  { key: 'clearing', service: 'Likvidace zarostlého pozemku', unit: 'm²', from: null },
+  { key: 'biowaste', service: 'Odvoz bioodpadu', unit: 'm³', from: null },
+  { key: 'turf', service: 'Pokládka travního koberce', unit: 'm²', from: null },
 ];
 
 export const publishedPrices = () => PRICES.filter((p) => typeof p.from === 'number' && p.from > 0);
+
+// Vyplněná cena jedné služby (nebo null) – pro tematické stránky
+export const priceFor = (key) => publishedPrices().find((p) => p.key === key) || null;
 
 // Počítadla na homepage. `value` se v HTML ukazuje přesně takhle (prerender),
 // animace od nuly je jen vizuální efekt.

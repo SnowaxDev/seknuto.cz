@@ -30,6 +30,9 @@ const STATIC_ROUTES = [
   '/pokladani-travniku',
   '/udrzba-zahrady',
   '/odvoz-bioodpadu',
+  // Tematické stránky (audit bod 17)
+  '/travni-koberec-hradec-kralove',
+  '/strihani-tuji-cena',
   // Města
   '/sekani-travy-hradec-kralove',
   '/sekani-travy-trutnov',

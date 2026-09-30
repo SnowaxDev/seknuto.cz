@@ -28,3 +28,21 @@ describe('routy pro prerender', () => {
     expect(STATIC_ROUTES).toEqual(expect.arrayContaining(['/', '/gdpr', '/obchodni-podminky', '/blog']));
   });
 });
+
+describe('tematické stránky (audit bod 17)', () => {
+  const { TOPIC_PAGES, topicText } = require('../data/topicPages');
+
+  test.each(Object.keys(TOPIC_PAGES))('%s má aspoň 400 slov vlastního textu, FAQ a je v prerenderu', (slug) => {
+    const page = TOPIC_PAGES[slug];
+    expect(topicText(page).split(/\s+/).filter(Boolean).length).toBeGreaterThanOrEqual(400);
+    expect(page.faq.length).toBeGreaterThanOrEqual(4);
+    expect(page.metaTitle).not.toEqual(page.h1);
+    expect(STATIC_ROUTES).toContain(`/${slug}`);
+  });
+
+  test('stránky nesdílejí odstavce', () => {
+    const [a, b] = Object.values(TOPIC_PAGES).map((p) => new Set(topicText(p).split(/(?<=\.)\s+/)));
+    const shared = [...a].filter((sentence) => sentence.length > 40 && b.has(sentence));
+    expect(shared).toEqual([]);
+  });
+});

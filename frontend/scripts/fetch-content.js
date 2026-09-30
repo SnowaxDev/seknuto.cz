@@ -107,45 +107,86 @@ async function downloadTo(url, dest) {
   }
 }
 
+// Stáhne fotky před/po jedné zakázky ve třech šířkách. Vrací položku pro
+// showcase.json / topicPhotos.json, nebo null, když se stažení nepovede.
+const downloaded = new Map();
+async function downloadProject(p) {
+  const key = String(p.slug || p.id).replace(/[^a-z0-9-]/gi, '-').toLowerCase();
+  if (downloaded.has(key)) return downloaded.get(key);
+  fs.mkdirSync(SHOWCASE_DIR, { recursive: true });
+  const src = {};
+  try {
+    for (const kind of ['before', 'after']) {
+      src[kind] = {};
+      for (const w of SHOWCASE_WIDTHS) {
+        const file = `${key}-${kind}-${w}.webp`;
+        await downloadTo(withWidth(p[`${kind}_images`][0], w), path.join(SHOWCASE_DIR, file));
+        src[kind][w] = `/realizace/${file}`;
+      }
+    }
+  } catch (e) {
+    console.warn(`[fetch-content] fotky „${p.title}" se nepodařilo stáhnout (${e.message}) – přeskakuji.`);
+    downloaded.set(key, null);
+    return null;
+  }
+  const item = {
+    slug: p.slug || p.id,
+    title: p.title,
+    category: p.category || '',
+    location: p.location || '',
+    // Popisný alt: služba + obec (audit bod 6)
+    alt: [p.title, p.location].filter(Boolean).join(' – '),
+    before: src.before,
+    after: src.after,
+  };
+  downloaded.set(key, item);
+  return item;
+}
+
 async function buildShowcase(projects) {
   const picked = pickShowcase(projects);
   if (!picked.length) {
     console.warn('[fetch-content] VAROVÁNÍ: žádná realizace nemá fotku před i po – sekce na homepage se nezobrazí.');
     return;
   }
-  fs.mkdirSync(SHOWCASE_DIR, { recursive: true });
   const items = [];
   for (const p of picked) {
-    const key = String(p.slug || p.id).replace(/[^a-z0-9-]/gi, '-').toLowerCase();
-    const src = {};
-    try {
-      for (const kind of ['before', 'after']) {
-        src[kind] = {};
-        for (const w of SHOWCASE_WIDTHS) {
-          const file = `${key}-${kind}-${w}.webp`;
-          await downloadTo(withWidth(p[`${kind}_images`][0], w), path.join(SHOWCASE_DIR, file));
-          src[kind][w] = `/realizace/${file}`;
-        }
-      }
-    } catch (e) {
-      console.warn(`[fetch-content] fotky „${p.title}" se nepodařilo stáhnout (${e.message}) – přeskakuji.`);
-      continue;
-    }
-    items.push({
-      slug: p.slug || p.id,
-      title: p.title,
-      category: p.category || '',
-      location: p.location || '',
-      // Popisný alt: služba + obec (audit bod 6)
-      alt: [p.title, p.location].filter(Boolean).join(' – '),
-      before: src.before,
-      after: src.after,
-    });
+    const item = await downloadProject(p);
+    if (item) items.push(item);
   }
   if (items.length) {
     fs.writeFileSync(SHOWCASE_FILE, `${JSON.stringify(items)}\n`);
     console.log(`[fetch-content] ✓ showcase.json: ${items.length} realizace s fotkami (${SHOWCASE_WIDTHS.join('/')} px)`);
   }
+}
+
+// ─── Fotky pro tematické stránky (audit bod 17) ─────────────────────────────
+// /strihani-tuji-cena a /travni-koberec-hradec-kralove ukážou skutečnou
+// zakázku z galerie, pokud k tématu nějaká je. Jinak sekce s fotkou chybí.
+const TOPIC_PHOTOS_FILE = path.join(__dirname, '..', 'src', 'data', 'topicPhotos.json');
+const TOPIC_PATTERNS = {
+  tuje: /t[uú]j|živ[ýé]\s*plot/i,
+  'travni-koberec': /travn[íi]\s*koberec|pokl[aá]d(?:k|án)/i,
+};
+
+function pickTopicPhotos(projects) {
+  const pool = projects.filter(hasPair);
+  const out = {};
+  Object.entries(TOPIC_PATTERNS).forEach(([topic, re]) => {
+    const hit = pool.find((p) => re.test(`${p.title} ${p.category} ${p.tag || ''}`));
+    if (hit) out[topic] = hit;
+  });
+  return out;
+}
+
+async function buildTopicPhotos(projects) {
+  const out = {};
+  for (const [topic, p] of Object.entries(pickTopicPhotos(projects))) {
+    const item = await downloadProject(p);
+    if (item) out[topic] = item;
+  }
+  fs.writeFileSync(TOPIC_PHOTOS_FILE, `${JSON.stringify(out)}\n`);
+  console.log(`[fetch-content] ✓ topicPhotos.json: ${Object.keys(out).join(', ') || 'žádné téma nemá fotky'}`);
 }
 
 // ─── Plné texty článků (audit bod 13) ───────────────────────────────────────
@@ -193,6 +234,11 @@ async function main() {
         } catch (e) {
           console.warn(`[fetch-content] VAROVÁNÍ: fotky pro homepage se nepodařilo připravit (${e.message}).`);
         }
+        try {
+          await buildTopicPhotos(data);
+        } catch (e) {
+          console.warn(`[fetch-content] VAROVÁNÍ: fotky pro tematické stránky se nepodařilo připravit (${e.message}).`);
+        }
       }
       if (src.file === 'blog.json') await fetchBlogPosts(data);
     } catch (e) {
@@ -210,4 +256,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { pickShowcase, withWidth };
+module.exports = { pickShowcase, pickTopicPhotos, withWidth };

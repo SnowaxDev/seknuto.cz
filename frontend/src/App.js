@@ -41,6 +41,7 @@ const BlogListPage = lazyWithPreload(() => import("./pages/BlogPage").then(m => 
 const BlogDetailPage = lazyWithPreload(() => import("./pages/BlogPage").then(m => ({ default: m.BlogDetailPage })));
 const LocalLandingPage = lazyWithPreload(() => import("./pages/LocalLandingPage"));
 const ServiceLandingPage = lazyWithPreload(() => import("./pages/ServiceLandingPage"));
+const TopicLandingPage = lazyWithPreload(() => import("./pages/TopicLandingPage"));
 const GdprPage = lazyWithPreload(() => import("./pages/LegalPage").then(m => ({ default: m.GdprPage })));
 const TermsPage = lazyWithPreload(() => import("./pages/LegalPage").then(m => ({ default: m.TermsPage })));
 
@@ -50,6 +51,8 @@ const SERVICE_LANDINGS = [
   'sekani-prerostle-travy', 'vertikutace-travniku', 'udrzba-zahrady', 'odvoz-bioodpadu',
 ];
 const CITY_LANDINGS = ['hradec-kralove', 'trutnov', 'vrchlabi', 'jaromer', 'nachod', 'hostinne'];
+// Tematické stránky (obsah v data/topicPages.js)
+const TOPIC_LANDINGS = ['travni-koberec-hradec-kralove', 'strihani-tuji-cena'];
 
 const ROUTE_CHUNKS = [
   [/^\/sluzby$/, ServicesPage],
@@ -64,6 +67,7 @@ const ROUTE_CHUNKS = [
   [/^\/blog\/./, BlogDetailPage],
   [/^\/sekani-travy-/, LocalLandingPage],
   [new RegExp(`^/(${SERVICE_LANDINGS.join('|')})$`), ServiceLandingPage],
+  [new RegExp(`^/(${TOPIC_LANDINGS.join('|')})$`), TopicLandingPage],
   [/^\/poukaz\//, VoucherPage],
   [/^\/gdpr$/, GdprPage],
   [/^\/obchodni-podminky$/, TermsPage],
@@ -175,6 +179,9 @@ function App() {
                   ))}
                   {SERVICE_LANDINGS.map((slug) => (
                     <Route key={slug} path={`/${slug}`} element={<ServiceLandingPage serviceSlug={slug} />} />
+                  ))}
+                  {TOPIC_LANDINGS.map((slug) => (
+                    <Route key={slug} path={`/${slug}`} element={<TopicLandingPage slug={slug} />} />
                   ))}
                   <Route path="/gdpr" element={<GdprPage />} />
                   <Route path="/obchodni-podminky" element={<TermsPage />} />

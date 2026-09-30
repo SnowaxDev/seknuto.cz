@@ -104,3 +104,37 @@ for (const url of ['/', '/kontakt', '/sekani-travy-trutnov', '/sluzby', '/sekani
     }
   });
 }
+
+const TOPICS = [
+  { url: '/travni-koberec-hradec-kralove', h1: 'Travní koberec Hradec Králové', sluzba: 'travni-koberec' },
+  { url: '/strihani-tuji-cena', h1: 'Stříhání tújí – cena', sluzba: 'tuje' },
+];
+
+for (const t of TOPICS) {
+  test(`${t.url}: vlastní H1, cena bez vymyšlených čísel, FAQ a CTA na poptávku`, async ({ page }) => {
+    await page.goto(t.url);
+    await expect(page.locator('h1')).toHaveText(t.h1);
+    await expect(page.locator('h1')).toHaveCount(1);
+    await expect(page.getByTestId('topic-price')).toContainText('předem a zdarma');
+    await expect(page.getByTestId('topic-price')).not.toContainText('Kč');
+    const faq = await page.$$eval('script[type="application/ld+json"]', (els) => els.map((e) => e.textContent).find((x) => x.includes('FAQPage')));
+    expect(JSON.parse(faq).mainEntity.length).toBeGreaterThanOrEqual(4);
+    await expect(page.locator(`main a[href="/rezervace?sluzba=${t.sluzba}"]`).first()).toBeVisible();
+    await expect(page.locator('main a[href^="https://wa.me/420730588372"]').first()).toBeVisible();
+  });
+}
+
+test('poptávka z /travni-koberec-hradec-kralove má předvybrané pokládání trávníku', async ({ page }) => {
+  await page.goto('/travni-koberec-hradec-kralove');
+  await page.locator('main a[href="/rezervace?sluzba=travni-koberec"]').first().click();
+  await expect(page).toHaveURL(/\/rezervace\?sluzba=travni-koberec/);
+  await expect(page.getByTestId('step-1-details-content')).toBeVisible();
+  await expect(page.getByTestId('step-1-details-content')).toContainText('Pokládání trávníku');
+});
+
+test('/sekani-travy-hradec-kralove má vlastní obsah a odkaz na travní koberec', async ({ page }) => {
+  await page.goto('/sekani-travy-hradec-kralove');
+  await expect(page.getByTestId('city-intro')).toContainText('Slezské Předměstí');
+  await expect(page.getByTestId('city-intro').locator('a[href="/travni-koberec-hradec-kralove"]')).toBeVisible();
+  await expect(page).toHaveTitle(/Sekání trávy Hradec Králové – pravidelné i jednorázové/);
+});
