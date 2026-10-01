@@ -153,6 +153,7 @@ export const SCHEMAS = {
     sameAs: [
       'https://www.facebook.com/seknuto.cz',
       'https://www.instagram.com/seknuto.cz',
+      'https://www.firmy.cz/detail/13988364-seknuto-cz-dvur-kralove-nad-labem.html',
     ],
   },
 
