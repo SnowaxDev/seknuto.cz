@@ -534,8 +534,8 @@ const BookingPage = () => {
   return (
     <div className="booking-shell flex flex-col bg-gray-50 overflow-hidden" data-testid="booking-page">
       <SEOHead
-        title="Nezávazná poptávka zahradnických prací | Bezplatná obhlídka | SeknuTo.cz"
-        description="Pošlete nezávaznou poptávku na sekání trávy, likvidaci pozemků nebo údržbu zahrady. Přijedeme na bezplatnou obhlídku a sdělíme přesnou cenu předem. Dvůr Králové a okolí."
+        title="Nezávazná poptávka – obhlídka zdarma | SeknuTo.cz"
+        description="Pošlete nezávaznou poptávku na sekání trávy nebo zahradnické práce. Ozveme se do 24 hodin, obhlídka i nacenění zdarma. Dvůr Králové a okolí 50 km."
         canonical="https://seknuto.cz/rezervace"
         keywords="poptávka sekání trávy, objednat zahradníka, bezplatná obhlídka zahrady, poptávka likvidace pozemku, zahradník Dvůr Králové"
       />

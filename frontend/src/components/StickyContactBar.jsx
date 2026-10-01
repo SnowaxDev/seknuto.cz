@@ -38,8 +38,7 @@ const StickyContactBar = () => {
     >
       <Link
         to="/rezervace"
-        className="flex-1 flex items-center justify-center gap-2 bg-[#3FA34D] text-white font-semibold rounded-xl min-h-[48px] px-4 active:bg-[#2d7a38]"
-        aria-label="Poslat nezávaznou poptávku"
+        className="flex-1 flex items-center justify-center gap-2 bg-[#2E8B3E] text-white font-semibold rounded-xl min-h-[48px] px-4 active:bg-[#256F32]"
         data-testid="sticky-booking"
       >
         <ClipboardList className="w-5 h-5" aria-hidden="true" />

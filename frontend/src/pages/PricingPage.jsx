@@ -83,7 +83,7 @@ const PricingPage = () => {
     <div className="min-h-screen pt-16" data-testid="pricing-page">
       <SEOHead
         title="Cena sekání trávy – transparentně a bez překvapení | SeknuTo.cz"
-        description="Cenu vždy stanovíme po bezplatné prohlídce vaší zahrady. Žádné skryté poplatky. Sekání trávy, stříhání keřů, kácení stromů, realizace zahrad, likvidace pozemků. Dvůr Králové a okolí."
+        description="Kolik stojí sekání trávy, stříhání tújí nebo likvidace pozemku? Cenu řekneme předem po bezplatné obhlídce – bez skrytých poplatků. Dvůr Králové a okolí."
         canonical="https://seknuto.cz/cenik"
         keywords="cena sekání trávy, cena pokládky travního koberce, travní koberec cena za m2, cena stříhání keřů, cena kácení stromu, cena realizace zahrady, kalkulace zahradník, bezplatná obhlídka zahrady, zahradnické služby Dvůr Králové"
         schema={[

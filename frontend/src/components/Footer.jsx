@@ -21,15 +21,15 @@ const Footer = () => {
             </p>
             <div className="text-gray-400 text-sm leading-relaxed mb-4 not-italic" data-testid="footer-business-info">
               <p className="text-white font-medium">Dušan Macháček</p>
-              <p>Fibichova 1294, 544 01 Dvůr Králové nad Labem</p>
-              <p>IČO: 24889229</p>
-              <p>
+              <p className="text-gray-300">Fibichova 1294, 544 01 Dvůr Králové nad Labem</p>
+              <p className="text-gray-300">IČO: 24889229</p>
+              <p className="text-gray-300">
                 Tel:{' '}
                 <a href="tel:+420730588372" className="hover:text-[#3FA34D] transition-colors">
                   730 588 372
                 </a>
               </p>
-              <p>
+              <p className="text-gray-300">
                 E-mail:{' '}
                 <a href="mailto:info@seknuto.cz" className="hover:text-[#3FA34D] transition-colors">
                   info@seknuto.cz
@@ -43,9 +43,9 @@ const Footer = () => {
 
           {/* Quick Links */}
           <div>
-            <h4 className="font-semibold text-lg mb-4" style={{ fontFamily: 'Poppins, sans-serif' }}>
+            <h2 className="font-semibold text-lg mb-4 text-white" style={{ fontFamily: 'Poppins, sans-serif' }}>
               Rychlé odkazy
-            </h4>
+            </h2>
             <ul className="space-y-3">
               {[
                 { href: '/sluzby', label: 'Služby' },
@@ -69,9 +69,9 @@ const Footer = () => {
 
           {/* Contact */}
           <div>
-            <h4 className="font-semibold text-lg mb-4" style={{ fontFamily: 'Poppins, sans-serif' }}>
+            <h2 className="font-semibold text-lg mb-4 text-white" style={{ fontFamily: 'Poppins, sans-serif' }}>
               Kontakt
-            </h4>
+            </h2>
             <ul className="space-y-3">
               <li>
                 <a
@@ -114,14 +114,14 @@ const Footer = () => {
 
           {/* Working Hours */}
           <div>
-            <h4 className="font-semibold text-lg mb-4" style={{ fontFamily: 'Poppins, sans-serif' }}>
+            <h2 className="font-semibold text-lg mb-4 text-white" style={{ fontFamily: 'Poppins, sans-serif' }}>
               Pracovní doba
-            </h4>
+            </h2>
             <ul className="space-y-2 text-sm text-gray-400">
               {HOURS.map((h) => (
                 <li key={h.label} className="flex justify-between">
                   <span>{h.label}</span>
-                  <span className={h.opens ? 'text-white' : 'text-gray-500'}>{hoursText(h)}</span>
+                  <span className={h.opens ? 'text-white' : 'text-gray-400'}>{hoursText(h)}</span>
                 </li>
               ))}
             </ul>
@@ -134,9 +134,9 @@ const Footer = () => {
 
           {/* Oblast působení */}
           <div>
-            <h4 className="font-semibold text-lg mb-4" style={{ fontFamily: 'Poppins, sans-serif' }}>
+            <h2 className="font-semibold text-lg mb-4 text-white" style={{ fontFamily: 'Poppins, sans-serif' }}>
               Oblast působení
-            </h4>
+            </h2>
             <ul className="space-y-2 text-sm">
               {[
                 { href: '/likvidace-pozemku', label: 'Likvidace zarostlých pozemků' },
@@ -166,23 +166,23 @@ const Footer = () => {
 
         {/* Bottom */}
         <div className="mt-12 pt-8 border-t border-gray-800 flex flex-col md:flex-row justify-between items-center gap-4">
-          <p className="text-gray-500 text-sm">
+          <p className="text-gray-400 text-sm">
             © {new Date().getFullYear()} SeknuTo.cz. Všechna práva vyhrazena.
           </p>
-          <p className="text-gray-600 text-xs text-center">
+          <p className="text-gray-400 text-xs text-center">
             Sekání trávy Dvůr Králové nad Labem · Hradec Králové · Trutnov · Vrchlabí · Jaroměř · Náchod · Hostinné
           </p>
           <div className="flex gap-6 text-sm">
-            <Link to="/gdpr" className="text-gray-500 hover:text-gray-300 transition-colors">
+            <Link to="/gdpr" className="text-gray-400 hover:text-white transition-colors">
               Ochrana osobních údajů
             </Link>
-            <Link to="/obchodni-podminky" className="text-gray-500 hover:text-gray-300 transition-colors">
+            <Link to="/obchodni-podminky" className="text-gray-400 hover:text-white transition-colors">
               Obchodní podmínky
             </Link>
             <button
               type="button"
               onClick={openConsentSettings}
-              className="text-gray-500 hover:text-gray-300 transition-colors"
+              className="text-gray-400 hover:text-white transition-colors"
               data-testid="footer-cookie-settings"
             >
               Nastavení cookies

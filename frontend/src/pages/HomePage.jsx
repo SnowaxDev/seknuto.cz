@@ -93,7 +93,7 @@ const HomePage = () => {
     <div className="min-h-screen" data-testid="home-page">
       <SEOHead 
         title="Sekání trávy a zahradnické služby Dvůr Králové | SeknuTo.cz"
-        description="Profesionální sekání trávy, údržba zahrad a likvidace zarostlých pozemků ve Dvoře Králové nad Labem a okolí. Bezplatná obhlídka a kalkulace na míru. Volejte 730 588 372."
+        description="Sekání trávy, údržba zahrad, stříhání keřů a likvidace zarostlých pozemků ve Dvoře Králové nad Labem a okolí do 50 km. Obhlídka a nacenění zdarma."
         keywords="sekání trávy Dvůr Králové, zahradnické služby, údržba zahrad, likvidace pozemků, čištění parcel, vertikutace trávníku, sekání trávy Trutnov, sekání trávy Vrchlabí, zahradník Dvůr Králové"
         schema={[SCHEMAS.localBusiness, SCHEMAS.faqPage(faqItems)]}
       />
@@ -184,9 +184,10 @@ const HomePage = () => {
                     <Leaf className="w-7 h-7 sm:w-8 sm:h-8 text-white" />
                   </div>
                   <div>
-                    <h3 className="font-bold text-lg sm:text-xl text-[#111827]" style={{ fontFamily: 'Poppins, sans-serif' }}>
+                    {/* <p>, ne <h3>: v hero by nadpis přeskočil úroveň H1 → H3 */}
+                    <p className="font-bold text-lg sm:text-xl text-[#111827]" style={{ fontFamily: 'Poppins, sans-serif' }}>
                       Pěkně udržovaný trávník
-                    </h3>
+                    </p>
                     <p className="text-[#374151] font-medium">Profesionální sekání a péče</p>
                   </div>
                 </div>
@@ -316,9 +317,9 @@ const HomePage = () => {
                   <step.icon className="w-7 h-7 text-[#3FA34D]" />
                 </div>
                 <p className="text-sm text-[#9CA3AF] mb-1">{idx + 1}.</p>
-                <h4 className="font-semibold text-[#222222] mb-1" style={{ fontFamily: 'Poppins, sans-serif' }}>
+                <h3 className="font-semibold text-[#222222] mb-1" style={{ fontFamily: 'Poppins, sans-serif' }}>
                   {step.title}
-                </h4>
+                </h3>
                 <p className="text-sm text-[#4B5563]">{step.description}</p>
               </Reveal>
             ))}

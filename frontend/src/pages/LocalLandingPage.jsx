@@ -16,7 +16,7 @@ const CITY_DATA = {
     distanceKm: 25,
     // Hradec je největší trh v dosahu – stránka má vlastní obsah, ne jen
     // šablonu se jménem města (audit bod 17)
-    title: 'Sekání trávy Hradec Králové – pravidelné i jednorázové | SeknuTo.cz',
+    title: 'Sekání trávy Hradec Králové – pravidelná údržba',
     description: 'Sekání trávy v Hradci Králové a okolí: pravidelná údržba zahrad, jednorázové i přerostlé sekání, úklid trávy v ceně. Obhlídka a nacenění zdarma, odpověď do 24 hodin.',
     intro: [
       'V Hradci Králové sekáme zahrady rodinných domů, předzahrádky, zahrady u novostaveb i větší travnaté plochy. Můžete si objednat jednorázové posečení, například před prodejem domu nebo po dovolené, nebo pravidelnou údržbu, kdy k vám jezdíme podle domluvy zhruba každé dva až tři týdny a vy se o trávník nemusíte starat celou sezónu.',
@@ -33,11 +33,91 @@ const CITY_DATA = {
       { to: '/vertikutace-travniku', label: 'Vertikutace trávníku' },
     ],
   },
-  trutnov:  { name: 'Trutnov',  distanceKm: 20 },
-  vrchlabi: { name: 'Vrchlabí', distanceKm: 25 },
-  jaromer:  { name: 'Jaroměř',  distanceKm: 22 },
-  nachod:   { name: 'Náchod',   distanceKm: 30 },
-  hostinne: { name: 'Hostinné', distanceKm: 18 },
+  trutnov: {
+    name: 'Trutnov',
+    distanceKm: 20,
+    intro: [
+      'Trutnov leží v podhůří Krkonoš a zahrady tu často nejsou rovné – svahy u rodinných domů, terasy nebo pozemky na okraji lesa. Na místa, kam se sekačka nedostane, bereme křovinořez, takže posekáme i strmý svah nebo okolí plotu a kamenných zídek.',
+      'Jaro tu přichází o něco později než v nížině, první sekání proto domlouváme podle počasí, většinou od konce dubna. Kromě sekání v Trutnově a okolí stříháme živé ploty a túje, čistíme zarostlé pozemky a odvážíme posekanou trávu i větve.',
+    ],
+    districts: ['Horní Staré Město', 'Poříčí', 'Kryblice', 'Volanov', 'Babí', 'Starý Rokytník', 'Úpice', 'Mladé Buky', 'Pilníkov', 'Rtyně v Podkrkonoší', 'Bílá Třemešná', 'Hajnice'],
+    extraFaq: [
+      { question: 'Posekáte i strmý svah na zahradě v Trutnově?', answer: 'Ano. Svahy, terasy a místa u plotů sekáme křovinořezem, rovné plochy sekačkou. Při obhlídce se podíváme, jak je svah prudký, a řekneme cenu předem.' },
+      { question: 'Kdy v Trutnově začínáte se sekáním?', answer: 'Podle počasí – v podhůří Krkonoš obvykle od konce dubna nebo začátku května. Pravidelné sekání pak jezdíme zhruba každé 2–3 týdny až do podzimu.' },
+    ],
+    related: [
+      { to: '/sekani-prerostle-travy', label: 'Sekání přerostlé trávy' },
+      { to: '/strihani-tuji-cena', label: 'Stříhání tújí – cena' },
+    ],
+  },
+  vrchlabi: {
+    name: 'Vrchlabí',
+    distanceKm: 25,
+    intro: [
+      'Ve Vrchlabí a okolí je hodně chalup a rekreačních objektů, kde majitelé nejsou celou sezónu. Sekání u chalupy se dá domluvit na dálku – přes WhatsApp nebo e-mail se dohodneme na přístupu na pozemek a termínech a o zahradu se postaráme, i když nejste na místě.',
+      'Kvůli vyšší poloze u Krkonoš roste tráva na jaře později, zato v létě rychle. Pravidelné sekání proto plánujeme podle počasí. Kromě trávy zvládneme i stříhání keřů, úklid zarostlých částí pozemku a odvoz bioodpadu.',
+    ],
+    districts: ['Podhůří', 'Hořejší Vrchlabí', 'Liščí Kopec', 'Herlíkovice', 'Lánov', 'Kunčice nad Labem', 'Dolní Branná', 'Strážné', 'Prosečné', 'Dolní Kalná', 'Horní Branná'],
+    extraFaq: [
+      { question: 'Postaráte se o zahradu u chalupy, když tam nejsem?', answer: 'Ano. Přístup na pozemek a termíny domluvíme předem přes WhatsApp nebo e-mail. Pravidelné sekání pak jezdíme podle domluvy, aniž byste museli být na místě.' },
+      { question: 'Jezdíte i do vesnic kolem Vrchlabí?', answer: 'Ano – například do Lánova, Kunčic nad Labem, Dolní Branné nebo Strážného. Celé okolí je v našem dojezdu do 50 km od Dvora Králové bez příplatku.' },
+    ],
+    related: [
+      { to: '/udrzba-zahrady', label: 'Údržba zahrady' },
+      { to: '/odvoz-bioodpadu', label: 'Odvoz bioodpadu' },
+    ],
+  },
+  jaromer: {
+    name: 'Jaroměř',
+    distanceKm: 22,
+    intro: [
+      'V Jaroměři a Josefově převažují zahrady u rodinných a řadových domů v rovinatém terénu kolem Labe a Úpy. Menší zahradu u nás zvládneme za jednu návštěvu včetně úklidu posekané trávy, větší pozemky a sady si rozdělíme podle domluvy.',
+      'Kromě pravidelného sekání v Jaroměři často řešíme zarostlé pozemky po delší pauze – hrubé sekání přerostlé trávy, vyřezání náletů a odvoz. Cenu vždy řekneme předem po obhlídce, ať víte, s čím počítat.',
+    ],
+    districts: ['Josefov', 'Pražské Předměstí', 'Jakubské Předměstí', 'Cihelny', 'Semonice', 'Dolní Ples', 'Starý Ples', 'Hořenice', 'Česká Skalice', 'Smiřice', 'Rasošky', 'Černožice', 'Velichovky'],
+    extraFaq: [
+      { question: 'Posekáte i hodně přerostlou zahradu v Jaroměři?', answer: 'Ano. Přerostlou trávu nejdřív posekáme křovinořezem nebo mulčovačem a pak dočistíme sekačkou. Posekanou hmotu odvezeme, takže zahrada zůstane uklizená.' },
+      { question: 'Jezdíte i do Josefova a okolních obcí?', answer: 'Ano – do Josefova, Semonic, Plesu i do České Skalice, Smiřic nebo Černožic. Celé okolí Jaroměře je v našem dojezdu bez příplatku.' },
+    ],
+    related: [
+      { to: '/sekani-prerostle-travy', label: 'Sekání přerostlé trávy' },
+      { to: '/likvidace-pozemku', label: 'Likvidace zarostlých pozemků' },
+    ],
+  },
+  nachod: {
+    name: 'Náchod',
+    distanceKm: 30,
+    intro: [
+      'Náchod je na hraně našeho dojezdu, proto zakázky v Náchodě a okolí plánujeme tak, abychom spojili víc zahrad v jednom dni. Díky tomu nic za dojezd neúčtujeme a pravidelné sekání zvládneme zhruba každé 2–3 týdny.',
+      'Kopcovitý terén kolem Náchoda znamená svahy, na které bereme křovinořez. Kromě sekání stříháme živé ploty a túje, prořezáváme keře a uklízíme zarostlé části pozemků – vždy s odvozem a ekologickou likvidací odpadu.',
+    ],
+    districts: ['Staré Město nad Metují', 'Bražec', 'Plhov', 'Běloves', 'Dobrošov', 'Babí', 'Lipí', 'Pavlišov', 'Velké Poříčí', 'Hronov', 'Nové Město nad Metují', 'Kramolna', 'Studnice', 'Vysokov'],
+    extraFaq: [
+      { question: 'Účtujete si za dojezd do Náchoda?', answer: 'Ne. Náchod je v našem dojezdu do 50 km od Dvora Králové, takže dojezd se neplatí. Zakázky v okolí plánujeme dohromady, abychom jezdili efektivně.' },
+      { question: 'Stříháte v Náchodě i živé ploty a túje?', answer: 'Ano. Stříháme túje, habry i jiné živé ploty, prořezáváme keře a odstřižky odvezeme. Cenu řekneme předem – stačí poslat fotku přes WhatsApp.' },
+    ],
+    related: [
+      { to: '/strihani-keru-kaceni-stromu', label: 'Stříhání keřů a kácení stromů' },
+      { to: '/strihani-tuji-cena', label: 'Stříhání tújí – cena' },
+    ],
+  },
+  hostinne: {
+    name: 'Hostinné',
+    distanceKm: 18,
+    intro: [
+      'Hostinné máme z Dvora Králové blízko, takže sem jezdíme pohodlně i na menší zakázky. Sekáme zahrady u rodinných domů, předzahrádky i větší travnaté plochy a sady v okolí Labe.',
+      'Mnoho zákazníků v Hostinném a okolních obcích chce zahradu jednou za čas kompletně uklidit – posekat, prostříhat keře a odvézt odpad. To zvládneme najednou při jedné návštěvě, cenu domluvíme předem po obhlídce.',
+    ],
+    districts: ['Chotěvice', 'Prosečné', 'Rudník', 'Dolní Olešnice', 'Klášterská Lhota', 'Bílá Třemešná', 'Dolní Kalná', 'Kunčice nad Labem'],
+    extraFaq: [
+      { question: 'Uděláte v Hostinném kompletní úklid zahrady najednou?', answer: 'Ano. Při jedné návštěvě posekáme trávu, prostříháme keře a živé ploty a všechno odvezeme. Rozsah a cenu domluvíme předem po obhlídce zdarma.' },
+      { question: 'Jezdíte i na menší zahrady?', answer: 'Ano. Hostinné máme blízko, takže se vyplatí i menší zahrada nebo předzahrádka. Pravidelné sekání pak jezdíme podle domluvy.' },
+    ],
+    related: [
+      { to: '/udrzba-zahrady', label: 'Údržba zahrady' },
+      { to: '/strihani-keru-kaceni-stromu', label: 'Stříhání keřů a kácení stromů' },
+    ],
+  },
 };
 
 const LocalLandingPage = ({ citySlug: propSlug }) => {

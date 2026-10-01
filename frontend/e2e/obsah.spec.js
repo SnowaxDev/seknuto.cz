@@ -132,5 +132,15 @@ test('/sekani-travy-hradec-kralove má vlastní obsah a odkaz na travní koberec
   await page.goto('/sekani-travy-hradec-kralove');
   await expect(page.getByTestId('city-intro')).toContainText('Slezské Předměstí');
   await expect(page.getByTestId('city-intro').locator('a[href="/travni-koberec-hradec-kralove"]')).toBeVisible();
-  await expect(page).toHaveTitle(/Sekání trávy Hradec Králové – pravidelné i jednorázové/);
+  await expect(page).toHaveTitle('Sekání trávy Hradec Králové – pravidelná údržba | SeknuTo.cz');
+});
+
+test('SEO + GEO audit buildu: žádné chyby', async () => {
+  // scripts/seo-geo-audit.js projde prerenderované HTML všech stránek
+  // eslint-disable-next-line global-require
+  const audit = require('../scripts/seo-geo-audit');
+  const fails = audit.results.filter((r) => r.level === 'fail');
+  expect(fails, JSON.stringify(fails, null, 2)).toEqual([]);
+  expect(audit.score.GEO).toBeGreaterThanOrEqual(95);
+  expect(audit.score.SEO).toBeGreaterThanOrEqual(85);
 });

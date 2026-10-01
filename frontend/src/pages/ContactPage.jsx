@@ -88,7 +88,7 @@ const ContactPage = () => {
         title="Kontakt | SeknuTo.cz – Sekání trávy Dvůr Králové"
         description="Kontaktujte SeknuTo.cz pro nezávaznou cenovou nabídku. Tel: 730 588 372. Zahradnické služby ve Dvoře Králové nad Labem a okolí."
         canonical="https://seknuto.cz/kontakt"
-        schema={SCHEMAS.localBusiness}
+        schema={[SCHEMAS.localBusiness, SCHEMAS.breadcrumb([{ name: 'Úvod', url: '/' }, { name: 'Kontakt', url: '/kontakt' }])]}
       />
       {/* Hero */}
       <section className="py-12 md:py-20 bg-gradient-to-br from-[#F0FDF4] via-white to-[#F9FAFB]">

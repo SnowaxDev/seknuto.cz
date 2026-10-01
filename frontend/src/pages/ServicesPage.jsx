@@ -7,8 +7,18 @@ import {
   Star, Shield, Clock, Phone, Zap, ChevronDown, ChevronUp, Flame
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '../components/ui/accordion';
 import SEOHead, { SCHEMAS } from '../components/SEOHead';
 import Reveal from '../components/Reveal';
+
+// Časté otázky – hotové odpovědi, které rádi citují i AI vyhledávače
+const SERVICES_FAQ = [
+  { question: 'Jaké zahradnické služby nabízíte?', answer: 'Sekání trávy (pravidelné i jednorázové, s hnojením i bez), hrubé sekání přerostlé trávy, stříhání keřů, tújí a živých plotů, ořez a kácení stromů, pokládku travního koberce i výsev trávníku, realizace zahrad, vertikutaci, likvidaci zarostlých pozemků a odvoz bioodpadu.' },
+  { question: 'Kde služby poskytujete?', answer: 'Ve Dvoře Králové nad Labem a okolí do 50 km – mimo jiné v Hradci Králové, Trutnově, Jaroměři, Náchodě, Vrchlabí, Hostinném, Hořicích a Jičíně. Za dojezd v této oblasti nic neúčtujeme.' },
+  { question: 'Kolik služby stojí?', answer: 'Cena záleží na rozsahu a stavu zahrady. Přesnou cenu řekneme předem po bezplatné nezávazné obhlídce, případně podle fotek poslaných přes WhatsApp. Žádné skryté poplatky.' },
+  { question: 'Jak rychle se ozvete?', answer: 'Na poptávku odpovídáme do 24 hodin. Termín obhlídky nebo práce pak domluvíme podle vašich možností.' },
+  { question: 'Odvezete posekanou trávu a větve?', answer: 'Ano. Úklid posekané trávy je v ceně sekání, větve a další bioodpad odvezeme a ekologicky zlikvidujeme.' },
+];
 
 const ServicesPage = () => {
   const [expandedService, setExpandedService] = useState(null);
@@ -244,8 +254,8 @@ const ServicesPage = () => {
   return (
     <div className="min-h-screen pt-16" data-testid="services-page">
       <SEOHead
-        title="Zahradnické služby Dvůr Králové | Sekání trávy, pokládání trávníku, stříhání keřů, kácení stromů, realizace zahrad | SeknuTo.cz"
-        description="Kompletní zahradnické služby ve Dvoře Králové a okolí: sekání trávy, pokládání trávníku a travní koberec, stříhání keřů a živých plotů, kácení a ořez stromů, realizace zahrad, likvidace pozemků, sezónní balíčky. Bezplatná obhlídka."
+        title="Zahradnické služby Dvůr Králové a okolí | SeknuTo.cz"
+        description="Sekání trávy, pokládka trávníku, stříhání keřů a tújí, kácení, realizace zahrad a likvidace pozemků. Dvůr Králové a okolí do 50 km, obhlídka zdarma."
         canonical="https://seknuto.cz/sluzby"
         keywords="zahradnické služby Dvůr Králové, sekání trávy, pokládání trávníku, pokládka travního koberce, travní koberec cena, založení trávníku, stříhání keřů, stříhání živých plotů, tvarování tújí, kácení stromů Dvůr Králové, ořez stromů, rizikové kácení, realizace zahrad, návrh zahrady, likvidace pozemků, vertikutace, údržba zahrad Trutnov"
         schema={[
@@ -253,6 +263,7 @@ const ServicesPage = () => {
             { name: 'Úvod', url: '/' },
             { name: 'Služby', url: '/sluzby' },
           ]),
+          SCHEMAS.faqPage(SERVICES_FAQ),
           SCHEMAS.service({
             name: 'Sekání trávy',
             description: 'Profesionální sekání trávníků všech velikostí s možností hnojení a mulčování.',
@@ -596,6 +607,23 @@ const ServicesPage = () => {
             </table>
           </div>
           </Reveal>
+        </div>
+      </section>
+
+      {/* Časté otázky */}
+      <section className="py-12 md:py-16 bg-white" data-testid="services-faq">
+        <div className="max-w-3xl mx-auto px-4">
+          <h2 className="text-2xl md:text-3xl font-bold text-center text-gray-900 mb-8" style={{ fontFamily: 'Poppins, sans-serif' }}>
+            Časté otázky
+          </h2>
+          <Accordion type="single" collapsible className="space-y-3">
+            {SERVICES_FAQ.map((item, i) => (
+              <AccordionItem key={item.question} value={`faq-${i}`} className="bg-gray-50 rounded-xl border border-gray-100 px-5">
+                <AccordionTrigger className="text-left font-semibold text-gray-900 text-sm py-4">{item.question}</AccordionTrigger>
+                <AccordionContent className="text-sm text-gray-600 pb-4">{item.answer}</AccordionContent>
+              </AccordionItem>
+            ))}
+          </Accordion>
         </div>
       </section>
 

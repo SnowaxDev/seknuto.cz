@@ -68,7 +68,8 @@
     "postbuild": "node scripts/prerender.js && node scripts/verify-prerender.js",
     "test": "craco test",
     "test:unit": "craco test --watchAll=false",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "audit:seo": "node scripts/seo-geo-audit.js"
   },
   "browserslist": {
     "production": [

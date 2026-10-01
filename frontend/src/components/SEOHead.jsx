@@ -83,9 +83,13 @@ export const SCHEMAS = {
     url: SITE_URL,
     telephone: SITE_PHONE,
     email: 'info@seknuto.cz',
-    priceRange: 'Kč',
+    // Volný text je pro Google i AI užitečnější než samotné „Kč“
+    priceRange: 'Cena po bezplatné obhlídce, předem a bez skrytých poplatků',
     address: {
       '@type': 'PostalAddress',
+      // Stejná adresa jako v patičce webu (sídlo podle IČO) – jednotné údaje
+      // o firmě (NAP) pomáhají lokálnímu vyhledávání i AI odpovědím
+      streetAddress: 'Fibichova 1294',
       addressLocality: 'Dvůr Králové nad Labem',
       addressRegion: 'Královéhradecký kraj',
       postalCode: '544 01',

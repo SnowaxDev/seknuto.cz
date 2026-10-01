@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { Users, Heart, MapPin, Leaf, ArrowRight, User, Hash, Building2, FileCheck, Phone, Mail } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Card, CardContent } from '../components/ui/card';
-import SEOHead from '../components/SEOHead';
+import SEOHead, { SCHEMAS } from '../components/SEOHead';
 import Reveal from '../components/Reveal';
 
 const AboutPage = () => {
@@ -36,6 +36,7 @@ const AboutPage = () => {
         description="Jsme lokální tým zahradníků z Dvůru Králové nad Labem. Poskytujeme profesionální sekání trávy a zahradnické služby s důrazem na spolehlivost a férové ceny."
         canonical="https://seknuto.cz/o-nas"
         keywords="zahradník Dvůr Králové, zahradnická firma Královéhradecký kraj, lokální zahradnické služby"
+        schema={SCHEMAS.breadcrumb([{ name: 'Úvod', url: '/' }, { name: 'O nás', url: '/o-nas' }])}
       />
       {/* Hero */}
       <section className="py-12 md:py-20 bg-gradient-to-br from-[#F0FDF4] via-white to-[#F9FAFB]">
@@ -66,7 +67,11 @@ const AboutPage = () => {
             <Reveal variant="reveal-right" delay={150} className="relative">
               <img
                 src="https://images.pexels.com/photos/6728919/pexels-photo-6728919.jpeg?auto=compress&cs=tinysrgb&w=800" 
-                alt="Tým SeknuTo.cz při práci"
+                // Ilustrační foto z fotobanky – nevydávat za náš tým (TODO majitel: vlastní fotka)
+                alt="Ilustrační fotografie – péče o trávník"
+                width={800}
+                height={533}
+                loading="lazy"
                 className="rounded-2xl shadow-2xl w-full object-cover h-[400px]"
               />
               <div className="absolute -bottom-6 -left-6 bg-white rounded-xl shadow-lg p-4">
