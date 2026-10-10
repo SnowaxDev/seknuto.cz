@@ -135,24 +135,30 @@ const Footer = () => {
           {/* Oblast působení */}
           <div>
             <h2 className="font-semibold text-lg mb-4 text-white" style={{ fontFamily: 'Poppins, sans-serif' }}>
-              Oblast působení
+              Služby a oblast působení
             </h2>
             <ul className="space-y-2 text-sm">
               {[
-                { href: '/likvidace-pozemku', label: 'Likvidace zarostlých pozemků' },
+                { href: '/pravidelne-sekani-travy', label: 'Sekání trávy' },
                 { href: '/sekani-prerostle-travy', label: 'Sekání přerostlé trávy' },
-                { href: '/strihani-keru-kaceni-stromu', label: 'Stříhání keřů a kácení stromů' },
+                { href: '/strihani-keru-kaceni-stromu', label: 'Stříhání keřů a tújí' },
+                { href: '/kaceni-stromu', label: 'Kácení stromů' },
+                { href: '/likvidace-pozemku', label: 'Likvidace zarostlých pozemků' },
+                { href: '/cisteni-zahrady', label: 'Čištění a úklid zahrady' },
                 { href: '/vertikutace-travniku', label: 'Vertikutace trávníku' },
                 { href: '/realizace-zahrad', label: 'Realizace zahrad' },
                 { href: '/pokladani-travniku', label: 'Pokládání trávníku' },
                 { href: '/udrzba-zahrady', label: 'Údržba zahrady' },
                 { href: '/odvoz-bioodpadu', label: 'Odvoz bioodpadu' },
+                { href: '/zahradnik-dvur-kralove', label: 'Zahradník Dvůr Králové' },
                 { href: '/sekani-travy-hradec-kralove', label: 'Sekání trávy Hradec Králové' },
                 { href: '/sekani-travy-trutnov',  label: 'Sekání trávy Trutnov' },
                 { href: '/sekani-travy-vrchlabi', label: 'Sekání trávy Vrchlabí' },
                 { href: '/sekani-travy-jaromer',  label: 'Sekání trávy Jaroměř' },
                 { href: '/sekani-travy-nachod',   label: 'Sekání trávy Náchod' },
                 { href: '/sekani-travy-hostinne', label: 'Sekání trávy Hostinné' },
+                { href: '/sekani-travy-horice',   label: 'Sekání trávy Hořice' },
+                { href: '/sekani-travy-jicin',    label: 'Sekání trávy Jičín' },
               ].map((link) => (
                 <li key={link.href}>
                   <Link to={link.href} className="text-gray-400 hover:text-[#3FA34D] transition-colors text-sm">
@@ -170,7 +176,7 @@ const Footer = () => {
             © {new Date().getFullYear()} SeknuTo.cz. Všechna práva vyhrazena.
           </p>
           <p className="text-gray-400 text-xs text-center">
-            Sekání trávy Dvůr Králové nad Labem · Hradec Králové · Trutnov · Vrchlabí · Jaroměř · Náchod · Hostinné
+            Sekání trávy, stříhání tújí, kácení stromů a úklid zahrad · Dvůr Králové nad Labem · Hradec Králové · Trutnov · Vrchlabí · Jaroměř · Náchod · Hostinné · Hořice · Jičín
           </p>
           <div className="flex gap-6 text-sm">
             <Link to="/gdpr" className="text-gray-400 hover:text-white transition-colors">

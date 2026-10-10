@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { formatCzPhone } from '../lib/validation';
 import { HOURS, hoursText, hoursSummary } from '../config/business';
 import { trackFormStart, trackLead, trackFormError } from '../lib/analytics';
@@ -16,6 +17,18 @@ import { toast } from 'sonner';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
+
+const CITY_LINKS = [
+  { to: '/zahradnik-dvur-kralove', label: 'Dvůr Králové' },
+  { to: '/sekani-travy-hradec-kralove', label: 'Hradec Králové' },
+  { to: '/sekani-travy-trutnov', label: 'Trutnov' },
+  { to: '/sekani-travy-jaromer', label: 'Jaroměř' },
+  { to: '/sekani-travy-nachod', label: 'Náchod' },
+  { to: '/sekani-travy-vrchlabi', label: 'Vrchlabí' },
+  { to: '/sekani-travy-hostinne', label: 'Hostinné' },
+  { to: '/sekani-travy-horice', label: 'Hořice' },
+  { to: '/sekani-travy-jicin', label: 'Jičín' },
+];
 
 const ContactPage = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -311,10 +324,74 @@ const ContactPage = () => {
             <MapPin className="w-12 h-12 text-[#3FA34D] mx-auto mb-4" />
             <h3 className="text-xl font-bold text-[#222222] mb-2">Dvůr Králové nad Labem</h3>
             <p className="text-[#4B5563] mb-4">a okolí do vzdálenosti 50 km</p>
-            <p className="text-sm text-[#9CA3AF]">
-              Trutnov • Jaroměř • Náchod • Hradec Králové • a další
+            <p className="text-sm text-[#4B5563]">
+              {CITY_LINKS.map((c, i) => (
+                <span key={c.to}>
+                  {i > 0 && ' • '}
+                  <Link to={c.to} className="hover:text-[#2E8B3E] hover:underline">{c.label}</Link>
+                </span>
+              ))}
             </p>
           </Reveal>
+        </div>
+      </section>
+
+      {/* Jak nás kontaktovat – praktické informace (dost textu pro vyhledávače i AI) */}
+      <section className="py-12 md:py-16 bg-white" data-testid="contact-guide">
+        <div className="max-w-3xl mx-auto px-4 space-y-8 text-[#374151] leading-relaxed">
+          <div>
+            <h2 className="text-2xl font-bold text-[#222222] mb-3" style={{ fontFamily: 'Poppins, sans-serif' }}>
+              Jak nás nejrychleji kontaktovat
+            </h2>
+            <p className="mb-3">
+              Nejrychlejší je zpráva na WhatsApp nebo nezávazná poptávka přes formulář na webu. Napište, co na zahradě
+              potřebujete, adresu nebo alespoň obec a přidejte pár fotek – u jednoduchých zakázek vám podle fotek
+              řekneme cenu rovnou, u větších se domluvíme na bezplatné obhlídce. Na každou poptávku odpovídáme
+              nejpozději do 24 hodin.
+            </p>
+            <p>
+              Při práci na zahradě často nestihneme vzít telefon. Když nedovoláte, nechte nám zprávu nebo SMS na čísle
+              730 588 372 a ozveme se zpátky, jakmile to půjde.
+            </p>
+          </div>
+          <div>
+            <h2 className="text-2xl font-bold text-[#222222] mb-3" style={{ fontFamily: 'Poppins, sans-serif' }}>
+              Co napsat do poptávky
+            </h2>
+            <ul className="list-disc pl-5 space-y-1.5">
+              <li>Jakou službu potřebujete – sekání, stříhání tújí, kácení, úklid zahrady, vyčištění pozemku…</li>
+              <li>Přibližnou velikost plochy nebo délku a výšku živého plotu.</li>
+              <li>Stav zahrady – pravidelně udržovaná, nebo přerostlá a zanedbaná.</li>
+              <li>Do kdy je potřeba práci udělat a jestli jde o jednorázovou, nebo pravidelnou péči.</li>
+              <li>Fotky – ušetří čas vám i nám a cenu pak řekneme přesněji.</li>
+            </ul>
+          </div>
+          <div>
+            <h2 className="text-2xl font-bold text-[#222222] mb-3" style={{ fontFamily: 'Poppins, sans-serif' }}>
+              S čím vám pomůžeme
+            </h2>
+            <p>
+              Postaráme se o <Link to="/pravidelne-sekani-travy" className="font-semibold text-[#2E8B3E] hover:underline">sekání trávy</Link>,{' '}
+              <Link to="/strihani-keru-kaceni-stromu" className="font-semibold text-[#2E8B3E] hover:underline">stříhání tújí a keřů</Link>,{' '}
+              <Link to="/kaceni-stromu" className="font-semibold text-[#2E8B3E] hover:underline">kácení stromů</Link>,{' '}
+              <Link to="/likvidace-pozemku" className="font-semibold text-[#2E8B3E] hover:underline">likvidaci zarostlých pozemků</Link>,{' '}
+              <Link to="/cisteni-zahrady" className="font-semibold text-[#2E8B3E] hover:underline">úklid zahrady</Link>,{' '}
+              <Link to="/pokladani-travniku" className="font-semibold text-[#2E8B3E] hover:underline">pokládku travního koberce</Link> i{' '}
+              <Link to="/realizace-zahrad" className="font-semibold text-[#2E8B3E] hover:underline">realizaci celé zahrady</Link>.
+              Obhlídka a nacenění jsou zdarma, cenu znáte předem a platíte až po dokončení práce. V okruhu 50 km od
+              Dvora Králové nad Labem si neúčtujeme dojezd.
+            </p>
+          </div>
+          <div>
+            <h2 className="text-2xl font-bold text-[#222222] mb-3" style={{ fontFamily: 'Poppins, sans-serif' }}>
+              Fakturační údaje
+            </h2>
+            <p>
+              Dušan Macháček – SeknuTo.cz, Fibichova 1294, 544 01 Dvůr Králové nad Labem, IČO 24889229. Fyzická osoba
+              zapsaná v živnostenském rejstříku. Další informace o nás najdete na stránce{' '}
+              <Link to="/o-nas" className="font-semibold text-[#2E8B3E] hover:underline">O nás</Link>.
+            </p>
+          </div>
         </div>
       </section>
     </div>

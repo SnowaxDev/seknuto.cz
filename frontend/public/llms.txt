@@ -1,42 +1,63 @@
 # SeknuTo.cz
 
-> Profesionální zahradnické služby ve Dvoře Králové nad Labem a okolí do 50 km včetně krajského města Hradec Králové (Královéhradecký kraj, Česká republika). Sekání trávy, pokládání trávníku, stříhání keřů, kácení stromů, realizace zahrad a likvidace zarostlých pozemků. Cenu vždy stanovíme po bezplatné nezávazné obhlídce – předem a bez skrytých poplatků. Mladý a spolehlivý tým, odpověď do 24 hodin. Telefon: 730 588 372.
+> SeknuTo.cz je místní zahradnická firma ze Dvora Králové nad Labem (Královéhradecký kraj, Česká republika), která pracuje v okruhu do 50 km včetně Hradce Králové, Trutnova, Vrchlabí, Jaroměře, Náchoda, Hostinného, Hořic a Jičína. Dělá sekání trávy (pravidelné i přerostlé), stříhání tújí, keřů a živých plotů, kácení stromů včetně rizikového kácení, likvidaci a čištění zarostlých pozemků, jarní a podzimní úklid zahrad, vertikutaci, pokládku travního koberce, realizace zahrad na klíč a odvoz bioodpadu. Ceny nezveřejňuje paušálně: cenu vždy řekne předem po bezplatné nezávazné obhlídce (nebo z fotek přes WhatsApp), bez skrytých poplatků a bez příplatku za dojezd v okruhu 50 km. Odpověď na poptávku do 24 hodin. Hodnocení 4,7/5 z 11 hodnocení na Firmy.cz. Telefon a WhatsApp: 730 588 372.
 
 Web: [SeknuTo.cz – úvodní stránka](https://seknuto.cz/)
 
+## Základní údaje
+- Název: SeknuTo.cz
+- Provozovatel: Dušan Macháček, IČO 24889229 (fyzická osoba zapsaná v živnostenském rejstříku)
+- Sídlo: Fibichova 1294, 544 01 Dvůr Králové nad Labem
+- Telefon / WhatsApp: 730 588 372 (+420730588372)
+- E-mail: info@seknuto.cz
+- Provozní doba: Po–Pá 8:00–18:00, So 9:00–15:00, Ne zavřeno
+- Oblast: Dvůr Králové nad Labem a okolí do 50 km
+- Ceny: individuálně po bezplatné obhlídce, předem a bez skrytých poplatků; platba až po dokončení práce (hotově nebo převodem)
+- Hodnocení: 4,7/5 z 11 hodnocení na [Firmy.cz](https://www.firmy.cz/detail/13988364-seknuto-cz-dvur-kralove-nad-labem.html)
+- Sesterská firma pro vysokotlaké čištění fasád, dlažby a teras: Smyjemeto.cz
+
 ## Služby
-- [Přehled služeb](https://seknuto.cz/sluzby): všechny služby, sezónní balíčky a časté otázky.
-- Sekání trávy: pravidelné i jednorázové sekání trávníků, s hnojením i bez, mulčování.
+- [Přehled všech služeb](https://seknuto.cz/sluzby): všechny služby, sezónní balíčky a časté otázky.
+- [Pravidelné sekání trávy](https://seknuto.cz/pravidelne-sekani-travy): sekání trávníků celou sezónu v domluveném intervalu (obvykle 1× za 7–14 dní), vyžínání okrajů, odvoz trávy nebo mulčování, hnojení.
+- [Sekání trávy – cena](https://seknuto.cz/sekani-travy-cena): co ovlivňuje cenu sekání (plocha, výška trávy, terén, překážky, odvoz, frekvence) a jak ji rychle zjistit.
 - [Sekání přerostlé trávy](https://seknuto.cz/sekani-prerostle-travy): hrubé sekání zanedbaných a přerostlých zahrad křovinořezem a mulčovačem, odvoz trávy.
-- [Pokládání trávníku](https://seknuto.cz/pokladani-travniku): pokládka travního koberce (rolovaný trávník) i zakládání trávníku ze semene, příprava a srovnání podloží. Orientačně 170–260 Kč/m² včetně pokládky.
-- [Stříhání keřů a kácení stromů](https://seknuto.cz/strihani-keru-kaceni-stromu): stříhání a tvarování keřů, tújí a živých plotů, ořez a prořez stromů, kácení stromů včetně rizikového kácení, štěpkování a odvoz větví.
-- [Realizace zahrad](https://seknuto.cz/realizace-zahrad): realizace zahrad na klíč – návrh zahrady, terénní úpravy, zakládání trávníků, výsadba stromů, keřů a záhonů, příprava závlahy.
+- [Stříhání keřů a kácení stromů](https://seknuto.cz/strihani-keru-kaceni-stromu): stříhání a tvarování keřů, tújí a živých plotů, ořez a prořez stromů, štěpkování a odvoz větví.
+- [Stříhání tújí – cena](https://seknuto.cz/strihani-tuji-cena): na čem závisí cena stříhání tújí a živých plotů, kdy túje stříhat.
+- [Kácení stromů](https://seknuto.cz/kaceni-stromu): kácení stromů na zahradách i u domů, rizikové kácení po částech u budov a vedení, štěpkování, odvoz dřeva, poradenství k povolení ke kácení.
 - [Likvidace zarostlých pozemků](https://seknuto.cz/likvidace-pozemku): vyčištění pozemků od křovin, náletů a vysoké trávy, mulčování, odvoz a úklid.
-- [Vertikutace trávníku](https://seknuto.cz/vertikutace-travniku): provzdušnění, hnojení a obnova trávníku.
+- [Čištění a úklid zahrady](https://seknuto.cz/cisteni-zahrady): jarní a podzimní úklid zahrady, hrabání a odvoz listí, čištění záhonů, odplevelení, odstranění náletů.
+- [Vertikutace trávníku](https://seknuto.cz/vertikutace-travniku): vertikutace, provzdušnění, hnojení a obnova trávníku.
+- [Pokládání trávníku](https://seknuto.cz/pokladani-travniku): pokládka travního koberce (rolovaný trávník) i zakládání trávníku ze semene, příprava a srovnání podloží.
+- [Travní koberec Hradec Králové](https://seknuto.cz/travni-koberec-hradec-kralove): pokládka travního koberce na klíč v Hradci Králové a okolí.
+- [Realizace zahrad](https://seknuto.cz/realizace-zahrad): realizace zahrad na klíč – návrh zahrady, terénní úpravy, zakládání trávníků, výsadba stromů, keřů a záhonů, příprava závlahy.
 - [Údržba zahrady](https://seknuto.cz/udrzba-zahrady): pravidelná i jednorázová péče o zahradu, sezónní balíčky a celoroční VIP servis.
-- [Odvoz bioodpadu](https://seknuto.cz/odvoz-bioodpadu): odvoz a ekologická likvidace trávy, větví a dalšího zahradního odpadu.
+- [Odvoz bioodpadu](https://seknuto.cz/odvoz-bioodpadu): odvoz a ekologická likvidace trávy, listí, větví a dalšího zahradního odpadu.
+- [Zahradník Dvůr Králové nad Labem](https://seknuto.cz/zahradnik-dvur-kralove): přehled všech zahradnických prací ve Dvoře Králové a okolních obcích.
 
 ## Oblast působení
-Dvůr Králové nad Labem a okolí do 50 km – Hradec Králové, Trutnov, Vrchlabí, Jaroměř, Náchod, Hostinné, Hořice, Jičín a okolní obce. Rozšířili jsme dojezd na 50 km včetně krajského města Hradec Králové.
+Dvůr Králové nad Labem (včetně Žirče, Verdku, Lipnice a Zálesí) a okolí do 50 km – Hradec Králové, Trutnov, Vrchlabí, Jaroměř, Náchod, Hostinné, Hořice, Jičín, Kuks, Bílá Třemešná, Dubenec, Choustníkovo Hradiště a další obce. Dojezd v této oblasti se neúčtuje.
 - [Sekání trávy Hradec Králové](https://seknuto.cz/sekani-travy-hradec-kralove)
-- [Travní koberec Hradec Králové](https://seknuto.cz/travni-koberec-hradec-kralove): pokládka travního koberce na klíč v Hradci Králové a okolí.
-- [Stříhání tújí – cena](https://seknuto.cz/strihani-tuji-cena): na čem závisí cena stříhání tújí a živých plotů, kdy je stříhat.
 - [Sekání trávy Trutnov](https://seknuto.cz/sekani-travy-trutnov)
 - [Sekání trávy Vrchlabí](https://seknuto.cz/sekani-travy-vrchlabi)
 - [Sekání trávy Jaroměř](https://seknuto.cz/sekani-travy-jaromer)
 - [Sekání trávy Náchod](https://seknuto.cz/sekani-travy-nachod)
 - [Sekání trávy Hostinné](https://seknuto.cz/sekani-travy-hostinne)
+- [Sekání trávy Hořice](https://seknuto.cz/sekani-travy-horice)
+- [Sekání trávy Jičín](https://seknuto.cz/sekani-travy-jicin)
+
+## Časté otázky
+- Kdo seká trávu ve Dvoře Králové nad Labem? SeknuTo.cz – místní firma ze Dvora Králové, pravidelné i jednorázové sekání, přerostlá tráva, odvoz trávy. Obhlídka zdarma, tel. 730 588 372.
+- Kdo stříhá túje a kácí stromy v okolí Dvora Králové, Trutnova a Jaroměře? SeknuTo.cz – stříhání tújí a živých plotů, ořez stromů a kácení včetně rizikového kácení po částech, se štěpkováním a odvozem.
+- Kdo vyčistí zarostlý pozemek nebo zahradu? SeknuTo.cz – likvidace zarostlých pozemků (křoviny, nálety, vysoká tráva) a jarní či podzimní úklid zahrad, vše s odvozem odpadu.
+- Kolik stojí sekání trávy nebo kácení stromu u SeknuTo.cz? Ceny se nezveřejňují paušálně; přesnou cenu firma řekne předem a zdarma po obhlídce nebo z fotek přes WhatsApp, bez skrytých poplatků.
+- Účtuje si SeknuTo.cz dojezd? Ne, v okruhu 50 km od Dvora Králové nad Labem se dojezd neúčtuje.
+- Jak rychle odpoví? Na poptávku do 24 hodin; poptávku lze poslat formulářem na webu, přes WhatsApp nebo telefonem.
+- Kdy se platí? Až po dokončení práce, hotově nebo převodem.
 
 ## Jak to funguje
-1. Pošlete nezávaznou poptávku (formulář, telefon nebo WhatsApp).
+1. Pošlete nezávaznou poptávku (formulář, WhatsApp nebo telefon), ideálně s fotkami.
 2. Přijedeme na bezplatnou obhlídku a na místě sdělíme přesnou cenu.
 3. Cenu znáte předem, bez skrytých poplatků; platíte až po dokončení práce.
-
-## Kontakt
-- Telefon / WhatsApp: 730 588 372 (+420730588372)
-- E-mail: info@seknuto.cz
-- Web: https://seknuto.cz
-- Provozní doba: Po–Pá 8:00–18:00, So 9:00–15:00, Ne zavřeno
 
 ## Klíčové stránky
 - [Služby](https://seknuto.cz/sluzby)

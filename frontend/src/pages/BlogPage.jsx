@@ -64,7 +64,7 @@ export function BlogListPage() {
     <div className="min-h-screen" data-testid="blog-list-page">
       <SEOHead
         title="Zahradní blog – Tipy a rady pro váš trávník | SeknuTo.cz"
-        description="Rady od profesionálních zahradníků z Dvůra Králové nad Labem. Jak pečovat o trávník, kdy vertikutovat, jak hnojit trávu a jak udržovat zahradu po celý rok."
+        description="Rady od profesionálních zahradníků ze Dvora Králové nad Labem. Jak pečovat o trávník, kdy vertikutovat, jak hnojit trávu a jak udržovat zahradu po celý rok."
         canonical="https://seknuto.cz/blog"
         keywords="zahradní blog, tipy pro trávník, kdy vertikutovat trávník, jak hnojit trávu, péče o zahradu Dvůr Králové"
         schema={SCHEMAS.breadcrumb([
@@ -153,9 +153,54 @@ export function BlogListPage() {
           )}
         </div>
       </section>
+
+      {/* Kalendář péče o zahradu – stálý obsah stránky (rady + odkazy na služby) */}
+      <section className="py-12 bg-white" data-testid="garden-calendar">
+        <div className="max-w-3xl mx-auto px-4 text-[#374151] leading-relaxed">
+          <h2 className="text-2xl font-bold text-[#1B4332] mb-3" style={{ fontFamily: 'Poppins, sans-serif' }}>
+            Kalendář péče o zahradu
+          </h2>
+          <p className="mb-6">
+            Co a kdy na zahradě dělat, aby byl trávník hustý a zahrada upravená. Rady vycházejí z naší práce ve Dvoře
+            Králové nad Labem a v podhůří Krkonoš, kde jaro přichází o něco později než v nížině. Termíny berte
+            jako orientační – rozhoduje hlavně počasí, teplota půdy a stav vaší zahrady.
+          </p>
+          <dl className="space-y-4">
+            {GARDEN_CALENDAR.map((m) => (
+              <div key={m.season} className="rounded-xl border border-gray-100 bg-gray-50 p-4">
+                <dt className="font-bold text-[#1B4332] mb-1">{m.season}</dt>
+                <dd>
+                  {m.text}{' '}
+                  <Link to={m.to} className="font-semibold text-[#2E8B3E] hover:underline">{m.link}</Link>
+                </dd>
+              </div>
+            ))}
+          </dl>
+          <p className="mt-6">
+            Na blogu postupně přidáváme podrobnější návody k péči o trávník, živé ploty, stromy i celou zahradu.
+            Píšeme z vlastní praxe na zahradách v našem kraji. Pokud vás zajímá téma, o kterém jsme ještě nepsali,
+            napište nám – rádi poradíme i bez objednávky. Odpovídáme do 24 hodin, nejrychleji přes WhatsApp.
+          </p>
+          <p className="mt-4">
+            Nechcete na nic z toho myslet? Domluvte si s námi{' '}
+            <Link to="/udrzba-zahrady" className="font-semibold text-[#2E8B3E] hover:underline">celoroční údržbu zahrady</Link>{' '}
+            – obhlídka i nacenění jsou zdarma.
+          </p>
+        </div>
+      </section>
     </div>
   );
 }
+
+// Stálý obsah blogu – sezónní rady s odkazy na služby
+const GARDEN_CALENDAR = [
+  { season: 'Březen – duben', text: 'Jarní úklid: shrabat listí a stařinu, ostříhat suché trvalky, vyčistit záhony. Jakmile trávník oschne, je čas na vertikutaci a první hnojení.', link: 'Jarní úklid zahrady', to: '/cisteni-zahrady' },
+  { season: 'Duben – květen', text: 'Tráva roste nejrychleji – sekat ideálně jednou týdně a ubírat jen třetinu výšky. Nejlepší období i na pokládku travního koberce.', link: 'Pravidelné sekání trávy', to: '/pravidelne-sekani-travy' },
+  { season: 'Květen – červen', text: 'Hlavní řez tújí a živých plotů po jarním růstu. Pozor na hnízdící ptáky v hustých keřích.', link: 'Stříhání tújí', to: '/strihani-tuji-cena' },
+  { season: 'Červenec – srpen', text: 'Za sucha sekat výš a méně často, zalévat vydatně a raději méně často. V srpnu druhý, lehčí řez živých plotů.', link: 'Stříhání keřů a živých plotů', to: '/strihani-keru-kaceni-stromu' },
+  { season: 'Září – říjen', text: 'Podzimní vertikutace a hnojení, dosev holých míst, průběžné hrabání listí. Poslední seč na kratší výšku před zimou.', link: 'Vertikutace trávníku', to: '/vertikutace-travniku' },
+  { season: 'Listopad – březen', text: 'Období vegetačního klidu je nejvhodnější na kácení stromů a zmlazovací řez. Dobrá doba i na vyčištění zarostlého pozemku, dokud nevyroste nová vegetace.', link: 'Kácení stromů', to: '/kaceni-stromu' },
+];
 
 // ─── BLOG DETAIL PAGE ─────────────────────────────────────────────────────────
 export function BlogDetailPage() {

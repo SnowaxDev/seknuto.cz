@@ -52,6 +52,8 @@ export const SLUZBA_PARAM_MAP = {
   'pravidelna-udrzba': 'lawn_mowing',
   tuje: 'tree_shrub_care',
   'travni-koberec': 'turf_laying',
+  cisteni: 'garden_work',
+  uklid: 'garden_work',
 };
 
 export const serviceFromParam = (param) => SLUZBA_PARAM_MAP[String(param || '').toLowerCase()] || null;

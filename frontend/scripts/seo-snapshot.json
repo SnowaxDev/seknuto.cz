@@ -1,28 +1,28 @@
 {
   "/": {
     "title": "Sekání trávy a zahradnické služby Dvůr Králové | SeknuTo.cz",
-    "description": "Profesionální sekání trávy, údržba zahrad a likvidace zarostlých pozemků ve Dvoře Králové nad Labem a okolí. Bezplatná obhlídka a kalkulace na míru. Volejte 730 588 372.",
+    "description": "Sekání trávy, údržba zahrad, stříhání keřů a likvidace zarostlých pozemků ve Dvoře Králové nad Labem a okolí do 50 km. Obhlídka a nacenění zdarma.",
     "canonical": "https://seknuto.cz",
     "h1": "Perfektní sekání vašeho trávníku",
     "intro": "Sekání, údržba zahrad, likvidace zarostlých pozemků – rychle a za férové ceny. Spoléhejte na mladý, energický tým z Dvora Králové nad Labem."
   },
   "/sluzby": {
-    "title": "Zahradnické služby Dvůr Králové | Sekání trávy, pokládání trávníku, stříhání keřů, kácení stromů, realizace zahrad | SeknuTo.cz",
-    "description": "Kompletní zahradnické služby ve Dvoře Králové a okolí: sekání trávy, pokládání trávníku a travní koberec, stříhání keřů a živých plotů, kácení a ořez stromů, realizace zahrad, likvidace pozemků, sezónní balíčky. Bezplatná obhlídka.",
+    "title": "Zahradnické služby Dvůr Králové a okolí | SeknuTo.cz",
+    "description": "Sekání trávy, pokládka trávníku, stříhání keřů a tújí, kácení, realizace zahrad a likvidace pozemků. Dvůr Králové a okolí do 50 km, obhlídka zdarma.",
     "canonical": "https://seknuto.cz/sluzby",
     "h1": "Naše služby",
     "intro": "Od jednorázového sekání po celoroční péči. Všechny ceny jsou orientační – přesnou kalkulaci připravíme po obhlídce."
   },
   "/cenik": {
     "title": "Cena sekání trávy – transparentně a bez překvapení | SeknuTo.cz",
-    "description": "Cenu vždy stanovíme po bezplatné prohlídce vaší zahrady. Žádné skryté poplatky. Sekání trávy, stříhání keřů, kácení stromů, realizace zahrad, likvidace pozemků. Dvůr Králové a okolí.",
+    "description": "Kolik stojí sekání trávy, stříhání tújí nebo likvidace pozemku? Cenu řekneme předem po bezplatné obhlídce – bez skrytých poplatků. Dvůr Králové a okolí.",
     "canonical": "https://seknuto.cz/cenik",
-    "h1": "Jak zjistíte cenu?",
+    "h1": "Ceník zahradnických prací Dvůr Králové",
     "intro": "Každá zahrada je jiná. Proto nabízíme bezplatnou obhlídku na místě, kde vám sdělíme přesnou cenu ještě před zahájením prací."
   },
   "/rezervace": {
-    "title": "Nezávazná poptávka zahradnických prací | Bezplatná obhlídka | SeknuTo.cz",
-    "description": "Pošlete nezávaznou poptávku na sekání trávy, likvidaci pozemků nebo údržbu zahrady. Přijedeme na bezplatnou obhlídku a sdělíme přesnou cenu předem. Dvůr Králové a okolí.",
+    "title": "Nezávazná poptávka – obhlídka zdarma | SeknuTo.cz",
+    "description": "Pošlete nezávaznou poptávku na sekání trávy nebo zahradnické práce. Ozveme se do 24 hodin, obhlídka i nacenění zdarma. Dvůr Králové a okolí 50 km.",
     "canonical": "https://seknuto.cz/rezervace",
     "h1": "Nezávazná poptávka",
     "intro": ""
@@ -41,23 +41,37 @@
     "h1": "Kontakt",
     "intro": "Máte dotaz nebo chcete nezávaznou cenovou nabídku? Ozvěte se nám – rádi pomůžeme!"
   },
+  "/gdpr": {
+    "title": "Ochrana osobních údajů a cookies | SeknuTo.cz",
+    "description": "Jak SeknuTo.cz zpracovává osobní údaje z poptávek, kontaktního formuláře a newsletteru, jaké používá cookies a jaká máte práva podle GDPR.",
+    "canonical": "https://seknuto.cz/gdpr",
+    "h1": "Ochrana osobních údajů",
+    "intro": "Srozumitelně: jaké údaje od vás máme, proč, jak dlouho a co s nimi můžete udělat."
+  },
+  "/obchodni-podminky": {
+    "title": "Obchodní podmínky | SeknuTo.cz",
+    "description": "Obchodní podmínky SeknuTo.cz: jak probíhá poptávka a bezplatná obhlídka, jak se sjednává cena, platba po dokončení práce, reklamace a řešení sporů.",
+    "canonical": "https://seknuto.cz/obchodni-podminky",
+    "h1": "Obchodní podmínky",
+    "intro": "Dušan Macháček (SeknuTo.cz), Fibichova 1294, 544 01 Dvůr Králové nad Labem, IČO 24889229. Kontakt: info@seknuto.cz, tel. 730 588 372."
+  },
   "/likvidace-pozemku": {
     "title": "Likvidace zarostlých pozemků Dvůr Králové | SeknuTo.cz",
-    "description": "Vyčištění a likvidace zarostlých pozemků, křovin a náletových dřevin ve Dvoře Králové a okolí. Přerostlá tráva, buřeň, mulčování, úklid a odvoz. Bezplatná obhlídka. 730 588 372",
+    "description": "Vyčištění zarostlých pozemků od křovin, náletů a vysoké trávy ve Dvoře Králové a okolí 50 km. Mulčování, odvoz a úklid. Obhlídka a nacenění zdarma.",
     "canonical": "https://seknuto.cz/likvidace-pozemku",
     "h1": "Likvidace a čištění zarostlých pozemků Dvůr Králové a okolí",
     "intro": "Vyčistíme i roky neudržovaný pozemek – vysekání přerostlé trávy a buřeně, odstranění křovin a náletových dřevin, mulčování, úklid a odvoz. Dvůr Králové nad Labem a okolí do 50 km, cenu znáte předem."
   },
   "/sekani-prerostle-travy": {
     "title": "Sekání přerostlé trávy a hrubé sekání Dvůr Králové | SeknuTo.cz",
-    "description": "Hrubé sekání a sekání přerostlé trávy ve Dvoře Králové a okolí. Vysoká tráva, zanedbané zahrady a plochy, úklid a odvoz posečené hmoty. Bezplatná obhlídka. 730 588 372",
+    "description": "Hrubé sekání přerostlé trávy a zanedbaných zahrad ve Dvoře Králové a okolí. Křovinořez, mulčování, odvoz trávy. Obhlídka a nacenění zdarma.",
     "canonical": "https://seknuto.cz/sekani-prerostle-travy",
     "h1": "Sekání přerostlé trávy a hrubé sekání Dvůr Králové a okolí",
     "intro": "Posekáme i vysokou, přerostlou trávu, kterou běžná sekačka nezvládne. Hrubé sekání zanedbaných zahrad a ploch ve Dvoře Králové nad Labem a okolí do 50 km – s úklidem a odvozem posečené hmoty."
   },
   "/strihani-keru-kaceni-stromu": {
     "title": "Stříhání keřů a kácení stromů Dvůr Králové | SeknuTo.cz",
-    "description": "Profesionální stříhání keřů, živých plotů a tújí, ořez a kácení stromů ve Dvoře Králové a okolí. Rizikové kácení, štěpkování a odvoz větví. Bezplatná obhlídka. 730 588 372",
+    "description": "Stříhání keřů, tújí a živých plotů, ořez a kácení stromů ve Dvoře Králové a okolí. Rizikové kácení, štěpkování a odvoz větví. Obhlídka zdarma.",
     "canonical": "https://seknuto.cz/strihani-keru-kaceni-stromu",
     "h1": "Stříhání keřů a kácení stromů Dvůr Králové a okolí",
     "intro": "Stříhání a tvarování keřů, tújí a živých plotů, ořez i kompletní kácení stromů ve Dvoře Králové nad Labem a okolí do 50 km. Profesionální technika, úklid a odvoz větví v ceně."
@@ -71,14 +85,14 @@
   },
   "/realizace-zahrad": {
     "title": "Realizace zahrad Dvůr Králové | Návrh a založení | SeknuTo.cz",
-    "description": "Realizace zahrad na klíč ve Dvoře Králové a okolí – návrh zahrady, zakládání trávníků ze semene i travního koberce, výsadba zeleně a terénní úpravy. Bezplatná obhlídka. 730 588 372",
+    "description": "Realizace zahrad na klíč ve Dvoře Králové a okolí – terénní úpravy, trávník, výsadba stromů a keřů, příprava závlahy. Obhlídka a nacenění zdarma.",
     "canonical": "https://seknuto.cz/realizace-zahrad",
     "h1": "Realizace zahrad Dvůr Králové a okolí",
     "intro": "Kompletní realizace zahrad na klíč ve Dvoře Králové nad Labem a okolí – od návrhu přes terénní úpravy a založení trávníku až po výsadbu zeleně. Nová zahrada od základu i proměna té stávající."
   },
   "/pokladani-travniku": {
     "title": "Pokládání trávníku a travní koberec Dvůr Králové | SeknuTo.cz",
-    "description": "Pokládka travního koberce a zakládání trávníku ze semene ve Dvoře Králové a okolí. Příprava podloží, rolovaný trávník, okamžitě zelená zahrada. Bezplatná obhlídka. 730 588 372",
+    "description": "Pokládka travního koberce i trávník ze semene ve Dvoře Králové a okolí. Příprava podloží, pokládka do 24 h od sloupnutí. Obhlídka a nacenění zdarma.",
     "canonical": "https://seknuto.cz/pokladani-travniku",
     "h1": "Pokládání trávníku Dvůr Králové a okolí",
     "intro": "Pokládka travního koberce i zakládání trávníku ze semene ve Dvoře Králové nad Labem a okolí do 50 km. Připravíme podloží, položíme rolovaný trávník a předáme vám okamžitě zelenou zahradu – s úklidem a poradenstvím o péči."
@@ -97,58 +111,121 @@
     "h1": "Odvoz bioodpadu a zeleného odpadu Dvůr Králové a okolí",
     "intro": "Naložíme a ekologicky zlikvidujeme trávu, listí, větve i další zelený odpad ze zahrady. Odvoz bioodpadu ve Dvoře Králové nad Labem a okolí do 50 km – klidně i jako doplněk k sekání či úklidu."
   },
+  "/travni-koberec-hradec-kralove": {
+    "title": "Travní koberec Hradec Králové – pokládka na klíč | SeknuTo.cz",
+    "description": "Pokládka travního koberce v Hradci Králové a okolí: příprava podloží, pokládka do 24 hodin od sloupnutí, zálivka a první seč. Obhlídka a nacenění zdarma.",
+    "canonical": "https://seknuto.cz/travni-koberec-hradec-kralove",
+    "h1": "Travní koberec Hradec Králové",
+    "intro": "Položíme vám travní koberec v Hradci Králové a okolí – od odstranění starého drnu přes přípravu podloží až po první zálivku. Místo půl roku čekání na vzrostlý trávník máte hotovou zelenou plochu za pár dní."
+  },
+  "/strihani-tuji-cena": {
+    "title": "Stříhání tújí – cena a na čem závisí | SeknuTo.cz",
+    "description": "Kolik stojí stříhání tújí a živých plotů? Na čem cena závisí (výška, délka, přístup, odvoz větví), kdy túje stříhat a jak rychle získat nacenění zdarma.",
+    "canonical": "https://seknuto.cz/strihani-tuji-cena",
+    "h1": "Stříhání tújí – cena",
+    "intro": "Cena stříhání tújí se nejčastěji počítá za běžný metr plotu a nejvíc ji ovlivňuje výška, šířka a to, jestli větve odvážíme. Níže najdete, s čím počítat, a cenu pro váš plot vám řekneme zdarma – stačí fotka."
+  },
+  "/kaceni-stromu": {
+    "title": "Kácení stromů Dvůr Králové – i rizikové | SeknuTo.cz",
+    "description": "Kácení stromů ve Dvoře Králové a okolí 50 km: rizikové kácení po částech u domu i vedení, štěpkování a odvoz dřeva. Obhlídka zdarma, cena předem.",
+    "canonical": "https://seknuto.cz/kaceni-stromu",
+    "h1": "Kácení stromů Dvůr Králové",
+    "intro": "Pokácíme strom, který je nemocný, nebezpečný, stíní nebo prostě překáží – na zahradě, u domu, u plotu i v sevřeném prostoru mezi budovami. Kde nejde strom položit celý, kácíme ho bezpečně po částech. Větve naštěpkujeme nebo odvezeme a po sobě uklidíme."
+  },
+  "/cisteni-zahrady": {
+    "title": "Čištění a úklid zahrady Dvůr Králové | SeknuTo.cz",
+    "description": "Jarní a podzimní úklid zahrady, hrabání listí, čištění záhonů, odplevelení a vyčištění zarostlých koutů ve Dvoře Králové a okolí. Odvoz odpadu, obhlídka zdarma.",
+    "canonical": "https://seknuto.cz/cisteni-zahrady",
+    "h1": "Čištění a úklid zahrady",
+    "intro": "Vyčistíme zahradu po zimě i před zimou: shrabeme listí a staré trávy, vyčistíme záhony a okraje, odstraníme plevel a nálety, vyhrabeme mech a všechno odvezeme. Vy se jen vrátíte do uklizené zahrady."
+  },
+  "/sekani-travy-cena": {
+    "title": "Sekání trávy – cena a na čem závisí | SeknuTo.cz",
+    "description": "Kolik stojí sekání trávy? Co ovlivňuje cenu – plocha, výška trávy, terén, odvoz a frekvence. Cenu řekneme předem po bezplatné obhlídce. Dvůr Králové a okolí.",
+    "canonical": "https://seknuto.cz/sekani-travy-cena",
+    "h1": "Sekání trávy – cena",
+    "intro": "Cenu sekání trávy neuvádíme jedním číslem z tabulky, protože dvě zahrady o stejné ploše mohou být úplně jiná práce. Řekneme vám ji předem a závazně po bezplatné obhlídce – níže najdete, co ji ovlivňuje a jak ji získat nejrychleji."
+  },
+  "/pravidelne-sekani-travy": {
+    "title": "Pravidelné sekání trávy a údržba trávníku | SeknuTo.cz",
+    "description": "Pravidelné sekání trávy celou sezónu ve Dvoře Králové a okolí: domluvené termíny, vyžínání okrajů, odvoz trávy, hnojení. Nemusíte nic hlídat. Obhlídka zdarma.",
+    "canonical": "https://seknuto.cz/pravidelne-sekani-travy",
+    "h1": "Pravidelné sekání trávy",
+    "intro": "Svěřte nám trávník na celou sezónu. Domluvíme interval sekání, o termíny se staráme my a vy máte každý týden nebo čtrnáct dní posečeno – i když jste v práci nebo na dovolené."
+  },
+  "/zahradnik-dvur-kralove": {
+    "title": "Zahradník Dvůr Králové nad Labem – vše pro zahradu | SeknuTo.cz",
+    "description": "Zahradník ve Dvoře Králové nad Labem: sekání trávy, stříhání tújí, kácení stromů, úklid zahrady, likvidace pozemků a realizace zahrad. Obhlídka zdarma.",
+    "canonical": "https://seknuto.cz/zahradnik-dvur-kralove",
+    "h1": "Zahradník Dvůr Králové nad Labem",
+    "intro": "SeknuTo.cz je zahradnická firma přímo ze Dvora Králové nad Labem. Postaráme se o celou zahradu – od pravidelného sekání trávy přes stříhání tújí a kácení stromů až po vyčištění zarostlého pozemku nebo založení nové zahrady. Jeden kontakt, jeden tým, cena vždy předem."
+  },
   "/sekani-travy-hradec-kralove": {
-    "title": "Sekání trávy Hradec Králové | SeknuTo.cz – Bezplatná prohlídka",
-    "description": "Profesionální sekání trávy v Hradec Králové a okolí. Bezplatná prohlídka a kalkulace zdarma. Místní tým z Dvůra Králové. 730 588 372",
+    "title": "Sekání trávy Hradec Králové – pravidelná údržba | SeknuTo.cz",
+    "description": "Sekání trávy v Hradci Králové a okolí: pravidelná údržba zahrad, jednorázové i přerostlé sekání, úklid trávy v ceně. Obhlídka a nacenění zdarma, odpověď do 24 hodin.",
     "canonical": "https://seknuto.cz/sekani-travy-hradec-kralove",
     "h1": "Sekání trávy Hradec Králové a okolí",
-    "intro": "Místní tým SeknuTo.cz z Dvůra Králové. Sekáme zahrady v Hradec Králové a okolí. Bezplatná prohlídka a kalkulace na míru."
+    "intro": "Místní tým SeknuTo.cz ze Dvora Králové. Sekáme, stříháme, kácíme a uklízíme zahrady v Hradci Králové a okolí. Bezplatná prohlídka, cena vždy předem."
   },
   "/sekani-travy-trutnov": {
     "title": "Sekání trávy Trutnov | SeknuTo.cz – Bezplatná prohlídka",
-    "description": "Profesionální sekání trávy v Trutnov a okolí. Bezplatná prohlídka a kalkulace zdarma. Místní tým z Dvůra Králové. 730 588 372",
+    "description": "Profesionální sekání trávy v Trutnově a okolí. Bezplatná prohlídka a kalkulace zdarma. Místní tým ze Dvora Králové. 730 588 372",
     "canonical": "https://seknuto.cz/sekani-travy-trutnov",
     "h1": "Sekání trávy Trutnov a okolí",
-    "intro": "Místní tým SeknuTo.cz z Dvůra Králové. Sekáme zahrady v Trutnov a okolí. Bezplatná prohlídka a kalkulace na míru."
+    "intro": "Místní tým SeknuTo.cz ze Dvora Králové. Sekáme, stříháme, kácíme a uklízíme zahrady v Trutnově a okolí. Bezplatná prohlídka, cena vždy předem."
   },
   "/sekani-travy-vrchlabi": {
     "title": "Sekání trávy Vrchlabí | SeknuTo.cz – Bezplatná prohlídka",
-    "description": "Profesionální sekání trávy v Vrchlabí a okolí. Bezplatná prohlídka a kalkulace zdarma. Místní tým z Dvůra Králové. 730 588 372",
+    "description": "Profesionální sekání trávy ve Vrchlabí a okolí. Bezplatná prohlídka a kalkulace zdarma. Místní tým ze Dvora Králové. 730 588 372",
     "canonical": "https://seknuto.cz/sekani-travy-vrchlabi",
     "h1": "Sekání trávy Vrchlabí a okolí",
-    "intro": "Místní tým SeknuTo.cz z Dvůra Králové. Sekáme zahrady v Vrchlabí a okolí. Bezplatná prohlídka a kalkulace na míru."
+    "intro": "Místní tým SeknuTo.cz ze Dvora Králové. Sekáme, stříháme, kácíme a uklízíme zahrady ve Vrchlabí a okolí. Bezplatná prohlídka, cena vždy předem."
   },
   "/sekani-travy-jaromer": {
     "title": "Sekání trávy Jaroměř | SeknuTo.cz – Bezplatná prohlídka",
-    "description": "Profesionální sekání trávy v Jaroměř a okolí. Bezplatná prohlídka a kalkulace zdarma. Místní tým z Dvůra Králové. 730 588 372",
+    "description": "Profesionální sekání trávy v Jaroměři a okolí. Bezplatná prohlídka a kalkulace zdarma. Místní tým ze Dvora Králové. 730 588 372",
     "canonical": "https://seknuto.cz/sekani-travy-jaromer",
     "h1": "Sekání trávy Jaroměř a okolí",
-    "intro": "Místní tým SeknuTo.cz z Dvůra Králové. Sekáme zahrady v Jaroměř a okolí. Bezplatná prohlídka a kalkulace na míru."
+    "intro": "Místní tým SeknuTo.cz ze Dvora Králové. Sekáme, stříháme, kácíme a uklízíme zahrady v Jaroměři a okolí. Bezplatná prohlídka, cena vždy předem."
   },
   "/sekani-travy-nachod": {
     "title": "Sekání trávy Náchod | SeknuTo.cz – Bezplatná prohlídka",
-    "description": "Profesionální sekání trávy v Náchod a okolí. Bezplatná prohlídka a kalkulace zdarma. Místní tým z Dvůra Králové. 730 588 372",
+    "description": "Profesionální sekání trávy v Náchodě a okolí. Bezplatná prohlídka a kalkulace zdarma. Místní tým ze Dvora Králové. 730 588 372",
     "canonical": "https://seknuto.cz/sekani-travy-nachod",
     "h1": "Sekání trávy Náchod a okolí",
-    "intro": "Místní tým SeknuTo.cz z Dvůra Králové. Sekáme zahrady v Náchod a okolí. Bezplatná prohlídka a kalkulace na míru."
+    "intro": "Místní tým SeknuTo.cz ze Dvora Králové. Sekáme, stříháme, kácíme a uklízíme zahrady v Náchodě a okolí. Bezplatná prohlídka, cena vždy předem."
   },
   "/sekani-travy-hostinne": {
     "title": "Sekání trávy Hostinné | SeknuTo.cz – Bezplatná prohlídka",
-    "description": "Profesionální sekání trávy v Hostinné a okolí. Bezplatná prohlídka a kalkulace zdarma. Místní tým z Dvůra Králové. 730 588 372",
+    "description": "Profesionální sekání trávy v Hostinném a okolí. Bezplatná prohlídka a kalkulace zdarma. Místní tým ze Dvora Králové. 730 588 372",
     "canonical": "https://seknuto.cz/sekani-travy-hostinne",
     "h1": "Sekání trávy Hostinné a okolí",
-    "intro": "Místní tým SeknuTo.cz z Dvůra Králové. Sekáme zahrady v Hostinné a okolí. Bezplatná prohlídka a kalkulace na míru."
+    "intro": "Místní tým SeknuTo.cz ze Dvora Králové. Sekáme, stříháme, kácíme a uklízíme zahrady v Hostinném a okolí. Bezplatná prohlídka, cena vždy předem."
+  },
+  "/sekani-travy-horice": {
+    "title": "Sekání trávy Hořice – zahrady i sady | SeknuTo.cz",
+    "description": "Sekání trávy v Hořicích a okolí: zahrady rodinných domů, sady a větší louky, stříhání tújí a úklid. Obhlídka a nacenění zdarma, odpověď do 24 hodin.",
+    "canonical": "https://seknuto.cz/sekani-travy-horice",
+    "h1": "Sekání trávy Hořice a okolí",
+    "intro": "Místní tým SeknuTo.cz ze Dvora Králové. Sekáme, stříháme, kácíme a uklízíme zahrady v Hořicích a okolí. Bezplatná prohlídka, cena vždy předem."
+  },
+  "/sekani-travy-jicin": {
+    "title": "Sekání trávy Jičín – pravidelně i jednorázově | SeknuTo.cz",
+    "description": "Sekání trávy v Jičíně a okolí Českého ráje: pravidelná údržba, přerostlá tráva, chalupy a rekreační objekty. Obhlídka a nacenění zdarma, cena předem.",
+    "canonical": "https://seknuto.cz/sekani-travy-jicin",
+    "h1": "Sekání trávy Jičín a okolí",
+    "intro": "Místní tým SeknuTo.cz ze Dvora Králové. Sekáme, stříháme, kácíme a uklízíme zahrady v Jičíně a okolí. Bezplatná prohlídka, cena vždy předem."
   },
   "/nase-prace": {
     "title": "Ukázky naší práce – Sekání trávy Dvůr Králové | SeknuTo.cz",
-    "description": "Prohlédněte si realizace SeknuTo.cz – sekání přerostlé trávy, stříhání keřů, jarní balíčky, pravidelná údržba zahrad. Výsledky před a po z Dvůra Králové, Trutnova a okolí.",
+    "description": "Fotky před a po ze skutečných zakázek SeknuTo.cz – sekání přerostlé trávy, stříhání keřů a tújí, likvidace pozemků. Dvůr Králové, Trutnov a okolí.",
     "canonical": "https://seknuto.cz/nase-prace",
     "h1": "Ukázky realizací",
     "intro": "Prohlédněte si, jak proměňujeme zahrady a trávníky. Přejeďte čárou po fotce a porovnejte stav před a po – kliknutím na projekt zobrazíte všechny fotky i videa."
   },
   "/blog": {
     "title": "Zahradní blog – Tipy a rady pro váš trávník | SeknuTo.cz",
-    "description": "Rady od profesionálních zahradníků z Dvůra Králové nad Labem. Jak pečovat o trávník, kdy vertikutovat, jak hnojit trávu a jak udržovat zahradu po celý rok.",
+    "description": "Rady od profesionálních zahradníků ze Dvora Králové nad Labem. Jak pečovat o trávník, kdy vertikutovat, jak hnojit trávu a jak udržovat zahradu po celý rok.",
     "canonical": "https://seknuto.cz/blog",
     "h1": "Tipy pro vaši zahradu",
     "intro": "Rady od profesionálů – jak pečovat o trávník, zahradu a zeleň po celý rok."

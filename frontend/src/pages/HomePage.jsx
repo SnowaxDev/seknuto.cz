@@ -19,11 +19,24 @@ import SEOHead, { SCHEMAS } from '../components/SEOHead';
 import Reveal from '../components/Reveal';
 import CountUp from '../components/CountUp';
 
+const MORE_SERVICES = [
+  { to: '/sekani-prerostle-travy', label: 'Sekání přerostlé trávy' },
+  { to: '/kaceni-stromu', label: 'Kácení stromů' },
+  { to: '/strihani-tuji-cena', label: 'Stříhání tújí' },
+  { to: '/cisteni-zahrady', label: 'Čištění a úklid zahrady' },
+  { to: '/vertikutace-travniku', label: 'Vertikutace' },
+  { to: '/pokladani-travniku', label: 'Travní koberec' },
+  { to: '/realizace-zahrad', label: 'Realizace zahrad' },
+  { to: '/udrzba-zahrady', label: 'Údržba zahrady' },
+  { to: '/odvoz-bioodpadu', label: 'Odvoz bioodpadu' },
+];
+
 const HomePage = () => {
   const services = [
     {
       icon: Scissors,
       title: 'Sekání trávy',
+      page: '/pravidelne-sekani-travy',
       description: 'Profesionální sekání trávníků všech velikostí. Pravidelná údržba nebo jednorázová služba.',
       price: 'Cena po obhlídce',
       features: ['Sekání bez hnojení', 'Sekání s hnojením NPK', 'Hrubé sekání přerostlé trávy'],
@@ -31,6 +44,7 @@ const HomePage = () => {
     {
       icon: TreeDeciduous,
       title: 'Stříhání keřů a kácení stromů',
+      page: '/strihani-keru-kaceni-stromu',
       description: 'Stříhání a tvarování keřů, tújí a živých plotů, ořez a kácení stromů.',
       price: 'Cena po obhlídce',
       features: ['Stříhání keřů, tújí a živých plotů', 'Ořez a tvarování stromů', 'Kácení stromů a odvoz větví'],
@@ -38,6 +52,7 @@ const HomePage = () => {
     {
       icon: Flame,
       title: 'Likvidace a čištění pozemků',
+      page: '/likvidace-pozemku',
       description: 'Kompletní vyčištění zarostlých pozemků, parcel a zahrad – křoviny, nálety, přerostlá vegetace.',
       price: 'Cena po obhlídce',
       features: ['Kácení křovin a náletů', 'Sekání a mulčování vysoké trávy', 'Odvoz a ekologická likvidace'],
@@ -80,7 +95,7 @@ const HomePage = () => {
     },
     {
       question: 'Jaké oblasti pokrýváte vašimi službami?',
-      answer: 'Rozšířili jsme dojezd na 50 km od Dvůra Králové nad Labem – nově obsluhujeme i krajské město Hradec Králové. Pokrýváme Hradec Králové, Trutnov, Vrchlabí, Hostinné, Jaroměř, Náchod, Hořice, Jičín a okolní obce.',
+      answer: 'Rozšířili jsme dojezd na 50 km od Dvora Králové nad Labem – nově obsluhujeme i krajské město Hradec Králové. Pokrýváme Hradec Králové, Trutnov, Vrchlabí, Hostinné, Jaroměř, Náchod, Hořice, Jičín a okolní obce.',
     },
     {
       question: 'Co je "Likvidace a čištění pozemků"?',
@@ -251,7 +266,7 @@ const HomePage = () => {
                     <service.icon className="w-6 h-6 sm:w-7 sm:h-7 text-white" />
                   </div>
                   <h3 className="text-lg sm:text-xl font-bold text-[#111827] mb-3" style={{ fontFamily: 'Poppins, sans-serif' }}>
-                    {service.title}
+                    <Link to={service.page} className="hover:text-[#2E8B3E] hover:underline">{service.title}</Link>
                   </h3>
                   <p className="text-[#374151] mb-4 text-sm leading-relaxed font-medium">
                     {service.description}
@@ -282,6 +297,19 @@ const HomePage = () => {
               </Reveal>
             ))}
           </div>
+
+          {/* Všechny služby – přímé odkazy na jejich stránky */}
+          <nav className="mt-10" aria-label="Další služby">
+            <ul className="flex flex-wrap justify-center gap-2.5">
+              {MORE_SERVICES.map((l) => (
+                <li key={l.to}>
+                  <Link to={l.to} className="inline-flex items-center px-4 py-2 rounded-full border border-gray-200 text-sm font-medium text-[#374151] hover:border-[#2E8B3E] hover:text-[#1B4332] hover:bg-[#F0FDF4] transition-all">
+                    {l.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
 
           <div className="text-center mt-10">
             <Link to="/sluzby">

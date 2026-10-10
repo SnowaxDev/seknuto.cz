@@ -7,12 +7,11 @@ import Reveal from '../components/Reveal';
 import BeforeAfterSlider from '../components/BeforeAfterSlider';
 import { TOPIC_PAGES } from '../data/topicPages';
 import TOPIC_PHOTOS from '../data/topicPhotos.json';
-import { priceFor } from '../config/business';
 import { whatsappHref } from '../config/contact';
 
 /**
  * Tematická SEO stránka (audit bod 17) – šablona podle stránek měst:
- * hero s CTA, vlastní text, fotka ze skutečné zakázky, cena, FAQ, CTA.
+ * hero s CTA, vlastní text, fotka ze skutečné zakázky, cena po obhlídce, FAQ, CTA.
  * Obsah je v data/topicPages.js.
  *
  * CTA vede na poptávku a WhatsApp, ne na telefon – majitel hovory často
@@ -20,14 +19,11 @@ import { whatsappHref } from '../config/contact';
  */
 const srcSet = (variants) => Object.entries(variants).map(([w, url]) => `${url} ${w}w`).join(', ');
 
-const formatPrice = (n) => new Intl.NumberFormat('cs-CZ').format(n);
-
 const TopicLandingPage = ({ slug }) => {
   const page = TOPIC_PAGES[slug];
   if (!page) return null;
 
   const photo = TOPIC_PHOTOS[page.photoTopic];
-  const price = priceFor(page.priceKey);
   const bookingHref = `/rezervace?sluzba=${page.photoTopic}`;
   const waHref = whatsappHref(`Dobrý den, mám zájem o nacenění: ${page.h1}. `);
 
@@ -38,7 +34,7 @@ const TopicLandingPage = ({ slug }) => {
         description={page.metaDescription}
         canonical={`https://seknuto.cz/${slug}`}
         schema={[
-          SCHEMAS.service({ name: page.h1, description: page.metaDescription, areaServed: page.areaServed || 'Dvůr Králové nad Labem' }),
+          SCHEMAS.service({ name: page.h1, description: page.metaDescription, areaServed: page.areaServed, url: `/${slug}` }),
           SCHEMAS.faqPage(page.faq),
           SCHEMAS.breadcrumb([
             { name: 'Úvod', url: '/' },
@@ -111,9 +107,7 @@ const TopicLandingPage = ({ slug }) => {
               <div className="mt-6 rounded-2xl border border-[#3FA34D]/30 bg-[#F0FDF4] p-5 flex items-start gap-3" data-testid="topic-price">
                 <Tag className="w-5 h-5 text-[#2E8B3E] shrink-0 mt-0.5" aria-hidden="true" />
                 <p className="text-gray-800">
-                  {price
-                    ? <>Orientačně <strong>od {formatPrice(price.from)} Kč / {price.unit}</strong>. Přesnou cenu pro vás řekneme předem – nacenění je zdarma.</>
-                    : <>Přesnou cenu vám řekneme <strong>předem a zdarma</strong> – po fotce přes WhatsApp nebo po obhlídce. Bez závazku.</>}
+                  Cenu nezveřejňujeme paušálně – každá zahrada je jiná. Přesnou cenu vám řekneme <strong>předem a zdarma</strong> po bezplatné obhlídce (nebo z fotky přes WhatsApp). Bez závazku a bez skrytých poplatků.
                 </p>
               </div>
             )}

@@ -35,23 +35,11 @@ export const openingHoursSchema = () => HOURS
     closes: h.closes,
   }));
 
-// Orientační ceny „od" pro /cenik (audit bod 11 – dotazy „sekání trávy cena"
-// a „stříhání tújí cena" mají zobrazení, ale ceník žádné ceny neměl).
-// TODO(majitel): doplnit `from` v Kč. Dokud je všude null, tabulka se na webu
-// NEZOBRAZÍ – vymyšlená čísla by byla horší než žádná.
-export const PRICES = [
-  { key: 'mowing', service: 'Sekání trávy', unit: 'm²', from: null },
-  { key: 'hedges', service: 'Stříhání tújí a živých plotů', unit: 'bm', from: null },
-  { key: 'trees', service: 'Kácení stromů', unit: 'strom', from: null },
-  { key: 'clearing', service: 'Likvidace zarostlého pozemku', unit: 'm²', from: null },
-  { key: 'biowaste', service: 'Odvoz bioodpadu', unit: 'm³', from: null },
-  { key: 'turf', service: 'Pokládka travního koberce', unit: 'm²', from: null },
-];
-
-export const publishedPrices = () => PRICES.filter((p) => typeof p.from === 'number' && p.from > 0);
-
-// Vyplněná cena jedné služby (nebo null) – pro tematické stránky
-export const priceFor = (key) => publishedPrices().find((p) => p.key === key) || null;
+// Ceny: SeknuTo.cz záměrně NEZVEŘEJŇUJE žádné ceny „od" ani orientační částky.
+// Rozhodnutí majitele (10/2026): každá zakázka je jiná, cenu řekneme až po
+// bezplatné obhlídce (nebo z fotky přes WhatsApp) – předem a bez skrytých
+// poplatků. Na web proto nepatří žádná čísla v Kč za m², metr ani strom.
+export const PRICE_POLICY = 'Cena vždy po bezplatné obhlídce – předem, závazně a bez skrytých poplatků.';
 
 // Počítadla na homepage. `value` se v HTML ukazuje přesně takhle (prerender),
 // animace od nuly je jen vizuální efekt.

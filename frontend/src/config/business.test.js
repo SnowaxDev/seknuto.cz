@@ -1,6 +1,13 @@
 import {
-  HOURS, PRICES, hoursSummary, hoursText, openingHoursSchema, publishedPrices, STATS,
+  HOURS, PRICE_POLICY, hoursSummary, hoursText, openingHoursSchema, STATS,
 } from './business';
+import { TOPIC_PAGES, topicText } from '../data/topicPages';
+
+const fs = require('fs');
+const path = require('path');
+
+// Částka v Kč za jednotku nebo „od … Kč“ – na webu nesmí být (ceny jen po obhlídce)
+const PRICE_RE = /\d[\d\s.,–-]*\s*Kč|od\s+\d+\s*Kč/;
 import { RATING_SHORT, RATING_LONG } from './contact';
 
 describe('pracovní doba', () => {
@@ -21,17 +28,20 @@ describe('pracovní doba', () => {
 });
 
 describe('ceník', () => {
-  test('bez cen od majitele se tabulka nezobrazí', () => {
-    expect(PRICES.every((p) => p.from === null)).toBe(true);
-    expect(publishedPrices()).toEqual([]);
+  test('ceny se nezveřejňují – vždy po bezplatné obhlídce', () => {
+    expect(PRICE_POLICY).toMatch(/po bezplatné obhlídce/);
   });
 
-  test('zobrazí se jen řádky s kladnou cenou', () => {
-    const backup = PRICES.map((p) => p.from);
-    PRICES[0].from = 5;
-    PRICES[1].from = 0;
-    expect(publishedPrices().map((p) => p.service)).toEqual(['Sekání trávy']);
-    PRICES.forEach((p, i) => { p.from = backup[i]; });
+  test('tematické stránky neobsahují žádné částky v Kč', () => {
+    Object.entries(TOPIC_PAGES).forEach(([slug, page]) => {
+      const text = topicText(page);
+      expect({ slug, hit: (text.match(PRICE_RE) || [null])[0] }).toEqual({ slug, hit: null });
+    });
+  });
+
+  test('llms.txt neobsahuje žádné částky v Kč', () => {
+    const llms = fs.readFileSync(path.join(__dirname, '..', '..', 'public', 'llms.txt'), 'utf8');
+    expect(llms).not.toMatch(PRICE_RE);
   });
 });
 

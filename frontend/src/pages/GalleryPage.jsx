@@ -254,6 +254,61 @@ export default function GalleryPage() {
         </div>
       </section>
 
+      {/* O realizacích – stálý text stránky s odkazy na služby */}
+      <section className="py-12 bg-white" data-testid="gallery-about">
+        <div className="max-w-3xl mx-auto px-4 text-[#374151] leading-relaxed space-y-6">
+          <div>
+            <h2 className="text-2xl font-bold text-[#1B4332] mb-3" style={{ fontFamily: 'Poppins, sans-serif' }}>
+              Skutečné zakázky, žádné fotky z fotobanky
+            </h2>
+            <p>
+              Všechny fotky v galerii pocházejí z našich vlastních zakázek ve Dvoře Králové nad Labem a okolí.
+              Fotky před a po pořizujeme sami přímo na místě – posuvníkem na fotce uvidíte, jak se zahrada nebo
+              pozemek po naší práci změnil.
+            </p>
+            <p className="mt-3">
+              Galerii průběžně doplňujeme o nové zakázky. U každé realizace najdete, co jsme dělali a kde – od malých
+              předzahrádek ve městě přes zahrady rodinných domů a chalup až po velké zarostlé parcely, sady a firemní
+              areály. Kliknutím na zakázku otevřete detail s dalšími fotkami, případně videem. Fotky si můžete prohlédnout i podle druhu práce pomocí filtru nahoře.
+            </p>
+          </div>
+          <div>
+            <h2 className="text-2xl font-bold text-[#1B4332] mb-3" style={{ fontFamily: 'Poppins, sans-serif' }}>
+              Co v galerii najdete
+            </h2>
+            <ul className="list-disc pl-5 space-y-1.5">
+              <li><Link to="/sekani-prerostle-travy" className="font-semibold text-[#2E8B3E] hover:underline">Sekání přerostlé trávy</Link> a pravidelně sekané trávníky.</li>
+              <li><Link to="/likvidace-pozemku" className="font-semibold text-[#2E8B3E] hover:underline">Vyčištěné zarostlé pozemky</Link> – křoviny, nálety, buřeň.</li>
+              <li><Link to="/strihani-keru-kaceni-stromu" className="font-semibold text-[#2E8B3E] hover:underline">Stříhání tújí a živých plotů</Link> a ořez keřů.</li>
+              <li><Link to="/kaceni-stromu" className="font-semibold text-[#2E8B3E] hover:underline">Kácení stromů</Link> a úklid po něm.</li>
+              <li><Link to="/cisteni-zahrady" className="font-semibold text-[#2E8B3E] hover:underline">Jarní a podzimní úklid zahrad</Link>.</li>
+              <li><Link to="/pokladani-travniku" className="font-semibold text-[#2E8B3E] hover:underline">Pokládku travního koberce</Link> a <Link to="/realizace-zahrad" className="font-semibold text-[#2E8B3E] hover:underline">realizace zahrad</Link>.</li>
+            </ul>
+          </div>
+          <div>
+            <h2 className="text-2xl font-bold text-[#1B4332] mb-3" style={{ fontFamily: 'Poppins, sans-serif' }}>
+              Jak taková zakázka probíhá
+            </h2>
+            <ol className="list-decimal pl-5 space-y-1.5">
+              <li>Pošlete poptávku nebo fotku zahrady – ozveme se do 24 hodin.</li>
+              <li>Přijedeme na bezplatnou obhlídku, projdeme pozemek a řekneme přesnou cenu.</li>
+              <li>V domluvený termín práci uděláme, odpad naložíme a odvezeme.</li>
+              <li>Pozemek předáme uklizený a platíte až po dokončení – hotově nebo převodem.</li>
+            </ol>
+          </div>
+          <div>
+            <h2 className="text-2xl font-bold text-[#1B4332] mb-3" style={{ fontFamily: 'Poppins, sans-serif' }}>
+              Chcete podobnou proměnu?
+            </h2>
+            <p>
+              Pošlete nám fotku své zahrady přes WhatsApp nebo nezávaznou poptávku. Odpovíme do 24 hodin, přijedeme
+              na bezplatnou obhlídku a cenu vám řekneme předem. Pracujeme ve Dvoře Králové nad Labem a v okolí do
+              50 km – v Hradci Králové, Trutnově, Jaroměři, Náchodě, Vrchlabí, Hostinném, Hořicích i Jičíně.
+            </p>
+          </div>
+        </div>
+      </section>
+
       {/* CTA */}
       <section className="py-16 bg-[#1B4332]">
         <div className="max-w-3xl mx-auto px-4 text-center">

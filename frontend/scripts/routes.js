@@ -33,6 +33,11 @@ const STATIC_ROUTES = [
   // Tematické stránky (audit bod 17)
   '/travni-koberec-hradec-kralove',
   '/strihani-tuji-cena',
+  '/kaceni-stromu',
+  '/cisteni-zahrady',
+  '/sekani-travy-cena',
+  '/pravidelne-sekani-travy',
+  '/zahradnik-dvur-kralove',
   // Města
   '/sekani-travy-hradec-kralove',
   '/sekani-travy-trutnov',
@@ -40,6 +45,8 @@ const STATIC_ROUTES = [
   '/sekani-travy-jaromer',
   '/sekani-travy-nachod',
   '/sekani-travy-hostinne',
+  '/sekani-travy-horice',
+  '/sekani-travy-jicin',
   // Datově náročné (fetch z backendu) – až na konec
   '/nase-prace',
   '/blog',

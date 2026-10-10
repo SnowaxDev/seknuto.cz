@@ -2,7 +2,7 @@ import { Link, useParams } from 'react-router-dom';
 import { RATING_LONG } from '../config/contact';
 import { 
   CheckCircle, ArrowRight, Phone, MessageCircle, MapPin, 
-  Star, Shield, Clock, Zap, Scissors, Flame, Sprout, TreeDeciduous, Truck, Package
+  Star, Shield, Clock, Zap, Scissors, Flame, Sprout, TreeDeciduous, Truck, Package, Axe, Leaf
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Card, CardContent } from '../components/ui/card';
@@ -13,6 +13,9 @@ import Reveal from '../components/Reveal';
 const CITY_DATA = {
   'hradec-kralove': {
     name: 'Hradec Králové',
+    // Skloňování: „v Hradci Králové“, „do Hradce Králové“
+    loc: 'v Hradci Králové',
+    gen: 'Hradce Králové',
     distanceKm: 25,
     // Hradec je největší trh v dosahu – stránka má vlastní obsah, ne jen
     // šablonu se jménem města (audit bod 17)
@@ -35,6 +38,9 @@ const CITY_DATA = {
   },
   trutnov: {
     name: 'Trutnov',
+    // Skloňování: „v Trutnově“, „do Trutnova“
+    loc: 'v Trutnově',
+    gen: 'Trutnova',
     distanceKm: 20,
     intro: [
       'Trutnov leží v podhůří Krkonoš a zahrady tu často nejsou rovné – svahy u rodinných domů, terasy nebo pozemky na okraji lesa. Na místa, kam se sekačka nedostane, bereme křovinořez, takže posekáme i strmý svah nebo okolí plotu a kamenných zídek.',
@@ -52,6 +58,9 @@ const CITY_DATA = {
   },
   vrchlabi: {
     name: 'Vrchlabí',
+    // Skloňování: „ve Vrchlabí“, „do Vrchlabí“
+    loc: 've Vrchlabí',
+    gen: 'Vrchlabí',
     distanceKm: 25,
     intro: [
       'Ve Vrchlabí a okolí je hodně chalup a rekreačních objektů, kde majitelé nejsou celou sezónu. Sekání u chalupy se dá domluvit na dálku – přes WhatsApp nebo e-mail se dohodneme na přístupu na pozemek a termínech a o zahradu se postaráme, i když nejste na místě.',
@@ -69,6 +78,9 @@ const CITY_DATA = {
   },
   jaromer: {
     name: 'Jaroměř',
+    // Skloňování: „v Jaroměři“, „do Jaroměře“
+    loc: 'v Jaroměři',
+    gen: 'Jaroměře',
     distanceKm: 22,
     intro: [
       'V Jaroměři a Josefově převažují zahrady u rodinných a řadových domů v rovinatém terénu kolem Labe a Úpy. Menší zahradu u nás zvládneme za jednu návštěvu včetně úklidu posekané trávy, větší pozemky a sady si rozdělíme podle domluvy.',
@@ -86,6 +98,9 @@ const CITY_DATA = {
   },
   nachod: {
     name: 'Náchod',
+    // Skloňování: „v Náchodě“, „do Náchoda“
+    loc: 'v Náchodě',
+    gen: 'Náchoda',
     distanceKm: 30,
     intro: [
       'Náchod je na hraně našeho dojezdu, proto zakázky v Náchodě a okolí plánujeme tak, abychom spojili víc zahrad v jednom dni. Díky tomu nic za dojezd neúčtujeme a pravidelné sekání zvládneme zhruba každé 2–3 týdny.',
@@ -103,6 +118,9 @@ const CITY_DATA = {
   },
   hostinne: {
     name: 'Hostinné',
+    // Skloňování: „v Hostinném“, „do Hostinného“
+    loc: 'v Hostinném',
+    gen: 'Hostinného',
     distanceKm: 18,
     intro: [
       'Hostinné máme z Dvora Králové blízko, takže sem jezdíme pohodlně i na menší zakázky. Sekáme zahrady u rodinných domů, předzahrádky i větší travnaté plochy a sady v okolí Labe.',
@@ -116,6 +134,48 @@ const CITY_DATA = {
     related: [
       { to: '/udrzba-zahrady', label: 'Údržba zahrady' },
       { to: '/strihani-keru-kaceni-stromu', label: 'Stříhání keřů a kácení stromů' },
+    ],
+  },
+  horice: {
+    name: 'Hořice',
+    loc: 'v Hořicích',
+    gen: 'Hořic',
+    distanceKm: 20,
+    title: 'Sekání trávy Hořice – zahrady i sady | SeknuTo.cz',
+    description: 'Sekání trávy v Hořicích a okolí: zahrady rodinných domů, sady a větší louky, stříhání tújí a úklid. Obhlídka a nacenění zdarma, odpověď do 24 hodin.',
+    intro: [
+      'Hořice a okolí Podkrkonoší jsou krajem ovocných sadů, zahrad u rodinných domů a menších luk. Sekáme tu běžné trávníky sekačkou i vyšší porosty v sadech a na loukách křovinořezem a mulčovačem – tak, aby se mezi stromy dalo projít a tráva nedusila mladé výsadby.',
+      'Do Hořic to máme ze Dvora Králové kousek, takže se vyplatí i jednorázová zakázka. Kromě sekání tu často stříháme túje a živé ploty, prořezáváme ovocné stromy a uklízíme zahrady na jaře a na podzim, vždy s odvozem odpadu.',
+    ],
+    districts: ['Libonice', 'Březovice', 'Chlum', 'Doubrava', 'Lukavec', 'Dachovy', 'Bašnice', 'Miletín', 'Lázně Bělohrad', 'Ostroměř', 'Holovousy', 'Jeřice', 'Sobčice'],
+    extraFaq: [
+      { question: 'Posekáte i trávu v ovocném sadu v Hořicích?', answer: 'Ano. Trávu mezi stromy sečeme sekačkou nebo křovinořezem, vyšší porost mulčovačem, a dáváme pozor na kmeny a mladé výsadby. Rozsah a cenu domluvíme po obhlídce zdarma.' },
+      { question: 'Jezdíte i do obcí kolem Hořic?', answer: 'Ano – například do Miletína, Lázní Bělohrad, Ostroměře nebo Holovous. Celé okolí je v našem dojezdu do 50 km od Dvora Králové bez příplatku.' },
+    ],
+    related: [
+      { to: '/strihani-keru-kaceni-stromu', label: 'Stříhání keřů a ořez stromů' },
+      { to: '/cisteni-zahrady', label: 'Čištění a úklid zahrady' },
+    ],
+  },
+  jicin: {
+    name: 'Jičín',
+    loc: 'v Jičíně',
+    gen: 'Jičína',
+    distanceKm: 35,
+    title: 'Sekání trávy Jičín – pravidelně i jednorázově | SeknuTo.cz',
+    description: 'Sekání trávy v Jičíně a okolí Českého ráje: pravidelná údržba, přerostlá tráva, chalupy a rekreační objekty. Obhlídka a nacenění zdarma, cena předem.',
+    intro: [
+      'Jičín je branou Českého ráje a v okolí je spousta chalup a rekreačních objektů, kam majitelé jezdí jen na víkendy. Pravidelné sekání u chalupy se dá domluvit celé na dálku – přístup na pozemek a termíny si dohodneme přes WhatsApp a po každém sekání vám pošleme zprávu.',
+      'Zakázky v Jičíně a okolí plánujeme do ucelených dnů, abychom jezdili efektivně a nemuseli účtovat dojezd. Kromě sekání trávy zvládneme i vyčištění zarostlého pozemku po delší pauze, stříhání živých plotů a odvoz bioodpadu.',
+    ],
+    districts: ['Holín', 'Kbelnice', 'Valdice', 'Popovice', 'Robousy', 'Ostružno', 'Kněžnice', 'Libáň', 'Sobotka', 'Úlibice', 'Dílce', 'Železnice', 'Kopidlno'],
+    extraFaq: [
+      { question: 'Postaráte se o chalupu v Českém ráji, když tam nejsem?', answer: 'Ano. Přístup na pozemek a termíny domluvíme přes WhatsApp nebo e-mail a sekáme pravidelně i bez vaší přítomnosti. Po sekání vám můžeme poslat fotku.' },
+      { question: 'Účtujete si dojezd do Jičína?', answer: 'Ne. Jičín je v našem dojezdu do 50 km od Dvora Králové. Zakázky v okolí spojujeme do jednoho dne, takže dojezd neplatíte.' },
+    ],
+    related: [
+      { to: '/pravidelne-sekani-travy', label: 'Pravidelné sekání trávy' },
+      { to: '/likvidace-pozemku', label: 'Likvidace zarostlých pozemků' },
     ],
   },
 };
@@ -134,35 +194,38 @@ const LocalLandingPage = ({ citySlug: propSlug }) => {
     );
   }
 
-  const { name, distanceKm } = city;
+  const { name, distanceKm, loc, gen } = city;
 
   const faqItems = [
     ...(city.extraFaq || []),
     {
-      question: `Jak rychle přijedete do ${name}?`,
-      answer: `Do ${name} jezdíme pravidelně. Dojezdová vzdálenost je ${distanceKm} km z Dvůra Králové. Termín domluvíme běžně do 3–5 dnů.`,
+      question: `Jak rychle přijedete do ${gen}?`,
+      answer: `Do ${gen} jezdíme pravidelně, ze Dvora Králové nad Labem je to zhruba ${distanceKm} km. Na poptávku odpovídáme do 24 hodin a termín domluvíme podle sezóny a rozsahu práce.`,
     },
     {
-      question: `Jaké služby nabízíte v ${name}?`,
-      answer: `Sekání trávy, vertikutaci, hnojení, likvidaci zarostlých pozemků, odvoz bioodpadu, sezónní balíčky a celoroční VIP servis – vše dostupné i v ${name} a okolí.`,
+      question: `Jaké služby nabízíte ${loc}?`,
+      answer: `Sekání trávy (pravidelné i přerostlé), stříhání tújí a živých plotů, ořez a kácení stromů, čištění a úklid zahrad, likvidaci zarostlých pozemků, vertikutaci, pokládku travního koberce, realizace zahrad a odvoz bioodpadu – vše ${loc} a okolí.`,
     },
     {
-      question: `Jak zjistím cenu sekání v ${name}?`,
-      answer: `Přijedeme se podívat – zdarma a nezávazně. Cenu dostanete přímo na místě, bez čekání. Zavolejte 730 588 372 nebo pošlete poptávku online.`,
+      question: `Kolik stojí sekání trávy ${loc}?`,
+      answer: `Ceny nezveřejňujeme paušálně – každá zahrada je jiná. Přijedeme se podívat zdarma a nezávazně a cenu řekneme předem, bez skrytých poplatků. Pošlete poptávku online, zprávu na WhatsApp nebo zavolejte 730 588 372.`,
     },
   ];
 
   const services = [
-    { icon: Scissors, title: 'Sekání trávy', desc: 'Pravidelné i jednorázové sekání trávníků, s hnojením i bez.' },
-    { icon: Flame, title: 'Likvidace pozemků', desc: 'Vyčištění zarostlých parcel – křoviny, nálety, vysoká tráva.' },
-    { icon: Sprout, title: 'Sezónní balíčky', desc: 'Jarní restart, letní údržba, podzimní příprava.' },
-    { icon: TreeDeciduous, title: 'Zahradnické práce', desc: 'Pletí, výsadba, úprava terénu.' },
-    { icon: Truck, title: 'Odvoz odpadu', desc: 'Nakládka a ekologická likvidace.' },
-    { icon: Package, title: 'VIP Celoroční servis', desc: 'Kompletní celoroční péče.' },
+    { icon: Scissors, title: 'Pravidelné sekání trávy', desc: 'Sekání trávníků celou sezónu, s odvozem nebo mulčováním.', to: '/pravidelne-sekani-travy' },
+    { icon: Scissors, title: 'Sekání přerostlé trávy', desc: 'Hrubé sekání vysoké trávy a buřeně křovinořezem.', to: '/sekani-prerostle-travy' },
+    { icon: TreeDeciduous, title: 'Stříhání tújí a keřů', desc: 'Živé ploty, túje, okrasné keře a ořez stromů.', to: '/strihani-keru-kaceni-stromu' },
+    { icon: Axe, title: 'Kácení stromů', desc: 'I rizikové kácení po částech, štěpkování a odvoz.', to: '/kaceni-stromu' },
+    { icon: Flame, title: 'Likvidace pozemků', desc: 'Vyčištění zarostlých parcel – křoviny, nálety, vysoká tráva.', to: '/likvidace-pozemku' },
+    { icon: Leaf, title: 'Čištění a úklid zahrady', desc: 'Jarní a podzimní úklid, listí, záhony.', to: '/cisteni-zahrady' },
+    { icon: Sprout, title: 'Travní koberec a realizace', desc: 'Pokládka trávníku, nové zahrady na klíč.', to: '/pokladani-travniku' },
+    { icon: Truck, title: 'Odvoz bioodpadu', desc: 'Nakládka a ekologická likvidace.', to: '/odvoz-bioodpadu' },
+    { icon: Package, title: 'Celoroční péče', desc: 'Sezónní balíčky a VIP servis.', to: '/udrzba-zahrady' },
   ];
 
   const benefits = [
-    `Místní firma – jezdíme pravidelně do ${name}`,
+    `Místní firma – jezdíme pravidelně do ${gen}`,
     'Bez příplatku za dojezd v rámci 50 km',
     'Cena jasná před zahájením prací',
     'Rychlá odpověď do 24 hodin',
@@ -174,9 +237,9 @@ const LocalLandingPage = ({ citySlug: propSlug }) => {
     <div className="min-h-screen pt-16" data-testid={`landing-${slug}`}>
       <SEOHead
         title={city.title || `Sekání trávy ${name} | SeknuTo.cz – Bezplatná prohlídka`}
-        description={city.description || `Profesionální sekání trávy v ${name} a okolí. Bezplatná prohlídka a kalkulace zdarma. Místní tým z Dvůra Králové. 730 588 372`}
+        description={city.description || `Profesionální sekání trávy ${loc} a okolí. Bezplatná prohlídka a kalkulace zdarma. Místní tým ze Dvora Králové. 730 588 372`}
         canonical={`https://seknuto.cz/sekani-travy-${slug}`}
-        keywords={`sekání trávy ${name}, zahradník ${name}, zahradnické služby ${name}, údržba trávníku ${name}, vertikutace ${name}, likvidace pozemků ${name}`}
+        keywords={`sekání trávy ${name}, zahradník ${name}, zahradnické služby ${name}, údržba trávníku ${name}, stříhání tújí ${name}, kácení stromů ${name}, úklid zahrady ${name}, likvidace pozemků ${name}`}
         schema={[
           SCHEMAS.localLanding({ cityName: name, citySlug: slug }),
           SCHEMAS.faqPage(faqItems),
@@ -198,8 +261,8 @@ const LocalLandingPage = ({ citySlug: propSlug }) => {
             Sekání trávy {name} a okolí
           </h1>
           <p className="text-gray-600 max-w-2xl mx-auto mb-8 text-base sm:text-lg">
-            Místní tým SeknuTo.cz z Dvůra Králové. Sekáme zahrady v {name} a okolí. 
-            Bezplatná prohlídka a kalkulace na míru.
+            Místní tým SeknuTo.cz ze Dvora Králové. Sekáme, stříháme, kácíme a uklízíme zahrady {loc} a okolí.
+            Bezplatná prohlídka, cena vždy předem.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link to="/rezervace">
@@ -218,12 +281,12 @@ const LocalLandingPage = ({ citySlug: propSlug }) => {
         </Reveal>
       </section>
 
-      {/* Vlastní obsah města (zatím Hradec Králové) */}
+      {/* Vlastní obsah města – každé město má vlastní text (audit bod 17) */}
       {city.intro && (
         <section className="py-10 bg-white" data-testid="city-intro">
           <div className="max-w-3xl mx-auto px-4">
             <h2 className="text-2xl font-bold text-gray-900 mb-4" style={{ fontFamily: 'Poppins, sans-serif' }}>
-              Sekání a údržba trávníku v {name}
+              Sekání a údržba trávníku {loc}
             </h2>
             {city.intro.map((p) => (
               <p key={p.slice(0, 32)} className="text-gray-700 leading-relaxed mb-4">{p}</p>
@@ -286,7 +349,7 @@ const LocalLandingPage = ({ citySlug: propSlug }) => {
         <div className="max-w-4xl mx-auto px-4">
           <Reveal>
             <h2 className="text-2xl font-bold text-center text-gray-900 mb-8" style={{ fontFamily: 'Poppins, sans-serif' }}>
-              Co vše děláme v {name}
+              Co vše děláme {loc}
             </h2>
           </Reveal>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -297,7 +360,9 @@ const LocalLandingPage = ({ citySlug: propSlug }) => {
                   <div className="w-10 h-10 bg-[#F0FDF4] rounded-lg flex items-center justify-center mb-3">
                     <s.icon className="w-5 h-5 text-[#3FA34D]" />
                   </div>
-                  <h3 className="font-bold text-gray-900 text-sm mb-1">{s.title}</h3>
+                  <h3 className="font-bold text-gray-900 text-sm mb-1">
+                    <Link to={s.to} className="hover:text-[#2E8B3E] hover:underline">{s.title}</Link>
+                  </h3>
                   <p className="text-xs text-gray-500">{s.desc}</p>
                 </CardContent>
               </Card>
@@ -312,7 +377,7 @@ const LocalLandingPage = ({ citySlug: propSlug }) => {
         <div className="max-w-4xl mx-auto px-4">
           <Reveal>
             <h2 className="text-2xl font-bold text-center text-gray-900 mb-8" style={{ fontFamily: 'Poppins, sans-serif' }}>
-              Proč my v {name}
+              Proč my {loc}
             </h2>
           </Reveal>
           <div className="grid sm:grid-cols-2 gap-4 max-w-2xl mx-auto">

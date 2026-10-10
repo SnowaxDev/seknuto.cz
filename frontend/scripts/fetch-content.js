@@ -192,6 +192,11 @@ const TOPIC_PHOTOS_FILE = path.join(__dirname, '..', 'src', 'data', 'topicPhotos
 const TOPIC_PATTERNS = {
   tuje: /t[uú]j|živ[ýé]\s*plot/i,
   'travni-koberec': /travn[íi]\s*koberec|pokl[aá]d(?:k|án)/i,
+  kaceni: /k[aá]cen|strom/i,
+  cisteni: /[čc]i[sš]t[eě]n|[úu]klid|list[íi]|zarostl/i,
+  sekani: /sek[aá]n|tr[aá]v/i,
+  'pravidelna-udrzba': /sek[aá]n|[úu]držb/i,
+  zahradnik: /zahrad|sek[aá]n|pozem/i,
 };
 
 function pickTopicPhotos(projects) {

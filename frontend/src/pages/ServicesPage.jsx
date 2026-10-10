@@ -20,12 +20,31 @@ const SERVICES_FAQ = [
   { question: 'Odvezete posekanou trávu a větve?', answer: 'Ano. Úklid posekané trávy je v ceně sekání, větve a další bioodpad odvezeme a ekologicky zlikvidujeme.' },
 ];
 
+const SERVICE_DIRECTORY = [
+  { to: '/pravidelne-sekani-travy', label: 'Pravidelné sekání trávy' },
+  { to: '/sekani-prerostle-travy', label: 'Sekání přerostlé trávy' },
+  { to: '/sekani-travy-cena', label: 'Sekání trávy – cena' },
+  { to: '/strihani-keru-kaceni-stromu', label: 'Stříhání keřů a živých plotů' },
+  { to: '/strihani-tuji-cena', label: 'Stříhání tújí – cena' },
+  { to: '/kaceni-stromu', label: 'Kácení stromů (i rizikové)' },
+  { to: '/likvidace-pozemku', label: 'Likvidace zarostlých pozemků' },
+  { to: '/cisteni-zahrady', label: 'Čištění a úklid zahrady' },
+  { to: '/vertikutace-travniku', label: 'Vertikutace trávníku' },
+  { to: '/pokladani-travniku', label: 'Pokládání trávníku' },
+  { to: '/travni-koberec-hradec-kralove', label: 'Travní koberec Hradec Králové' },
+  { to: '/realizace-zahrad', label: 'Realizace zahrad' },
+  { to: '/udrzba-zahrady', label: 'Údržba zahrady a celoroční péče' },
+  { to: '/odvoz-bioodpadu', label: 'Odvoz bioodpadu' },
+  { to: '/zahradnik-dvur-kralove', label: 'Zahradník Dvůr Králové' },
+];
+
 const ServicesPage = () => {
   const [expandedService, setExpandedService] = useState(null);
 
   const basicServices = [
     {
       id: 'lawn_mowing',
+      page: '/pravidelne-sekani-travy',
       icon: Scissors,
       title: 'Sekání trávy',
       subtitle: 'Základní služba',
@@ -45,6 +64,7 @@ const ServicesPage = () => {
     },
     {
       id: 'land_clearing',
+      page: '/likvidace-pozemku',
       icon: Flame,
       title: 'Likvidace a čištění pozemků',
       subtitle: 'Zarostlé parcely',
@@ -64,6 +84,7 @@ const ServicesPage = () => {
     },
     {
       id: 'tree_shrub_care',
+      page: '/strihani-keru-kaceni-stromu',
       icon: TreeDeciduous,
       title: 'Stříhání keřů a kácení stromů',
       subtitle: 'Keře, túje, živé ploty, stromy',
@@ -84,6 +105,7 @@ const ServicesPage = () => {
     },
     {
       id: 'garden_realization',
+      page: '/realizace-zahrad',
       icon: Sprout,
       title: 'Realizace zahrad',
       subtitle: 'Návrh a založení nové zahrady',
@@ -104,6 +126,7 @@ const ServicesPage = () => {
     },
     {
       id: 'turf_laying',
+      page: '/pokladani-travniku',
       icon: Sprout,
       title: 'Pokládání trávníku',
       subtitle: 'Travní koberec i setý trávník',
@@ -124,6 +147,7 @@ const ServicesPage = () => {
     },
     {
       id: 'garden_work',
+      page: '/udrzba-zahrady',
       icon: TreeDeciduous,
       title: 'Zahradnické práce',
       subtitle: 'Ruční práce',
@@ -267,22 +291,22 @@ const ServicesPage = () => {
           SCHEMAS.service({
             name: 'Sekání trávy',
             description: 'Profesionální sekání trávníků všech velikostí s možností hnojení a mulčování.',
-            areaServed: 'Dvůr Králové nad Labem',
+            url: '/pravidelne-sekani-travy',
           }),
           SCHEMAS.service({
             name: 'Stříhání keřů a kácení stromů',
             description: 'Stříhání a tvarování keřů, tújí a živých plotů, ořez a kácení stromů včetně rizikového kácení a odvozu větví.',
-            areaServed: 'Dvůr Králové nad Labem',
+            url: '/strihani-keru-kaceni-stromu',
           }),
           SCHEMAS.service({
             name: 'Realizace zahrad',
             description: 'Realizace zahrad na klíč – návrh, terénní úpravy, zakládání trávníků ze semene i travního koberce a výsadba zeleně.',
-            areaServed: 'Dvůr Králové nad Labem',
+            url: '/realizace-zahrad',
           }),
           SCHEMAS.service({
             name: 'Pokládání trávníku',
             description: 'Pokládka travního koberce i zakládání trávníku ze semene včetně přípravy podloží a poradenství o péči.',
-            areaServed: 'Dvůr Králové nad Labem',
+            url: '/pokladani-travniku',
           }),
         ]}
       />
@@ -349,7 +373,13 @@ const ServicesPage = () => {
                       <service.icon className={`w-5 h-5 ${service.iconColor}`} />
                     </div>
                     <div>
-                      <h3 className="font-bold text-gray-900">{service.title}</h3>
+                      <h3 className="font-bold text-gray-900">
+                        {service.page ? (
+                          <Link to={service.page} onClick={(e) => e.stopPropagation()} className="hover:text-[#2E8B3E] hover:underline">
+                            {service.title}
+                          </Link>
+                        ) : service.title}
+                      </h3>
                       <p className="text-xs text-gray-500">{service.subtitle}</p>
                     </div>
                   </div>
@@ -398,6 +428,28 @@ const ServicesPage = () => {
           </div>
         </div>
       </section>
+
+      {/* Rozcestník – každá služba má vlastní podrobnou stránku (interní prolinkování pro SEO i AI) */}
+      <nav className="py-10 bg-white border-t border-gray-100" aria-label="Podrobně o službách" data-testid="services-directory">
+        <div className="max-w-6xl mx-auto px-4">
+          <h2 className="text-xl font-bold text-gray-900 mb-2 text-center" style={{ fontFamily: 'Poppins, sans-serif' }}>
+            Podrobně o každé službě
+          </h2>
+          <p className="text-sm text-gray-600 text-center mb-6 max-w-2xl mx-auto">
+            Postup, co je v ceně, na co si dát pozor a odpovědi na časté otázky – vše na samostatných stránkách.
+          </p>
+          <ul className="grid sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+            {SERVICE_DIRECTORY.map((l) => (
+              <li key={l.to}>
+                <Link to={l.to} className="flex items-center gap-2 px-4 py-3 rounded-xl border border-gray-200 text-sm text-gray-800 hover:border-[#3FA34D] hover:bg-[#F0FDF4] transition-all">
+                  <ArrowRight className="w-4 h-4 text-[#3FA34D] shrink-0" aria-hidden="true" />
+                  {l.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </nav>
 
       {/* Seasonal Packages */}
       <section className="py-12 bg-gray-50">
