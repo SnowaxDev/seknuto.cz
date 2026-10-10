@@ -144,3 +144,16 @@ test('SEO + GEO audit buildu: žádné chyby', async () => {
   expect(audit.score.GEO).toBeGreaterThanOrEqual(95);
   expect(audit.score.SEO).toBeGreaterThanOrEqual(85);
 });
+
+test('sekce spolupráce: pruh běží, druhá kopie je skrytá čtečkám a nic se nevymýšlí', async ({ page }) => {
+  await page.goto('/');
+  const section = page.getByTestId('partners-section');
+  await section.scrollIntoViewIfNeeded();
+  await expect(section.locator('h2')).toBeVisible();
+  const groups = page.getByTestId('partners-marquee').locator('ul');
+  await expect(groups).toHaveCount(2);
+  await expect(groups.nth(1)).toHaveAttribute('aria-hidden', 'true');
+  // Dokud majitel nedoplní skutečné partnery, žádné reference
+  await expect(page.getByTestId('partners-quotes')).toHaveCount(0);
+  await expect(page.getByTestId('partners-cta')).toHaveAttribute('href', /\/rezervace/);
+});

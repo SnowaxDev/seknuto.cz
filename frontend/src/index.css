@@ -647,3 +647,37 @@ a:hover .icon-pop,
 @media (prefers-reduced-motion: reduce) {
     .page-enter { animation: none; }
 }
+
+/* Nekonečný pruh (sekce „Spolupracují s námi“) – obsah je v DOM 2×,
+   posun o polovinu dá plynulou smyčku. Při najetí myší se zastaví. */
+.marquee {
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+            mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+}
+.marquee-track {
+    display: flex;
+    width: max-content;
+    animation: marquee-scroll 40s linear infinite;
+}
+.marquee:hover .marquee-track,
+.marquee:focus-within .marquee-track {
+    animation-play-state: paused;
+}
+.marquee-group {
+    display: flex;
+    align-items: center;
+    gap: 3.5rem;
+    padding-right: 3.5rem;
+    flex-shrink: 0;
+}
+@keyframes marquee-scroll {
+    from { transform: translateX(0); }
+    to   { transform: translateX(-50%); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .marquee { -webkit-mask-image: none; mask-image: none; }
+    .marquee-track { animation: none; width: auto; justify-content: center; }
+    .marquee-group { flex-wrap: wrap; justify-content: center; gap: 1rem 2rem; padding: 0 1rem; }
+    .marquee-group[aria-hidden="true"] { display: none; }
+}

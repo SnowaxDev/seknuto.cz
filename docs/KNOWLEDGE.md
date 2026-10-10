@@ -105,6 +105,9 @@ obsahuje veškerý kód ze staré větve + tento soubor.
   founder, IČO, slogan, knowsAbout; Organization v index.html s adresou a Firmy.cz.
 - llms.txt přepsán: základní údaje, všechny služby a města, sekce „Časté otázky“ pro AI.
 - Audit: SEO 100/100, GEO 100/100 (33 stránek).
+- Homepage: sekce „Spolupracují s námi“ (`components/PartnersSection.jsx`) – nekonečný pruh
+  + reference. Data v `src/config/partners.js`: dokud je `PARTNERS` prázdné, pruh ukazuje typy
+  zákazníků (nabídka pro firmy). Partnery a reference doplňovat jen skutečné a se souhlasem.
 
 ## Rozdělaná / otevřená práce
 
@@ -112,6 +115,7 @@ obsahuje veškerý kód ze staré větve + tento soubor.
    i na původním kódu – admin s mockovaným API spadne do ErrorBoundary. Prověřit (může jít o skutečnou
    chybu adminu při prázdných datech).
 2. **Čeká na majitele:**
+   - poslat skutečné partnery (název, obor, případně logo a doslovnou referenci se jménem) do `config/partners.js`,
    - potvrdit skutečnou pracovní dobu (teď Po–Pá 8–18, So 9–15, Ne zavřeno) v `config/business.js`,
    - na Renderu nasadit stejnou větev jako na Vercelu, nastavit `ANTHROPIC_API_KEY`,
      volitelně `MAPYCZ_API_KEY`, `REVIEW_URL` (viz `DEPLOY.md`),

@@ -18,6 +18,7 @@ import {
 import SEOHead, { SCHEMAS } from '../components/SEOHead';
 import Reveal from '../components/Reveal';
 import CountUp from '../components/CountUp';
+import PartnersSection from '../components/PartnersSection';
 
 const MORE_SERVICES = [
   { to: '/sekani-prerostle-travy', label: 'Sekání přerostlé trávy' },
@@ -416,6 +417,9 @@ const HomePage = () => {
           </Reveal>
         </div>
       </section>
+
+      {/* Spolupráce s firmami a živnostníky (data v config/partners.js) */}
+      <PartnersSection />
 
       {/* FAQ Section */}
       <section className="py-16 md:py-24 bg-white" data-testid="faq-section">
