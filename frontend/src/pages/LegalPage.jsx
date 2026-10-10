@@ -43,7 +43,7 @@ const Layout = ({ title, lead, children }) => (
     <article className="max-w-3xl mx-auto px-4 md:px-8 pt-28 pb-16">
       <h1 className="text-3xl md:text-4xl font-bold text-gray-900">{title}</h1>
       <p className="text-gray-600 mt-3">{lead}</p>
-      <p className="text-sm text-gray-400 mt-1">Platné od {UPDATED}</p>
+      <p className="text-sm text-gray-500 mt-1">Platné od {UPDATED}</p>
       {children}
     </article>
   </div>
