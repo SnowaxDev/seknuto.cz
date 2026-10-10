@@ -31,8 +31,9 @@ obsahuje veškerý kód ze staré větve + tento soubor.
 
 ### Testy a kontroly (spouštět před pushem)
 
-- Frontend: `cd frontend && yarn test:unit` (jest, naposledy 90/90),
-  `yarn test:e2e` (Playwright, naposledy 231 passed / 6 skipped),
+- Frontend: `cd frontend && yarn test:unit` (jest, naposledy 96/96),
+  `yarn test:e2e` (Playwright, naposledy 216 passed / 6 skipped / 3 failed – admin test
+  „Dokončeno bez ceny“ padá i na původním kódu, viz otevřená práce),
   `yarn build` (prerender selže, když stránka nemá obsah nebo HTML > 500 kB),
   `yarn audit:seo`.
 - Backend: `pytest` (naposledy 58/58).
@@ -90,22 +91,33 @@ obsahuje veškerý kód ze staré větve + tento soubor.
   26 stránkách. Unikátní texty stránek měst, zkrácené title/description, FAQ na /sluzby,
   llms.txt, NAP konzistence, kontrast patičky, drobečky, `sameAs` s Firmy.cz.
 
+### 10. 10. 2026 (nový chat, větev `claude/gracious-dirac-xxwaw3`)
+- A11y: karta provozovatele na /o-nas bez `<dl>`, kontrast „Platné od“ na právních stránkách.
+- **Ceny pryč z webu** (rozhodnutí majitele): smazán `PRICES`/`priceFor`, tabulka na /cenik,
+  „170–260 Kč/m²“ z FAQ i llms.txt. Unit test hlídá, že topic stránky ani llms.txt nemají částky v Kč.
+- Nové SEO/GEO stránky (data v `src/data/topicPages.js`): `/kaceni-stromu`, `/cisteni-zahrady`,
+  `/sekani-travy-cena`, `/pravidelne-sekani-travy`, `/zahradnik-dvur-kralove`; nová města
+  `/sekani-travy-horice`, `/sekani-travy-jicin`. Celkem 33 stránek.
+- Stránky měst: správné skloňování (`loc`/`gen`), karty služeb odkazují na stránky služeb.
+- Každá služba má úvodní text (`about`), prolinkování: homepage, /sluzby (rozcestník), patička,
+  kontakt, galerie, blog (kalendář péče o zahradu).
+- JSON-LD: OfferCatalog se všemi 11 službami + URL, areaServed = 9 měst + GeoCircle 50 km,
+  founder, IČO, slogan, knowsAbout; Organization v index.html s adresou a Firmy.cz.
+- llms.txt přepsán: základní údaje, všechny služby a města, sekce „Časté otázky“ pro AI.
+- Audit: SEO 100/100, GEO 100/100 (33 stránek).
+
 ## Rozdělaná / otevřená práce
 
-1. **Neuložená A11y oprava z posledního tahu** (chat spadl na limit před commitem):
-   - `frontend/src/pages/AboutPage.jsx`: v kartě provozovatele nahradit `<dl>/<dt>/<dd>`
-     za `<div>/<p>` (Lighthouse hlásil chybnou strukturu definition-list, A11y 93).
-   - `frontend/src/pages/LegalPage.jsx`: „Platné od …“ `text-gray-400` → `text-gray-500`
-     (kontrast 2,53:1, A11y 96 na /gdpr a /obchodni-podminky).
-   - Po opravě měly obě stránky A11y 100. Commitnout a pushnout.
-2. SEO audit – zbývající varování (málo textu v `<main>`): `/kontakt` 118 slov,
-   `/nase-prace` 65 slov, `/blog` 30 slov (cíl ≥ 300).
-3. **Čeká na majitele:**
+1. E2E test admina „Dokončeno bez ceny nejdřív vyžádá cenu…“ (`e2e/konverze.spec.js:61`) padá
+   i na původním kódu – admin s mockovaným API spadne do ErrorBoundary. Prověřit (může jít o skutečnou
+   chybu adminu při prázdných datech).
+2. **Čeká na majitele:**
    - potvrdit skutečnou pracovní dobu (teď Po–Pá 8–18, So 9–15, Ne zavřeno) v `config/business.js`,
-   - doplnit ceny „od“ do `PRICES` v `config/business.js` (bez nich se tabulka cen nezobrazí),
    - na Renderu nasadit stejnou větev jako na Vercelu, nastavit `ANTHROPIC_API_KEY`,
-     volitelně `MAPYCZ_API_KEY`, `REVIEW_URL` (viz `DEPLOY.md`).
-4. Větev ještě není sloučená do `main` – `main` končí na commitu 61a9b6b (10. 9. 2026).
+     volitelně `MAPYCZ_API_KEY`, `REVIEW_URL` (viz `DEPLOY.md`),
+   - mimo web (největší vliv na doporučení od AI): Google Business Profile se všemi službami a fotkami,
+     sbírat recenze (Google + Firmy.cz), stejné NAP údaje v katalozích.
+3. Větev ještě není sloučená do `main` – `main` končí na commitu 61a9b6b (10. 9. 2026).
 
 ## Pravidla, která si majitel přeje
 
@@ -113,4 +125,5 @@ obsahuje veškerý kód ze staré větve + tento soubor.
 - Primární kontakt je poptávkový formulář a WhatsApp, ne telefon.
 - Změna stavu zakázky nesmí automaticky poslat e-mail klientovi.
 - Hlavní služba je sekání trávy – vždy první.
+- **Žádné ceny na webu** – ani „od“, ani orientační částky. Cena vždy po bezplatné obhlídce.
 - Commity česky, malé a otestované; před pushem projít unit, e2e a build.
