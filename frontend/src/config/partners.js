@@ -32,6 +32,7 @@ export const PARTNERS = [
     logo: '/partners/inerez.png',
     width: 554,
     height: 96,
+    url: 'https://www.inerez.cz/',
   },
 ];
 
