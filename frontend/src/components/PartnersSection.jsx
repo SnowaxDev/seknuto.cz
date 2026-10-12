@@ -18,8 +18,8 @@ const PartnerItem = ({ partner }) => {
     <img
       src={partner.logo}
       alt={partner.name}
-      width="140"
-      height="48"
+      width={partner.width || 140}
+      height={partner.height || 48}
       loading="lazy"
       className="h-10 md:h-12 w-auto object-contain grayscale opacity-70 group-hover:grayscale-0 group-hover:opacity-100 transition-all"
     />
@@ -44,8 +44,13 @@ const ClientTypeItem = ({ label }) => (
   </span>
 );
 
+const MARQUEE_MIN = 4;
+
 const PartnersSection = () => {
-  const hasPartners = PARTNERS.length > 0;
+  // Pruh s partnery až od 4 jmen – s jedním logem by se jen opakovalo dokola.
+  // Do té doby pruh ukazuje typy zákazníků a partneři jsou v řádku pod ním.
+  const hasPartners = PARTNERS.length >= MARQUEE_MIN;
+  const fewPartners = PARTNERS.length > 0 && !hasPartners;
   const quotes = partnersWithQuote();
   const items = hasPartners
     ? PARTNERS.map((p) => <PartnerItem key={p.name} partner={p} />)
@@ -86,6 +91,21 @@ const PartnersSection = () => {
       </div>
 
       <div className="max-w-7xl mx-auto px-4 md:px-8">
+        {/* Prvních pár partnerů – staticky, dokud jich není dost na pruh */}
+        {fewPartners && (
+          <div className="mt-10 text-center" data-testid="partners-row">
+            <p className="text-xs font-semibold tracking-widest text-[#6B7280] uppercase mb-5">Už s námi spolupracují</p>
+            <ul className="flex flex-wrap items-center justify-center gap-x-12 gap-y-6">
+              {PARTNERS.map((p) => (
+                <li key={p.name}>
+                  <PartnerItem partner={p} />
+                  {p.type && <span className="block mt-2 text-xs text-[#6B7280]">{p.type}</span>}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
         {/* Reference – jen skutečné, doslovné, se jménem */}
         {quotes.length > 0 && (
           <div className="flex flex-wrap justify-center gap-6 mt-12" data-testid="partners-quotes">

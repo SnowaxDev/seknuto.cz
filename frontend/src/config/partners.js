@@ -8,7 +8,8 @@
  * - Reference (`quote`) jen doslovně tak, jak ji partner napsal, s uvedením
  *   jména a funkce. Nic neupravovat ani nevymýšlet.
  * - Dokud je seznam prázdný, sekce ukazuje jen nabídku pro firmy (typy
- *   zákazníků, pro které pracujeme) – žádná jména.
+ *   zákazníků, pro které pracujeme) – žádná jména. Při 1–3 partnerech jsou
+ *   jejich loga staticky pod pruhem, od 4 partnerů běží v pruhu loga.
  *
  * Příklad položky:
  * {
@@ -20,7 +21,19 @@
  *   person: 'Jana Nováková, majitelka',     // povinné, pokud je quote
  * }
  */
-export const PARTNERS = [];
+export const PARTNERS = [
+  // Souhlas se zveřejněním reference: e-mail Jany Dudkové (office manažerka)
+  // z 12. 10. 2026 – „referenci si na web klidně dát můžete – mám povoleno
+  // od pana jednatele“. Zakázka: vyčištění a úprava zeleně areálu v Libišanech
+  // (10/2026). Doslovnou recenzi slíbila poslat – pak doplnit `quote` + `person`.
+  {
+    name: 'INEREZ',
+    type: 'Údržba zeleně firemního areálu',
+    logo: '/partners/inerez.png',
+    width: 554,
+    height: 96,
+  },
+];
 
 // Pro koho pracujeme – zobrazí se v pruhu, dokud nejsou doplnění partneři.
 // Jde o nabídku služeb, ne o tvrzení o konkrétních zákaznících.

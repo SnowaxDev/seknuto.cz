@@ -153,7 +153,9 @@ test('sekce spolupráce: pruh běží, druhá kopie je skrytá čtečkám a nic 
   const groups = page.getByTestId('partners-marquee').locator('ul');
   await expect(groups).toHaveCount(2);
   await expect(groups.nth(1)).toHaveAttribute('aria-hidden', 'true');
-  // Dokud majitel nedoplní skutečné partnery, žádné reference
+  // Reference se zobrazí jen s doslovným textem a jménem (zatím žádná)
   await expect(page.getByTestId('partners-quotes')).toHaveCount(0);
+  // Skutečný partner se souhlasem (INEREZ) je vidět s logem
+  await expect(page.getByTestId('partners-row').getByRole('img', { name: 'INEREZ' })).toBeVisible();
   await expect(page.getByTestId('partners-cta')).toHaveAttribute('href', /\/rezervace/);
 });

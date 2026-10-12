@@ -108,6 +108,9 @@ obsahuje veškerý kód ze staré větve + tento soubor.
 - Homepage: sekce „Spolupracují s námi“ (`components/PartnersSection.jsx`) – nekonečný pruh
   + reference. Data v `src/config/partners.js`: dokud je `PARTNERS` prázdné, pruh ukazuje typy
   zákazníků (nabídka pro firmy). Partnery a reference doplňovat jen skutečné a se souhlasem.
+- 12. 10. 2026: první partner INEREZ (logo `public/partners/inerez.png`), souhlas e-mailem od
+  Jany Dudkové 12. 10. (povoleno jednatelem). Zakázka: areál 3Q Metal, Libišany. Při 1–3 partnerech
+  jsou loga staticky pod pruhem, od 4 běží v pruhu. Recenzi slíbila poslat → doplnit `quote` + `person`.
 
 ## Rozdělaná / otevřená práce
 
@@ -115,7 +118,7 @@ obsahuje veškerý kód ze staré větve + tento soubor.
    i na původním kódu – admin s mockovaným API spadne do ErrorBoundary. Prověřit (může jít o skutečnou
    chybu adminu při prázdných datech).
 2. **Čeká na majitele:**
-   - poslat skutečné partnery (název, obor, případně logo a doslovnou referenci se jménem) do `config/partners.js`,
+   - doplnit recenzi od INEREZ, až ji paní Dudková pošle; poslat další skutečné partnery (název, obor, případně logo a doslovnou referenci se jménem) do `config/partners.js`,
    - potvrdit skutečnou pracovní dobu (teď Po–Pá 8–18, So 9–15, Ne zavřeno) v `config/business.js`,
    - na Renderu nasadit stejnou větev jako na Vercelu, nastavit `ANTHROPIC_API_KEY`,
      volitelně `MAPYCZ_API_KEY`, `REVIEW_URL` (viz `DEPLOY.md`),
