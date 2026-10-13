@@ -140,6 +140,10 @@ obsahuje veškerý kód ze staré větve + tento soubor.
 - IndexNow (Seznam, Bing): klíč `frontend/public/222c8160490f63beb3c14f62c01a4539.txt`, po nasazení
   do produkce spustit `cd frontend && node scripts/indexnow.js` – oznámí všechny URL ze sitemapy.
 
+- 13. 10. 2026: produkce (seknuto.cz) nasazena z commitu c611ab4 (redeploy s target production –
+  preview nejde „promote“ přes API). Ověřeno živě: recenze, nová města, 404, robots, index/follow.
+  IndexNow z tohoto prostředí nejde odeslat (síť) – majitel spustí `node scripts/indexnow.js` lokálně.
+
 ## Rozdělaná / otevřená práce
 
 1. E2E test admina „Dokončeno bez ceny nejdřív vyžádá cenu…“ (`e2e/konverze.spec.js:61`) padá
