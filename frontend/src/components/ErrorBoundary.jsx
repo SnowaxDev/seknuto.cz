@@ -3,7 +3,7 @@ import { Component } from 'react';
 // Zachytí runtime chyby i selhání načtení JS/CSS částí (typicky stará cache po
 // novém nasazení). Místo prázdné bílé stránky buď jednou automaticky obnoví
 // (aby stáhl aktuální soubory), nebo ukáže srozumitelnou hlášku s tlačítky.
-const CHUNK_ERROR = /ChunkLoadError|Loading chunk|Loading CSS chunk|dynamically imported module|Importing a module script failed|Failed to fetch dynamically imported/i;
+import { isChunkError, reloadForNewVersion } from '../lib/chunkReload';
 
 class ErrorBoundary extends Component {
   constructor(props) {
@@ -16,23 +16,13 @@ class ErrorBoundary extends Component {
   }
 
   componentDidCatch(error, info) {
-    const msg = String(error?.message || error || '');
-    // Stará cache odkazuje na neexistující soubory → jednou obnovit pro čerstvé assety.
-    if (CHUNK_ERROR.test(msg)) {
-      try {
-        if (!sessionStorage.getItem('sk_chunk_reloaded')) {
-          sessionStorage.setItem('sk_chunk_reloaded', '1');
-          window.location.reload();
-          return;
-        }
-      } catch { /* sessionStorage může být blokované */ }
-    }
+    // Stará verze odkazuje na neexistující soubory → obnovit pro čerstvé (viz lib/chunkReload.js)
+    if (isChunkError(error) && reloadForNewVersion()) return;
     // eslint-disable-next-line no-console
     console.error('App error boundary:', error, info);
   }
 
   handleReload = () => {
-    try { sessionStorage.removeItem('sk_chunk_reloaded'); } catch { /* noop */ }
     window.location.reload();
   };
 

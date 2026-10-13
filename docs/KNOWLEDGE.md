@@ -144,6 +144,11 @@ obsahuje veškerý kód ze staré větve + tento soubor.
   preview nejde „promote“ přes API). Ověřeno živě: recenze, nová města, 404, robots, index/follow.
   IndexNow z tohoto prostředí nejde odeslat (síť) – majitel spustí `node scripts/indexnow.js` lokálně.
 
+- Oprava „bílého okna“ po kliknutí (13. 10.): otevřená stránka ze starší verze po novém nasazení
+  stahovala neexistující soubory; auto-reload byl jen 1× za relaci a Toaster mimo ErrorBoundary
+  shodil celou aplikaci. Teď `lib/chunkReload.js` (reload kdykoli, max 1× za 10 s, i globální
+  handler), ErrorBoundary obaluje vše a podstránky mají vlastní Suspense (hlavička zůstává).
+
 ## Rozdělaná / otevřená práce
 
 1. E2E test admina „Dokončeno bez ceny nejdřív vyžádá cenu…“ (`e2e/konverze.spec.js:61`) padá

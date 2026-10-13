@@ -168,6 +168,8 @@ function App() {
               <Header />
               <main>
                 <PageFade>
+                {/* Vlastní Suspense: při stahování kódu podstránky zůstane hlavička i patička */}
+                <Suspense fallback={<PageLoader />}>
                 <Routes>
                   <Route path="/" element={<HomePage />} />
                   <Route path="/sluzby" element={<ServicesPage />} />
@@ -193,6 +195,7 @@ function App() {
                   <Route path="/obchodni-podminky" element={<TermsPage />} />
                   <Route path="*" element={<NotFoundPage />} />
                 </Routes>
+                </Suspense>
                 </PageFade>
               </main>
               <SiteChrome />
@@ -202,9 +205,9 @@ function App() {
             </>
           } />
         </Routes>
+        <Suspense fallback={null}><Toaster position="top-center" richColors /></Suspense>
         </Suspense>
         </ErrorBoundary>
-        <Suspense fallback={null}><Toaster position="top-center" richColors /></Suspense>
       </BrowserRouter>
     </div>
     </HelmetProvider>

@@ -2,6 +2,9 @@ import React from "react";
 import ReactDOM from "react-dom/client";
 import "@/index.css";
 import App, { preloadRoute } from "@/App";
+import { installChunkErrorHandlers } from "@/lib/chunkReload";
+
+installChunkErrorHandlers();
 
 const start = () => {
   const root = ReactDOM.createRoot(document.getElementById("root"));
