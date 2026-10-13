@@ -116,8 +116,10 @@ obsahuje veškerý kód ze staré větve + tento soubor.
 - Soft 404 pryč: `vercel.json` už nepřepisuje všechno na index.html (jen /admin, /poukaz/*,
   /nase-prace/*, /blog/*), prerender ukládá `build/404.html` (NotFoundPage, noindex),
   `trailingSlash: false`. Trutnov na produkci ověřen – má vlastní title/canonical.
-- Vercel: preset projektu přepnut z „create-react-app“ na „Other“ (framework null) – preset CRA
-  přidával vlastní SPA přepis a neznámé URL vracely homepage se 200. Build/výstup jsou ve vercel.json.
+- Vercel: preset projektu přepnut z „create-react-app“ na „Other“ (framework null) a `vercel.json`
+  používá explicitní `routes`: hlavičky → soubory → klientské routy (/admin, /poukaz/*, /nase-prace/*,
+  /blog/*) → vše ostatní `404.html` se statusem 404; koncové lomítko 308. Ověřeno na preview nasazení.
+  Nové stránky/routy, které nejsou prerenderované, je nutné doplnit do `routes`, jinak vrátí 404.
 - FAQ odpovědi jsou v HTML i zavřené (`forceMount` v `ui/accordion.jsx`, zavřené jen CSS hidden).
 - Noscript H1 se odstraňuje i na homepage (dřív 2× H1). H1 homepage zůstává podle přání majitele.
 - Titulky: /strihani-tuji-cena (+ varianta „tůjí“), /sluzby, /rezervace, města „Sekání trávy
