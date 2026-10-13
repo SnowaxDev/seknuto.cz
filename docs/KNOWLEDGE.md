@@ -112,12 +112,26 @@ obsahuje veškerý kód ze staré větve + tento soubor.
   Jany Dudkové 12. 10. (povoleno jednatelem). Zakázka: areál 3Q Metal, Libišany. Při 1–3 partnerech
   jsou loga staticky pod pruhem, od 4 běží v pruhu. Recenzi slíbila poslat → doplnit `quote` + `person`.
 
+### 13. 10. 2026 – opravy podle SEO auditu (Search Console)
+- Soft 404 pryč: `vercel.json` už nepřepisuje všechno na index.html (jen /admin, /poukaz/*,
+  /nase-prace/*, /blog/*), prerender ukládá `build/404.html` (NotFoundPage, noindex),
+  `trailingSlash: false`. Trutnov na produkci ověřen – má vlastní title/canonical.
+- FAQ odpovědi jsou v HTML i zavřené (`forceMount` v `ui/accordion.jsx`, zavřené jen CSS hidden).
+- Noscript H1 se odstraňuje i na homepage (dřív 2× H1). H1 homepage zůstává podle přání majitele.
+- Titulky: /strihani-tuji-cena (+ varianta „tůjí“), /sluzby, /rezervace, města „Sekání trávy
+  a zahradník [město]“, „Travní koberce Hradec Králové“. /strihani-keru-kaceni-stromu přeostřena
+  na stříhání (kácení má /kaceni-stromu). Meta keywords jen tam, kde jsou vlastní.
+- Nové stránky: /hrabani-listi, /uklid-snehu, /rez-ovocnych-stromu, /udrzba-zelene-pro-firmy
+  (odkaz z partnerské sekce). Celkem 37 stránek, audit SEO 100 / GEO 100.
+
 ## Rozdělaná / otevřená práce
 
 1. E2E test admina „Dokončeno bez ceny nejdřív vyžádá cenu…“ (`e2e/konverze.spec.js:61`) padá
    i na původním kódu – admin s mockovaným API spadne do ErrorBoundary. Prověřit (může jít o skutečnou
    chybu adminu při prázdných datech).
 2. **Čeká na majitele:**
+   - napsat články na blog (zmlazení tújí, kácení a povolení, příprava trávníku na zimu) – přidávají se v adminu,
+   - další města (Česká Skalice, Nová Paka, Úpice, Hronov, Smiřice) – zatím nedělána,
    - doplnit recenzi od INEREZ, až ji paní Dudková pošle; poslat další skutečné partnery (název, obor, případně logo a doslovnou referenci se jménem) do `config/partners.js`,
    - potvrdit skutečnou pracovní dobu (teď Po–Pá 8–18, So 9–15, Ne zavřeno) v `config/business.js`,
    - na Renderu nasadit stejnou větev jako na Vercelu, nastavit `ANTHROPIC_API_KEY`,

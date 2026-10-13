@@ -54,6 +54,7 @@ export const SLUZBA_PARAM_MAP = {
   'travni-koberec': 'turf_laying',
   cisteni: 'garden_work',
   uklid: 'garden_work',
+  snih: 'winter_snow',
 };
 
 export const serviceFromParam = (param) => SLUZBA_PARAM_MAP[String(param || '').toLowerCase()] || null;

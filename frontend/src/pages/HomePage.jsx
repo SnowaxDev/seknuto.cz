@@ -30,6 +30,9 @@ const MORE_SERVICES = [
   { to: '/realizace-zahrad', label: 'Realizace zahrad' },
   { to: '/udrzba-zahrady', label: 'Údržba zahrady' },
   { to: '/odvoz-bioodpadu', label: 'Odvoz bioodpadu' },
+  { to: '/hrabani-listi', label: 'Hrabání listí' },
+  { to: '/uklid-snehu', label: 'Úklid sněhu' },
+  { to: '/zahradnik-dvur-kralove', label: 'Zahradník Dvůr Králové' },
 ];
 
 const HomePage = () => {

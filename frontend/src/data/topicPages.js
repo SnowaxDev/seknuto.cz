@@ -10,10 +10,10 @@
  */
 export const TOPIC_PAGES = {
   'travni-koberec-hradec-kralove': {
-    metaTitle: 'Travní koberec Hradec Králové – pokládka na klíč | SeknuTo.cz',
-    metaDescription: 'Pokládka travního koberce v Hradci Králové a okolí: příprava podloží, pokládka do 24 hodin od sloupnutí, zálivka a první seč. Obhlídka a nacenění zdarma.',
+    metaTitle: 'Travní koberce Hradec Králové – pokládka na klíč | SeknuTo.cz',
+    metaDescription: 'Travní koberce v Hradci Králové a okolí na klíč: dodání z farmy, příprava podloží, pokládka do 24 h od sloupnutí, zálivka a první seč. Obhlídka zdarma.',
     badge: 'Hradec Králové · pokládka na klíč',
-    h1: 'Travní koberec Hradec Králové',
+    h1: 'Travní koberce Hradec Králové',
     lead: 'Položíme vám travní koberec v Hradci Králové a okolí – od odstranění starého drnu přes přípravu podloží až po první zálivku. Místo půl roku čekání na vzrostlý trávník máte hotovou zelenou plochu za pár dní.',
     areaServed: 'Hradec Králové',
     photoTopic: 'travni-koberec',
@@ -80,11 +80,11 @@ export const TOPIC_PAGES = {
   },
 
   'strihani-tuji-cena': {
-    metaTitle: 'Stříhání tújí – cena a na čem závisí | SeknuTo.cz',
-    metaDescription: 'Kolik stojí stříhání tújí a živých plotů? Na čem cena závisí (výška, délka, přístup, odvoz větví), kdy túje stříhat a jak rychle získat nacenění zdarma.',
+    metaTitle: 'Stříhání tújí cena – nacenění z fotky do 24 h | SeknuTo.cz',
+    metaDescription: 'Kolik stojí stříhání tújí (tůjí) a živých plotů? Pošlete fotku přes WhatsApp a cenu za váš plot máte do 24 hodin – zdarma. Dvůr Králové a okolí 50 km.',
     badge: 'Túje · živé ploty · Dvůr Králové a okolí',
     h1: 'Stříhání tújí – cena',
-    lead: 'Cena stříhání tújí se nejčastěji počítá za běžný metr plotu a nejvíc ji ovlivňuje výška, šířka a to, jestli větve odvážíme. Níže najdete, s čím počítat, a cenu pro váš plot vám řekneme zdarma – stačí fotka.',
+    lead: 'Cena stříhání tújí (někdy psáno i tůjí) se nejčastěji počítá za běžný metr plotu a nejvíc ji ovlivňuje výška, šířka a to, jestli větve odvážíme. Níže najdete, s čím počítat, a cenu pro váš plot vám řekneme zdarma – stačí fotka.',
     photoTopic: 'tuje',
     sections: [
       {
@@ -514,6 +514,278 @@ export const TOPIC_PAGES = {
       { to: '/cisteni-zahrady', label: 'Čištění a úklid zahrady' },
       { to: '/realizace-zahrad', label: 'Realizace zahrad' },
       { to: '/o-nas', label: 'O nás' },
+    ],
+  },
+
+  'hrabani-listi': {
+    metaTitle: 'Hrabání listí a podzimní úklid zahrady | SeknuTo.cz',
+    metaDescription: 'Hrabání a odvoz listí, poslední seč, úklid záhonů a příprava zahrady na zimu ve Dvoře Králové a okolí 50 km. Termín do týdne, obhlídka zdarma.',
+    badge: 'Podzim · listí · příprava na zimu',
+    h1: 'Hrabání listí a podzimní úklid zahrady',
+    lead: 'Shrabeme a odvezeme listí z trávníku, záhonů i dlažby, posečeme trávu naposledy před zimou a připravíme zahradu tak, aby na jaře nezačínala plísní a holými místy. Jednorázově i v několika termínech během podzimu.',
+    areaServed: 'Dvůr Králové nad Labem',
+    photoTopic: 'cisteni',
+    sections: [
+      {
+        h2: 'Proč listí na trávníku nenechávat',
+        paragraphs: [
+          'Vrstva mokrého listí přes zimu trávu udusí: pod listím chybí světlo a vzduch, tráva žloutne a zahnívá a na jaře se objevuje sněžná plíseň a holá místa, která je potřeba dosévat. Listí na dlažbě a chodnících navíc klouže a ucpává okapy i vpusti.',
+          'Neznamená to, že musí pryč všechno. Pod keře a do záhonů může zůstat jako přirozený mulč a úkryt pro ježky – při úklidu vám rádi poradíme, co kde nechat.',
+        ],
+      },
+      {
+        h2: 'Co podzimní úklid zahrnuje',
+        bullets: [
+          'Hrabání nebo sběr listí z trávníku, dlažby, příjezdových cest a záhonů.',
+          'Poslední seč trávníku na kratší výšku, aby tráva přes zimu neplesnivěla.',
+          'Ostříhání odkvetlých trvalek a úklid záhonů, odstranění plevele.',
+          'Vyčištění okapů a vpustí od listí v dosahu ze země.',
+          'Podzimní vertikutace a hnojení, pokud o ně máte zájem.',
+          'Naložení a ekologický odvoz listí, trávy a větví.',
+        ],
+      },
+      {
+        h2: 'Jednou, nebo průběžně?',
+        paragraphs: [
+          'Na menší zahradě obvykle stačí jeden důkladný úklid, až spadne většina listí – zhruba od konce října do poloviny listopadu. Pod velkými stromy, v sadech a ve firemních areálech se vyplatí domluvit dva až tři termíny, aby se listí nestihlo slehnout a nepoškodilo trávník. Termíny naplánujeme za vás.',
+        ],
+      },
+      {
+        h2: 'Co ovlivňuje cenu',
+        bullets: [
+          'Velikost zahrady a množství stromů, ze kterých listí padá.',
+          'Počet termínů během podzimu.',
+          'Rozsah dalších prací – seč, záhony, okapy, vertikutace.',
+          'Objem odvozu, nebo kompostování listí přímo u vás.',
+        ],
+      },
+      {
+        h2: 'Kde uklízíme',
+        paragraphs: [
+          'Podzimní úklid zahrad a hrabání listí děláme ve Dvoře Králové nad Labem a v okolí do 50 km – v Jaroměři, Trutnově, Hradci Králové, Náchodě, Vrchlabí, Hostinném, Hořicích a Jičíně. Za dojezd v této oblasti nic neúčtujeme.',
+        ],
+      },
+    ],
+    faq: [
+      { question: 'Kdy je nejlepší hrabat listí?', answer: 'Až spadne většina listí, obvykle od konce října do poloviny listopadu. Pod velkými stromy se vyplatí hrabat dvakrát až třikrát během podzimu.' },
+      { question: 'Odvezete listí?', answer: 'Ano, listí naložíme a ekologicky zlikvidujeme. Pokud máte kompost, můžeme ho nechat u vás.' },
+      { question: 'Uklízíte listí i ve firemních areálech a u bytových domů?', answer: 'Ano. U větších ploch domluvíme pravidelné termíny během podzimu a fakturujeme na IČO.' },
+      { question: 'Jak rychle můžete přijet?', answer: 'Na poptávku odpovídáme do 24 hodin. Termín podle sezóny obvykle domluvíme během několika dnů.' },
+      { question: 'Kolik stojí hrabání listí?', answer: 'Záleží na velikosti zahrady, množství listí a odvozu. Pošlete fotku přes WhatsApp nebo si objednejte obhlídku zdarma – cenu řekneme předem.' },
+    ],
+    related: [
+      { to: '/cisteni-zahrady', label: 'Čištění a úklid zahrady' },
+      { to: '/vertikutace-travniku', label: 'Vertikutace trávníku' },
+      { to: '/odvoz-bioodpadu', label: 'Odvoz bioodpadu' },
+      { to: '/uklid-snehu', label: 'Úklid sněhu' },
+    ],
+  },
+
+  'uklid-snehu': {
+    metaTitle: 'Úklid sněhu Dvůr Králové – zimní údržba | SeknuTo.cz',
+    metaDescription: 'Úklid sněhu z chodníků, vjezdů a parkovišť pro domácnosti, firmy a bytové domy ve Dvoře Králové a okolí. Zimní údržba po celou sezónu, domluva předem.',
+    badge: 'Zima · chodníky · vjezdy · areály',
+    h1: 'Úklid sněhu a zimní údržba',
+    lead: 'Postaráme se o odklízení sněhu z chodníků, vjezdů, příjezdových cest a parkovišť u rodinných domů, bytových domů i firem. Zimní údržbu je dobré domluvit předem – když napadne sníh, přijedeme podle dohodnutých pravidel a vy nemusíte nic řešit.',
+    areaServed: 'Dvůr Králové nad Labem',
+    photoTopic: 'snih',
+    sections: [
+      {
+        h2: 'Pro koho je zimní údržba',
+        bullets: [
+          'Rodinné domy – vjezd do garáže, chodník před domem, cesta ke vchodu.',
+          'Bytové domy a SVJ – chodníky, vstupy a parkovací místa.',
+          'Firmy a provozovny – vjezdy, parkoviště zákazníků a zaměstnanců, zásobovací plochy.',
+          'Chalupy a rekreační objekty – příjezd a vstup před vaším příjezdem.',
+          'Senioři a lidé, kteří odklízet sníh sami nemohou.',
+        ],
+      },
+      {
+        h2: 'Jak to funguje',
+        steps: [
+          'Na podzim se domluvíme, které plochy uklízet a od jaké výšky sněhu přijíždět.',
+          'Na obhlídce si plochy projdeme a řekneme cenu předem – za jeden výjezd nebo za sezónu.',
+          'Když napadne sníh, přijedeme podle dohody bez dalšího volání.',
+          'Odklidíme sníh z domluvených ploch a uložíme ho tam, kde nepřekáží.',
+        ],
+      },
+      {
+        h2: 'Proč domluvit zimní údržbu včas',
+        paragraphs: [
+          'Při první větší sněhové nadílce mají všichni, kdo sníh uklízejí, plné ruce práce a noví zákazníci čekají. Kdo má údržbu domluvenou dopředu, je na řadě podle pořadí, které jsme si stanovili na podzim. A protože za bezpečný vstup a vjezd na svůj pozemek odpovídá jeho majitel, je domluvená údržba i klidnější spaní.',
+        ],
+      },
+      {
+        h2: 'Zimní práce na zahradě',
+        paragraphs: [
+          'Zima není jen o sněhu. V období vegetačního klidu je ideální čas na kácení stromů, zmlazovací řez a vyčištění zarostlých pozemků. Když se domluvíme na zimní údržbě, můžeme spojit výjezdy a ušetřit vám čas i peníze.',
+          'Před zimou se vyplatí i poslední seč trávníku na kratší výšku, shrabání listí a ostříhání živých plotů, aby je těžký mokrý sníh nerozlomil. Všechno to zvládneme v jednom termínu ještě před prvním sněžením.',
+        ],
+      },
+      {
+        h2: 'Co ovlivňuje cenu',
+        bullets: [
+          'Velikost a druh ploch – chodník, vjezd, parkoviště.',
+          'Od jaké výšky sněhu přijíždíme a jak rychle po sněžení.',
+          'Platba za výjezd, nebo paušál na celou sezónu.',
+          'Vzdálenost a možnost spojit více zákazníků na jedné trase.',
+        ],
+      },
+    ],
+    faq: [
+      { question: 'Uklízíte sníh i pro firmy a bytové domy?', answer: 'Ano. Pro firmy, SVJ a správce nemovitostí domlouváme zimní údržbu na celou sezónu a fakturujeme na IČO.' },
+      { question: 'Kdy se o zimní údržbě domluvit?', answer: 'Ideálně na podzim, než napadne první sníh. Kapacita v sezóně je omezená a zákazníci s domluvou předem mají přednost.' },
+      { question: 'Musím vám při sněžení volat?', answer: 'Ne. Na podzim domluvíme, od jaké výšky sněhu přijíždíme, a dál to hlídáme sami.' },
+      { question: 'Kde zimní údržbu děláte?', answer: 'Ve Dvoře Králové nad Labem a okolí. U vzdálenějších míst se domluvíme individuálně podle trasy.' },
+      { question: 'Kolik stojí úklid sněhu?', answer: 'Záleží na velikosti ploch a domluveném režimu. Cenu za výjezd nebo za celou sezónu řekneme předem po bezplatné obhlídce.' },
+    ],
+    related: [
+      { to: '/kaceni-stromu', label: 'Kácení stromů v zimě' },
+      { to: '/udrzba-zelene-pro-firmy', label: 'Údržba zeleně pro firmy a SVJ' },
+      { to: '/udrzba-zahrady', label: 'Celoroční údržba zahrady' },
+    ],
+  },
+
+  'rez-ovocnych-stromu': {
+    metaTitle: 'Řez ovocných stromů Dvůr Králové a okolí | SeknuTo.cz',
+    metaDescription: 'Řez ovocných stromů – jabloně, hrušně, švestky, třešně. Výchovný, udržovací i zmlazovací řez, úklid a odvoz větví. Dvůr Králové a okolí, obhlídka zdarma.',
+    badge: 'Jabloně · hrušně · peckoviny · sady',
+    h1: 'Řez ovocných stromů',
+    lead: 'Správný řez znamená zdravější strom, víc světla v koruně a lepší úrodu. Prořežeme jabloně, hrušně, švestky i třešně na zahradě i ve starém sadu – od výchovného řezu mladých stromků po zmlazení zanedbaných korun. Větve odvezeme nebo naštěpkujeme.',
+    areaServed: 'Dvůr Králové nad Labem',
+    photoTopic: 'stromy',
+    sections: [
+      {
+        h2: 'Kdy ovocné stromy řezat',
+        bullets: [
+          'Jádroviny (jabloně, hrušně) – hlavní řez v předjaří, zhruba od února do března, kdy nemrzne pod −5 °C.',
+          'Peckoviny (třešně, višně, švestky, meruňky) – raději v létě po sklizni nebo těsně před rašením; hůř snášejí zimní řez a rány se jim špatně hojí.',
+          'Letní řez – odstranění vlků a zahušťujících výhonů, zklidní bujný růst.',
+          'Zmlazovací řez starých stromů rozkládáme do dvou až tří let, aby strom nebyl přetížen.',
+        ],
+      },
+      {
+        h2: 'Jaké řezy děláme',
+        bullets: [
+          'Výchovný řez mladých stromků – založení pevné a vzdušné koruny.',
+          'Udržovací řez – prosvětlení koruny, odstranění křížících se a dovnitř rostoucích větví.',
+          'Zmlazovací řez – obnova plodnosti starých a zanedbaných stromů.',
+          'Zdravotní řez – odstranění suchých, nemocných a poškozených větví.',
+          'Úklid, štěpkování a odvoz větví.',
+        ],
+      },
+      {
+        h2: 'Jak řez probíhá',
+        steps: [
+          'Na obhlídce posoudíme stáří, druh a stav stromů a navrhneme, jak je řezat.',
+          'Domluvíme termín podle druhu stromů a počasí.',
+          'Řežeme čistým a ostrým nářadím na větevní kroužek, větší rány ošetříme.',
+          'Větve uklidíme a odvezeme, nebo naštěpkujeme na mulč.',
+        ],
+      },
+      {
+        h2: 'Když strom zachránit nejde',
+        paragraphs: [
+          'Pokud je strom vykotlaný, nahnilý nebo ohrožuje okolí, řez už nepomůže. Pak poradíme s bezpečným pokácením a případnou novou výsadbou.',
+        ],
+      },
+      {
+        h2: 'Nejčastější chyby při řezu',
+        bullets: [
+          'Příliš silný řez najednou – strom pak vyhání spoustu vlků a plodí méně.',
+          'Pahýly místo řezu na větevní kroužek – špatně se hojí a zahnívají.',
+          'Zimní řez peckovin – zvyšuje riziko klejotoku a houbových chorob.',
+          'Tupé nebo neošetřené nářadí, které přenáší choroby mezi stromy.',
+        ],
+      },
+      {
+        h2: 'Kde řežeme',
+        paragraphs: [
+          'Ovocné stromy řežeme ve Dvoře Králové nad Labem a okolí do 50 km – na zahradách rodinných domů, chalupách i ve větších sadech, například kolem Hořic, Jaroměře nebo Trutnova.',
+        ],
+      },
+    ],
+    faq: [
+      { question: 'Kdy je nejlepší doba na řez jabloní?', answer: 'Hlavní řez jabloní a hrušní děláme v předjaří, obvykle od února do března, v bezmrazých dnech. Letní řez pak zklidní příliš bujný růst.' },
+      { question: 'Můžu švestky a třešně řezat v zimě?', answer: 'Raději ne. Peckoviny se řežou v létě po sklizni nebo těsně před rašením, protože zimní rány se jim hůř hojí a hrozí klejotok.' },
+      { question: 'Zachráníte starý zanedbaný strom?', answer: 'Často ano – zmlazovacím řezem rozloženým do dvou až tří let. Na obhlídce posoudíme, jestli se to stromu vyplatí.' },
+      { question: 'Odvezete větve?', answer: 'Ano, větve uklidíme a odvezeme nebo naštěpkujeme přímo na místě.' },
+      { question: 'Kolik stojí řez ovocných stromů?', answer: 'Záleží na počtu, velikosti a stavu stromů. Cenu řekneme předem po bezplatné obhlídce nebo z fotek přes WhatsApp.' },
+    ],
+    related: [
+      { to: '/strihani-keru-kaceni-stromu', label: 'Stříhání keřů a ořez stromů' },
+      { to: '/kaceni-stromu', label: 'Kácení stromů' },
+      { to: '/odvoz-bioodpadu', label: 'Odvoz bioodpadu' },
+    ],
+  },
+
+  'udrzba-zelene-pro-firmy': {
+    metaTitle: 'Údržba zeleně pro firmy, SVJ a obce | SeknuTo.cz',
+    metaDescription: 'Údržba zeleně firemních areálů, bytových domů a obcí: sekání, živé ploty, kácení, úklid listí i sněhu. Faktura na IČO, jeden kontakt. Hradec Králové a okolí.',
+    badge: 'Firmy · SVJ · správci nemovitostí · obce',
+    h1: 'Údržba zeleně pro firmy a SVJ',
+    lead: 'Staráme se o zeleň kolem provozoven, firemních areálů, bytových domů a veřejných prostranství. Od jednorázového vyčištění zarostlého areálu po pravidelnou údržbu po celý rok – s jedním kontaktem, jasnou cenou předem a fakturou na IČO.',
+    areaServed: 'Hradec Králové',
+    photoTopic: 'pravidelna-udrzba',
+    sections: [
+      {
+        h2: 'Co pro firmy a SVJ děláme',
+        bullets: [
+          'Pravidelné sekání trávníků a travnatých ploch areálu.',
+          'Stříhání živých plotů a keřů, ořez a kácení stromů.',
+          'Jednorázové vyčištění zarostlých částí areálu, náletů a křovin.',
+          'Jarní a podzimní úklid, hrabání a odvoz listí.',
+          'Odplevelení zpevněných ploch v rámci údržby zeleně.',
+          'Výsadba a obnova zeleně, nové trávníky.',
+          'Zimní údržba – úklid sněhu z vjezdů, chodníků a parkovišť.',
+        ],
+      },
+      {
+        h2: 'Jak spolupráce funguje',
+        steps: [
+          'Projdeme s vámi areál a sepíšeme, co a jak často udržovat.',
+          'Pošleme cenovou nabídku s rozpisem prací – jednorázově i na celou sezónu.',
+          'Termíny plánujeme sami, přístup do areálu domluvíme předem.',
+          'Po každé práci vám pošleme krátkou zprávu, případně fotky.',
+          'Fakturujeme na IČO s běžnou splatností.',
+        ],
+      },
+      {
+        h2: 'Proč s námi',
+        paragraphs: [
+          'Jsme místní firma ze Dvora Králové nad Labem a s firmami komunikujeme tak, jak potřebují: písemná cenová nabídka s rozpisem, potvrzené termíny a jeden kontakt pro všechno. Odpad z areálu odvážíme sami, takže nemusíte objednávat kontejner.',
+          'Na podzim 2026 jsme například kompletně vyčistili a upravili zeleň ve firemním areálu v Libišanech u Hradce Králové, včetně odvozu veškerého bioodpadu.',
+        ],
+      },
+      {
+        h2: 'Co ovlivňuje cenu',
+        bullets: [
+          'Rozloha a druh ploch – trávníky, živé ploty, stromy, zpevněné plochy.',
+          'Četnost údržby během roku.',
+          'Stav areálu při převzetí – udržovaný, nebo zarostlý.',
+          'Odvoz bioodpadu a přístup techniky do areálu.',
+        ],
+      },
+      {
+        h2: 'Kde působíme',
+        paragraphs: [
+          'Firmám, bytovým domům a obcím se věnujeme ve Dvoře Králové nad Labem, Hradci Králové, Jaroměři, Trutnově, Náchodě, Hořicích, Jičíně, Vrchlabí, Hostinném a v okolních obcích do 50 km.',
+          'Pro správce více nemovitostí můžeme údržbu naplánovat souhrnně – jedna nabídka, jeden harmonogram a přehledná fakturace za všechny objekty. Kontaktní osoba na naší straně zůstává po celou dobu spolupráce stejná.',
+        ],
+      },
+    ],
+    faq: [
+      { question: 'Fakturujete na IČO?', answer: 'Ano. Firmám, SVJ i obcím vystavujeme fakturu s běžnou splatností.' },
+      { question: 'Můžete se o areál starat celý rok?', answer: 'Ano – od jarního úklidu přes sekání a stříhání plotů až po podzimní listí a zimní úklid sněhu. Termíny plánujeme za vás.' },
+      { question: 'Potřebujeme kontejner na odpad?', answer: 'Obvykle ne. Bioodpad a větve nakládáme a odvážíme sami.' },
+      { question: 'Uděláte i jednorázové vyčištění zarostlého areálu?', answer: 'Ano. Zarostlé plochy, nálety a křoviny vyčistíme jednorázově a pak můžeme navázat pravidelnou údržbou.' },
+      { question: 'Kolik údržba zeleně pro firmu stojí?', answer: 'Každý areál je jiný. Po bezplatné prohlídce pošleme písemnou cenovou nabídku s rozpisem prací.' },
+    ],
+    related: [
+      { to: '/likvidace-pozemku', label: 'Likvidace zarostlých pozemků' },
+      { to: '/hrabani-listi', label: 'Hrabání listí' },
+      { to: '/uklid-snehu', label: 'Úklid sněhu' },
+      { to: '/pravidelne-sekani-travy', label: 'Pravidelné sekání' },
     ],
   },
 };

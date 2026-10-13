@@ -38,6 +38,10 @@ const STATIC_ROUTES = [
   '/sekani-travy-cena',
   '/pravidelne-sekani-travy',
   '/zahradnik-dvur-kralove',
+  '/hrabani-listi',
+  '/uklid-snehu',
+  '/rez-ovocnych-stromu',
+  '/udrzba-zelene-pro-firmy',
   // Města
   '/sekani-travy-hradec-kralove',
   '/sekani-travy-trutnov',

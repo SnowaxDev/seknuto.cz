@@ -197,6 +197,7 @@ const TOPIC_PATTERNS = {
   sekani: /sek[aá]n|tr[aá]v/i,
   'pravidelna-udrzba': /sek[aá]n|[úu]držb/i,
   zahradnik: /zahrad|sek[aá]n|pozem/i,
+  stromy: /strom|[řr]ez/i,
 };
 
 function pickTopicPhotos(projects) {

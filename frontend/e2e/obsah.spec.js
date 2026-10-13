@@ -102,7 +102,7 @@ for (const url of ['/', '/kontakt', '/sekani-travy-trutnov', '/sluzby', '/sekani
 }
 
 const TOPICS = [
-  { url: '/travni-koberec-hradec-kralove', h1: 'Travní koberec Hradec Králové', sluzba: 'travni-koberec' },
+  { url: '/travni-koberec-hradec-kralove', h1: 'Travní koberce Hradec Králové', sluzba: 'travni-koberec' },
   { url: '/strihani-tuji-cena', h1: 'Stříhání tújí – cena', sluzba: 'tuje' },
 ];
 
@@ -132,7 +132,7 @@ test('/sekani-travy-hradec-kralove má vlastní obsah a odkaz na travní koberec
   await page.goto('/sekani-travy-hradec-kralove');
   await expect(page.getByTestId('city-intro')).toContainText('Slezské Předměstí');
   await expect(page.getByTestId('city-intro').locator('a[href="/travni-koberec-hradec-kralove"]')).toBeVisible();
-  await expect(page).toHaveTitle('Sekání trávy Hradec Králové – pravidelná údržba | SeknuTo.cz');
+  await expect(page).toHaveTitle('Sekání trávy a zahradník Hradec Králové | SeknuTo.cz');
 });
 
 test('SEO + GEO audit buildu: žádné chyby', async () => {
@@ -157,5 +157,18 @@ test('sekce spolupráce: pruh běží, druhá kopie je skrytá čtečkám a nic 
   await expect(page.getByTestId('partners-quotes')).toHaveCount(0);
   // Skutečný partner se souhlasem (INEREZ) je vidět s logem
   await expect(page.getByTestId('partners-row').getByRole('img', { name: 'INEREZ' })).toBeVisible();
-  await expect(page.getByTestId('partners-cta')).toHaveAttribute('href', /\/rezervace/);
+  await expect(page.getByTestId('partners-cta')).toHaveAttribute('href', '/udrzba-zelene-pro-firmy');
+});
+
+test('neznámá adresa ukáže stránku 404 s noindex, ne homepage', async ({ page }) => {
+  await page.goto('/tahle-stranka-neexistuje-123');
+  await expect(page.getByTestId('not-found-page')).toBeVisible();
+  await expect(page.locator('h1')).toHaveText('Tahle stránka neexistuje');
+  await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(1);
+});
+
+test('odpovědi FAQ jsou v HTML i u zavřené otázky', async ({ page }) => {
+  await page.goto('/kaceni-stromu');
+  // Odpověď existuje v DOM, i když je otázka zavřená (jen skrytá)
+  await expect(page.getByText('Ideálně v období vegetačního klidu od listopadu do března')).toHaveCount(1);
 });

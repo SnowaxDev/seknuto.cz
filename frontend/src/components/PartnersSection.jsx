@@ -130,7 +130,7 @@ const PartnersSection = () => {
             Máte firmu, provozovnu nebo spravujete dům?
           </span>
           <Link
-            to="/rezervace?sluzba=pravidelna-udrzba"
+            to="/udrzba-zelene-pro-firmy"
             className="inline-flex items-center gap-2 rounded-full border-2 border-[#2E8B3E] text-[#2E8B3E] hover:bg-[#F0FDF4] font-bold px-6 h-11 transition-colors"
             data-testid="partners-cta"
           >

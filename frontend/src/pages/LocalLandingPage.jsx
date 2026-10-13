@@ -19,7 +19,7 @@ const CITY_DATA = {
     distanceKm: 25,
     // Hradec je největší trh v dosahu – stránka má vlastní obsah, ne jen
     // šablonu se jménem města (audit bod 17)
-    title: 'Sekání trávy Hradec Králové – pravidelná údržba',
+    title: 'Sekání trávy a zahradník Hradec Králové | SeknuTo.cz',
     description: 'Sekání trávy v Hradci Králové a okolí: pravidelná údržba zahrad, jednorázové i přerostlé sekání, úklid trávy v ceně. Obhlídka a nacenění zdarma, odpověď do 24 hodin.',
     intro: [
       'V Hradci Králové sekáme zahrady rodinných domů, předzahrádky, zahrady u novostaveb i větší travnaté plochy. Můžete si objednat jednorázové posečení, například před prodejem domu nebo po dovolené, nebo pravidelnou údržbu, kdy k vám jezdíme podle domluvy zhruba každé dva až tři týdny a vy se o trávník nemusíte starat celou sezónu.',
@@ -28,6 +28,7 @@ const CITY_DATA = {
     districts: ['Nový Hradec Králové', 'Slezské Předměstí', 'Pražské Předměstí', 'Moravské Předměstí', 'Malšovice', 'Kukleny', 'Třebeš', 'Plotiště nad Labem', 'Svobodné Dvory', 'Věkoše', 'Předměřice nad Labem', 'Smiřice', 'Černilov', 'Lochenice'],
     extraFaq: [
       { question: 'Jezdíte do všech částí Hradce Králové?', answer: 'Ano – do všech městských částí i do obcí v okolí, například Předměřice nad Labem, Smiřice, Černilov nebo Lochenice. Za dojezd v okruhu 50 km od Dvora Králové nic neúčtujeme.' },
+      { question: 'Nabízíte v Hradci Králové celoroční údržbu zahrady?', answer: 'Ano. Celoroční péče zahrnuje pravidelné sekání, jarní a podzimní úklid, stříhání živých plotů, vertikutaci a hnojení. Termíny plánujeme za vás, cenu řekneme předem po bezplatné obhlídce.' },
       { question: 'Jak často sekat trávník v Hradci Králové?', answer: 'V hlavní sezóně od května do července tráva roste nejrychleji a ideální je sekat každé 1–2 týdny. V srpnu a na podzim stačí každé 2–3 týdny. Pravidelný interval domluvíme podle vaší zahrady.' },
     ],
     related: [
@@ -141,7 +142,7 @@ const CITY_DATA = {
     loc: 'v Hořicích',
     gen: 'Hořic',
     distanceKm: 20,
-    title: 'Sekání trávy Hořice – zahrady i sady | SeknuTo.cz',
+    title: 'Sekání trávy a zahradník Hořice – zahrady i sady | SeknuTo.cz',
     description: 'Sekání trávy v Hořicích a okolí: zahrady rodinných domů, sady a větší louky, stříhání tújí a úklid. Obhlídka a nacenění zdarma, odpověď do 24 hodin.',
     intro: [
       'Hořice a okolí Podkrkonoší jsou krajem ovocných sadů, zahrad u rodinných domů a menších luk. Sekáme tu běžné trávníky sekačkou i vyšší porosty v sadech a na loukách křovinořezem a mulčovačem – tak, aby se mezi stromy dalo projít a tráva nedusila mladé výsadby.',
@@ -162,7 +163,7 @@ const CITY_DATA = {
     loc: 'v Jičíně',
     gen: 'Jičína',
     distanceKm: 35,
-    title: 'Sekání trávy Jičín – pravidelně i jednorázově | SeknuTo.cz',
+    title: 'Sekání trávy a zahradník Jičín | SeknuTo.cz',
     description: 'Sekání trávy v Jičíně a okolí Českého ráje: pravidelná údržba, přerostlá tráva, chalupy a rekreační objekty. Obhlídka a nacenění zdarma, cena předem.',
     intro: [
       'Jičín je branou Českého ráje a v okolí je spousta chalup a rekreačních objektů, kam majitelé jezdí jen na víkendy. Pravidelné sekání u chalupy se dá domluvit celé na dálku – přístup na pozemek a termíny si dohodneme přes WhatsApp a po každém sekání vám pošleme zprávu.',
@@ -236,7 +237,7 @@ const LocalLandingPage = ({ citySlug: propSlug }) => {
   return (
     <div className="min-h-screen pt-16" data-testid={`landing-${slug}`}>
       <SEOHead
-        title={city.title || `Sekání trávy ${name} | SeknuTo.cz – Bezplatná prohlídka`}
+        title={city.title || `Sekání trávy a zahradník ${name} | SeknuTo.cz`}
         description={city.description || `Profesionální sekání trávy ${loc} a okolí. Bezplatná prohlídka a kalkulace zdarma. Místní tým ze Dvora Králové. 730 588 372`}
         canonical={`https://seknuto.cz/sekani-travy-${slug}`}
         keywords={`sekání trávy ${name}, zahradník ${name}, zahradnické služby ${name}, údržba trávníku ${name}, stříhání tújí ${name}, kácení stromů ${name}, úklid zahrady ${name}, likvidace pozemků ${name}`}
@@ -286,7 +287,7 @@ const LocalLandingPage = ({ citySlug: propSlug }) => {
         <section className="py-10 bg-white" data-testid="city-intro">
           <div className="max-w-3xl mx-auto px-4">
             <h2 className="text-2xl font-bold text-gray-900 mb-4" style={{ fontFamily: 'Poppins, sans-serif' }}>
-              Sekání a údržba trávníku {loc}
+              Zahradník {loc} – sekání a údržba zahrad
             </h2>
             {city.intro.map((p) => (
               <p key={p.slice(0, 32)} className="text-gray-700 leading-relaxed mb-4">{p}</p>

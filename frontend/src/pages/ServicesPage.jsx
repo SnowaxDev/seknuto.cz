@@ -35,6 +35,10 @@ const SERVICE_DIRECTORY = [
   { to: '/realizace-zahrad', label: 'Realizace zahrad' },
   { to: '/udrzba-zahrady', label: 'Údržba zahrady a celoroční péče' },
   { to: '/odvoz-bioodpadu', label: 'Odvoz bioodpadu' },
+  { to: '/hrabani-listi', label: 'Hrabání listí a podzimní úklid' },
+  { to: '/rez-ovocnych-stromu', label: 'Řez ovocných stromů' },
+  { to: '/uklid-snehu', label: 'Úklid sněhu a zimní údržba' },
+  { to: '/udrzba-zelene-pro-firmy', label: 'Údržba zeleně pro firmy a SVJ' },
   { to: '/zahradnik-dvur-kralove', label: 'Zahradník Dvůr Králové' },
 ];
 
@@ -278,8 +282,8 @@ const ServicesPage = () => {
   return (
     <div className="min-h-screen pt-16" data-testid="services-page">
       <SEOHead
-        title="Zahradnické služby Dvůr Králové a okolí | SeknuTo.cz"
-        description="Sekání trávy, pokládka trávníku, stříhání keřů a tújí, kácení, realizace zahrad a likvidace pozemků. Dvůr Králové a okolí do 50 km, obhlídka zdarma."
+        title="Zahradník Dvůr Králové – sekání, túje, kácení, úklid | SeknuTo.cz"
+        description="Všechny zahradnické služby na jednom místě: sekání trávy, stříhání tújí, kácení stromů, úklid zahrad a likvidace pozemků. Odpověď do 24 h, obhlídka zdarma."
         canonical="https://seknuto.cz/sluzby"
         keywords="zahradnické služby Dvůr Králové, sekání trávy, pokládání trávníku, pokládka travního koberce, travní koberec cena, založení trávníku, stříhání keřů, stříhání živých plotů, tvarování tújí, kácení stromů Dvůr Králové, ořez stromů, rizikové kácení, realizace zahrad, návrh zahrady, likvidace pozemků, vertikutace, údržba zahrad Trutnov"
         schema={[

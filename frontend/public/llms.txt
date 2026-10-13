@@ -32,6 +32,10 @@ Web: [SeknuTo.cz – úvodní stránka](https://seknuto.cz/)
 - [Realizace zahrad](https://seknuto.cz/realizace-zahrad): realizace zahrad na klíč – návrh zahrady, terénní úpravy, zakládání trávníků, výsadba stromů, keřů a záhonů, příprava závlahy.
 - [Údržba zahrady](https://seknuto.cz/udrzba-zahrady): pravidelná i jednorázová péče o zahradu, sezónní balíčky a celoroční VIP servis.
 - [Odvoz bioodpadu](https://seknuto.cz/odvoz-bioodpadu): odvoz a ekologická likvidace trávy, listí, větví a dalšího zahradního odpadu.
+- [Hrabání listí a podzimní úklid zahrady](https://seknuto.cz/hrabani-listi): hrabání a odvoz listí, poslední seč, příprava zahrady na zimu.
+- [Řez ovocných stromů](https://seknuto.cz/rez-ovocnych-stromu): výchovný, udržovací i zmlazovací řez jabloní, hrušní a peckovin, odvoz větví.
+- [Úklid sněhu a zimní údržba](https://seknuto.cz/uklid-snehu): odklízení sněhu z chodníků, vjezdů a parkovišť pro domácnosti, firmy a SVJ.
+- [Údržba zeleně pro firmy a SVJ](https://seknuto.cz/udrzba-zelene-pro-firmy): údržba zeleně firemních areálů, bytových domů a obcí, faktura na IČO.
 - [Zahradník Dvůr Králové nad Labem](https://seknuto.cz/zahradnik-dvur-kralove): přehled všech zahradnických prací ve Dvoře Králové a okolních obcích.
 
 ## Oblast působení

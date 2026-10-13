@@ -33,6 +33,7 @@ const TopicLandingPage = ({ slug }) => {
         title={page.metaTitle}
         description={page.metaDescription}
         canonical={`https://seknuto.cz/${slug}`}
+        keywords={page.keywords || ''}
         schema={[
           SCHEMAS.service({ name: page.h1, description: page.metaDescription, areaServed: page.areaServed, url: `/${slug}` }),
           SCHEMAS.faqPage(page.faq),
