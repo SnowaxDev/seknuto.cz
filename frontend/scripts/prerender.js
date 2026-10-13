@@ -83,7 +83,15 @@ function startServer() {
   });
 }
 
+// Neznámá adresa → stránka 404. Uloží se jako build/404.html, který Vercel
+// vrací se statusem 404 (vercel.json už nepřepisuje všechno na index.html).
+const NOT_FOUND_ROUTE = '/__stranka-nenalezena__';
+
 function writeRoute(route, html) {
+  if (route === NOT_FOUND_ROUTE) {
+    fs.writeFileSync(path.join(BUILD_DIR, '404.html'), html, 'utf8');
+    return;
+  }
   const outDir = route === '/' ? BUILD_DIR : path.join(BUILD_DIR, route);
   fs.mkdirSync(outDir, { recursive: true });
   fs.writeFileSync(path.join(outDir, 'index.html'), html, 'utf8');
@@ -285,7 +293,7 @@ async function run() {
     let ok = 0;
     const failed = [];
     const snapshot = {};
-    for (const route of ROUTES) {
+    for (const route of [...ROUTES, NOT_FOUND_ROUTE]) {
       // Chrome občas zaškobrtne (např. „Network.enable timed out" u první
       // stránky na vytíženém stroji). Kvůli jednomu záškubu nesmí spadnout
       // celý deploy – každou stránku zkusíme až třikrát.
@@ -361,11 +369,11 @@ async function run() {
             // podstránkách přímo škodí (robot bez JS by četl cizí H1 jako první).
             // Jen blok se SEO obsahem (má H1) – ostatní noscripty (fallback pro
             // fonty apod.) musí zůstat.
-            if (!isHome) {
-              document.querySelectorAll('body > noscript').forEach((el) => {
-                if (/<h1[\s>]/i.test(el.textContent || '')) el.remove();
-              });
-            }
+            // I na homepage: obsah je v #root, druhé H1 v noscriptu by audit
+            // i roboti brali jako dvě H1 na stránce.
+            document.querySelectorAll('body > noscript').forEach((el) => {
+              if (/<h1[\s>]/i.test(el.textContent || '')) el.remove();
+            });
 
             // Skripty, které si React vkládá sám za běhu (značka Google, Vercel
             // Analytics a Speed Insights), do HTML nepatří – u návštěvníka by se
@@ -396,8 +404,10 @@ async function run() {
           await page.close();
 
           writeRoute(route, result.html);
-          snapshot[route] = result.meta;
-          ok += 1;
+          if (route !== NOT_FOUND_ROUTE) {
+            snapshot[route] = result.meta;
+            ok += 1;
+          }
           done = true;
           console.log(`[prerender] ✓ ${route}${attempt > 1 ? ` (pokus ${attempt})` : ''}`);
         } catch (err) {

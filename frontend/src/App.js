@@ -44,6 +44,7 @@ const ServiceLandingPage = lazyWithPreload(() => import("./pages/ServiceLandingP
 const TopicLandingPage = lazyWithPreload(() => import("./pages/TopicLandingPage"));
 const GdprPage = lazyWithPreload(() => import("./pages/LegalPage").then(m => ({ default: m.GdprPage })));
 const TermsPage = lazyWithPreload(() => import("./pages/LegalPage").then(m => ({ default: m.TermsPage })));
+const NotFoundPage = lazyWithPreload(() => import("./pages/NotFoundPage"));
 
 // Stránky služeb a měst sdílejí šablonu – seznam drží routy i přednačtení v souladu
 const SERVICE_LANDINGS = [
@@ -55,6 +56,7 @@ const CITY_LANDINGS = ['hradec-kralove', 'trutnov', 'vrchlabi', 'jaromer', 'nach
 const TOPIC_LANDINGS = [
   'travni-koberec-hradec-kralove', 'strihani-tuji-cena', 'kaceni-stromu', 'cisteni-zahrady',
   'sekani-travy-cena', 'pravidelne-sekani-travy', 'zahradnik-dvur-kralove',
+  'hrabani-listi', 'uklid-snehu', 'rez-ovocnych-stromu', 'udrzba-zelene-pro-firmy',
 ];
 
 const ROUTE_CHUNKS = [
@@ -188,6 +190,7 @@ function App() {
                   ))}
                   <Route path="/gdpr" element={<GdprPage />} />
                   <Route path="/obchodni-podminky" element={<TermsPage />} />
+                  <Route path="*" element={<NotFoundPage />} />
                 </Routes>
                 </PageFade>
               </main>

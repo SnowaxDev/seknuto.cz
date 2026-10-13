@@ -1,6 +1,11 @@
 {
+  "trailingSlash": false,
   "rewrites": [
-    { "source": "/(.*)", "destination": "/index.html" }
+    { "source": "/admin", "destination": "/index.html" },
+    { "source": "/admin/(.*)", "destination": "/index.html" },
+    { "source": "/poukaz/(.*)", "destination": "/index.html" },
+    { "source": "/nase-prace/(.*)", "destination": "/index.html" },
+    { "source": "/blog/(.*)", "destination": "/index.html" }
   ],
   "installCommand": "yarn install",
   "buildCommand": "CI=false yarn build",
