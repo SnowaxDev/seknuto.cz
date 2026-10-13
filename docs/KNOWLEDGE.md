@@ -137,6 +137,9 @@ obsahuje veškerý kód ze staré větve + tento soubor.
 - Fotky před/po z areálu v Libišanech: `public/reference/libisany-*` na /udrzba-zelene-pro-firmy.
 - Majitel chtěl celkově „5/5 Google/Firmy“ – NEUDĚLÁNO: zobrazujeme jen skutečné hodnocení se zdrojem.
 
+- IndexNow (Seznam, Bing): klíč `frontend/public/222c8160490f63beb3c14f62c01a4539.txt`, po nasazení
+  do produkce spustit `cd frontend && node scripts/indexnow.js` – oznámí všechny URL ze sitemapy.
+
 ## Rozdělaná / otevřená práce
 
 1. E2E test admina „Dokončeno bez ceny nejdřív vyžádá cenu…“ (`e2e/konverze.spec.js:61`) padá
