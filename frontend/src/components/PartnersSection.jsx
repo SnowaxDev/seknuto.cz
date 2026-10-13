@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight, Building2, Quote } from 'lucide-react';
+import { ArrowRight, Building2, Quote, Star } from 'lucide-react';
 import Reveal from './Reveal';
 import { PARTNERS, CLIENT_TYPES, partnersWithQuote } from '../config/partners';
 
@@ -110,13 +110,22 @@ const PartnersSection = () => {
         {quotes.length > 0 && (
           <div className="flex flex-wrap justify-center gap-6 mt-12" data-testid="partners-quotes">
             {quotes.map((p, idx) => (
-              <Reveal key={p.name} delay={(idx % 3) * 100} variant="reveal-scale" className="w-full md:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)]">
+              <Reveal key={p.name} delay={(idx % 3) * 100} variant="reveal-scale" className={quotes.length === 1 ? 'w-full max-w-2xl' : 'w-full md:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)]'}>
                 <figure className="h-full bg-white rounded-2xl border-2 border-gray-100 p-6 hover:border-[#2E8B3E]/30 transition-colors">
-                  <Quote className="w-8 h-8 text-[#3FA34D] mb-3" aria-hidden="true" />
-                  <blockquote className="text-[#374151] leading-relaxed mb-4">„{p.quote}“</blockquote>
+                  <div className="flex items-center justify-between mb-3">
+                    <Quote className="w-8 h-8 text-[#3FA34D]" aria-hidden="true" />
+                    {p.rating && (
+                      <span className="flex items-center gap-0.5" aria-label={`Hodnocení ${p.rating} z 5`}>
+                        {[...Array(5)].map((_, i) => (
+                          <Star key={i} className={`w-4 h-4 ${i < p.rating ? 'fill-amber-400 text-amber-400' : 'text-amber-200'}`} aria-hidden="true" />
+                        ))}
+                      </span>
+                    )}
+                  </div>
+                  <blockquote className="text-[#374151] leading-relaxed mb-4 whitespace-pre-line">„{p.quote}“</blockquote>
                   <figcaption className="text-sm">
                     <span className="font-bold text-[#111827] block">{p.person}</span>
-                    <span className="text-[#6B7280]">{p.name}{p.type ? ` · ${p.type}` : ''}</span>
+                    <span className="text-[#6B7280]">{p.name}{p.type ? ` · ${p.type}` : ''}{p.date ? ` · ${p.date}` : ''}</span>
                   </figcaption>
                 </figure>
               </Reveal>

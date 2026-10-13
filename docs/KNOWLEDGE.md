@@ -128,6 +128,15 @@ obsahuje veškerý kód ze staré větve + tento soubor.
 - Nové stránky: /hrabani-listi, /uklid-snehu, /rez-ovocnych-stromu, /udrzba-zelene-pro-firmy
   (odkaz z partnerské sekce). Celkem 37 stránek, audit SEO 100 / GEO 100.
 
+### 13. 10. 2026 – blog, města, recenze
+- Blog: 4 nové články v `backend/blog_seed.py` (túje, kácení a povolení, trávník na zimu, zeleň
+  areálu). Backend je při startu vloží do `blog_posts` jen jednou (evidence v `blog_seed_log`),
+  pak se upravují v adminu – úpravy ani smazání seed nepřepíše. Projeví se po nasazení backendu na Renderu.
+- Nová města: Česká Skalice, Nová Paka, Úpice, Hronov, Smiřice (13 měst, 42 stránek).
+- Recenze INEREZ (Firmy.cz, 12. 10. 2026, 5★, „Laanja“) doslovně v `config/partners.js`, karta pod logem.
+- Fotky před/po z areálu v Libišanech: `public/reference/libisany-*` na /udrzba-zelene-pro-firmy.
+- Majitel chtěl celkově „5/5 Google/Firmy“ – NEUDĚLÁNO: zobrazujeme jen skutečné hodnocení se zdrojem.
+
 ## Rozdělaná / otevřená práce
 
 1. E2E test admina „Dokončeno bez ceny nejdřív vyžádá cenu…“ (`e2e/konverze.spec.js:61`) padá

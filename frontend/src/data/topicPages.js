@@ -727,6 +727,15 @@ export const TOPIC_PAGES = {
     lead: 'Staráme se o zeleň kolem provozoven, firemních areálů, bytových domů a veřejných prostranství. Od jednorázového vyčištění zarostlého areálu po pravidelnou údržbu po celý rok – s jedním kontaktem, jasnou cenou předem a fakturou na IČO.',
     areaServed: 'Hradec Králové',
     photoTopic: 'pravidelna-udrzba',
+    // Skutečné fotky ze zakázky (areál v Libišanech, 10/2026) – vlastní snímky před a po
+    realizace: {
+      title: 'Firemní areál v Libišanech – před a po',
+      text: 'Vyčištění zarostlého pásu podél haly a odplevelení zpevněné plochy, včetně odvozu veškerého bioodpadu.',
+      items: [
+        { name: 'libisany-pas', alt: 'Zarostlý pás trávy podél haly před a po vyčištění – Libišany' },
+        { name: 'libisany-dlazba', alt: 'Zarostlá zpevněná plocha u haly před a po odplevelení a posečení – Libišany' },
+      ],
+    },
     sections: [
       {
         h2: 'Co pro firmy a SVJ děláme',

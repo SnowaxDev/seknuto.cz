@@ -115,6 +115,31 @@ const TopicLandingPage = ({ slug }) => {
           </Reveal>
         ))}
 
+        {page.realizace && (
+          <Reveal as="section" data-testid="topic-realizace">
+            <h2 className="text-2xl font-bold text-gray-900 mb-2" style={{ fontFamily: 'Poppins, sans-serif' }}>
+              {page.realizace.title}
+            </h2>
+            <p className="text-gray-700 mb-5">{page.realizace.text}</p>
+            <div className="grid sm:grid-cols-2 gap-4">
+              {page.realizace.items.map((it) => (
+                <BeforeAfterSlider
+                  key={it.name}
+                  before={`/reference/${it.name}-pred-768.webp`}
+                  after={`/reference/${it.name}-po-768.webp`}
+                  beforeSrcSet={`/reference/${it.name}-pred-480.webp 480w, /reference/${it.name}-pred-768.webp 768w`}
+                  afterSrcSet={`/reference/${it.name}-po-480.webp 480w, /reference/${it.name}-po-768.webp 768w`}
+                  sizes="(min-width: 640px) 360px, 100vw"
+                  width={768}
+                  height={1024}
+                  alt={it.alt}
+                  className="aspect-[3/4] rounded-2xl overflow-hidden border border-gray-100"
+                />
+              ))}
+            </div>
+          </Reveal>
+        )}
+
         {photo && (
           <Reveal as="figure" className="rounded-2xl overflow-hidden border border-gray-100 shadow-sm" data-testid="topic-photo">
             <BeforeAfterSlider

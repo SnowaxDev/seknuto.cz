@@ -153,8 +153,9 @@ test('sekce spolupráce: pruh běží, druhá kopie je skrytá čtečkám a nic 
   const groups = page.getByTestId('partners-marquee').locator('ul');
   await expect(groups).toHaveCount(2);
   await expect(groups.nth(1)).toHaveAttribute('aria-hidden', 'true');
-  // Reference se zobrazí jen s doslovným textem a jménem (zatím žádná)
-  await expect(page.getByTestId('partners-quotes')).toHaveCount(0);
+  // Reference jen doslovně a se jménem – zatím jedna skutečná (INEREZ, Firmy.cz)
+  await expect(page.getByTestId('partners-quotes').locator('figure')).toHaveCount(1);
+  await expect(page.getByTestId('partners-quotes')).toContainText('Skvělá zkušenost a skvělý výsledek!');
   // Skutečný partner se souhlasem (INEREZ) je vidět s logem
   await expect(page.getByTestId('partners-row').getByRole('img', { name: 'INEREZ' })).toBeVisible();
   await expect(page.getByTestId('partners-cta')).toHaveAttribute('href', '/udrzba-zelene-pro-firmy');

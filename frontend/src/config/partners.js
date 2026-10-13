@@ -33,6 +33,11 @@ export const PARTNERS = [
     width: 554,
     height: 96,
     url: 'https://www.inerez.cz/',
+    // Recenze z Firmy.cz od zákaznice z INEREZ (12. 10. 2026, 5 hvězdiček) – doslovně
+    quote: 'Skvělá zkušenost a skvělý výsledek!\nProfesionalita: Osobní obhlídka rozsahu a nabídka dodaná přesně v dohodnutém termínu.\nRychlost: Termín realizace jsme získali téměř okamžitě.\nNasazení: Tým pracoval poctivě od rána do večera.\nKvalita: Předání proběhlo hladce a výsledek stojí za to.\nJeště jednou moc děkujeme!',
+    person: 'Laanja – hodnocení na Firmy.cz',
+    rating: 5,
+    date: '12. 10. 2026',
   },
 ];
 
