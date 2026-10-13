@@ -28,6 +28,11 @@ const CITY_LINKS = [
   { to: '/sekani-travy-hostinne', label: 'Hostinné' },
   { to: '/sekani-travy-horice', label: 'Hořice' },
   { to: '/sekani-travy-jicin', label: 'Jičín' },
+  { to: '/sekani-travy-ceska-skalice', label: 'Česká Skalice' },
+  { to: '/sekani-travy-nova-paka', label: 'Nová Paka' },
+  { to: '/sekani-travy-upice', label: 'Úpice' },
+  { to: '/sekani-travy-hronov', label: 'Hronov' },
+  { to: '/sekani-travy-smirice', label: 'Smiřice' },
 ];
 
 const ContactPage = () => {

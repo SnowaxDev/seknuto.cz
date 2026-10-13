@@ -179,6 +179,101 @@ const CITY_DATA = {
       { to: '/likvidace-pozemku', label: 'Likvidace zarostlých pozemků' },
     ],
   },
+  'ceska-skalice': {
+    name: 'Česká Skalice',
+    loc: 'v České Skalici',
+    gen: 'České Skalice',
+    distanceKm: 25,
+    intro: [
+      'Česká Skalice a okolí Babiččina údolí jsou plné rodinných domů se zahradami, chalup a starších usedlostí s velkými travnatými plochami a ovocnými stromy. Sekáme tu zahrady pravidelně i jednorázově, zvládneme i vysokou trávu na pozemcích, které se pár let nesekaly.',
+      'Kromě sekání v České Skalici stříháme živé ploty a túje, řežeme ovocné stromy a uklízíme zahrady na jaře i na podzim. Odpad vždy odvezeme, takže po nás zůstane uklizeno.',
+    ],
+    districts: ['Malá Skalice', 'Zlíč', 'Rýzmburk', 'Ratibořice', 'Studnice', 'Říkov', 'Velká Jesenice', 'Šonov', 'Provodov-Šonov', 'Rychnovek', 'Jasenná', 'Vysokov'],
+    extraFaq: [
+      { question: 'Posekáte i velkou zahradu u chalupy v okolí České Skalice?', answer: 'Ano. Větší travnaté plochy a sady sečeme sekačkou i křovinořezem, vysoký porost mulčovačem. Pravidelné sekání u chalupy domluvíme i na dálku přes WhatsApp.' },
+      { question: 'Jezdíte i do obcí kolem České Skalice?', answer: 'Ano – například do Zlíče, Studnice, Říkova nebo Velké Jesenice. Celé okolí je v našem dojezdu do 50 km od Dvora Králové bez příplatku.' },
+    ],
+    related: [
+      { to: '/rez-ovocnych-stromu', label: 'Řez ovocných stromů' },
+      { to: '/sekani-prerostle-travy', label: 'Sekání přerostlé trávy' },
+    ],
+  },
+  'nova-paka': {
+    name: 'Nová Paka',
+    loc: 'v Nové Pace',
+    gen: 'Nové Paky',
+    distanceKm: 27,
+    intro: [
+      'Nová Paka leží v podhůří Krkonoš a mnoho zahrad je tu svažitých nebo terasovitých. Rovné plochy sečeme sekačkou, svahy a místa u zídek a plotů křovinořezem, aby byla zahrada upravená celá, ne jen tam, kam se dá dojet.',
+      'Jaro tu přichází o něco později, první sekání proto domlouváme podle počasí. V Nové Pace a okolí kromě sekání stříháme túje a živé ploty, kácíme stromy u domů a uklízíme zarostlé pozemky včetně odvozu.',
+    ],
+    districts: ['Heřmanice', 'Pod Šibeníkem', 'Vrchovina', 'Štikov', 'Radim', 'Pecka', 'Stará Paka', 'Lázně Bělohrad', 'Kumburský Újezd', 'Úbislavice', 'Slemeno', 'Vidochov'],
+    extraFaq: [
+      { question: 'Posekáte i svažitou zahradu v Nové Pace?', answer: 'Ano. Svahy a terasy sečeme křovinořezem, rovné části sekačkou. Při obhlídce posoudíme sklon a řekneme cenu předem.' },
+      { question: 'Kdy v Nové Pace začínáte sekat?', answer: 'Podle počasí, v podhůří obvykle od konce dubna. Pravidelné sekání pak jezdíme podle domluvy až do podzimu.' },
+    ],
+    related: [
+      { to: '/kaceni-stromu', label: 'Kácení stromů' },
+      { to: '/strihani-tuji-cena', label: 'Stříhání tújí – cena' },
+    ],
+  },
+  upice: {
+    name: 'Úpice',
+    loc: 'v Úpici',
+    gen: 'Úpice',
+    distanceKm: 20,
+    intro: [
+      'Úpice máme ze Dvora Králové kousek, takže sem jezdíme pravidelně i na menší zakázky. Sekáme zahrady rodinných domů v údolí Úpy i na kopcích nad městem, předzahrádky u řadovek a travnaté plochy u bytových domů.',
+      'Hodně zákazníků v Úpici chce zahradu jednou za čas kompletně uklidit – posekat, ostříhat keře, shrabat listí a odvézt odpad. To zvládneme při jedné návštěvě. Pro bytové domy a firmy nabízíme i pravidelnou údržbu zeleně.',
+    ],
+    districts: ['Horní Úpice', 'Radeč', 'Lhota za Červeným Kostelcem', 'Suchovršice', 'Batňovice', 'Malé Svatoňovice', 'Velké Svatoňovice', 'Havlovice', 'Rtyně v Podkrkonoší', 'Hořičky'],
+    extraFaq: [
+      { question: 'Uděláte v Úpici i úklid zahrady najednou?', answer: 'Ano. Při jedné návštěvě posekáme trávu, ostříháme keře, shrabeme listí a vše odvezeme. Rozsah domluvíme předem na bezplatné obhlídce.' },
+      { question: 'Staráte se v Úpici i o zeleň u bytových domů?', answer: 'Ano. Pro SVJ a správce domů domlouváme pravidelnou údržbu na celou sezónu s fakturou na IČO.' },
+    ],
+    related: [
+      { to: '/hrabani-listi', label: 'Hrabání listí a podzimní úklid' },
+      { to: '/udrzba-zelene-pro-firmy', label: 'Údržba zeleně pro firmy a SVJ' },
+    ],
+  },
+  hronov: {
+    name: 'Hronov',
+    loc: 'v Hronově',
+    gen: 'Hronova',
+    distanceKm: 32,
+    intro: [
+      'Hronov a údolí Metuje jsou na okraji našeho dojezdu, proto zakázky tady plánujeme do ucelených dnů spolu s Náchodem a okolím. Díky tomu si neúčtujeme dojezd a pravidelné sekání zvládneme v domluveném intervalu.',
+      'Zahrady kolem Hronova bývají členité, s kamennými zídkami, svahy a vzrostlými stromy. Kromě sekání tu stříháme živé ploty, ořezáváme a kácíme stromy a čistíme zarostlé části pozemků – vždy s odvozem odpadu.',
+    ],
+    districts: ['Velký Dřevíč', 'Malý Dřevíč', 'Zbečník', 'Rokytník', 'Žabokrky', 'Velké Poříčí', 'Police nad Metují', 'Machov', 'Hlavňov', 'Vysoká Srbská', 'Kramolna', 'Náchod'],
+    extraFaq: [
+      { question: 'Účtujete si dojezd do Hronova?', answer: 'Ne. Hronov je v našem dojezdu do 50 km od Dvora Králové. Zakázky v okolí spojujeme do jednoho dne, takže dojezd neplatíte.' },
+      { question: 'Kácíte v Hronově i stromy u domu?', answer: 'Ano, i rizikově po částech. Nejprve posoudíme strom a okolí na obhlídce a poradíme, jestli je potřeba povolení.' },
+    ],
+    related: [
+      { to: '/sekani-travy-nachod', label: 'Sekání trávy Náchod' },
+      { to: '/kaceni-stromu', label: 'Kácení stromů' },
+    ],
+  },
+  smirice: {
+    name: 'Smiřice',
+    loc: 've Smiřicích',
+    gen: 'Smiřic',
+    distanceKm: 25,
+    intro: [
+      'Smiřice leží na Labi mezi Jaroměří a Hradcem Králové v rovinatém terénu, kde jsou zahrady rodinných domů, novostavby i větší pozemky a sady. Sekáme tu pravidelně i jednorázově a u novostaveb pomáháme s pokládkou travního koberce a založením zahrady.',
+      'Rovinaté pozemky u řeky rychle zarůstají, pokud se pár týdnů nesečou. Přerostlou trávu a buřeň nejdřív hrubě posekáme křovinořezem nebo mulčovačem a pak plochu dočistíme sekačkou, aby trávník znovu vypadal upraveně.',
+    ],
+    districts: ['Rodov', 'Trotina', 'Holohlavy', 'Černožice', 'Neděliště', 'Lochenice', 'Předměřice nad Labem', 'Hořiněves', 'Račice nad Trotinou', 'Sendražice', 'Rasošky', 'Jaroměř'],
+    extraFaq: [
+      { question: 'Položíte ve Smiřicích travní koberec u novostavby?', answer: 'Ano. Připravíme podloží, položíme travní koberec nebo založíme trávník ze semene a poradíme se zálivkou. Cenu řekneme po obhlídce zdarma.' },
+      { question: 'Jezdíte i do obcí kolem Smiřic?', answer: 'Ano – například do Holohlav, Černožic, Lochenic nebo Předměřic nad Labem. Celé okolí je v našem dojezdu bez příplatku.' },
+    ],
+    related: [
+      { to: '/pokladani-travniku', label: 'Pokládání trávníku' },
+      { to: '/sekani-travy-hradec-kralove', label: 'Sekání trávy Hradec Králové' },
+    ],
+  },
 };
 
 const LocalLandingPage = ({ citySlug: propSlug }) => {

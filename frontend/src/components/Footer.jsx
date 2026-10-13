@@ -163,6 +163,11 @@ const Footer = () => {
                 { href: '/sekani-travy-hostinne', label: 'Sekání trávy Hostinné' },
                 { href: '/sekani-travy-horice',   label: 'Sekání trávy Hořice' },
                 { href: '/sekani-travy-jicin',    label: 'Sekání trávy Jičín' },
+                { href: '/sekani-travy-ceska-skalice', label: 'Sekání trávy Česká Skalice' },
+                { href: '/sekani-travy-nova-paka', label: 'Sekání trávy Nová Paka' },
+                { href: '/sekani-travy-upice', label: 'Sekání trávy Úpice' },
+                { href: '/sekani-travy-hronov', label: 'Sekání trávy Hronov' },
+                { href: '/sekani-travy-smirice', label: 'Sekání trávy Smiřice' },
               ].map((link) => (
                 <li key={link.href}>
                   <Link to={link.href} className="text-gray-400 hover:text-[#3FA34D] transition-colors text-sm">
@@ -180,7 +185,7 @@ const Footer = () => {
             © {new Date().getFullYear()} SeknuTo.cz. Všechna práva vyhrazena.
           </p>
           <p className="text-gray-400 text-xs text-center">
-            Sekání trávy, stříhání tújí, kácení stromů a úklid zahrad · Dvůr Králové nad Labem · Hradec Králové · Trutnov · Vrchlabí · Jaroměř · Náchod · Hostinné · Hořice · Jičín
+            Sekání trávy, stříhání tújí, kácení stromů a úklid zahrad · Dvůr Králové nad Labem · Hradec Králové · Trutnov · Vrchlabí · Jaroměř · Náchod · Hostinné · Hořice · Jičín · Česká Skalice · Nová Paka · Úpice · Hronov · Smiřice
           </p>
           <div className="flex gap-6 text-sm">
             <Link to="/gdpr" className="text-gray-400 hover:text-white transition-colors">

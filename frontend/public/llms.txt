@@ -39,7 +39,7 @@ Web: [SeknuTo.cz – úvodní stránka](https://seknuto.cz/)
 - [Zahradník Dvůr Králové nad Labem](https://seknuto.cz/zahradnik-dvur-kralove): přehled všech zahradnických prací ve Dvoře Králové a okolních obcích.
 
 ## Oblast působení
-Dvůr Králové nad Labem (včetně Žirče, Verdku, Lipnice a Zálesí) a okolí do 50 km – Hradec Králové, Trutnov, Vrchlabí, Jaroměř, Náchod, Hostinné, Hořice, Jičín, Kuks, Bílá Třemešná, Dubenec, Choustníkovo Hradiště a další obce. Dojezd v této oblasti se neúčtuje.
+Dvůr Králové nad Labem (včetně Žirče, Verdku, Lipnice a Zálesí) a okolí do 50 km – Hradec Králové, Trutnov, Vrchlabí, Jaroměř, Náchod, Hostinné, Hořice, Jičín, Česká Skalice, Nová Paka, Úpice, Hronov, Smiřice, Kuks, Bílá Třemešná, Dubenec, Choustníkovo Hradiště a další obce. Dojezd v této oblasti se neúčtuje.
 - [Sekání trávy Hradec Králové](https://seknuto.cz/sekani-travy-hradec-kralove)
 - [Sekání trávy Trutnov](https://seknuto.cz/sekani-travy-trutnov)
 - [Sekání trávy Vrchlabí](https://seknuto.cz/sekani-travy-vrchlabi)
@@ -48,6 +48,11 @@ Dvůr Králové nad Labem (včetně Žirče, Verdku, Lipnice a Zálesí) a okol�
 - [Sekání trávy Hostinné](https://seknuto.cz/sekani-travy-hostinne)
 - [Sekání trávy Hořice](https://seknuto.cz/sekani-travy-horice)
 - [Sekání trávy Jičín](https://seknuto.cz/sekani-travy-jicin)
+- [Sekání trávy Česká Skalice](https://seknuto.cz/sekani-travy-ceska-skalice)
+- [Sekání trávy Nová Paka](https://seknuto.cz/sekani-travy-nova-paka)
+- [Sekání trávy Úpice](https://seknuto.cz/sekani-travy-upice)
+- [Sekání trávy Hronov](https://seknuto.cz/sekani-travy-hronov)
+- [Sekání trávy Smiřice](https://seknuto.cz/sekani-travy-smirice)
 
 ## Časté otázky
 - Kdo seká trávu ve Dvoře Králové nad Labem? SeknuTo.cz – místní firma ze Dvora Králové, pravidelné i jednorázové sekání, přerostlá tráva, odvoz trávy. Obhlídka zdarma, tel. 730 588 372.

@@ -75,7 +75,7 @@ export default function SEOHead({
 // Obsluhovaná města – jedna definice pro LocalBusiness i jednotlivé služby
 const SERVED_CITIES = [
   'Dvůr Králové nad Labem', 'Hradec Králové', 'Trutnov', 'Vrchlabí', 'Hostinné',
-  'Jaroměř', 'Náchod', 'Hořice', 'Jičín',
+  'Jaroměř', 'Náchod', 'Hořice', 'Jičín', 'Česká Skalice', 'Nová Paka', 'Úpice', 'Hronov', 'Smiřice',
 ];
 const servedArea = () => [
   ...SERVED_CITIES.map((name) => ({ '@type': 'City', name })),

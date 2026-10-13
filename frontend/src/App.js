@@ -51,7 +51,8 @@ const SERVICE_LANDINGS = [
   'strihani-keru-kaceni-stromu', 'realizace-zahrad', 'pokladani-travniku', 'likvidace-pozemku',
   'sekani-prerostle-travy', 'vertikutace-travniku', 'udrzba-zahrady', 'odvoz-bioodpadu',
 ];
-const CITY_LANDINGS = ['hradec-kralove', 'trutnov', 'vrchlabi', 'jaromer', 'nachod', 'hostinne', 'horice', 'jicin'];
+const CITY_LANDINGS = ['hradec-kralove', 'trutnov', 'vrchlabi', 'jaromer', 'nachod', 'hostinne', 'horice', 'jicin',
+  'ceska-skalice', 'nova-paka', 'upice', 'hronov', 'smirice'];
 // Tematické stránky (obsah v data/topicPages.js)
 const TOPIC_LANDINGS = [
   'travni-koberec-hradec-kralove', 'strihani-tuji-cena', 'kaceni-stromu', 'cisteni-zahrady',

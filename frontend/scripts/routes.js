@@ -51,6 +51,11 @@ const STATIC_ROUTES = [
   '/sekani-travy-hostinne',
   '/sekani-travy-horice',
   '/sekani-travy-jicin',
+  '/sekani-travy-ceska-skalice',
+  '/sekani-travy-nova-paka',
+  '/sekani-travy-upice',
+  '/sekani-travy-hronov',
+  '/sekani-travy-smirice',
   // Datově náročné (fetch z backendu) – až na konec
   '/nase-prace',
   '/blog',
