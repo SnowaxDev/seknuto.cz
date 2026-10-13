@@ -3036,6 +3036,15 @@ async def startup_db_client():
         logger.warning(f"Gallery index creation warning (may already exist): {str(e)}")
 
 @app.on_event("startup")
+async def seed_blog():
+    """Úvodní články blogu (viz blog_seed.py) – každý se vloží jen jednou."""
+    try:
+        from blog_seed import seed_blog_posts
+        await seed_blog_posts(db)
+    except Exception as e:
+        logger.warning(f"Blog seed warning: {str(e)}")
+
+@app.on_event("startup")
 async def start_backfill():
     """Z historie objednávek doplní na pozadí klienty a polohy na mapě
     (hned po startu a pak každých 6 hodin). Vypnout: AUTO_BACKFILL=0."""
