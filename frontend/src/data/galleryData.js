@@ -52,11 +52,16 @@ export const TAG_COLORS = {
   'Pokládání trávníku': 'bg-green-100 text-green-800',
 };
 
+// Backend za proxy Renderu mohl vrátit URL fotek s http:// – na https webu je
+// prohlížeč blokuje (mixed content). Jiný než lokální host vždy přes https.
+export const toHttps = (url) => (typeof url === 'string' && /^http:\/\/(?!localhost[:/]|127\.0\.0\.1[:/])/i.test(url)
+  ? `https://${url.slice(7)}` : url);
+
 // Doplní tagColor, slug a pole fotek (starší projekty mají jen before_image/after_image)
 export const normalizeProject = (p) => {
-  const before_images = (p.before_images && p.before_images.length > 0) ? p.before_images : [p.before_image || p.before].filter(Boolean);
-  const after_images = (p.after_images && p.after_images.length > 0) ? p.after_images : [p.after_image || p.after].filter(Boolean);
-  const extra_images = p.extra_images || [];
+  const before_images = ((p.before_images && p.before_images.length > 0) ? p.before_images : [p.before_image || p.before].filter(Boolean)).map(toHttps);
+  const after_images = ((p.after_images && p.after_images.length > 0) ? p.after_images : [p.after_image || p.after].filter(Boolean)).map(toHttps);
+  const extra_images = (p.extra_images || []).map(toHttps);
   return {
     ...p,
     slug: p.slug || p.id,

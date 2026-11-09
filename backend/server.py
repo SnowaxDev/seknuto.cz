@@ -112,9 +112,18 @@ def _public_base_url(request: Request) -> str:
     that resolve from the frontend's origin. Prefers PUBLIC_BACKEND_URL (set in
     Render) and falls back to the incoming request's base URL."""
     env = os.environ.get("PUBLIC_BACKEND_URL", "").strip()
-    if env:
-        return env.rstrip("/")
-    return str(request.base_url).rstrip("/")
+    base = (env or str(request.base_url)).rstrip("/")
+    return _force_https(base)
+
+
+def _force_https(url: str) -> str:
+    """Behind Render's proxy request.base_url is http:// – the browser then blocks
+    the images as mixed content. Every non-local host is served over https."""
+    if url.startswith("http://"):
+        host = url[len("http://"):].split("/", 1)[0].split(":", 1)[0]
+        if host not in ("localhost", "127.0.0.1"):
+            return "https://" + url[len("http://"):]
+    return url
 
 
 def _resize_image_to_webp(raw: bytes, width: int) -> bytes:
