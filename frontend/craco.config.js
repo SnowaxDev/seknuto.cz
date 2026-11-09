@@ -2,6 +2,14 @@
 const path = require("path");
 require("dotenv").config();
 
+// Sezóna webu se určuje jednou při buildu (src/config/season.js) – prerender
+// i prohlížeč pak vykreslí stejnou variantu homepage bez skoku po hydrataci.
+if (!process.env.REACT_APP_BUILD_MONTH) {
+  process.env.REACT_APP_BUILD_MONTH = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Europe/Prague", month: "numeric",
+  }).format(new Date());
+}
+
 // Check if we're in development/preview mode (not production build)
 // Craco sets NODE_ENV=development for start, NODE_ENV=production for build
 const isDevServer = process.env.NODE_ENV !== "production";

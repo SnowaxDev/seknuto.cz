@@ -228,10 +228,82 @@ export const TOPIC_PAGES = {
       { question: 'Kolik stojí pokácení stromu?', answer: 'Cenu nezveřejňujeme paušálně, protože každý strom a jeho okolí je jiné. Přijedeme na bezplatnou obhlídku nebo nám pošlete fotku přes WhatsApp a cenu vám řekneme předem, bez skrytých poplatků.' },
     ],
     related: [
+      { to: '/kaceni-stromu-hradec-kralove', label: 'Kácení stromů Hradec Králové' },
       { to: '/strihani-keru-kaceni-stromu', label: 'Stříhání keřů a ořez stromů' },
       { to: '/likvidace-pozemku', label: 'Likvidace zarostlých pozemků' },
       { to: '/odvoz-bioodpadu', label: 'Odvoz bioodpadu' },
       { to: '/zahradnik-dvur-kralove', label: 'Zahradník Dvůr Králové' },
+    ],
+  },
+
+  'kaceni-stromu-hradec-kralove': {
+    metaTitle: 'Kácení stromů Hradec Králové – i rizikové | SeknuTo.cz',
+    metaDescription: 'Kácení stromů v Hradci Králové a okolí: rizikové kácení po částech u domu, plotu a vedení, štěpkování a odvoz dřeva. Obhlídka zdarma, cena předem.',
+    keywords: 'kácení stromů Hradec Králové, rizikové kácení Hradec Králové, pokácení stromu Hradec Králové, kácení stromů cena Hradec Králové',
+    badge: 'Hradec Králové · rizikové kácení po částech',
+    h1: 'Kácení stromů Hradec Králové',
+    lead: 'Do Hradce Králové jezdíme kácet stromy, které na zahradě překážejí, stíní nebo začínají být nebezpečné. Bříza nad střechou, smrk u plotu sousedů nebo suchý ořešák nad garáží – i v husté zástavbě je umíme bezpečně snést po kusech a po sobě uklidit.',
+    areaServed: 'Hradec Králové',
+    photoTopic: 'kaceni',
+    sections: [
+      {
+        h2: 'Kácení v hradecké zástavbě',
+        paragraphs: [
+          'Velká část hradeckých zahrad jsou menší pozemky u rodinných domů a řadovek – v Novém Hradci Králové, na Slezském Předměstí, v Malšovicích nebo v Kuklenách. Stromy tu za desítky let přerostly původní představy majitelů a dnes rostou těsně u fasády, nad střechou souseda nebo nad přípojkou. Položit takový strom vcelku nejde.',
+          'Proto v Hradci nejčastěji kácíme rizikově: strom postupně odvětvíme a kmen snášíme po krátkých kusech. Každý kus jde dolů tam, kam má – na volné místo nebo na lano – a dům, plot ani záhony nepřijdou k úhoně.',
+        ],
+      },
+      {
+        h2: 'Co kácíme nejčastěji',
+        bullets: [
+          'Přerostlé smrky a borovice u domů, které stíní a shazují jehličí do okapů.',
+          'Břízy a topoly nad střechami, jejichž větve se při větru lámou.',
+          'Suché nebo nahnilé ovocné stromy na starších zahradách.',
+          'Náletové javory a jasany u plotů a zdí, které rozrušují podezdívku.',
+          'Stromy, které musí ustoupit stavbě, přístavbě nebo nové příjezdové cestě.',
+        ],
+      },
+      {
+        h2: 'Povolení ke kácení v Hradci Králové',
+        paragraphs: [
+          'Pravidla jsou stejná jako jinde v republice. Bez povolení smíte pokácet strom, jehož obvod kmene ve výšce 130 cm nad zemí nepřesahuje 80 cm, a také strom na zahradě – tedy na pozemku v zastavěném území u rodinného nebo bytového domu, který je oplocený nebo jinak nepřístupný veřejnosti.',
+          'Jinak o povolení rozhoduje Magistrát města Hradce Králové, odbor životního prostředí. Týká se to třeba stromů na nezaplocené parcele, ve veřejném prostoru nebo u bytových domů. Památné stromy a stromořadí mají vlastní ochranu vždy. Když si nejste jistí, při obhlídce s vámi situaci projdeme.',
+        ],
+      },
+      {
+        h2: 'Kudy jezdíme',
+        paragraphs: [
+          'Ze Dvora Králové nad Labem to do Hradce máme zhruba 25 km, takže dojezd za vámi neúčtujeme. Kácíme ve všech městských částech – od Pražského a Moravského Předměstí přes Třebeš, Věkoše a Svobodné Dvory po Plotiště nad Labem – a v obcích kolem města, jako jsou Předměřice nad Labem, Smiřice, Černilov, Lochenice, Všestary nebo Třebechovice pod Orebem.',
+        ],
+      },
+      {
+        h2: 'Kdy kácet',
+        paragraphs: [
+          'Nejvhodnější je podzim a zima. Listnaté stromy jsou bez listí, koruna je přehledná, větví k odvozu je méně a ptáci nehnízdí. Na zamrzlé nebo suché zemi navíc techniku ani dřevo nezaboříme do trávníku. Strom, který hrozí pádem, ale pokácíme kdykoli – nebezpečí na jaro nepočká.',
+        ],
+      },
+      {
+        h2: 'Podle čeho se počítá cena',
+        bullets: [
+          'Výška stromu, průměr kmene a velikost koruny.',
+          'Jestli strom jde položit vcelku, nebo je nutné rizikové kácení po kusech.',
+          'Překážky pod korunou – střecha, plot, vedení, skleník, auto na příjezdovce.',
+          'Co se dřevem: štěpka na místě, špalky na topení, nebo kompletní odvoz.',
+        ],
+      },
+    ],
+    faq: [
+      { question: 'Kácíte v Hradci Králové i strom těsně u domu?', answer: 'Ano, právě to je v hradecké zástavbě nejčastější. Strom snášíme po kusech shora dolů, takže nepotřebuje volný prostor na pád.' },
+      { question: 'Kdo v Hradci Králové vydává povolení ke kácení?', answer: 'Magistrát města Hradce Králové, odbor životního prostředí. Na oplocené zahradě u rodinného domu v zastavěném území a u stromů s obvodem kmene do 80 cm ve výšce 130 cm povolení nepotřebujete.' },
+      { question: 'Účtujete si za dojezd do Hradce Králové?', answer: 'Ne. Hradec je od nás asi 25 km a v okruhu 50 km od Dvora Králové dojezd neúčtujeme.' },
+      { question: 'Odvezete po kácení i dřevo a větve?', answer: 'Ano. Větve naštěpkujeme nebo odvezeme, kmen vám nařežeme na špalky, nebo ho odvezeme celý – podle toho, co si domluvíme při obhlídce.' },
+      { question: 'Jak rychle mi řeknete cenu?', answer: 'Nejrychleji, když nám pošlete fotku stromu a jeho okolí přes WhatsApp – ozveme se do 24 hodin. Jinak přijedeme na obhlídku zdarma a cenu řekneme předem.' },
+    ],
+    related: [
+      { to: '/kaceni-stromu', label: 'Kácení stromů Dvůr Králové' },
+      { to: '/strihani-tuji-cena', label: 'Stříhání tújí' },
+      { to: '/likvidace-pozemku', label: 'Likvidace zarostlých pozemků' },
+      { to: '/sekani-travy-hradec-kralove', label: 'Sekání trávy Hradec Králové' },
     ],
   },
 
@@ -376,7 +448,7 @@ export const TOPIC_PAGES = {
     related: [
       { to: '/pravidelne-sekani-travy', label: 'Pravidelné sekání trávy' },
       { to: '/sekani-prerostle-travy', label: 'Sekání přerostlé trávy' },
-      { to: '/cenik', label: 'Jak to funguje' },
+      { to: '/cenik', label: 'Ceník' },
       { to: '/sekani-travy-hradec-kralove', label: 'Sekání trávy Hradec Králové' },
     ],
   },

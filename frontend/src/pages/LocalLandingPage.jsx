@@ -32,6 +32,7 @@ const CITY_DATA = {
       { question: 'Jak často sekat trávník v Hradci Králové?', answer: 'V hlavní sezóně od května do července tráva roste nejrychleji a ideální je sekat každé 1–2 týdny. V srpnu a na podzim stačí každé 2–3 týdny. Pravidelný interval domluvíme podle vaší zahrady.' },
     ],
     related: [
+      { to: '/kaceni-stromu-hradec-kralove', label: 'Kácení stromů Hradec Králové' },
       { to: '/travni-koberec-hradec-kralove', label: 'Travní koberec Hradec Králové' },
       { to: '/sekani-prerostle-travy', label: 'Sekání přerostlé trávy' },
       { to: '/vertikutace-travniku', label: 'Vertikutace trávníku' },

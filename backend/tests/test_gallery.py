@@ -85,3 +85,21 @@ def test_obrazek_stareho_projektu_z_jednoho_pole(monkeypatch):
     monkeypatch.setattr(server.db, "gallery_projects", FakeGallery(), raising=False)
     data, mime = _run(server._render_gallery_image("p2", "before_images", 0, 0))
     assert mime == "image/jpeg" and len(data) > 0
+
+
+class _Req:
+    def __init__(self, base):
+        self.base_url = base
+
+
+def test_verejna_url_vzdy_https(monkeypatch):
+    monkeypatch.delenv("PUBLIC_BACKEND_URL", raising=False)
+    assert server._public_base_url(_Req("http://konecnaweb.onrender.com/")) == "https://konecnaweb.onrender.com"
+    monkeypatch.setenv("PUBLIC_BACKEND_URL", "http://konecnaweb.onrender.com/")
+    assert server._public_base_url(_Req("http://x/")) == "https://konecnaweb.onrender.com"
+
+
+def test_lokalni_url_zustava_http(monkeypatch):
+    monkeypatch.delenv("PUBLIC_BACKEND_URL", raising=False)
+    assert server._public_base_url(_Req("http://localhost:8001/")) == "http://localhost:8001"
+    assert server._public_base_url(_Req("http://127.0.0.1:8001/")) == "http://127.0.0.1:8001"

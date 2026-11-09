@@ -55,7 +55,7 @@ const CITY_LANDINGS = ['hradec-kralove', 'trutnov', 'vrchlabi', 'jaromer', 'nach
   'ceska-skalice', 'nova-paka', 'upice', 'hronov', 'smirice'];
 // Tematické stránky (obsah v data/topicPages.js)
 const TOPIC_LANDINGS = [
-  'travni-koberec-hradec-kralove', 'strihani-tuji-cena', 'kaceni-stromu', 'cisteni-zahrady',
+  'travni-koberec-hradec-kralove', 'strihani-tuji-cena', 'kaceni-stromu', 'kaceni-stromu-hradec-kralove', 'cisteni-zahrady',
   'sekani-travy-cena', 'pravidelne-sekani-travy', 'zahradnik-dvur-kralove',
   'hrabani-listi', 'uklid-snehu', 'rez-ovocnych-stromu', 'udrzba-zelene-pro-firmy',
 ];

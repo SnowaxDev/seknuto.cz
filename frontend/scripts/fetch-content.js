@@ -42,21 +42,27 @@ const SOURCES = [
 // kopií první fotky (21 realizací ≈ 15 MB JSONu i HTML /nase-prace). Do
 // snapshotu base64 nikdy nepustíme; chybějící fotku nahradí URL obrázku z API.
 const isInline = (v) => typeof v === 'string' && v.startsWith('data:');
+
+// Backend za proxy Renderu skládal URL fotek s http:// → prohlížeč je na
+// https webu blokoval jako mixed content. Jiný host než lokální vždy https.
+const toHttps = (v) => (typeof v === 'string' && /^http:\/\/(?!localhost[:/]|127\.0\.0\.1[:/])/i.test(v)
+  ? `https://${v.slice(7)}` : v);
+
 function stripInlineImages(p) {
   const out = { ...p };
   ['before', 'after'].forEach((kind) => {
-    const arr = (out[`${kind}_images`] || []).filter((v) => !isInline(v));
+    const arr = (out[`${kind}_images`] || []).filter((v) => !isInline(v)).map(toHttps);
     const legacy = out[`${kind}_image`];
     if (!arr.length && legacy && out.id) {
       arr.push(isInline(legacy)
         ? `${BACKEND}/api/gallery/projects/${out.id}/image/${kind}/0?w=1000`
-        : legacy);
+        : toHttps(legacy));
     }
     out[`${kind}_images`] = arr;
     delete out[`${kind}_image`];
   });
   ['extra_images', 'videos'].forEach((k) => {
-    if (Array.isArray(out[k])) out[k] = out[k].filter((v) => !isInline(v));
+    if (Array.isArray(out[k])) out[k] = out[k].filter((v) => !isInline(v)).map(toHttps);
   });
   return out;
 }
@@ -200,11 +206,25 @@ const TOPIC_PATTERNS = {
   stromy: /strom|[řr]ez/i,
 };
 
+// Témata, kde rozhoduje nejdřív NÁZEV zakázky. Kategorie „Stříhání keřů
+// a stromů" obsahuje „strom", takže /kaceni-stromu ukazovala tújový plot.
+const TOPIC_TITLE_FIRST = {
+  kaceni: /k[aá]cen/i,
+};
+
+function pickTopicProject(pool, topic) {
+  const titleRe = TOPIC_TITLE_FIRST[topic];
+  const byTitle = titleRe && pool.find((p) => titleRe.test(p.title || ''));
+  if (byTitle) return byTitle;
+  const re = TOPIC_PATTERNS[topic];
+  return pool.find((p) => re.test(`${p.title} ${p.category} ${p.tag || ''}`));
+}
+
 function pickTopicPhotos(projects) {
   const pool = projects.filter(hasPair);
   const out = {};
-  Object.entries(TOPIC_PATTERNS).forEach(([topic, re]) => {
-    const hit = pool.find((p) => re.test(`${p.title} ${p.category} ${p.tag || ''}`));
+  Object.keys(TOPIC_PATTERNS).forEach((topic) => {
+    const hit = pickTopicProject(pool, topic);
     if (hit) out[topic] = hit;
   });
   return out;
@@ -304,4 +324,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { pickShowcase, pickTopicPhotos, withWidth, externalizeCover, stripInlineImages };
+module.exports = { toHttps, pickShowcase, pickTopicPhotos, pickTopicProject, withWidth, externalizeCover, stripInlineImages };

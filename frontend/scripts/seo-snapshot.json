@@ -1,10 +1,10 @@
 {
   "/": {
-    "title": "Sekání trávy a zahradnické služby Dvůr Králové | SeknuTo.cz",
-    "description": "Sekání trávy, údržba zahrad, stříhání keřů a likvidace zarostlých pozemků ve Dvoře Králové nad Labem a okolí do 50 km. Obhlídka a nacenění zdarma.",
+    "title": "Kácení stromů a údržba zahrad Dvůr Králové | SeknuTo.cz",
+    "description": "Kácení stromů i rizikové po částech, stříhání tújí, likvidace zarostlých pozemků a odvoz dřeva ve Dvoře Králové a okolí do 50 km. Obhlídka zdarma.",
     "canonical": "https://seknuto.cz",
-    "h1": "Perfektní sekání vašeho trávníku",
-    "intro": "Sekání, údržba zahrad, likvidace zarostlých pozemků – rychle a za férové ceny. Spoléhejte na mladý, energický tým z Dvora Králové nad Labem."
+    "h1": "Kácení stromů a likvidace zarostlých pozemků",
+    "intro": "Kácení stromů klasicky i rizikově po částech u domu a plotu, stříhání tújí a živých plotů, likvidace zarostlých pozemků a odvoz větví i dřeva. Mimo vegetační období je na to nejlepší čas – stromy jsou bez listí a zahrada odpočívá."
   },
   "/sluzby": {
     "title": "Zahradník Dvůr Králové – sekání, túje, kácení, úklid | SeknuTo.cz",
@@ -14,8 +14,8 @@
     "intro": "Od jednorázového sekání po celoroční péči. Všechny ceny jsou orientační – přesnou kalkulaci připravíme po obhlídce."
   },
   "/cenik": {
-    "title": "Cena sekání trávy – transparentně a bez překvapení | SeknuTo.cz",
-    "description": "Kolik stojí sekání trávy, stříhání tújí nebo likvidace pozemku? Cenu řekneme předem po bezplatné obhlídce – bez skrytých poplatků. Dvůr Králové a okolí.",
+    "title": "Ceník zahradnických prací Dvůr Králové – cena předem | SeknuTo.cz",
+    "description": "Jak se počítá cena kácení stromů, stříhání tújí, likvidace pozemku a sekání trávy. Cenu řekneme předem po obhlídce zdarma, z fotky na WhatsApp do 24 h.",
     "canonical": "https://seknuto.cz/cenik",
     "h1": "Ceník zahradnických prací Dvůr Králové",
     "intro": "Každá zahrada je jiná. Proto nabízíme bezplatnou obhlídku na místě, kde vám sdělíme přesnou cenu ještě před zahájením prací."
@@ -131,6 +131,13 @@
     "canonical": "https://seknuto.cz/kaceni-stromu",
     "h1": "Kácení stromů Dvůr Králové",
     "intro": "Pokácíme strom, který je nemocný, nebezpečný, stíní nebo prostě překáží – na zahradě, u domu, u plotu i v sevřeném prostoru mezi budovami. Kde nejde strom položit celý, kácíme ho bezpečně po částech. Větve naštěpkujeme nebo odvezeme a po sobě uklidíme."
+  },
+  "/kaceni-stromu-hradec-kralove": {
+    "title": "Kácení stromů Hradec Králové – i rizikové | SeknuTo.cz",
+    "description": "Kácení stromů v Hradci Králové a okolí: rizikové kácení po částech u domu, plotu a vedení, štěpkování a odvoz dřeva. Obhlídka zdarma, cena předem.",
+    "canonical": "https://seknuto.cz/kaceni-stromu-hradec-kralove",
+    "h1": "Kácení stromů Hradec Králové",
+    "intro": "Do Hradce Králové jezdíme kácet stromy, které na zahradě překážejí, stíní nebo začínají být nebezpečné. Bříza nad střechou, smrk u plotu sousedů nebo suchý ořešák nad garáží – i v husté zástavbě je umíme bezpečně snést po kusech a po sobě uklidit."
   },
   "/cisteni-zahrady": {
     "title": "Čištění a úklid zahrady Dvůr Králové | SeknuTo.cz",
@@ -280,8 +287,8 @@
     "intro": "Místní tým SeknuTo.cz ze Dvora Králové. Sekáme, stříháme, kácíme a uklízíme zahrady ve Smiřicích a okolí. Bezplatná prohlídka, cena vždy předem."
   },
   "/nase-prace": {
-    "title": "Ukázky naší práce – Sekání trávy Dvůr Králové | SeknuTo.cz",
-    "description": "Fotky před a po ze skutečných zakázek SeknuTo.cz – sekání přerostlé trávy, stříhání keřů a tújí, likvidace pozemků. Dvůr Králové, Trutnov a okolí.",
+    "title": "Realizace před a po – kácení, túje, pozemky | SeknuTo.cz",
+    "description": "Realizace před a po ze skutečných zakázek: kácení stromů, stříhání tújí a živých plotů, likvidace zarostlých pozemků i sekání. Dvůr Králové a okolí.",
     "canonical": "https://seknuto.cz/nase-prace",
     "h1": "Ukázky realizací",
     "intro": "Prohlédněte si, jak proměňujeme zahrady a trávníky. Přejeďte čárou po fotce a porovnejte stav před a po – kliknutím na projekt zobrazíte všechny fotky i videa."

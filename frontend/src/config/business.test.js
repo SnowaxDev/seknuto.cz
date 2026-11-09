@@ -47,8 +47,8 @@ describe('ceník', () => {
 
 describe('tvrzení na webu', () => {
   test('hodnocení je vždy se zdrojem', () => {
-    expect(RATING_SHORT).toBe('4,7/5 na Firmy.cz');
-    expect(RATING_LONG).toBe('4,7/5 z 11 hodnocení na Firmy.cz');
+    expect(RATING_SHORT).toBe('4,8/5 na Firmy.cz');
+    expect(RATING_LONG).toBe('4,8/5 z 16 hodnocení na Firmy.cz');
   });
 
   test('počítadla neobsahují nedoložené „98 % úspěšnost" ani „5★"', () => {

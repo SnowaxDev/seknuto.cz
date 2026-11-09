@@ -1,5 +1,5 @@
 // Výběr zakázek pro „Naše práce" na homepage (scripts/fetch-content.js)
-const { pickShowcase, withWidth } = require('../../scripts/fetch-content');
+const { pickShowcase, pickTopicPhotos, withWidth } = require('../../scripts/fetch-content');
 
 const img = (id, kind) => `https://api.example/api/gallery/projects/${id}/image/${kind}/0?w=1000`;
 const project = (id, title, category, withPair = true) => ({
@@ -78,5 +78,23 @@ describe('snapshot galerie bez base64', () => {
     const out = stripInlineImages({ id: 'p2', before_image: B64, after_image: B64 });
     expect(out.before_images[0]).toMatch(/\/api\/gallery\/projects\/p2\/image\/before\/0\?w=1000$/);
     expect(JSON.stringify(out)).not.toContain('data:image');
+  });
+});
+
+describe('fotky pro tematické stránky', () => {
+  test('/kaceni-stromu: zakázka s „Kácení" v názvu vyhraje nad stříháním tújí', () => {
+    const picked = pickTopicPhotos([
+      project('tuje', 'Střih tújového plotu', 'Stříhání keřů a stromů'),
+      project('sakura', 'Kácení sakury', 'Zahradní práce'),
+    ]);
+    expect(picked.kaceni.id).toBe('sakura');
+    expect(picked.tuje.id).toBe('tuje');
+  });
+
+  test('bez kácení v názvu se použije obecný vzor jako dřív', () => {
+    const picked = pickTopicPhotos([
+      project('tuje', 'Střih tújového plotu', 'Stříhání keřů a stromů'),
+    ]);
+    expect(picked.kaceni.id).toBe('tuje');
   });
 });
