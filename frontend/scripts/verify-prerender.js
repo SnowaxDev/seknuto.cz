@@ -20,6 +20,9 @@ const MIN_TEXT = Number(process.env.PRERENDER_MIN_TEXT || 1500);
 // bez patičky – má H1 a popisky polí, ale 1 500 znaků mít nemůže a mít nemá.
 // I tak nižší práh spolehlivě chytí to podstatné: prázdný #root.
 const BLOG_MIN_TEXT = 800;
+// Detail realizace: popis bývá krátký (u starších i prázdný) – stačí H1, odkazy
+// na službu a město a patička. Pod tímhle prahem je to prázdná/chybná stránka.
+const GALLERY_MIN_TEXT = 800;
 const MAX_HTML = 500 * 1024;
 const MIN_OVERRIDES = {
   '/rezervace': 400,
@@ -74,7 +77,8 @@ function check(route) {
   const h1 = /<h1[\s>]/i.test(inner);
   if (!text) return { route, ok: false, reason: '#root je prázdný', length: 0 };
   // Krátký článek blogu je v pořádku – hlídáme hlavně prázdný #root.
-  const min = MIN_OVERRIDES[route] ?? (route.startsWith('/blog/') ? BLOG_MIN_TEXT : MIN_TEXT);
+  const min = MIN_OVERRIDES[route]
+    ?? (route.startsWith('/blog/') ? BLOG_MIN_TEXT : route.startsWith('/nase-prace/') ? GALLERY_MIN_TEXT : MIN_TEXT);
   if (text.length < min) return { route, ok: false, reason: `jen ${text.length} znaků textu (min. ${min})`, length: text.length };
   if (!h1) return { route, ok: false, reason: 'v #root chybí H1', length: text.length };
   const titles = html.match(/<title[^>]*>[\s\S]*?<\/title>/gi) || [];
@@ -83,6 +87,13 @@ function check(route) {
   const ldBlocks = html.match(/<script[^>]*application\/ld\+json[^>]*>[\s\S]*?<\/script>/gi) || [];
   const localBusinesses = ldBlocks.filter((b) => /"LocalBusiness"/.test(b)).length;
   if (localBusinesses > 1) return { route, ok: false, reason: `${localBusinesses}× LocalBusiness JSON-LD (max. 1)`, length: text.length };
+  // Detail realizace nesmí skončit jako „Projekt nenalezen" ani kopie homepage
+  if (route.startsWith('/nase-prace/')) {
+    if (/Projekt nenalezen/.test(inner)) return { route, ok: false, reason: 'realizace se nenačetla (Projekt nenalezen)', length: text.length };
+    if (!/data-testid="gallery-detail-page"/.test(inner)) return { route, ok: false, reason: 'není to stránka realizace', length: text.length };
+    const canonical = html.match(/<link[^>]*rel="canonical"[^>]*href="([^"]*)"/i);
+    if (!canonical || canonical[1] !== `https://seknuto.cz${route}`) return { route, ok: false, reason: `canonical ${canonical ? canonical[1] : 'chybí'}`, length: text.length };
+  }
   const title = titles[0].replace(/<[^>]+>/g, '').trim();
   const descMatch = html.match(/<meta[^>]*name="description"[^>]*content="([^"]*)"/i);
   return { route, ok: true, length: text.length, title, description: descMatch ? descMatch[1] : '' };

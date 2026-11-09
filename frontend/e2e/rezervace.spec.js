@@ -40,11 +40,12 @@ async function mockApi(page, { bookingStatus = 200 } = {}) {
 const events = (page) => page.evaluate(() => window.__events || []);
 const named = (list, name) => list.filter((e) => e.name === name);
 
-async function fillContactStep(page, { email = 'jan@email.cz' } = {}) {
+async function fillContactStep(page, { email = 'jan@email.cz', leadSource = 'ai' } = {}) {
   await page.getByTestId('input-customer-name').fill('Jan Novák');
   await page.getByTestId('input-customer-phone').fill('730588372');
   if (email) await page.getByTestId('input-customer-email').fill(email);
   await page.getByTestId('input-property-address').fill('Dvůr Králové nad Labem');
+  if (leadSource) await page.getByTestId('select-lead-source').selectOption(leadSource);
   await page.getByTestId('gdpr-consent').click();
 }
 
@@ -83,6 +84,18 @@ test.describe('Rezervace – konverzní tok', () => {
     const steps = named(evs, 'form_step');
     expect(steps).toHaveLength(1);
     expect(steps[0].params).toMatchObject({ step_number: 2, step_name: 'Kontakt' });
+    // Odpověď „Jak jste se o nás dozvěděli?“ jde do GA4 jako lead_source
+    expect(named(evs, 'generate_lead')[0].params).toMatchObject({ lead_source: 'ai' });
+  });
+
+  test('bez odpovědi „Jak jste se o nás dozvěděli?“ poptávka neprojde', async ({ page }) => {
+    await page.goto('/rezervace');
+    await goToContactStep(page);
+    await fillContactStep(page, { leadSource: null });
+    await page.getByTestId('btn-submit').click();
+
+    await expect(page.getByRole('alert').filter({ hasText: 'dozvěděli' })).toBeVisible();
+    expect(named(await events(page), 'generate_lead')).toHaveLength(0);
   });
 
   test('bez e-mailu poptávka neprojde a chyba je u pole', async ({ page }) => {
@@ -154,6 +167,7 @@ test.describe('Rezervace – konverzní tok', () => {
     await page.getByTestId('input-customer-name').fill('Jan Novák');
     await page.getByTestId('input-customer-email').fill('jan@email.cz');
     await page.getByTestId('input-property-address').fill('Dvůr Králové');
+    await page.getByTestId('select-lead-source').selectOption('google_maps');
     await page.getByTestId('gdpr-consent').click();
     await page.getByTestId('btn-submit').click();
     await expect(page.getByTestId('btn-submit')).toBeHidden({ timeout: 10000 });
@@ -167,6 +181,7 @@ test.describe('Rezervace – konverzní tok', () => {
     await page.getByTestId('input-customer-phone').fill('123');
     await page.getByTestId('input-customer-email').fill('jan@email.cz');
     await page.getByTestId('input-property-address').fill('Dvůr Králové');
+    await page.getByTestId('select-lead-source').selectOption('google_maps');
     await page.getByTestId('gdpr-consent').click();
     await page.getByTestId('btn-submit').click();
 

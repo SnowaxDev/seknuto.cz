@@ -81,10 +81,19 @@ describe('generate_lead', () => {
   test('nese typ služby a kanál, nic osobního', () => {
     const calls = [];
     window.gtag = (...args) => calls.push(args);
-    trackLead({ serviceType: 'overgrown', preferredChannel: 'whatsapp' });
+    trackLead({ serviceType: 'overgrown', preferredChannel: 'whatsapp', leadSource: 'ai' });
     expect(calls[0][2]).toEqual({
-      form_id: 'rezervace', service_type: 'overgrown', preferred_channel: 'whatsapp', currency: 'CZK',
+      form_id: 'rezervace', service_type: 'overgrown', preferred_channel: 'whatsapp', lead_source: 'ai', currency: 'CZK',
     });
+  });
+
+  test('lead_source nese odpověď „Jak jste se o nás dozvěděli?“', () => {
+    const calls = [];
+    window.gtag = (...args) => calls.push(args);
+    trackLead({ serviceType: 'tree_felling', leadSource: 'google_maps' });
+    trackLead({ serviceType: 'tree_felling' });
+    expect(calls[0][2].lead_source).toBe('google_maps');
+    expect(calls[1][2].lead_source).toBe('neuvedeno');
   });
 
   test('chybějící údaje nahradí zástupnou hodnotou', () => {
@@ -92,6 +101,7 @@ describe('generate_lead', () => {
     window.gtag = (...args) => calls.push(args);
     trackLead({});
     expect(calls[0][2].service_type).toBe('neuvedeno');
+    expect(calls[0][2].lead_source).toBe('neuvedeno');
   });
 
   test('value pošle jen skutečnou kladnou částku', () => {

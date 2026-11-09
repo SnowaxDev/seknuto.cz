@@ -31,6 +31,7 @@ import { Label } from '../components/ui/label';
 import { Badge } from '../components/ui/badge';
 import { Textarea } from '../components/ui/textarea';
 import { toast } from 'sonner';
+import { leadSourceLabel } from '../config/leadSources';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
@@ -968,6 +969,7 @@ const BookingsTab = ({ token, handle401 }) => {
         ['Termín', b => `${b.preferred_date || ''} ${b.preferred_time || ''}`.trim()],
         ['Odhad (Kč)', b => b.estimated_price || 0],
         ['Konečná cena (Kč)', b => b.final_price || ''],
+        ['Jak se o nás dozvěděl', b => leadSourceLabel(b.lead_source) || b.lead_source || ''],
         ['Kupón', b => b.coupon_code || ''],
         ['Poznámka', b => b.notes || ''],
       ];
@@ -1225,6 +1227,11 @@ const BookingsTab = ({ token, handle401 }) => {
                         {b.notes && (
                           <div className="text-gray-600">
                             <span className="font-medium">Poznámka:</span> {b.notes}
+                          </div>
+                        )}
+                        {b.lead_source && (
+                          <div className="text-gray-600" data-testid={`lead-source-${b.id}`}>
+                            <span className="font-medium">Dozvěděl se:</span> {leadSourceLabel(b.lead_source) || b.lead_source}
                           </div>
                         )}
                         {b.coupon_code && (

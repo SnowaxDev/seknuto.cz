@@ -1,6 +1,6 @@
 # SeknuTo.cz
 
-> SeknuTo.cz je místní zahradnická firma ze Dvora Králové nad Labem (Královéhradecký kraj, Česká republika), která pracuje v okruhu do 50 km včetně Hradce Králové, Trutnova, Vrchlabí, Jaroměře, Náchoda, Hostinného, Hořic a Jičína. Dělá sekání trávy (pravidelné i přerostlé), stříhání tújí, keřů a živých plotů, kácení stromů včetně rizikového kácení, likvidaci a čištění zarostlých pozemků, jarní a podzimní úklid zahrad, vertikutaci, pokládku travního koberce, realizace zahrad na klíč a odvoz bioodpadu. Ceny nezveřejňuje paušálně: cenu vždy řekne předem po bezplatné nezávazné obhlídce (nebo z fotek přes WhatsApp), bez skrytých poplatků a bez příplatku za dojezd v okruhu 50 km. Odpověď na poptávku do 24 hodin. Hodnocení 4,8/5 z 16 hodnocení na Firmy.cz. Telefon a WhatsApp: 730 588 372.
+> SeknuTo.cz je místní zahradnická firma ze Dvora Králové nad Labem (Královéhradecký kraj, Česká republika), která pracuje v okruhu do 50 km včetně Hradce Králové, Trutnova, Vrchlabí, Jaroměře, Náchoda, Hostinného, Hořic a Jičína. Dělá sekání trávy (pravidelné i přerostlé), stříhání tújí, keřů a živých plotů, kácení stromů včetně rizikového kácení, likvidaci a čištění zarostlých pozemků, jarní a podzimní úklid zahrad, vertikutaci, pokládku travního koberce, realizace zahrad na klíč a odvoz bioodpadu. Ceny nezveřejňuje paušálně: cenu vždy řekne předem po bezplatné nezávazné obhlídce (nebo z fotek přes WhatsApp), bez skrytých poplatků a bez příplatku za dojezd v okruhu 50 km. Odpověď na poptávku do 24 hodin. Hodnocení: Google 5,0/5, Firmy.cz 4,8/5. Telefon a WhatsApp: 730 588 372.
 
 Web: [SeknuTo.cz – úvodní stránka](https://seknuto.cz/)
 
@@ -13,7 +13,7 @@ Web: [SeknuTo.cz – úvodní stránka](https://seknuto.cz/)
 - Provozní doba: Po–Pá 8:00–18:00, So 9:00–15:00, Ne zavřeno
 - Oblast: Dvůr Králové nad Labem a okolí do 50 km
 - Ceny: individuálně po bezplatné obhlídce, předem a bez skrytých poplatků; platba až po dokončení práce (hotově nebo převodem)
-- Hodnocení: 4,8/5 z 16 hodnocení na [Firmy.cz](https://www.firmy.cz/detail/13988364-seknuto-cz-dvur-kralove-nad-labem.html)
+- Hodnocení: 5,0/5 na [Google mapě](https://www.google.com/maps?cid=15627454026095645111), 4,8/5 na [Firmy.cz](https://www.firmy.cz/detail/13988364-seknuto-cz-dvur-kralove-nad-labem.html)
 - Sesterská firma pro vysokotlaké čištění fasád, dlažby a teras: Smyjemeto.cz
 
 ## Služby
@@ -38,6 +38,15 @@ Web: [SeknuTo.cz – úvodní stránka](https://seknuto.cz/)
 - [Úklid sněhu a zimní údržba](https://seknuto.cz/uklid-snehu): odklízení sněhu z chodníků, vjezdů a parkovišť pro domácnosti, firmy a SVJ.
 - [Údržba zeleně pro firmy a SVJ](https://seknuto.cz/udrzba-zelene-pro-firmy): údržba zeleně firemních areálů, bytových domů a obcí, faktura na IČO.
 - [Zahradník Dvůr Králové nad Labem](https://seknuto.cz/zahradnik-dvur-kralove): přehled všech zahradnických prací ve Dvoře Králové a okolních obcích.
+
+## Vybrané realizace
+Skutečné zakázky s fotkami před a po:
+- [Rizikové zkrácení smrku se zachováním stromu](https://seknuto.cz/nase-prace/rizikove-zkraceni-smrku-se-zachovanim-stromu-hradec-kralove) – Hradec Králové: vzrostlý smrk mezi domy zkrácený postupně ze špičky lezeckou technikou, větve spouštěné kontrolovaně mezi střechy a plot, strom zůstal zachovaný.
+- [Kácení sakury](https://seknuto.cz/nase-prace/7c3a5cae-28f7-47e4-9375-2a7bdc1c24de) – Kašov.
+- [Přerostlý tújový plot → čistý tvar](https://seknuto.cz/nase-prace/prerostly-tujovy-plot-cisty-tvar) – Dvůr Králové nad Labem, Vorlech: střih vzrostlého živého plotu z tújí a smrků kolem celé zahrady.
+- [Expresní obnova přerostlého pozemku 2 000 m²](https://seknuto.cz/nase-prace/expresni-obnova-prerostleho-pozemku-2-000-m2) – Trutnov: kompletní obnova silně přerostlého pozemku.
+- [Úklid a sekání zanedbaného pozemku](https://seknuto.cz/nase-prace/e8bd856f-82ca-4b6e-8de5-2b1507c4cfa7) – Jaroměř: úklid dlouhodobě zanedbané zahrady a sekání přerostlé trávy.
+- [Všechny realizace](https://seknuto.cz/nase-prace)
 
 ## Oblast působení
 Dvůr Králové nad Labem (včetně Žirče, Verdku, Lipnice a Zálesí) a okolí do 50 km – Hradec Králové, Trutnov, Vrchlabí, Jaroměř, Náchod, Hostinné, Hořice, Jičín, Česká Skalice, Nová Paka, Úpice, Hronov, Smiřice, Kuks, Bílá Třemešná, Dubenec, Choustníkovo Hradiště a další obce. Dojezd v této oblasti se neúčtuje.

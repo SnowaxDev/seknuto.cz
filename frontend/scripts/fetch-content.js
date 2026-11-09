@@ -240,6 +240,30 @@ async function buildTopicPhotos(projects) {
   console.log(`[fetch-content] ✓ topicPhotos.json: ${Object.keys(out).join(', ') || 'žádné téma nemá fotky'}`);
 }
 
+// ─── Index realizací pro stránky služeb ─────────────────────────────────────
+// /kaceni-stromu a /kaceni-stromu-hradec-kralove odkazují na skutečné
+// realizace kácení. Index jde do src/, aby byly odkazy v HTML hned (prerender)
+// – jen pár polí, žádné fotky ani dlouhé texty.
+const REALIZACE_FILE = path.join(__dirname, '..', 'src', 'data', 'realizace.json');
+
+function realizaceIndex(projects) {
+  return (Array.isArray(projects) ? projects : [])
+    .filter((p) => p && p.published !== false && (p.slug || p.id) && p.title)
+    .map((p) => ({
+      slug: p.slug || p.id,
+      title: p.title,
+      location: p.location || (p.geo && p.geo.city) || '',
+      category: p.category || '',
+      updated_at: p.updated_at || p.created_at || '',
+    }));
+}
+
+function writeRealizaceIndex(projects) {
+  const list = realizaceIndex(projects);
+  fs.writeFileSync(REALIZACE_FILE, `${JSON.stringify(list, null, 1)}\n`);
+  console.log(`[fetch-content] ✓ realizace.json: ${list.length} realizací`);
+}
+
 // ─── Plné texty článků (audit bod 13) ───────────────────────────────────────
 // Detail článku se načítal jen z API, takže ho prerender neuměl vygenerovat a
 // robot bez JS dostal index.html s titulkem homepage. Uložíme každý článek
@@ -298,6 +322,11 @@ async function main() {
       console.log(`[fetch-content] ✓ ${src.file}: ${data.length} položek`);
       if (src.file === 'gallery.json') {
         try {
+          writeRealizaceIndex(data);
+        } catch (e) {
+          console.warn(`[fetch-content] VAROVÁNÍ: index realizací se nepodařilo zapsat (${e.message}).`);
+        }
+        try {
           await buildShowcase(data);
         } catch (e) {
           console.warn(`[fetch-content] VAROVÁNÍ: fotky pro homepage se nepodařilo připravit (${e.message}).`);
@@ -324,4 +353,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { toHttps, pickShowcase, pickTopicPhotos, pickTopicProject, withWidth, externalizeCover, stripInlineImages };
+module.exports = { realizaceIndex, toHttps, pickShowcase, pickTopicPhotos, pickTopicProject, withWidth, externalizeCover, stripInlineImages };

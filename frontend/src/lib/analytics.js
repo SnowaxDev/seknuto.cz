@@ -70,11 +70,14 @@ export function trackFormStep(stepNumber, stepName, formId = FORM_ID) {
 // Poptávka = skutečně uložený záznam. Volá se AŽ po 2xx odpovědi API, nikdy
 // při načtení stránky ani při kliknutí na tlačítko. `value` posíláme jen když
 // ho opravdu známe – odhad by Google Ads naučil optimalizovat na smyšlená čísla.
-export function trackLead({ serviceType, preferredChannel, formId = FORM_ID, value }) {
+// `lead_source` = odpověď na „Jak jste se o nás dozvěděli?“ (id z
+// config/leadSources.js, např. google_maps nebo ai) – žádný osobní údaj.
+export function trackLead({ serviceType, preferredChannel, leadSource, formId = FORM_ID, value }) {
   const params = {
     form_id: formId,
     service_type: serviceType || 'neuvedeno',
     preferred_channel: preferredChannel || 'neuvedeno',
+    lead_source: leadSource || 'neuvedeno',
     currency: 'CZK',
   };
   if (typeof value === 'number' && value > 0) params.value = value;

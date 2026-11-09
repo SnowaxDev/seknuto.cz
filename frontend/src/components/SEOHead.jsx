@@ -90,11 +90,17 @@ const servedArea = () => [
 // Všechny služby s odkazem na vlastní stránku – AI asistenti i Google tak
 // vidí úplnou nabídku a vědí, kam odkázat. Žádné ceny (jen po obhlídce).
 const SERVICES = [
+  // Pořadí = priorita: kácení, túje a pozemky první (sezóna podzim/zima)
+  ['Kácení stromů', 'Kácení stromů včetně rizikového kácení po částech, štěpkování a odvozu dřeva', '/kaceni-stromu'],
+  ['Kácení stromů Hradec Králové', 'Kácení a rizikové kácení stromů v Hradci Králové a okolí', '/kaceni-stromu-hradec-kralove'],
+  ['Stříhání keřů, tújí a živých plotů', 'Stříhání a tvarování keřů, tújí a živých plotů, ořez a prořez stromů', '/strihani-keru-kaceni-stromu'],
+  ['Stříhání tújí', 'Střih, zkrácení a tvarování tújových plotů a stěn včetně odvozu větví', '/strihani-tuji-cena'],
+  ['Ořez ovocných stromů', 'Zimní a letní řez ovocných stromů, zmlazovací a výchovný řez', '/rez-ovocnych-stromu'],
+  ['Likvidace a čištění zarostlých pozemků', 'Vyčištění zarostlých pozemků od křovin, náletů a vysoké trávy, mulčování a odvoz', '/likvidace-pozemku'],
+  ['Údržba zeleně pro firmy a areály', 'Celoroční údržba zeleně areálů, bytových domů a obcí', '/udrzba-zelene-pro-firmy'],
+  ['Úklid sněhu', 'Zimní úklid sněhu z chodníků, příjezdů a parkovišť', '/uklid-snehu'],
   ['Sekání trávy', 'Pravidelné i jednorázové sekání trávníků s vyžnutím okrajů, odvozem nebo mulčováním', '/pravidelne-sekani-travy'],
   ['Sekání přerostlé trávy', 'Hrubé sekání vysoké trávy a buřeně křovinořezem a mulčovačem', '/sekani-prerostle-travy'],
-  ['Stříhání keřů, tújí a živých plotů', 'Stříhání a tvarování keřů, tújí a živých plotů, ořez a prořez stromů', '/strihani-keru-kaceni-stromu'],
-  ['Kácení stromů', 'Kácení stromů včetně rizikového kácení po částech, štěpkování a odvozu dřeva', '/kaceni-stromu'],
-  ['Likvidace a čištění zarostlých pozemků', 'Vyčištění zarostlých pozemků od křovin, náletů a vysoké trávy, mulčování a odvoz', '/likvidace-pozemku'],
   ['Čištění a úklid zahrady', 'Jarní a podzimní úklid zahrady, hrabání listí, čištění záhonů a odplevelení', '/cisteni-zahrady'],
   ['Realizace zahrad', 'Realizace zahrad na klíč – návrh, terénní úpravy, výsadba a zakládání trávníků', '/realizace-zahrad'],
   ['Pokládání trávníku', 'Pokládka travního koberce i zakládání trávníku ze semene včetně přípravy podloží', '/pokladani-travniku'],
@@ -103,14 +109,25 @@ const SERVICES = [
   ['Odvoz bioodpadu', 'Naložení, odvoz a ekologická likvidace trávy, listí a větví', '/odvoz-bioodpadu'],
 ];
 
+// Profily firmy jinde na webu – podle nich Google i AI spojí web s firmou
+// na mapě a v katalozích (sameAs). Google mapa = odkaz přes CID z profilu firmy.
+export const SAME_AS = [
+  'https://www.google.com/maps?cid=15627454026095645111',
+  'https://www.firmy.cz/detail/13988364-seknuto-cz-dvur-kralove-nad-labem.html',
+  'https://www.facebook.com/seknuto.cz',
+  'https://www.instagram.com/seknuto.cz',
+];
+
 export const SCHEMAS = {
   localBusiness: {
     '@context': 'https://schema.org',
-    '@type': ['LocalBusiness', 'LawnCareService'],
+    // LawnCareService zůstává; HomeAndConstructionBusiness lépe sedí na kácení,
+    // túje a likvidaci pozemků (podzim/zima), LocalBusiness pro mapy a AI.
+    '@type': ['LocalBusiness', 'HomeAndConstructionBusiness', 'LawnCareService'],
     '@id': `${SITE_URL}/#business`,
     name: SITE_NAME,
     image: `${SITE_URL}/og-image.jpg`,
-    description: 'Profesionální sekání trávy, likvidace pozemků a zahradnické služby ve Dvoře Králové nad Labem. Bezplatná obhlídka, cena vždy předem.',
+    description: 'Kácení stromů včetně rizikového kácení, stříhání tújí a živých plotů a likvidace zarostlých pozemků ve Dvoře Králové nad Labem, Hradci Králové a okolí do 50 km. Dále ořez stromů, údržba zahrad a areálů, sekání trávy a zimní úklid sněhu. Bezplatná obhlídka, cena vždy předem.',
     url: SITE_URL,
     telephone: SITE_PHONE,
     email: 'info@seknuto.cz',
@@ -139,9 +156,8 @@ export const SCHEMAS = {
     paymentAccepted: 'Hotově, bankovním převodem',
     currenciesAccepted: 'CZK',
     knowsAbout: [
-      'sekání trávy', 'údržba trávníku', 'stříhání tújí a živých plotů', 'kácení stromů',
-      'rizikové kácení', 'likvidace zarostlých pozemků', 'úklid zahrady', 'vertikutace',
-      'pokládka travního koberce', 'realizace zahrad', 'odvoz bioodpadu',
+      'kácení stromů', 'rizikové kácení', 'ořez stromů', 'stříhání tújí',
+      'likvidace zarostlých pozemků', 'údržba zahrad a areálů', 'úklid sněhu',
     ],
     hasOfferCatalog: {
       '@type': 'OfferCatalog',
@@ -152,11 +168,7 @@ export const SCHEMAS = {
         itemOffered: { '@type': 'Service', name, description, url: `${SITE_URL}${path}` },
       })),
     },
-    sameAs: [
-      'https://www.facebook.com/seknuto.cz',
-      'https://www.instagram.com/seknuto.cz',
-      'https://www.firmy.cz/detail/13988364-seknuto-cz-dvur-kralove-nad-labem.html',
-    ],
+    sameAs: SAME_AS,
   },
 
   faqPage: (items) => ({
@@ -217,6 +229,24 @@ export const SCHEMAS = {
     },
     mainEntityOfPage: { '@type': 'WebPage', '@id': `${SITE_URL}/blog/${slug}` },
   }),
+
+  // Detail realizace jako služba provedená v konkrétní obci – areaServed je
+  // jen obec realizace (ne celá oblast), provider = SeknuTo.cz.
+  realizace: ({ title, description, slug, serviceType, serviceUrl, place, images = [] }) => {
+    const httpImages = images.filter((u) => typeof u === 'string' && u.startsWith('http'));
+    return {
+      '@context': 'https://schema.org',
+      '@type': 'Service',
+      name: title,
+      serviceType,
+      description: description || title,
+      url: `${SITE_URL}/nase-prace/${slug}`,
+      ...(httpImages.length > 0 && { image: httpImages }),
+      ...(place && { areaServed: { '@type': 'City', name: place } }),
+      provider: { '@type': 'Organization', '@id': `${SITE_URL}/#organization`, name: SITE_NAME, url: SITE_URL },
+      ...(serviceUrl && { isRelatedTo: { '@type': 'Service', name: serviceType, url: `${SITE_URL}${serviceUrl}` } }),
+    };
+  },
 
   // Detail realizace v galerii – fotky + případná videa (jen veřejné http URL, ne base64)
   galleryProject: ({ title, description, slug, images = [], videos = [], uploadDate }) => {

@@ -7,6 +7,9 @@ import SEOHead, { SCHEMAS } from '../components/SEOHead';
 import BeforeAfterSlider from '../components/BeforeAfterSlider';
 import Reveal from '../components/Reveal';
 import { normalizeProject, parseVideo } from '../data/galleryData';
+import {
+  findProject, placeOf, serviceOf, cityOf, seoTitle, seoDescription, photoAlt, titleWithPlace,
+} from '../lib/realizace';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
@@ -35,7 +38,7 @@ const PhotoLightbox = ({ photos, index, onClose, onPrev, onNext }) => {
     <div className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4" onClick={onClose} data-testid="photo-lightbox">
       <img
         src={photo.url}
-        alt={photo.label}
+        alt={photo.alt || photo.label}
         className="max-w-full max-h-[85vh] object-contain rounded-lg"
         onClick={e => e.stopPropagation()}
       />
@@ -75,17 +78,32 @@ export default function GalleryDetailPage() {
       setLoading(true);
       setNotFound(false);
       setProject(null);
+      // 0) Statický snapshot z buildu (public/data/gallery.json): je na CDN hned
+      //    a hlavně z něj prerender vyrobí HTML detailu – API je v prerenderu
+      //    záměrně blokované, takže dřív robot dostal jen „Projekt nenalezen".
+      let fromSnapshot = null;
       try {
-        // 1) Detail endpoint (slug nebo id)
+        if (typeof fetch === 'function') {
+          const r = await fetch('/data/gallery.json', { cache: 'no-cache' });
+          if (r.ok) fromSnapshot = findProject(await r.json(), slug);
+        }
+      } catch { /* snapshot je bonus, API ho nahradí */ }
+      if (fromSnapshot && !cancelled) {
+        setProject(normalizeProject(fromSnapshot));
+        setLoading(false);
+      }
+      try {
+        // 1) Detail endpoint (slug nebo id) – plná data včetně všech fotek
         const r = await axios.get(`${API}/gallery/projects/${slug}`);
         if (!r.data || typeof r.data !== 'object' || Array.isArray(r.data) || !r.data.title) throw new Error('invalid response');
         if (!cancelled) setProject(normalizeProject(r.data));
       } catch {
+        if (fromSnapshot) return; // snapshot už je zobrazený
         try {
           // 2) Fallback: najdi projekt v seznamu (funguje i se starším backendem)
           const r = await axios.get(`${API}/gallery/projects`);
           if (!Array.isArray(r.data)) throw new Error('invalid response');
-          const found = r.data.find(p => p.slug === slug || p.id === slug);
+          const found = findProject(r.data, slug);
           if (!found) throw new Error('not found');
           if (!cancelled) setProject(normalizeProject(found));
         } catch {
@@ -102,7 +120,7 @@ export default function GalleryDetailPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center" aria-busy="true">
         <div className="w-8 h-8 border-4 border-[#3FA34D] border-t-transparent rounded-full animate-spin" />
       </div>
     );
@@ -136,9 +154,9 @@ export default function GalleryDetailPage() {
 
   // Všechny fotky pro lightbox (PŘED, PO, pak další)
   const allPhotos = [
-    ...beforeImages.map(url => ({ url, type: 'before', label: 'PŘED' })),
-    ...afterImages.map(url => ({ url, type: 'after', label: 'PO' })),
-    ...extraImages.map(url => ({ url, type: 'extra', label: 'FOTO' })),
+    ...beforeImages.map((url, i) => ({ url, type: 'before', label: 'PŘED', alt: photoAlt(project, 'before', i) })),
+    ...afterImages.map((url, i) => ({ url, type: 'after', label: 'PO', alt: photoAlt(project, 'after', i) })),
+    ...extraImages.map((url, i) => ({ url, type: 'extra', label: 'FOTO', alt: photoAlt(project, 'extra', i) })),
   ];
 
   const openLightbox = (url) => {
@@ -148,12 +166,15 @@ export default function GalleryDetailPage() {
 
   // Pro og:image a schema jen veřejné http URL (nahrané fotky jsou base64)
   const ogImage = [...afterImages, ...beforeImages].find(u => typeof u === 'string' && u.startsWith('http'));
+  const place = placeOf(project);
+  const service = serviceOf(project);
+  const city = cityOf(project);
 
   return (
     <div className="min-h-screen" data-testid="gallery-detail-page">
       <SEOHead
-        title={`${project.title} | Naše práce | SeknuTo.cz`}
-        description={project.description || `Realizace ${project.title} – fotky před a po. ${project.location}.`}
+        title={seoTitle(project)}
+        description={seoDescription(project)}
         canonical={`https://seknuto.cz/nase-prace/${project.slug}`}
         image={ogImage}
         schema={[
@@ -162,6 +183,15 @@ export default function GalleryDetailPage() {
             { name: 'Naše práce', url: '/nase-prace' },
             { name: project.title, url: `/nase-prace/${project.slug}` },
           ]),
+          SCHEMAS.realizace({
+            title: project.title,
+            description: project.description || seoDescription(project),
+            slug: project.slug,
+            serviceType: service.label,
+            serviceUrl: service.to,
+            place,
+            images: [...afterImages, ...beforeImages, ...extraImages],
+          }),
           SCHEMAS.galleryProject({
             title: project.title,
             description: project.description,
@@ -204,7 +234,7 @@ export default function GalleryDetailPage() {
             <div className="mt-5 flex flex-wrap gap-2">
               {project.services.map((s, i) => (
                 <span key={i} className="flex items-center gap-1.5 text-sm bg-white border border-gray-200 rounded-full px-3 py-1.5 text-gray-700 shadow-sm">
-                  <CheckCircle2 className="w-4 h-4 text-[#3FA34D]" /> {s}
+                  <CheckCircle2 className="w-4 h-4 text-[#3FA34D]" /> {String(s).replace(/^[-–•]\s*/, '')}
                 </span>
               ))}
             </div>
@@ -220,7 +250,9 @@ export default function GalleryDetailPage() {
               <BeforeAfterSlider
                 before={beforeImages[0]}
                 after={afterImages[0]}
-                alt={project.title}
+                alt={titleWithPlace(project)}
+                width={1000}
+                height={625}
                 className="aspect-[16/10]"
               />
             </div>
@@ -271,7 +303,9 @@ export default function GalleryDetailPage() {
                     <BeforeAfterSlider
                       before={beforeImages[i]}
                       after={afterImages[i]}
-                      alt={`${project.title} – porovnání ${i + 1}`}
+                      alt={`${titleWithPlace(project)} – porovnání ${i + 1}`}
+                      width={1000}
+                      height={750}
                       className="aspect-[4/3]"
                     />
                   </div>
@@ -294,7 +328,7 @@ export default function GalleryDetailPage() {
                     onClick={() => openLightbox(photo.url)}
                     className="relative aspect-[4/3] rounded-xl overflow-hidden border border-gray-100 shadow-sm group"
                   >
-                    <img src={photo.url} alt={PHOTO_LABEL[photo.type]} loading="lazy"
+                    <img src={photo.url} alt={allPhotos.find(p => p.url === photo.url)?.alt || PHOTO_LABEL[photo.type]} loading="lazy" width={400} height={300}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
                     <span className={`absolute bottom-2 left-2 text-[10px] font-bold px-2 py-0.5 rounded-full text-white ${PHOTO_BADGE[photo.type]}`}>
                       {PHOTO_LABEL[photo.type]}
@@ -319,7 +353,7 @@ export default function GalleryDetailPage() {
                     onClick={() => setLightboxIndex(i)}
                     className="relative aspect-square rounded-lg overflow-hidden border border-gray-100 group"
                   >
-                    <img src={photo.url} alt={photo.label} loading="lazy"
+                    <img src={photo.url} alt={photo.alt} loading="lazy" width={300} height={300}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
                     <span className={`absolute bottom-1.5 left-1.5 text-[10px] font-bold px-1.5 py-0.5 rounded text-white ${PHOTO_BADGE_SOFT[photo.type]}`}>
                       {photo.label}
@@ -331,6 +365,33 @@ export default function GalleryDetailPage() {
           )}
         </div>
       </section>
+
+      {/* Vnitřní odkazy: služba a město realizace (SEO i pro zákazníka) */}
+      <nav className="py-10 bg-white border-t border-gray-100" aria-label="Služba a místo realizace" data-testid="realizace-links">
+        <div className="max-w-5xl mx-auto px-4 md:px-8">
+          <h2 className="text-xl font-bold text-[#1B4332] mb-3" style={{ fontFamily: 'Poppins, sans-serif' }}>
+            {service.label}{place ? ` – ${place}` : ''}
+          </h2>
+          <p className="text-gray-600 mb-5 max-w-3xl">
+            Tuto zakázku jsme dělali v rámci služby {service.label.toLowerCase()}
+            {place ? ` v lokalitě ${place}` : ''}. Pracujeme ve Dvoře Králové nad Labem, Hradci Králové a okolí do 50 km.
+            Cenu vždy řekneme předem po bezplatné obhlídce.
+          </p>
+          <div className="flex flex-wrap gap-2.5">
+            <Link to={service.to} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-gray-200 text-sm font-semibold text-[#1B4332] hover:border-[#3FA34D] hover:bg-[#F0FDF4]">
+              {service.label} <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+            </Link>
+            {city.to !== service.to && (
+              <Link to={city.to} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-gray-200 text-sm font-semibold text-[#1B4332] hover:border-[#3FA34D] hover:bg-[#F0FDF4]">
+                <MapPin className="w-3.5 h-3.5" aria-hidden="true" /> {city.label}
+              </Link>
+            )}
+            <Link to="/nase-prace" className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-gray-200 text-sm text-gray-700 hover:border-[#3FA34D] hover:bg-[#F0FDF4]">
+              Všechny realizace
+            </Link>
+          </div>
+        </div>
+      </nav>
 
       {/* CTA */}
       <section className="py-16 bg-[#1B4332]">

@@ -333,6 +333,15 @@ class LeadAttribution(BaseModel):
         return v if v and v.isdigit() else None
 
 
+# „Jak jste se o nás dozvěděli?“ – stejná id jako frontend/src/config/leadSources.js
+LEAD_SOURCE_IDS = ("google_maps", "google_search", "ai", "firmy_cz", "reklama", "doporuceni", "videl_pracovat", "jinak")
+LEAD_SOURCE_LABELS = {
+    "google_maps": "Google mapa", "google_search": "Google hledání", "ai": "ChatGPT nebo jiná AI",
+    "firmy_cz": "Firmy.cz", "reklama": "Reklama", "doporuceni": "Doporučil mi známý",
+    "videl_pracovat": "Viděl jsem vás pracovat / leták", "jinak": "Jinak",
+}
+
+
 class BookingCreate(BaseModel):
     service: str
     property_size: int
@@ -345,6 +354,9 @@ class BookingCreate(BaseModel):
     deadline: Optional[str] = None
     # Kudy se zákazníkovi ozvat: phone / whatsapp / email
     preferred_channel: str = "phone"
+    # Odpověď zákazníka na „Jak jste se o nás dozvěděli?“ (povinná ve formuláři;
+    # tady volitelná, aby starší klient s rozpracovanou poptávkou neselhal)
+    lead_source: Optional[str] = None
     alternative_date: Optional[str] = None
     customer_name: str
     customer_phone: str
@@ -363,6 +375,15 @@ class BookingCreate(BaseModel):
         valid_services = set(SERVICE_PRICES.keys()) | set(PACKAGE_TIERED_PRICING.keys()) | {'other', 'custom_order'}
         if v not in valid_services:
             raise ValueError(f'Neplatná služba: {v}')
+        return v
+
+    @field_validator('lead_source')
+    @classmethod
+    def validate_lead_source(cls, v):
+        if v in (None, ""):
+            return None
+        if v not in LEAD_SOURCE_IDS:
+            raise ValueError(f'Neplatný zdroj: {v}')
         return v
 
     @field_validator('condition')
@@ -393,6 +414,7 @@ class Booking(BaseModel):
     customer_email: str
     deadline: Optional[str] = None
     preferred_channel: str = "phone"
+    lead_source: Optional[str] = None
     property_address: str
     notes: Optional[str] = ""
     estimated_price: int
@@ -601,6 +623,7 @@ def get_contact_ack_email_html(name: str) -> str:
 
 def get_admin_email_html(booking: Booking) -> str:
     doc = booking.model_dump()
+    doc["lead_source_label"] = LEAD_SOURCE_LABELS.get(doc.get("lead_source") or "", "")
     from admin_ext.insights import lead_source
     return emails.admin_new_booking(doc, SERVICE_NAMES_CZ.get(booking.service, booking.service), lead_source(doc))
 

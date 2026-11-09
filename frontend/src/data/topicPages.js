@@ -164,6 +164,8 @@ export const TOPIC_PAGES = {
     lead: 'Pokácíme strom, který je nemocný, nebezpečný, stíní nebo prostě překáží – na zahradě, u domu, u plotu i v sevřeném prostoru mezi budovami. Kde nejde strom položit celý, kácíme ho bezpečně po částech. Větve naštěpkujeme nebo odvezeme a po sobě uklidíme.',
     areaServed: 'Dvůr Králové nad Labem',
     photoTopic: 'kaceni',
+    // Odkazy na skutečné realizace kácení z galerie (src/data/realizace.json)
+    realizaceOdkazy: { title: 'Naše realizace kácení', filter: 'kaceni' },
     sections: [
       {
         h2: 'Kdy je kácení stromu na místě',
@@ -245,6 +247,7 @@ export const TOPIC_PAGES = {
     lead: 'Do Hradce Králové jezdíme kácet stromy, které na zahradě překážejí, stíní nebo začínají být nebezpečné. Bříza nad střechou, smrk u plotu sousedů nebo suchý ořešák nad garáží – i v husté zástavbě je umíme bezpečně snést po kusech a po sobě uklidit.',
     areaServed: 'Hradec Králové',
     photoTopic: 'kaceni',
+    realizaceOdkazy: { title: 'Naše realizace kácení', filter: 'kaceni' },
     sections: [
       {
         h2: 'Kácení v hradecké zástavbě',

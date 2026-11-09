@@ -29,6 +29,7 @@ import { TEL_HREF, PHONE_DISPLAY, WHATSAPP_HREF, whatsappHref } from '../config/
 import { TrustStrip } from '../components/BookingReassurance';
 import { isValidCzPhone, isValidEmail, formatCzPhone, serviceFromParam } from '../lib/validation';
 import { getLeadAttribution } from '../lib/attribution';
+import { LEAD_SOURCES } from '../config/leadSources';
 
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
@@ -47,6 +48,8 @@ const INITIAL_FORM = {
   preferred_time: 'anytime',
   deadline: '',
   preferred_channel: 'phone',
+  // Povinné „Jak jste se o nás dozvěděli?“ – viz config/leadSources.js
+  lead_source: '',
   alternative_date: null,
   customer_name: '',
   customer_phone: '',
@@ -390,6 +393,7 @@ const BookingPage = () => {
           // E-mail posíláme potvrzení poptávky, proto je povinný
           if (!formData.customer_email.trim()) errs.customer_email = 'Vyplňte prosím e-mail';
           else if (!isValidEmail(formData.customer_email)) errs.customer_email = 'E-mail nevypadá správně';
+          if (!formData.lead_source) errs.lead_source = 'Vyberte prosím, jak jste se o nás dozvěděli';
           if (!formData.gdpr_consent) errs.gdpr_consent = 'Bez souhlasu bohužel nemůžeme poptávku zpracovat';
           setFieldErrors(errs);
           if (Object.keys(errs).length > 0) {
@@ -441,7 +445,7 @@ const BookingPage = () => {
       localStorage.removeItem('seknuto_coupon');
       
       // generate_lead až po potvrzení serveru – klik na tlačítko není konverze
-      trackLead({ serviceType: formData.service, preferredChannel: formData.preferred_channel });
+      trackLead({ serviceType: formData.service, preferredChannel: formData.preferred_channel, leadSource: formData.lead_source });
       try { sessionStorage.removeItem(DRAFT_KEY); } catch { /* private mode */ }
 
       setCurrentStep(3);
@@ -1139,23 +1143,50 @@ const BookingPage = () => {
                 )}
 
                 {/* GDPR */}
-                {/* Termín je volitelný – jeden výběr místo celého kroku s kalendářem */}
-                <div>
-                  <Label htmlFor="deadline" className="text-xs font-semibold mb-1 block">
-                    Kdy by se vám to hodilo? <span className="text-gray-400 font-normal">(nepovinné)</span>
-                  </Label>
-                  <select
-                    id="deadline"
-                    value={formData.deadline || ''}
-                    onChange={(e) => updateFormData('deadline', e.target.value)}
-                    className="w-full h-9 rounded-md border-2 border-input bg-white px-2 text-sm"
-                    data-testid="select-deadline"
-                  >
-                    {DEADLINE_CHOICES.map((d) => (
-                      <option key={d.id || 'any'} value={d.id}>{d.label}</option>
-                    ))}
-                  </select>
+                {/* Termín (volitelný) a odkud o nás zákazník ví (povinné) vedle sebe –
+                    formulář se musí vejít na jednu obrazovku i na malém mobilu */}
+                <div className="grid grid-cols-2 gap-3 items-end">
+                  <div>
+                    <Label htmlFor="deadline" className="text-xs font-semibold mb-1 block">
+                      Kdy se vám to hodí? <span className="text-gray-400 font-normal">(nepovinné)</span>
+                    </Label>
+                    <select
+                      id="deadline"
+                      value={formData.deadline || ''}
+                      onChange={(e) => updateFormData('deadline', e.target.value)}
+                      className="w-full h-9 rounded-md border-2 border-input bg-white px-2 text-sm"
+                      data-testid="select-deadline"
+                    >
+                      {DEADLINE_CHOICES.map((d) => (
+                        <option key={d.id || 'any'} value={d.id}>{d.label}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <Label htmlFor="lead_source" className="text-xs font-semibold mb-1 block">
+                      Jak jste se o nás dozvěděli? *
+                    </Label>
+                    <select
+                      id="lead_source"
+                      required
+                      value={formData.lead_source || ''}
+                      data-field="lead_source"
+                      aria-invalid={!!fieldErrors.lead_source}
+                      aria-describedby={fieldErrors.lead_source ? 'lead_source_error' : undefined}
+                      onChange={(e) => updateFormData('lead_source', e.target.value)}
+                      className={`w-full h-9 rounded-md border-2 bg-white px-2 text-sm ${fieldErrors.lead_source ? 'border-red-400' : 'border-input'}`}
+                      data-testid="select-lead-source"
+                    >
+                      <option value="" disabled>Vyberte…</option>
+                      {LEAD_SOURCES.map((src) => (
+                        <option key={src.id} value={src.id}>{src.label}</option>
+                      ))}
+                    </select>
+                  </div>
                 </div>
+                {fieldErrors.lead_source && (
+                  <p id="lead_source_error" className="text-xs text-red-600 -mt-1" role="alert">{fieldErrors.lead_source}</p>
+                )}
 
                 {/* Preferovaný kanál – ať víme, kudy se ozvat, a zákazník má kontrolu */}
                 <div>

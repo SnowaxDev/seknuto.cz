@@ -116,7 +116,10 @@ for (const route of routes) {
   // Obsah
   const text = stripTags(body);
   page.words = text.split(/\s+/).filter(Boolean).length;
-  if (!isUtility && page.words < 300) add('SEO', 'warn', route, 'Dost textu (≥ 300 slov v <main>)', `${page.words} slov`);
+  // Detail realizace je fotopříběh jedné zakázky – text je jen popis z
+  // administrace. Doplňovat ho šablonovou vatou by byl duplicitní obsah.
+  const isRealizace = route.startsWith('/nase-prace/');
+  if (!isUtility && !isRealizace && page.words < 300) add('SEO', 'warn', route, 'Dost textu (≥ 300 slov v <main>)', `${page.words} slov`);
 
   // Obrázky
   const imgs = body.match(/<img[^>]*>/gi) || [];
@@ -207,7 +210,8 @@ else {
   const links = [...llms.matchAll(/\((https:\/\/seknuto\.cz[^)]*)\)/g)].map((m) => m[1].replace(SITE, '') || '/');
   for (const l of links) if (!routeSet.has(l)) add('GEO', 'fail', 'llms.txt', 'Odkazy v llms.txt vedou na existující stránky', l);
   const linked = new Set(links);
-  const important = routes.filter((r) => !/^\/blog\/|gdpr|obchodni/.test(r));
+  // Články a jednotlivé realizace nemusí být všechny – llms.txt má výběr
+  const important = routes.filter((r) => !/^\/blog\/|^\/nase-prace\/|gdpr|obchodni/.test(r));
   const missing = important.filter((r) => !linked.has(r));
   if (missing.length) add('GEO', 'warn', 'llms.txt', 'llms.txt odkazuje na všechny důležité stránky', missing.join(', '));
   if (!PHONE_RE.test(llms) || !/info@seknuto\.cz/.test(llms)) add('GEO', 'fail', 'llms.txt', 'Kontakt v llms.txt');
@@ -245,7 +249,7 @@ if (business && llms) {
 }
 
 // FAQ a „odpověďové“ nadpisy – AI odpovědi rády citují hotové otázky a odpovědi
-const contentPages = Object.values(pages).filter((p) => !['/rezervace', '/gdpr', '/obchodni-podminky', '/kontakt', '/blog', '/nase-prace', '/o-nas'].includes(p.route) && !p.route.startsWith('/blog/'));
+const contentPages = Object.values(pages).filter((p) => !['/rezervace', '/gdpr', '/obchodni-podminky', '/kontakt', '/blog', '/nase-prace', '/o-nas'].includes(p.route) && !p.route.startsWith('/blog/') && !p.route.startsWith('/nase-prace/'));
 const noFaq = contentPages.filter((p) => !p.faqCount);
 if (noFaq.length) add('GEO', 'warn', '(více)', 'Obsahové stránky mají FAQ', noFaq.map((p) => p.route).join(', '));
 

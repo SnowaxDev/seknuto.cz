@@ -50,9 +50,9 @@ function failOrFallback(routes, reason) {
   process.exit(1);
 }
 
-// Veřejné routy (statické stránky + články blogu se snapshotem) – viz routes.js.
-// /admin a detaily realizací se dál renderují klientsky proti API.
-const { allRoutes, blogRoutes } = require('./routes');
+// Veřejné routy (statické stránky + články blogu + realizace ze snapshotu) –
+// viz routes.js. /admin se dál renderuje klientsky proti API.
+const { allRoutes, blogRoutes, galleryProjects } = require('./routes');
 const ROUTES = allRoutes(BUILD_DIR);
 
 const MIME = {
@@ -264,6 +264,33 @@ function appendBlogToSitemap() {
   console.log(`[prerender] sitemap.xml: +${entries.length} článků blogu`);
 }
 
+// Realizace (/nase-prace/:slug) do build/sitemap.xml s lastmod podle poslední
+// úpravy v administraci – jen ty, které mají prerenderovanou stránku.
+function appendGalleryToSitemap() {
+  const file = path.join(BUILD_DIR, 'sitemap.xml');
+  if (!fs.existsSync(file)) return;
+  let xml = fs.readFileSync(file, 'utf8');
+  const entries = galleryProjects(BUILD_DIR)
+    .map((p) => ({ p, route: `/nase-prace/${p.routeSlug}` }))
+    .filter(({ route }) => fs.existsSync(path.join(BUILD_DIR, route, 'index.html')))
+    .filter(({ route }) => !xml.includes(`<loc>https://seknuto.cz${route}</loc>`))
+    .map(({ p, route }) => {
+      const date = String(p.updated_at || p.created_at || '').slice(0, 10);
+      return [
+        '  <url>',
+        `    <loc>https://seknuto.cz${route}</loc>`,
+        /^\d{4}-\d{2}-\d{2}$/.test(date) ? `    <lastmod>${date}</lastmod>` : '',
+        '    <changefreq>monthly</changefreq>',
+        '    <priority>0.60</priority>',
+        '  </url>',
+      ].filter(Boolean).join('\n');
+    });
+  if (!entries.length) return;
+  xml = xml.replace('</urlset>', `${entries.join('\n\n')}\n\n</urlset>`);
+  fs.writeFileSync(file, xml, 'utf8');
+  console.log(`[prerender] sitemap.xml: +${entries.length} realizací`);
+}
+
 async function run() {
   const indexPath = path.join(BUILD_DIR, 'index.html');
   if (!fs.existsSync(indexPath)) {
@@ -430,6 +457,7 @@ async function run() {
     if (failed.length) failOrFallback(failed, `${failed.length} stránek se nevykreslilo: ${failed.join(', ')}`);
 
     appendBlogToSitemap();
+    appendGalleryToSitemap();
     console.log(`[prerender] Hotovo: ${ok}/${ROUTES.length} stránek.`);
     if (ok < ROUTES.length) {
       console.warn(`[prerender] VAROVÁNÍ: ${ROUTES.length - ok} stránek nemá plný prerender: ${failed.join(', ')}`);

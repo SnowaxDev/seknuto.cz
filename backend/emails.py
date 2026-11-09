@@ -285,6 +285,7 @@ def admin_new_booking(b: dict, service_name: str, source: str = "") -> str:
             ("Kdy", esc(DEADLINE_CZ.get(b.get("deadline") or "", "")) or None),
             ("Ozvat se", esc(CHANNEL_CZ.get(b.get("preferred_channel") or "", "")) or None),
             ("Zdroj", esc(source) or None),
+            ("Dozvěděl se", esc(b.get("lead_source_label") or "") or None),
             ("Číslo", esc(booking_number(b.get("id")))),
         ], "Poptávka")
         + (note(f"<strong>Poznámka zákazníka:</strong><br>{esc(b.get('notes')).replace(chr(10), '<br>')}", "amber") if b.get("notes") else "")

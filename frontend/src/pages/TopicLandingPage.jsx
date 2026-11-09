@@ -7,6 +7,8 @@ import Reveal from '../components/Reveal';
 import BeforeAfterSlider from '../components/BeforeAfterSlider';
 import { TOPIC_PAGES } from '../data/topicPages';
 import TOPIC_PHOTOS from '../data/topicPhotos.json';
+import REALIZACE from '../data/realizace.json';
+import { pickRealizace } from '../lib/realizace';
 import { whatsappHref } from '../config/contact';
 
 /**
@@ -24,6 +26,9 @@ const TopicLandingPage = ({ slug }) => {
   if (!page) return null;
 
   const photo = TOPIC_PHOTOS[page.photoTopic];
+  const realizaceLinks = page.realizaceOdkazy
+    ? pickRealizace(REALIZACE, { filter: page.realizaceOdkazy.filter, place: page.areaServed })
+    : [];
   const bookingHref = `/rezervace?sluzba=${page.photoTopic}`;
   const waHref = whatsappHref(`Dobrý den, mám zájem o nacenění: ${page.h1}. `);
 
@@ -137,6 +142,27 @@ const TopicLandingPage = ({ slug }) => {
                 />
               ))}
             </div>
+          </Reveal>
+        )}
+
+        {realizaceLinks.length > 0 && (
+          <Reveal as="section" data-testid="topic-realizace-links">
+            <h2 className="text-2xl font-bold text-gray-900 mb-4" style={{ fontFamily: 'Poppins, sans-serif' }}>
+              {page.realizaceOdkazy.title}
+            </h2>
+            <ul className="space-y-2">
+              {realizaceLinks.map((r) => (
+                <li key={r.slug} className="flex items-start gap-3">
+                  <ArrowRight className="w-5 h-5 text-[#3FA34D] shrink-0 mt-0.5" aria-hidden="true" />
+                  <Link to={`/nase-prace/${r.slug}`} className="font-semibold text-[#2E8B3E] hover:underline">
+                    {r.title}{r.location && !r.title.includes(r.location) ? ` – ${r.location}` : ''}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <Link to="/nase-prace" className="inline-block mt-4 text-sm font-semibold text-[#1B4332] hover:underline">
+              Všechny naše realizace
+            </Link>
           </Reveal>
         )}
 
