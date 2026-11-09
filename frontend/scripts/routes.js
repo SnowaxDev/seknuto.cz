@@ -34,6 +34,7 @@ const STATIC_ROUTES = [
   '/travni-koberec-hradec-kralove',
   '/strihani-tuji-cena',
   '/kaceni-stromu',
+  '/kaceni-stromu-hradec-kralove',
   '/cisteni-zahrady',
   '/sekani-travy-cena',
   '/pravidelne-sekani-travy',
