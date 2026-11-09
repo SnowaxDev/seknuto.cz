@@ -27,12 +27,38 @@ export const whatsappHref = (text = WHATSAPP_DEFAULT_TEXT) =>
 export const WHATSAPP_HREF = whatsappHref();
 
 // Sociální důkaz – drženo v configu, ať se dá po nových recenzích snadno přepsat
+// Stav na Firmy.cz k 9. 11. 2026: „4,8 Fantastické“, 16 hodnocení.
 export const REVIEWS = {
-  rating: 4.7,
-  count: 11,
+  rating: 4.8,
+  count: 16,
   url: 'https://www.firmy.cz/detail/13988364-seknuto-cz-dvur-kralove-nad-labem.html',
   label: 'Firmy.cz',
 };
+
+// Náhled nejnovějších recenzí z Firmy.cz – DOSLOVNĚ, jak je zákazníci napsali
+// (jen zalomení řádků sloučená). Nic neupravovat, nevybírat jen „hezké“ věty
+// a nevymýšlet: přepisujeme vždy celé nejnovější recenze, jak je ukazuje
+// Firmy.cz. Jméno jako na Firmy.cz, u celého jména jen iniciála příjmení.
+export const FIRMY_REVIEWS = [
+  {
+    author: 'Havlikovaala',
+    rating: 5,
+    date: '31. 10. 2026',
+    text: 'Jsem nadšená - jednání, práce a velice příjemný kolektiv, můžu jedině doporučit. Děkuji Havliková',
+  },
+  {
+    author: 'Laanja',
+    rating: 5,
+    date: '12. 10. 2026',
+    text: 'Skvělá zkušenost a skvělý výsledek! Profesionalita: Osobní obhlídka rozsahu a nabídka dodaná přesně v dohodnutém termínu. Rychlost: Termín realizace jsme získali téměř okamžitě. Nasazení: Tým pracoval poctivě od rána do večera. Kvalita: Předání proběhlo hladce a výsledek stojí za to. Ještě jednou moc děkujeme!',
+  },
+  {
+    author: 'Sabina B.',
+    rating: 5,
+    date: '15. 6. 2026',
+    text: 'Velká spokojenost s realizací prací na naší zahradě. Výborná komunikace, kvalitně odvedená práce a spolehlivý přístup. Rádi využijeme služeb i v budoucnu.',
+  },
+];
 
 // Jak hodnocení zobrazit – všude stejně a vždy s uvedením zdroje
 const ratingCz = () => String(REVIEWS.rating).replace('.', ',');

@@ -14,12 +14,18 @@ test.beforeEach(async ({ page }) => {
 test('hodnocení je jen ze skutečného zdroje a odkazuje na něj', async ({ page }) => {
   await page.goto('/');
   const section = page.getByTestId('reviews-section');
-  await expect(section).toContainText('4,7');
-  await expect(section).toContainText('11 hodnocení na Firmy.cz');
+  await expect(section).toContainText('4,8');
+  await expect(section).toContainText('16 hodnocení na Firmy.cz');
   await expect(section).toContainText('recenze nevybíráme ani neupravujeme');
   await expect(page.getByTestId('reviews-source-link')).toHaveAttribute('href', /firmy\.cz\/detail\/13988364/);
-  // Vymyšlené karty recenzí už na stránce nejsou
+  // Vymyšlené karty recenzí už na stránce nejsou – jen náhled skutečných z Firmy.cz
   await expect(page.locator('[data-testid^="review-card-"]')).toHaveCount(0);
+  const firmy = page.locator('[data-testid^="firmy-review-"]');
+  await expect(firmy).toHaveCount(3);
+  for (const card of await firmy.all()) {
+    await expect(card).toContainText('Firmy.cz');
+    await expect(card.locator('a')).toHaveAttribute('href', /firmy\.cz\/detail\/13988364/);
+  }
   await expect(page.getByText('5.0 ze 5')).toHaveCount(0);
 });
 
@@ -38,7 +44,7 @@ for (const url of ['/cenik', '/sluzby', '/sekani-travy-trutnov', '/sekani-travy-
     await page.waitForTimeout(400);
     const body = await page.locator('main').innerText();
     expect(body).not.toContain('5/5');
-    expect(body).toContain('4,7/5');
+    expect(body).toContain('4,8/5');
     expect(body).toContain('Firmy.cz');
   });
 }

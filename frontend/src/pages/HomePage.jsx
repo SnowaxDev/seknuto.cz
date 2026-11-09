@@ -4,7 +4,7 @@ import {
   Scissors, TreeDeciduous, Sprout, Package, Truck, Calendar,
   Star, Clock, MapPin, Shield, Flame, Axe
 } from 'lucide-react';
-import { WHATSAPP_HREF, PHONE_DISPLAY, REVIEWS } from '../config/contact';
+import { WHATSAPP_HREF, PHONE_DISPLAY, REVIEWS, FIRMY_REVIEWS } from '../config/contact';
 import { STATS } from '../config/business';
 import { IS_WINTER } from '../config/season';
 import RealizaceShowcase from '../components/RealizaceShowcase';
@@ -485,7 +485,7 @@ const HomePage = () => {
               </p>
               <div className="flex items-center gap-1 mt-2" aria-hidden="true">
                 {[...Array(5)].map((_, i) => (
-                  <Star key={i} className={`w-5 h-5 ${i < Math.floor(REVIEWS.rating) ? 'fill-amber-400 text-amber-400' : 'text-amber-300'}`} />
+                  <Star key={i} className={`w-5 h-5 ${i < Math.round(REVIEWS.rating) ? 'fill-amber-400 text-amber-400' : 'text-amber-300'}`} />
                 ))}
               </div>
               <p className="text-[#4B5563] text-sm mt-2">{REVIEWS.count} hodnocení na {REVIEWS.label}</p>
@@ -500,12 +500,42 @@ const HomePage = () => {
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </a>
             </div>
-            <p className="text-xs text-gray-500 mt-5 max-w-xl mx-auto">
-              Hodnocení pochází z nezávislého katalogu {REVIEWS.label}, kde ho mohou
-              zanechat jen jeho přihlášení uživatelé. Na tomto webu recenze nevybíráme ani
-              neupravujeme – všechny najdete přímo u zdroje.
-            </p>
           </Reveal>
+        </div>
+
+        {/* Náhled nejnovějších recenzí – doslovně z Firmy.cz (config/contact.js) */}
+        <div className="max-w-6xl mx-auto px-4 md:px-8 mt-10">
+          <h3 className="sr-only">Nejnovější recenze na {REVIEWS.label}</h3>
+          <ul className="grid md:grid-cols-3 gap-5">
+            {FIRMY_REVIEWS.map((r, idx) => (
+              <Reveal as="li" key={r.author} delay={idx * 100} className="h-full">
+                <figure className="h-full flex flex-col bg-white rounded-2xl p-6 shadow-sm border border-gray-100 text-left" data-testid={`firmy-review-${idx}`}>
+                  <div className="flex items-center gap-1" role="img" aria-label={`${r.rating} z 5 hvězdiček`}>
+                    {[...Array(5)].map((_, i) => (
+                      <Star key={i} aria-hidden="true" className={`w-4 h-4 ${i < r.rating ? 'fill-amber-400 text-amber-400' : 'text-amber-300'}`} />
+                    ))}
+                  </div>
+                  <blockquote className="mt-3 text-[#374151] text-sm leading-relaxed flex-1">
+                    „{r.text}“
+                  </blockquote>
+                  <figcaption className="mt-4 pt-4 border-t border-gray-100 flex items-center justify-between gap-3 text-sm">
+                    <span>
+                      <span className="font-semibold text-[#111827]">{r.author}</span>
+                      <span className="block text-gray-500">{r.date}</span>
+                    </span>
+                    <a href={REVIEWS.url} target="_blank" rel="noopener noreferrer" className="text-[#287D37] font-semibold hover:underline shrink-0">
+                      {REVIEWS.label}
+                    </a>
+                  </figcaption>
+                </figure>
+              </Reveal>
+            ))}
+          </ul>
+          <p className="text-xs text-gray-500 mt-6 max-w-xl mx-auto text-center">
+            Hodnocení pochází z nezávislého katalogu {REVIEWS.label}, kde ho mohou
+            zanechat jen jeho přihlášení uživatelé. Na tomto webu recenze nevybíráme ani
+            neupravujeme – ukazujeme nejnovější doslovně a všechny najdete přímo u zdroje.
+          </p>
         </div>
       </section>
 
