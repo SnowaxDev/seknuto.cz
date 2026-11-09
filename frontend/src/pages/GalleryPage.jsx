@@ -151,8 +151,8 @@ export default function GalleryPage() {
   return (
     <div className="min-h-screen" data-testid="gallery-page">
       <SEOHead
-        title="Ukázky naší práce – Sekání trávy Dvůr Králové | SeknuTo.cz"
-        description="Fotky před a po ze skutečných zakázek SeknuTo.cz – sekání přerostlé trávy, stříhání keřů a tújí, likvidace pozemků. Dvůr Králové, Trutnov a okolí."
+        title="Realizace před a po – kácení, túje, pozemky | SeknuTo.cz"
+        description="Realizace před a po ze skutečných zakázek: kácení stromů, stříhání tújí a živých plotů, likvidace zarostlých pozemků i sekání. Dvůr Králové a okolí."
         canonical="https://seknuto.cz/nase-prace"
         keywords="sekání trávy před a po, realizace zahrad Dvůr Králové, ukázky sekání trávy, fotky trávníku, zahradnické práce výsledky"
         schema={SCHEMAS.breadcrumb([
