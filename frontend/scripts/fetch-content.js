@@ -206,11 +206,25 @@ const TOPIC_PATTERNS = {
   stromy: /strom|[řr]ez/i,
 };
 
+// Témata, kde rozhoduje nejdřív NÁZEV zakázky. Kategorie „Stříhání keřů
+// a stromů" obsahuje „strom", takže /kaceni-stromu ukazovala tújový plot.
+const TOPIC_TITLE_FIRST = {
+  kaceni: /k[aá]cen/i,
+};
+
+function pickTopicProject(pool, topic) {
+  const titleRe = TOPIC_TITLE_FIRST[topic];
+  const byTitle = titleRe && pool.find((p) => titleRe.test(p.title || ''));
+  if (byTitle) return byTitle;
+  const re = TOPIC_PATTERNS[topic];
+  return pool.find((p) => re.test(`${p.title} ${p.category} ${p.tag || ''}`));
+}
+
 function pickTopicPhotos(projects) {
   const pool = projects.filter(hasPair);
   const out = {};
-  Object.entries(TOPIC_PATTERNS).forEach(([topic, re]) => {
-    const hit = pool.find((p) => re.test(`${p.title} ${p.category} ${p.tag || ''}`));
+  Object.keys(TOPIC_PATTERNS).forEach((topic) => {
+    const hit = pickTopicProject(pool, topic);
     if (hit) out[topic] = hit;
   });
   return out;
@@ -310,4 +324,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { toHttps, pickShowcase, pickTopicPhotos, withWidth, externalizeCover, stripInlineImages };
+module.exports = { toHttps, pickShowcase, pickTopicPhotos, pickTopicProject, withWidth, externalizeCover, stripInlineImages };
