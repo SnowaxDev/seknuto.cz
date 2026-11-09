@@ -1,4 +1,5 @@
 const { test, expect } = require('@playwright/test');
+const fx = require('./admin-fixtures');
 
 /**
  * Offline konverze: poptávka nese původ z reklamy a admin při dokončení
@@ -62,13 +63,22 @@ test.describe('Admin: dokončení zakázky', () => {
     let statusBody = null;
     await page.route('**/api/**', async (route) => {
       const req = route.request();
-      const url = req.url();
-      if (url.includes('/admin/bookings/b1/status')) {
+      // Přesné cesty: rozbalená zakázka si navíc načítá /admin/bookings/b1/job
+      // (evidence práce) – ten nesmí dostat seznam objednávek.
+      const path = new URL(req.url()).pathname.replace(/^.*\/api/, '');
+      const json = (data) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(data) });
+      if (path === '/admin/bookings/b1/status' && req.method() === 'PATCH') {
         statusBody = req.postDataJSON();
-        return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, conversion: { status: 'sent', value: 8900 } }) });
+        return json({ success: true, conversion: { status: 'sent', value: 8900 } });
       }
-      if (url.includes('/admin/bookings') && req.method() === 'GET') {
-        return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ bookings: [booking], total: 1 }) });
+      if (path === '/admin/bookings/b1/job' && req.method() === 'GET') {
+        return json(fx.job({
+          work_logs: [], costs: [],
+          metrics: { hours: 0, man_hours: 0, workers_max: 0, days: 0, costs_total: 0, revenue: 0, profit: 0, revenue_per_man_hour: null, profit_per_man_hour: null },
+        }));
+      }
+      if (path === '/admin/bookings' && req.method() === 'GET') {
+        return json({ bookings: [booking], total: 1 });
       }
       return route.fulfill({ status: 500, contentType: 'application/json', body: '{"detail":"mock"}' });
     });
@@ -77,8 +87,9 @@ test.describe('Admin: dokončení zakázky', () => {
       localStorage.setItem('seknuto_consent_v1', c);
     }, CONSENT);
 
-    await page.goto('/admin');
-    await page.getByRole('button', { name: 'Objednávky' }).first().click();
+    // Na mobilu se záložka v dolní liště jmenuje „Zakázky“ – jdeme rovnou přes adresu
+    await page.goto('/admin#objednavky');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Objednávky');
     await page.getByTestId('booking-row-b1').click();
 
     // Stav konverzí je vidět u zakázky
@@ -96,5 +107,7 @@ test.describe('Admin: dokončení zakázky', () => {
     await page.getByTestId('price-save-btn').click();
     await expect.poll(() => statusBody).not.toBeNull();
     expect(statusBody).toMatchObject({ status: 'completed', final_price: 8900 });
+    // Výchozí stav adminu: změna statusu bez automatického e-mailu klientovi
+    expect(statusBody.notify).toBe(false);
   });
 });
