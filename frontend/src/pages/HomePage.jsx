@@ -2,10 +2,11 @@ import { Link } from 'react-router-dom';
 import { 
   Leaf, Phone, MessageCircle, CheckCircle, ArrowRight, 
   Scissors, TreeDeciduous, Sprout, Package, Truck, Calendar,
-  Star, Clock, MapPin, Shield, Flame
+  Star, Clock, MapPin, Shield, Flame, Axe
 } from 'lucide-react';
 import { WHATSAPP_HREF, PHONE_DISPLAY, REVIEWS } from '../config/contact';
 import { STATS } from '../config/business';
+import { IS_WINTER } from '../config/season';
 import RealizaceShowcase from '../components/RealizaceShowcase';
 import { Button } from '../components/ui/button';
 import { Card, CardContent } from '../components/ui/card';
@@ -20,7 +21,7 @@ import Reveal from '../components/Reveal';
 import CountUp from '../components/CountUp';
 import PartnersSection from '../components/PartnersSection';
 
-const MORE_SERVICES = [
+const SUMMER_MORE_SERVICES = [
   { to: '/sekani-prerostle-travy', label: 'Sekání přerostlé trávy' },
   { to: '/kaceni-stromu', label: 'Kácení stromů' },
   { to: '/strihani-tuji-cena', label: 'Stříhání tújí' },
@@ -35,8 +36,49 @@ const MORE_SERVICES = [
   { to: '/zahradnik-dvur-kralove', label: 'Zahradník Dvůr Králové' },
 ];
 
+// Říjen–únor: dopředu to, co se v sezóně poptává (kácení, túje, listí, sníh)
+const WINTER_MORE_SERVICES = [
+  { to: '/kaceni-stromu', label: 'Kácení stromů' },
+  { to: '/kaceni-stromu', label: 'Rizikové kácení po částech', key: 'rizikove' },
+  { to: '/strihani-tuji-cena', label: 'Stříhání tújí' },
+  { to: '/rez-ovocnych-stromu', label: 'Řez ovocných stromů' },
+  { to: '/hrabani-listi', label: 'Hrabání listí' },
+  { to: '/cisteni-zahrady', label: 'Čištění a úklid zahrady' },
+  { to: '/odvoz-bioodpadu', label: 'Odvoz bioodpadu' },
+  { to: '/uklid-snehu', label: 'Úklid sněhu' },
+  { to: '/udrzba-zelene-pro-firmy', label: 'Údržba zeleně pro firmy' },
+  { to: '/realizace-zahrad', label: 'Realizace zahrad' },
+  { to: '/sekani-prerostle-travy', label: 'Sekání přerostlé trávy' },
+  { to: '/zahradnik-dvur-kralove', label: 'Zahradník Dvůr Králové' },
+];
+
+const MORE_SERVICES = IS_WINTER ? WINTER_MORE_SERVICES : SUMMER_MORE_SERVICES;
+
+// Texty hero podle sezóny (src/config/season.js). Letní = původní znění.
+const HERO = IS_WINTER ? {
+  badge: 'Podzim a zima: sezóna kácení a ořezu',
+  h1: 'Kácení stromů a ',
+  h1Accent: 'likvidace zarostlých pozemků',
+  intro: 'Kácení stromů klasicky i rizikově po částech u domu a plotu, stříhání tújí a živých plotů, likvidace zarostlých pozemků a odvoz větví i dřeva. Mimo vegetační období je na to nejlepší čas – stromy jsou bez listí a zahrada odpočívá.',
+  cardTitle: 'Kácení a ořez bez starostí',
+  cardText: 'Klasické i rizikové kácení po částech',
+  title: 'Kácení stromů a údržba zahrad Dvůr Králové | SeknuTo.cz',
+  description: 'Kácení stromů i rizikové po částech, stříhání tújí, likvidace zarostlých pozemků a odvoz dřeva ve Dvoře Králové a okolí do 50 km. Obhlídka zdarma.',
+  servicesLead: 'Na podzim a v zimě kácíme, stříháme túje a čistíme zarostlé pozemky. Sekání trávy samozřejmě zůstává – od jara zase naplno.',
+} : {
+  badge: 'Mladý tým s chutí do práce',
+  h1: 'Perfektní sekání ',
+  h1Accent: 'vašeho trávníku',
+  intro: 'Sekání, údržba zahrad, likvidace zarostlých pozemků – rychle a za férové ceny. Spoléhejte na mladý, energický tým z Dvora Králové nad Labem.',
+  cardTitle: 'Pěkně udržovaný trávník',
+  cardText: 'Profesionální sekání a péče',
+  title: 'Sekání trávy a zahradnické služby Dvůr Králové | SeknuTo.cz',
+  description: 'Sekání trávy, údržba zahrad, stříhání keřů a likvidace zarostlých pozemků ve Dvoře Králové nad Labem a okolí do 50 km. Obhlídka a nacenění zdarma.',
+  servicesLead: 'Kompletní zahradnické služby od sekání trávníků po likvidaci zarostlých pozemků. Profesionální přístup a férovost.',
+};
+
 const HomePage = () => {
-  const services = [
+  const summerServices = [
     {
       icon: Scissors,
       title: 'Sekání trávy',
@@ -62,6 +104,44 @@ const HomePage = () => {
       features: ['Kácení křovin a náletů', 'Sekání a mulčování vysoké trávy', 'Odvoz a ekologická likvidace'],
     },
   ];
+
+  // Říjen–únor: kácení → túje a keře → likvidace pozemků → sekání (2 × 2 karty)
+  const winterServices = [
+    {
+      icon: Axe,
+      title: 'Kácení stromů – i rizikové',
+      page: '/kaceni-stromu',
+      description: 'Klasické kácení i rizikové kácení po částech tam, kde strom nejde položit celý – u domu, plotu nebo vedení.',
+      price: 'Cena po obhlídce',
+      features: ['Rizikové kácení po částech shora dolů', 'Ořez a zdravotní prořez stromů', 'Štěpkování a odvoz větví i dřeva'],
+    },
+    {
+      icon: TreeDeciduous,
+      title: 'Stříhání tújí, keřů a živých plotů',
+      page: '/strihani-tuji-cena',
+      description: 'Zkrácení a tvarování přerostlých tújí, živých plotů i okrasných keřů. Po práci uklidíme a odvezeme.',
+      price: 'Cena po obhlídce',
+      features: ['Snížení a zmlazení přerostlých tújí', 'Tvarování živých plotů a keřů', 'Úklid a odvoz ořezaných větví'],
+    },
+    {
+      icon: Flame,
+      title: 'Likvidace zarostlých pozemků',
+      page: '/likvidace-pozemku',
+      description: 'Vyčistíme zarostlou zahradu, parcelu nebo areál – křoviny, nálety i přerostlou vegetaci.',
+      price: 'Cena po obhlídce',
+      features: ['Kácení křovin a náletů', 'Sekání a mulčování vysoké trávy', 'Odvoz a ekologická likvidace'],
+    },
+    {
+      icon: Scissors,
+      title: 'Sekání trávy',
+      page: '/pravidelne-sekani-travy',
+      description: 'Poslední sekání před zimou i pravidelná péče od jara. Domluvte si termíny na novou sezónu.',
+      price: 'Cena po obhlídce',
+      features: ['Poslední sekání před zimou', 'Hrubé sekání přerostlé trávy', 'Pravidelná údržba od jara'],
+    },
+  ];
+
+  const services = IS_WINTER ? winterServices : summerServices;
 
   const steps = [
     { icon: MessageCircle, title: 'Pošlete poptávku', description: 'Formulář, WhatsApp nebo telefon' },
@@ -106,20 +186,26 @@ const HomePage = () => {
       answer: 'Služba pro pozemky, parcely a zahrady silně zarostlé křovinami, náletovými dřevinami nebo přerostlou vegetací. Provádíme kompletní vyčištění – kácení, mulčování, odvoz odpadu a finální úklid.',
     },
   ];
-
+  if (IS_WINTER) {
+    const first = [3, 2, 7];
+    faqItems.splice(0, faqItems.length, ...first.map((i) => faqItems[i]), ...faqItems.filter((_, i) => !first.includes(i)));
+  }
 
   return (
     <div className="min-h-screen" data-testid="home-page">
       <SEOHead 
-        title="Sekání trávy a zahradnické služby Dvůr Králové | SeknuTo.cz"
-        description="Sekání trávy, údržba zahrad, stříhání keřů a likvidace zarostlých pozemků ve Dvoře Králové nad Labem a okolí do 50 km. Obhlídka a nacenění zdarma."
-        keywords="sekání trávy Dvůr Králové, zahradnické služby, údržba zahrad, likvidace pozemků, čištění parcel, vertikutace trávníku, sekání trávy Trutnov, sekání trávy Vrchlabí, zahradník Dvůr Králové"
+        title={HERO.title}
+        description={HERO.description}
+        keywords="kácení stromů Dvůr Králové, rizikové kácení, stříhání tújí, sekání trávy Dvůr Králové, zahradnické služby, údržba zahrad, likvidace pozemků, čištění parcel, vertikutace trávníku, sekání trávy Trutnov, sekání trávy Vrchlabí, zahradník Dvůr Králové"
         schema={[SCHEMAS.localBusiness, SCHEMAS.faqPage(faqItems)]}
       />
       {/* Hero Section */}
-      <section className="relative pt-24 md:pt-28 pb-16 md:pb-24 overflow-hidden" data-testid="hero-section">
-        {/* Background */}
-        <div className="absolute inset-0 bg-gradient-to-br from-[#F0FDF4] via-white to-[#F8FAFC]" />
+      <section className="relative pt-24 md:pt-28 pb-16 md:pb-24 overflow-hidden" data-testid="hero-section" data-season={IS_WINTER ? 'winter' : 'summer'}>
+        {/* Background – na podzim a v zimě teplejší, „listový" tón */}
+        <div className={`absolute inset-0 bg-gradient-to-br ${IS_WINTER ? 'from-[#FFF7ED] via-white to-[#F0FDF4]' : 'from-[#F0FDF4] via-white to-[#F8FAFC]'}`} />
+        {IS_WINTER && (
+          <div aria-hidden="true" className="pointer-events-none absolute -top-10 -right-10 w-72 h-72 rounded-full bg-[#F59E0B]/10 blur-3xl" />
+        )}
         <div 
           className="absolute inset-0 opacity-[0.03]"
           style={{
@@ -131,24 +217,25 @@ const HomePage = () => {
           <div className="grid lg:grid-cols-2 gap-8 lg:gap-16 items-center">
             {/* Left Content */}
             <Reveal variant="reveal-left" className="text-left">
-              <div className="inline-flex items-center gap-2 bg-white border-2 border-[#2E8B3E]/20 rounded-full px-4 py-2 mb-6 shadow-sm">
-                <Star className="w-4 h-4 text-[#2E8B3E]" fill="#2E8B3E" />
+              <div className={`inline-flex items-center gap-2 bg-white border-2 rounded-full px-4 py-2 mb-6 shadow-sm ${IS_WINTER ? 'border-[#D97706]/30' : 'border-[#2E8B3E]/20'}`}>
+                {IS_WINTER
+                  ? <Leaf className="w-4 h-4 text-[#B45309]" aria-hidden="true" />
+                  : <Star className="w-4 h-4 text-[#2E8B3E]" fill="#2E8B3E" />}
                 <span className="text-sm font-semibold text-[#374151]">
-                  Mladý tým s chutí do práce
+                  {HERO.badge}
                 </span>
               </div>
               
               <h1 
-                className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black text-[#111827] leading-[1.1] mb-6"
+                className={`text-3xl sm:text-4xl md:text-5xl ${IS_WINTER ? '' : 'lg:text-6xl'} font-black text-[#111827] leading-[1.1] mb-6`}
                 style={{ fontFamily: 'Poppins, sans-serif' }}
               >
-                Perfektní sekání{' '}
-                <span className="text-[#2E8B3E]">vašeho trávníku</span>
+                {HERO.h1}
+                <span className="text-[#2E8B3E]">{HERO.h1Accent}</span>
               </h1>
               
               <p className="text-base sm:text-lg md:text-xl text-[#374151] mb-8 leading-relaxed max-w-xl font-medium">
-                Sekání, údržba zahrad, likvidace zarostlých pozemků – rychle a za férové ceny. 
-                Spoléhejte na mladý, energický tým z Dvora Králové nad Labem.
+                {HERO.intro}
               </p>
 
               {/* Trust badges */}
@@ -200,14 +287,16 @@ const HomePage = () => {
               <div className="bg-white rounded-3xl shadow-2xl p-6 sm:p-8 md:p-10 border-2 border-gray-100 lift-hover">
                 <div className="flex items-center gap-4 mb-6">
                   <div className="icon-pop w-14 h-14 sm:w-16 sm:h-16 bg-[#2E8B3E] rounded-2xl flex items-center justify-center shadow-lg">
-                    <Leaf className="w-7 h-7 sm:w-8 sm:h-8 text-white" />
+                    {IS_WINTER
+                      ? <Axe className="w-7 h-7 sm:w-8 sm:h-8 text-white" />
+                      : <Leaf className="w-7 h-7 sm:w-8 sm:h-8 text-white" />}
                   </div>
                   <div>
                     {/* <p>, ne <h3>: v hero by nadpis přeskočil úroveň H1 → H3 */}
                     <p className="font-bold text-lg sm:text-xl text-[#111827]" style={{ fontFamily: 'Poppins, sans-serif' }}>
-                      Pěkně udržovaný trávník
+                      {HERO.cardTitle}
                     </p>
-                    <p className="text-[#374151] font-medium">Profesionální sekání a péče</p>
+                    <p className="text-[#374151] font-medium">{HERO.cardText}</p>
                   </div>
                 </div>
                 
@@ -253,12 +342,11 @@ const HomePage = () => {
               Naše služby
             </h2>
             <p className="text-[#374151] max-w-2xl mx-auto text-base sm:text-lg font-medium">
-              Kompletní zahradnické služby od sekání trávníků po likvidaci zarostlých pozemků.
-              Profesionální přístup a férovost.
+              {HERO.servicesLead}
             </p>
           </Reveal>
 
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
+          <div className={`grid sm:grid-cols-2 ${IS_WINTER ? '' : 'lg:grid-cols-3'} gap-6 lg:gap-8`}>
             {services.map((service, idx) => (
               <Reveal key={idx} delay={idx * 110} variant="reveal-scale">
               <Card
@@ -306,7 +394,7 @@ const HomePage = () => {
           <nav className="mt-10" aria-label="Další služby">
             <ul className="flex flex-wrap justify-center gap-2.5">
               {MORE_SERVICES.map((l) => (
-                <li key={l.to}>
+                <li key={l.key || l.to}>
                   <Link to={l.to} className="inline-flex items-center px-4 py-2 rounded-full border border-gray-200 text-sm font-medium text-[#374151] hover:border-[#2E8B3E] hover:text-[#1B4332] hover:bg-[#F0FDF4] transition-all">
                     {l.label}
                   </Link>

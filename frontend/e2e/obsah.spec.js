@@ -60,23 +60,32 @@ test('pracovní doba je v patičce i na /kontakt stejná', async ({ page }) => {
   expect(main).not.toContain('7 dní v týdnu');
 });
 
-// Homepage má celý rok stejný nadpis a slogan – hlavní službou je sekání.
-// (Sezónní varianta s „Kácení a ořez“ se majiteli nelíbila a byla odstraněna.)
-for (const date of ['2026-06-15T10:00:00', '2026-10-15T10:00:00', '2027-02-15T10:00:00']) {
-  test(`homepage má stálý nadpis a slogan – ${date.slice(0, 7)}`, async ({ page }) => {
+// Sezóna homepage se určuje při buildu (src/config/season.js): říjen–únor
+// kácení a likvidace, březen–září sekání. Prerender i React v prohlížeči
+// musí ukázat stejnou variantu – ať má návštěvník v počítači jakékoli datum.
+const SEASONS = {
+  winter: { h1: 'Kácení stromů a likvidace zarostlých pozemků', first: 'Kácení stromů – i rizikové' },
+  summer: { h1: 'Perfektní sekání vašeho trávníku', first: 'Sekání trávy' },
+};
+for (const date of ['2026-06-15T10:00:00', '2026-11-15T10:00:00', '2027-02-15T10:00:00']) {
+  test(`homepage: sezónní nadpis z prerenderu se po hydrataci nemění – ${date.slice(0, 7)}`, async ({ page, request }) => {
+    const html = await (await request.get('/')).text();
+    const season = (html.match(/data-season="(winter|summer)"/) || [])[1];
+    expect(season).toBeTruthy();
+    const want = SEASONS[season];
+    const prerenderedH1 = ((html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/) || [])[1] || '').replace(/<[^>]+>/g, '').trim();
+    expect(prerenderedH1).toBe(want.h1);
+
     await page.clock.install({ time: new Date(date) });
     await page.goto('/');
     await expect(page.locator('h1')).toHaveCount(1);
-    await expect(page.locator('h1')).toHaveText('Perfektní sekání vašeho trávníku');
-    const hero = await page.getByTestId('hero-section').innerText();
-    expect(hero).toContain('Sekání, údržba zahrad, likvidace zarostlých pozemků – rychle a za férové ceny.');
-    expect(hero).toContain('Spoléhejte na mladý, energický tým z Dvora Králové nad Labem.');
-    expect(hero).not.toContain('Kácení a ořez');
+    await expect(page.locator('h1')).toHaveText(want.h1);
+    await expect(page.getByTestId('hero-section')).toHaveAttribute('data-season', season);
 
     const firstService = await page.$$eval('[data-testid^="service-card-"]', (cards) => cards
       .map((c) => ({ r: c.getBoundingClientRect(), t: c.querySelector('h3')?.textContent?.trim() || '' }))
       .sort((a, b) => (a.r.top - b.r.top) || (a.r.left - b.r.left))[0].t);
-    expect(firstService).toBe('Sekání trávy');
+    expect(firstService).toBe(want.first);
   });
 }
 
