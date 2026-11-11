@@ -310,6 +310,14 @@ class LeadAttribution(BaseModel):
     utm_content: Optional[str] = None
     landing_page: Optional[str] = None
     consent_state: Optional[str] = None
+    # Odkud návštěvník přišel bez reklamních parametrů – jen doména
+    # (google.com, firmy.cz…), nikdy celá adresa. Rozliší organiku od Ads.
+    referrer: Optional[str] = None
+    # Zdroj spočítaný v prohlížeči: google_ads / google_organic / firmy.cz /
+    # seznam_organic / facebook / direct … (admin ho umí určit i sám)
+    source: Optional[str] = None
+    # Který formulář poptávku poslal: rezervace / kontakt / kratky-formular:<stránka>
+    form_location: Optional[str] = None
 
     @field_validator('*', mode='before')
     @classmethod
@@ -348,7 +356,9 @@ class BookingCreate(BaseModel):
     alternative_date: Optional[str] = None
     customer_name: str
     customer_phone: str
-    customer_email: EmailStr
+    # Krátký formulář na stránkách služeb e-mail nechce (jméno, telefon, obec,
+    # co potřebujete). Bez e-mailu se jen neposílá potvrzení zákazníkovi.
+    customer_email: Optional[EmailStr] = None
     property_address: str
     notes: Optional[str] = ""
     estimated_price: int = 0
@@ -356,6 +366,13 @@ class BookingCreate(BaseModel):
     coupon_code: Optional[str] = None
     voucher_fixed_discount: Optional[int] = 0
     attribution: Optional[LeadAttribution] = None
+
+    @field_validator('customer_email', mode='before')
+    @classmethod
+    def empty_email_is_none(cls, v):
+        if v is None or (isinstance(v, str) and not v.strip()):
+            return None
+        return v
 
     @field_validator('service')
     @classmethod
@@ -390,7 +407,7 @@ class Booking(BaseModel):
     alternative_date: Optional[str] = None
     customer_name: str
     customer_phone: str
-    customer_email: str
+    customer_email: Optional[str] = ""
     deadline: Optional[str] = None
     preferred_channel: str = "phone"
     property_address: str
@@ -401,6 +418,7 @@ class Booking(BaseModel):
     coupon_code: Optional[str] = None
     status: str = "pending"
     attribution: Optional[LeadAttribution] = None
+    photo_count: int = 0
     created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
 
 class PriceCalculation(BaseModel):
@@ -704,7 +722,9 @@ async def google_auth_disconnect(request: Request):
 
 @api_router.post("/bookings", response_model=Booking)
 async def create_booking(booking_data: BookingCreate):
-    booking = Booking(**booking_data.model_dump())
+    data = booking_data.model_dump()
+    data["customer_email"] = data.get("customer_email") or ""
+    booking = Booking(**data)
     doc = booking.model_dump()
     
     await db.bookings.insert_one(doc)
@@ -727,7 +747,9 @@ async def create_booking(booking_data: BookingCreate):
         logger.info(f"Coupon {booking_data.coupon_code} marked as used for booking {booking.id}")
     
     # Add booking email to Resend Contacts (independent of email sending)
-    if resend and RESEND_API_KEY:
+    # Krátký formulář na stránkách služeb e-mail nemá – zákazníkovi pak nic
+    # neposíláme, admin upozornění ale odchází vždy.
+    if resend and RESEND_API_KEY and booking.customer_email:
         try:
             contact_params = {
                 "email": booking.customer_email,
@@ -739,7 +761,7 @@ async def create_booking(booking_data: BookingCreate):
             logger.info(f"Contact added to Resend: {booking.customer_email}")
         except Exception as contact_error:
             logger.warning(f"Could not add contact to Resend (may already exist): {str(contact_error)}")
-        
+
         # Send customer confirmation email
         try:
             customer_params = {
@@ -752,21 +774,21 @@ async def create_booking(booking_data: BookingCreate):
             logger.info(f"Customer confirmation email sent to {booking.customer_email}")
         except Exception as e:
             logger.error(f"Failed to send customer email: {str(e)}")
-        
-        # Send admin notification email (separate try block)
-        if ADMIN_EMAIL:
-            try:
-                admin_params = {
-                    "from": SENDER_EMAIL,
-                    "to": [ADMIN_EMAIL],
-                    "subject": f"🆕 Nová rezervace - {booking.customer_name}",
-                    "html": get_admin_email_html(booking)
-                }
-                await asyncio.to_thread(resend.Emails.send, admin_params)
-                logger.info(f"Admin notification email sent to {ADMIN_EMAIL}")
-            except Exception as e:
-                logger.error(f"Failed to send admin email: {str(e)}")
-    
+
+    # Send admin notification email (separate try block)
+    if resend and RESEND_API_KEY and ADMIN_EMAIL:
+        try:
+            admin_params = {
+                "from": SENDER_EMAIL,
+                "to": [ADMIN_EMAIL],
+                "subject": f"🆕 Nová rezervace - {booking.customer_name}",
+                "html": get_admin_email_html(booking)
+            }
+            await asyncio.to_thread(resend.Emails.send, admin_params)
+            logger.info(f"Admin notification email sent to {ADMIN_EMAIL}")
+        except Exception as e:
+            logger.error(f"Failed to send admin email: {str(e)}")
+
     # Add to Google Calendar (async, don't block response)
     try:
         event_id = await add_booking_to_google_calendar(booking)
@@ -783,6 +805,58 @@ async def get_booking(booking_id: str):
     if not booking:
         raise HTTPException(status_code=404, detail="Booking not found")
     return booking
+
+BOOKING_PHOTO_TYPES = {"image/jpeg", "image/jpg", "image/png", "image/webp", "image/heic", "image/heif"}
+BOOKING_PHOTO_MAX_BYTES = 8 * 1024 * 1024
+BOOKING_PHOTO_MAX_COUNT = 3
+
+
+@api_router.post("/bookings/{booking_id}/photos")
+@limiter.limit("10/minute")
+async def upload_booking_photo(request: Request, booking_id: str, file: UploadFile = File(...)):
+    """Nepovinná fotka k poptávce z krátkého formuláře (strom, zarostlý pozemek…).
+
+    Fotku jde přidat jen k existující poptávce a jen v prvních 30 minutách od
+    jejího vytvoření – ID poptávky zná jen ten, kdo ji právě odeslal. Ukládá se
+    zvlášť (booking_photos), ať base64 nenafukuje seznam objednávek v adminu.
+    """
+    booking = await db.bookings.find_one({"id": booking_id}, {"_id": 0, "id": 1, "created_at": 1, "photo_count": 1})
+    if not booking:
+        raise HTTPException(status_code=404, detail="Poptávka nenalezena")
+    try:
+        created = datetime.fromisoformat(booking.get("created_at"))
+        if datetime.now(timezone.utc) - created > timedelta(minutes=30):
+            raise HTTPException(status_code=403, detail="Fotku už k této poptávce nejde přidat")
+    except (TypeError, ValueError):
+        pass
+    if (booking.get("photo_count") or 0) >= BOOKING_PHOTO_MAX_COUNT:
+        raise HTTPException(status_code=400, detail=f"Maximálně {BOOKING_PHOTO_MAX_COUNT} fotky")
+    if (file.content_type or "").lower() not in BOOKING_PHOTO_TYPES:
+        raise HTTPException(status_code=400, detail="Nepodporovaný formát. Pošlete JPG, PNG, WEBP nebo HEIC.")
+    content = await file.read()
+    if len(content) > BOOKING_PHOTO_MAX_BYTES:
+        raise HTTPException(status_code=413, detail="Fotka je příliš velká (max. 8 MB)")
+    import base64
+    photo = {
+        "id": str(uuid.uuid4()),
+        "booking_id": booking_id,
+        "mime": file.content_type,
+        "size_bytes": len(content),
+        "data_url": f"data:{file.content_type};base64,{base64.b64encode(content).decode('utf-8')}",
+        "created_at": datetime.now(timezone.utc).isoformat(),
+    }
+    await db.booking_photos.insert_one(photo)
+    await db.bookings.update_one({"id": booking_id}, {"$inc": {"photo_count": 1}})
+    logger.info(f"Booking photo uploaded for {booking_id} ({len(content)//1024} KB)")
+    return {"success": True, "id": photo["id"]}
+
+
+@api_router.get("/admin/bookings/{booking_id}/photos")
+async def admin_get_booking_photos(booking_id: str, request: Request):
+    await verify_admin(request)
+    photos = await db.booking_photos.find({"booking_id": booking_id}, {"_id": 0}).sort("created_at", 1).to_list(BOOKING_PHOTO_MAX_COUNT * 2)
+    return {"photos": photos}
+
 
 @api_router.get("/bookings", response_model=List[Booking])
 async def get_all_bookings():

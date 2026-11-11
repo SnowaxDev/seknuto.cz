@@ -84,6 +84,13 @@
       "dest": "/index.html"
     },
     {
+      "src": "^/dekujeme$",
+      "headers": {
+        "X-Robots-Tag": "noindex, nofollow"
+      },
+      "dest": "/index.html"
+    },
+    {
       "src": "^/poukaz/.*$",
       "headers": {
         "X-Robots-Tag": "noindex, nofollow"

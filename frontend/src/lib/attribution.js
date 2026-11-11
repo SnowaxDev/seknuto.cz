@@ -43,7 +43,39 @@ function merge(base, extra) {
   return out;
 }
 
-export function captureAttribution(search = window.location.search, pathname = window.location.pathname) {
+// Odkud návštěvník přišel – jen doména, nikdy celá adresa (ta může nést
+// hledaný dotaz nebo jiné údaje). Vlastní web se nepočítá.
+export function referrerHost(referrer = (typeof document !== 'undefined' ? document.referrer : ''), ownHost = (typeof window !== 'undefined' ? window.location.hostname : '')) {
+  try {
+    const host = new URL(referrer).hostname.toLowerCase();
+    if (!host || host === ownHost || host.endsWith('seknuto.cz') || host.endsWith('.vercel.app')) return null;
+    return host.slice(0, 100);
+  } catch {
+    return null;
+  }
+}
+
+// Zdroj poptávky čitelně pro admin: Google Ads / organika / Firmy.cz …
+export function classifySource(d = {}) {
+  if (d.gclid || d.gbraid || d.wbraid) return 'google_ads';
+  const utm = String(d.utm_source || '').toLowerCase();
+  if (utm) {
+    if (utm.includes('firmy')) return 'firmy.cz';
+    if (utm.includes('sklik')) return 'sklik';
+    return utm.slice(0, 40);
+  }
+  const ref = String(d.referrer || '').toLowerCase();
+  if (!ref) return 'direct';
+  if (ref.includes('firmy.cz')) return 'firmy.cz';
+  if (ref.includes('google.')) return 'google_organic';
+  if (ref.includes('seznam.cz')) return 'seznam_organic';
+  if (ref.includes('bing.')) return 'bing_organic';
+  if (ref.includes('facebook.') || ref.includes('instagram.')) return 'social';
+  if (ref.includes('smyjemeto.cz')) return 'smyjemeto.cz';
+  return 'referral';
+}
+
+export function captureAttribution(search = window.location.search, pathname = window.location.pathname, referrer = undefined) {
   const q = new URLSearchParams(search);
   const fromUrl = {};
   PARAMS.forEach((p) => {
@@ -56,6 +88,8 @@ export function captureAttribution(search = window.location.search, pathname = w
   // Vstupní stránka: první stránka návštěvy, nebo stránka nového prokliku z reklamy
   if (hasNewAd || !session.landing_page) {
     fromUrl.landing_page = `${pathname}${search}`.slice(0, 500);
+    const ref = referrerHost(referrer);
+    if (ref) fromUrl.referrer = ref;
   }
   if (!Object.keys(fromUrl).length) return;
 
@@ -93,9 +127,11 @@ function gaIds() {
 }
 
 /** Co pošleme s formulářem. Jen neprázdné hodnoty, nic osobního. */
-export function getLeadAttribution() {
+export function getLeadAttribution(formLocation) {
   const data = merge(merge(readPersistent(), readSession()), gaIds());
   data.consent_state = consentState();
+  data.source = classifySource(data);
+  if (formLocation) data.form_location = String(formLocation).slice(0, 100);
   const out = {};
   Object.entries(data).forEach(([k, v]) => { if (v) out[k] = v; });
   return out;

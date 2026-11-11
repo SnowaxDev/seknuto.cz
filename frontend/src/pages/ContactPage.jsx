@@ -55,9 +55,9 @@ const ContactPage = () => {
 
     setIsSubmitting(true);
     try {
-      await axios.post(`${API}/contact`, { ...formData, attribution: getLeadAttribution() });
+      await axios.post(`${API}/contact`, { ...formData, attribution: getLeadAttribution('kontakt') });
       // Konverze až po 2xx – dřív se z /kontakt v kódu neměřilo vůbec nic
-      trackLead({ formId: 'kontakt', serviceType: 'dotaz', preferredChannel: formData.phone ? 'phone' : 'email' });
+      trackLead({ formId: 'kontakt', serviceType: 'dotaz', preferredChannel: formData.phone ? 'phone' : 'email', formLocation: 'kontakt' });
       toast.success('Zpráva byla úspěšně odeslána! Brzy se vám ozveme.');
       setFormData({ name: '', email: '', phone: '', message: '' });
     } catch (error) {

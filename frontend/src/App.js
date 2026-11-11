@@ -45,6 +45,7 @@ const TopicLandingPage = lazyWithPreload(() => import("./pages/TopicLandingPage"
 const GdprPage = lazyWithPreload(() => import("./pages/LegalPage").then(m => ({ default: m.GdprPage })));
 const TermsPage = lazyWithPreload(() => import("./pages/LegalPage").then(m => ({ default: m.TermsPage })));
 const NotFoundPage = lazyWithPreload(() => import("./pages/NotFoundPage"));
+const ThankYouPage = lazyWithPreload(() => import("./pages/ThankYouPage"));
 
 // Stránky služeb a měst sdílejí šablonu – seznam drží routy i přednačtení v souladu
 const SERVICE_LANDINGS = [
@@ -77,6 +78,7 @@ const ROUTE_CHUNKS = [
   [/^\/poukaz\//, VoucherPage],
   [/^\/gdpr$/, GdprPage],
   [/^\/obchodni-podminky$/, TermsPage],
+  [/^\/dekujeme$/, ThankYouPage],
 ];
 
 // Stáhne kód stránky pro danou adresu (viz lib/lazyWithPreload.js).
@@ -193,6 +195,7 @@ function App() {
                   ))}
                   <Route path="/gdpr" element={<GdprPage />} />
                   <Route path="/obchodni-podminky" element={<TermsPage />} />
+                  <Route path="/dekujeme" element={<ThankYouPage />} />
                   <Route path="*" element={<NotFoundPage />} />
                 </Routes>
                 </Suspense>

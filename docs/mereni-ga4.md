@@ -1,5 +1,7 @@
 # Měření konverzí – GA4 + Google Ads
 
+> Hlavní a aktuální přehled: [`MERENI.md`](./MERENI.md). Tento soubor drží podrobnosti k nastavení GA4.
+
 Značka Google se na webu načítá **z Reactu** (`src/components/GoogleAnalytics.jsx`),
 ne natvrdo z `index.html`. ID se bere z proměnné prostředí `REACT_APP_GA_ID`.
 
@@ -79,20 +81,11 @@ neděláme hlavní výzvu k akci a neplatíme za něj v reklamě.
 - projdi formulář a sleduj pořadí: `form_start` → `form_step` → `generate_lead`,
 - zkontroluj, že `generate_lead` dorazí **jen jednou** a **až po odeslání**.
 
-## Souhlas s cookies – otevřené riziko
+## Souhlas s cookies
 
-Web **nemá cookie lištu ani Consent Mode v2**. V ČR/EU vyžadují analytické
-a reklamní cookies souhlas návštěvníka. Vlastní řešení jsem záměrně
-neimplementoval – je to rozhodnutí, které má dopad na měřená data i na právní
-compliance.
-
-Možnosti:
-1. **Consent Mode v2 se lištou** – měření běží dál i bez souhlasu, jen
-   v anonymizovaném režimu (modelovaná data). Doporučený postup pro Ads.
-2. **Klasická lišta bez Consent Mode** – bez souhlasu se neměří nic, čísla
-   v Ads spadnou.
-
-Než se to vyřeší, je měření v šedé zóně. Dej vědět, kterou cestou jít.
+Vyřešeno: web má cookie lištu s Consent Mode v2 (všechny čtyři signály).
+Aktuální přehled událostí, proměnných a konverze Google Ads je v
+[`MERENI.md`](./MERENI.md).
 
 ## Kvalita značky Google („1 issue")
 

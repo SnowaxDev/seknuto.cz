@@ -29,6 +29,7 @@ import { TEL_HREF, PHONE_DISPLAY, WHATSAPP_HREF, whatsappHref } from '../config/
 import { TrustStrip } from '../components/BookingReassurance';
 import { isValidCzPhone, isValidEmail, formatCzPhone, serviceFromParam } from '../lib/validation';
 import { getLeadAttribution } from '../lib/attribution';
+import { cityOf } from '../lib/city';
 
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
@@ -424,7 +425,7 @@ const BookingPage = () => {
       const payload = {
         ...formData,
         // Původ poptávky pro offline konverze (gclid, utm_*, GA client_id)
-        attribution: getLeadAttribution(),
+        attribution: getLeadAttribution('rezervace'),
         deadline: formData.deadline || null,
         notes: notesValue,
         // Backend i admin očekávají konkrétní datum – u rozsahů posíláme
@@ -441,11 +442,22 @@ const BookingPage = () => {
       localStorage.removeItem('seknuto_coupon');
       
       // generate_lead až po potvrzení serveru – klik na tlačítko není konverze
-      trackLead({ serviceType: formData.service, preferredChannel: formData.preferred_channel });
+      trackLead({
+        serviceType: formData.service,
+        preferredChannel: formData.preferred_channel,
+        city: cityOf(formData.property_address),
+        formLocation: 'rezervace',
+        leadId: response.data.id,
+      });
       try { sessionStorage.removeItem(DRAFT_KEY); } catch { /* private mode */ }
 
+      // Děkovací stránka má vlastní URL (/dekujeme) – přehledné v GA4 i Ads.
+      // Krok 3 níže zůstává jako záloha, kdyby navigace selhala.
       setCurrentStep(3);
       toast.success('Poptávka odeslána!');
+      navigate('/dekujeme', {
+        state: { bookingNumber: String(response.data.id || '').slice(0, 8).toUpperCase() },
+      });
     } catch (error) {
       console.error('Booking failed:', error);
       trackFormError('submit_failed');

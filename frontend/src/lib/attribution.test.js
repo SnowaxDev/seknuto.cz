@@ -1,5 +1,5 @@
 import {
-  captureAttribution, getLeadAttribution, parseClientId, parseSessionId,
+  captureAttribution, getLeadAttribution, parseClientId, parseSessionId, classifySource, referrerHost,
 } from './attribution';
 
 const setConsent = (analytics, marketing) =>
@@ -99,6 +99,32 @@ describe('co se posílá s formulářem', () => {
   });
 
   test('bez cookies a bez volby pošle jen stav souhlasu', () => {
-    expect(getLeadAttribution()).toEqual({ consent_state: 'unknown' });
+    expect(getLeadAttribution()).toEqual({ consent_state: 'unknown', source: 'direct' });
+  });
+});
+
+describe('zdroj návštěvy (audit 11/2026)', () => {
+  test('uloží jen doménu refereru, ne celou adresu', () => {
+    captureAttribution('', '/kaceni-stromu', 'https://www.firmy.cz/detail/13988364-seknuto?q=kaceni');
+    const a = getLeadAttribution('kratky-formular:kaceni-stromu');
+    expect(a.referrer).toBe('www.firmy.cz');
+    expect(a.source).toBe('firmy.cz');
+    expect(a.form_location).toBe('kratky-formular:kaceni-stromu');
+  });
+
+  test('gclid má přednost před organikou', () => {
+    captureAttribution('?gclid=X', '/', 'https://www.google.com/');
+    expect(getLeadAttribution().source).toBe('google_ads');
+  });
+
+  test('organický Google a přímý vstup', () => {
+    expect(classifySource({ referrer: 'www.google.cz' })).toBe('google_organic');
+    expect(classifySource({ referrer: 'search.seznam.cz' })).toBe('seznam_organic');
+    expect(classifySource({})).toBe('direct');
+  });
+
+  test('vlastní web se za referer nepovažuje', () => {
+    expect(referrerHost('https://seknuto.cz/cenik', 'seknuto.cz')).toBeNull();
+    expect(referrerHost('', 'seknuto.cz')).toBeNull();
   });
 });
