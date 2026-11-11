@@ -24,7 +24,7 @@ const SERVICE_DIRECTORY = [
   { to: '/pravidelne-sekani-travy', label: 'Pravidelné sekání trávy' },
   { to: '/sekani-prerostle-travy', label: 'Sekání přerostlé trávy' },
   { to: '/sekani-travy-cena', label: 'Sekání trávy – cena' },
-  { to: '/strihani-keru-kaceni-stromu', label: 'Stříhání keřů a živých plotů' },
+  { to: '/strihani-tuji-cena', label: 'Stříhání keřů a živých plotů' },
   { to: '/strihani-tuji-cena', label: 'Stříhání tújí – cena' },
   { to: '/kaceni-stromu', label: 'Kácení stromů (i rizikové)' },
   { to: '/likvidace-pozemku', label: 'Likvidace zarostlých pozemků' },
@@ -88,7 +88,7 @@ const ServicesPage = () => {
     },
     {
       id: 'tree_shrub_care',
-      page: '/strihani-keru-kaceni-stromu',
+      page: '/strihani-tuji-cena',
       icon: TreeDeciduous,
       title: 'Stříhání keřů a kácení stromů',
       subtitle: 'Keře, túje, živé ploty, stromy',
@@ -300,7 +300,7 @@ const ServicesPage = () => {
           SCHEMAS.service({
             name: 'Stříhání keřů a kácení stromů',
             description: 'Stříhání a tvarování keřů, tújí a živých plotů, ořez a kácení stromů včetně rizikového kácení a odvozu větví.',
-            url: '/strihani-keru-kaceni-stromu',
+            url: '/strihani-tuji-cena',
           }),
           SCHEMAS.service({
             name: 'Realizace zahrad',

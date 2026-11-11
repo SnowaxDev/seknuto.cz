@@ -90,7 +90,7 @@ const HomePage = () => {
     {
       icon: TreeDeciduous,
       title: 'Stříhání keřů a kácení stromů',
-      page: '/strihani-keru-kaceni-stromu',
+      page: '/strihani-tuji-cena',
       description: 'Stříhání a tvarování keřů, tújí a živých plotů, ořez a kácení stromů.',
       price: 'Cena po obhlídce',
       features: ['Stříhání keřů, tújí a živých plotů', 'Ořez a tvarování stromů', 'Kácení stromů a odvoz větví'],

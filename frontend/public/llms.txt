@@ -21,11 +21,11 @@ Web: [SeknuTo.cz – úvodní stránka](https://seknuto.cz/)
 - [Pravidelné sekání trávy](https://seknuto.cz/pravidelne-sekani-travy): sekání trávníků celou sezónu v domluveném intervalu (obvykle 1× za 7–14 dní), vyžínání okrajů, odvoz trávy nebo mulčování, hnojení.
 - [Sekání trávy – cena](https://seknuto.cz/sekani-travy-cena): co ovlivňuje cenu sekání (plocha, výška trávy, terén, překážky, odvoz, frekvence) a jak ji rychle zjistit.
 - [Sekání přerostlé trávy](https://seknuto.cz/sekani-prerostle-travy): hrubé sekání zanedbaných a přerostlých zahrad křovinořezem a mulčovačem, odvoz trávy.
-- [Stříhání keřů a kácení stromů](https://seknuto.cz/strihani-keru-kaceni-stromu): stříhání a tvarování keřů, tújí a živých plotů, ořez a prořez stromů, štěpkování a odvoz větví.
-- [Stříhání tújí – cena](https://seknuto.cz/strihani-tuji-cena): na čem závisí cena stříhání tújí a živých plotů, kdy túje stříhat.
+- [Stříhání tújí a živých plotů](https://seknuto.cz/strihani-tuji-cena): stříhání a tvarování tújí, keřů a živých plotů, na čem závisí cena a kdy túje stříhat, odvoz větví.
 - [Kácení stromů Hradec Králové](https://seknuto.cz/kaceni-stromu-hradec-kralove): kácení stromů v Hradci Králové a okolí, rizikové kácení po částech v husté zástavbě, povolení od magistrátu.
+- [Kácení stromů Trutnov](https://seknuto.cz/kaceni-stromu-trutnov): kácení a rizikové kácení stromů v Trutnově a okolí (Úpice, Svoboda nad Úpou, Mladé Buky, Hostinné, Žacléř, Malé Svatoňovice), suché smrky, svahy v podhůří Krkonoš, štěpkování a odvoz dřeva.
 - [Kácení stromů](https://seknuto.cz/kaceni-stromu): kácení stromů na zahradách i u domů, rizikové kácení po částech u budov a vedení, štěpkování, odvoz dřeva, poradenství k povolení ke kácení.
-- [Likvidace zarostlých pozemků](https://seknuto.cz/likvidace-pozemku): vyčištění pozemků od křovin, náletů a vysoké trávy, mulčování, odvoz a úklid.
+- [Likvidace zarostlých pozemků](https://seknuto.cz/likvidace-pozemku): vyčištění pozemků od křovin, náletů a vysoké trávy, likvidace náletových dřevin, mulčování, klučení pařezů, odvoz biomasy a úklid.
 - [Čištění a úklid zahrady](https://seknuto.cz/cisteni-zahrady): jarní a podzimní úklid zahrady, hrabání a odvoz listí, čištění záhonů, odplevelení, odstranění náletů.
 - [Vertikutace trávníku](https://seknuto.cz/vertikutace-travniku): vertikutace, provzdušnění, hnojení a obnova trávníku.
 - [Pokládání trávníku](https://seknuto.cz/pokladani-travniku): pokládka travního koberce (rolovaný trávník) i zakládání trávníku ze semene, příprava a srovnání podloží.

@@ -27,7 +27,7 @@ async function fill(page) {
 }
 
 test.describe('Krátký formulář', () => {
-  for (const path of ['/kaceni-stromu', '/likvidace-pozemku', '/strihani-tuji-cena', '/kaceni-stromu-hradec-kralove']) {
+  for (const path of ['/kaceni-stromu', '/likvidace-pozemku', '/strihani-tuji-cena', '/kaceni-stromu-hradec-kralove', '/kaceni-stromu-trutnov']) {
     test(`je na stránce ${path} i s prvky důvěry`, async ({ page }) => {
       await page.goto(path);
       const form = page.getByTestId('quick-lead-form');
@@ -109,5 +109,22 @@ test.describe('Měření kliků', () => {
     expect(named(evs, 'click_call')).toHaveLength(1);
     expect(named(evs, 'click_call')[0].params.location).toBe('dekujeme');
     expect(named(evs, 'click_phone')).toHaveLength(1);
+  });
+});
+
+test.describe('Přesměrování duplicity tújí', () => {
+  test('stará URL vede na /strihani-tuji-cena a zachová gclid i utm', async ({ page }) => {
+    await page.goto('/strihani-keru-kaceni-stromu?gclid=ADS123&utm_source=google');
+    await expect(page).toHaveURL(/\/strihani-tuji-cena\?gclid=ADS123&utm_source=google$/);
+    // gclid se uložil k návštěvě – dojde s poptávkou do backendu
+    const stored = await page.evaluate(() => sessionStorage.getItem('seknuto_attr_v1'));
+    expect(stored).toContain('ADS123');
+  });
+
+  test('patička už na starou URL neodkazuje', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('footer a[href="/strihani-keru-kaceni-stromu"]')).toHaveCount(0);
+    await expect(page.locator('footer a[href="/strihani-tuji-cena"]')).toHaveCount(1);
+    await expect(page.locator('footer a[href="/kaceni-stromu-trutnov"]')).toHaveCount(1);
   });
 });

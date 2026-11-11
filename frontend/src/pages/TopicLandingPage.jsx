@@ -105,6 +105,18 @@ const TopicLandingPage = ({ slug }) => {
                 ))}
               </ul>
             )}
+            {section.links && (
+              <ul className="flex flex-wrap gap-2.5 mt-2" data-testid="topic-section-links">
+                {section.links.map((l) => (
+                  <li key={l.to}>
+                    <Link to={l.to} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-[#3FA34D] bg-[#F0FDF4] text-sm font-semibold text-[#1B4332] hover:bg-white transition-all">
+                      <ArrowRight className="w-3.5 h-3.5 text-[#3FA34D]" aria-hidden="true" />
+                      {l.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
             {section.steps && (
               <ol className="space-y-3">
                 {section.steps.map((step, n) => (

@@ -377,7 +377,7 @@ const ContactPage = () => {
             </h2>
             <p>
               Postaráme se o <Link to="/pravidelne-sekani-travy" className="font-semibold text-[#2E8B3E] hover:underline">sekání trávy</Link>,{' '}
-              <Link to="/strihani-keru-kaceni-stromu" className="font-semibold text-[#2E8B3E] hover:underline">stříhání tújí a keřů</Link>,{' '}
+              <Link to="/strihani-tuji-cena" className="font-semibold text-[#2E8B3E] hover:underline">stříhání tújí a keřů</Link>,{' '}
               <Link to="/kaceni-stromu" className="font-semibold text-[#2E8B3E] hover:underline">kácení stromů</Link>,{' '}
               <Link to="/likvidace-pozemku" className="font-semibold text-[#2E8B3E] hover:underline">likvidaci zarostlých pozemků</Link>,{' '}
               <Link to="/cisteni-zahrady" className="font-semibold text-[#2E8B3E] hover:underline">úklid zahrady</Link>,{' '}

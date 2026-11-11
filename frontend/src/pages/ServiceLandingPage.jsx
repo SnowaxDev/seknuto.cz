@@ -27,6 +27,9 @@ const TOPIC_LINKS = {
   'realizace-zahrad': [{ to: '/zahradnik-dvur-kralove', label: 'Zahradník Dvůr Králové' }],
 };
 
+// Stránky přesměrované jinam (vercel.json) – data zůstávají, jen se na ně neodkazuje
+const REDIRECTED = new Set(['strihani-keru-kaceni-stromu']);
+
 // Samostatné SEO landing stránky pro hlavní služby
 const SERVICE_DATA = {
   'strihani-keru-kaceni-stromu': {
@@ -556,7 +559,8 @@ const ServiceLandingPage = ({ serviceSlug: propSlug }) => {
               </Link>
             ))}
             {Object.entries(SERVICE_DATA)
-              .filter(([s]) => s !== slug)
+              // strihani-keru-kaceni-stromu je 301 na /strihani-tuji-cena – neodkazovat na přesměrování
+              .filter(([s]) => s !== slug && !REDIRECTED.has(s))
               .map(([s, d]) => (
                 <Link key={s} to={`/${s}`}
                   className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-gray-200 text-sm text-gray-700 hover:border-[#3FA34D] hover:text-[#1B4332] hover:bg-[#F0FDF4] transition-all">

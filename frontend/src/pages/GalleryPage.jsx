@@ -279,7 +279,7 @@ export default function GalleryPage() {
             <ul className="list-disc pl-5 space-y-1.5">
               <li><Link to="/sekani-prerostle-travy" className="font-semibold text-[#2E8B3E] hover:underline">Sekání přerostlé trávy</Link> a pravidelně sekané trávníky.</li>
               <li><Link to="/likvidace-pozemku" className="font-semibold text-[#2E8B3E] hover:underline">Vyčištěné zarostlé pozemky</Link> – křoviny, nálety, buřeň.</li>
-              <li><Link to="/strihani-keru-kaceni-stromu" className="font-semibold text-[#2E8B3E] hover:underline">Stříhání tújí a živých plotů</Link> a ořez keřů.</li>
+              <li><Link to="/strihani-tuji-cena" className="font-semibold text-[#2E8B3E] hover:underline">Stříhání tújí a živých plotů</Link> a ořez keřů.</li>
               <li><Link to="/kaceni-stromu" className="font-semibold text-[#2E8B3E] hover:underline">Kácení stromů</Link> a úklid po něm.</li>
               <li><Link to="/cisteni-zahrady" className="font-semibold text-[#2E8B3E] hover:underline">Jarní a podzimní úklid zahrad</Link>.</li>
               <li><Link to="/pokladani-travniku" className="font-semibold text-[#2E8B3E] hover:underline">Pokládku travního koberce</Link> a <Link to="/realizace-zahrad" className="font-semibold text-[#2E8B3E] hover:underline">realizace zahrad</Link>.</li>

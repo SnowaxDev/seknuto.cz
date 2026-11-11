@@ -92,7 +92,7 @@ const servedArea = () => [
 const SERVICES = [
   ['Sekání trávy', 'Pravidelné i jednorázové sekání trávníků s vyžnutím okrajů, odvozem nebo mulčováním', '/pravidelne-sekani-travy'],
   ['Sekání přerostlé trávy', 'Hrubé sekání vysoké trávy a buřeně křovinořezem a mulčovačem', '/sekani-prerostle-travy'],
-  ['Stříhání keřů, tújí a živých plotů', 'Stříhání a tvarování keřů, tújí a živých plotů, ořez a prořez stromů', '/strihani-keru-kaceni-stromu'],
+  ['Stříhání keřů, tújí a živých plotů', 'Stříhání a tvarování keřů, tújí a živých plotů, ořez a prořez stromů', '/strihani-tuji-cena'],
   ['Kácení stromů', 'Kácení stromů včetně rizikového kácení po částech, štěpkování a odvozu dřeva', '/kaceni-stromu'],
   ['Likvidace a čištění zarostlých pozemků', 'Vyčištění zarostlých pozemků od křovin, náletů a vysoké trávy, mulčování a odvoz', '/likvidace-pozemku'],
   ['Čištění a úklid zahrady', 'Jarní a podzimní úklid zahrady, hrabání listí, čištění záhonů a odplevelení', '/cisteni-zahrady'],

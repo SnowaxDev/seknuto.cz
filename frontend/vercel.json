@@ -12,6 +12,13 @@
       }
     },
     {
+      "src": "^/strihani-keru-kaceni-stromu$",
+      "status": 301,
+      "headers": {
+        "Location": "/strihani-tuji-cena"
+      }
+    },
+    {
       "src": "^/.*$",
       "headers": {
         "X-Content-Type-Options": "nosniff",

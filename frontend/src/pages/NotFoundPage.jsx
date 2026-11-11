@@ -9,7 +9,7 @@ import SEOHead from '../components/SEOHead';
  */
 const LINKS = [
   { to: '/pravidelne-sekani-travy', label: 'Sekání trávy' },
-  { to: '/strihani-keru-kaceni-stromu', label: 'Stříhání keřů a tújí' },
+  { to: '/strihani-tuji-cena', label: 'Stříhání keřů a tújí' },
   { to: '/kaceni-stromu', label: 'Kácení stromů' },
   { to: '/likvidace-pozemku', label: 'Likvidace pozemků' },
   { to: '/cisteni-zahrady', label: 'Úklid zahrady' },

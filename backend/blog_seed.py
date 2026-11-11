@@ -50,7 +50,7 @@ ARTICLES = [
 <p>V takových případech bývá rozumnější túje odstranit a vysadit nový, nižší plot. Při obhlídce vám poctivě řekneme, co se vyplatí.</p>
 
 <h2>S čím vám pomůžeme</h2>
-<p>Túje a živé ploty stříháme ve Dvoře Králové nad Labem a okolí do 50 km, včetně odvozu větví. Podívejte se na <a href="/strihani-keru-kaceni-stromu">stříhání živých plotů a keřů</a> nebo na to, <a href="/strihani-tuji-cena">na čem závisí cena stříhání tújí</a>. Přerostlé túje, které už zachránit nejde, pokácíme – viz <a href="/kaceni-stromu">kácení stromů</a>.</p>
+<p>Túje a živé ploty stříháme ve Dvoře Králové nad Labem a okolí do 50 km, včetně odvozu větví. Podívejte se na <a href="/strihani-tuji-cena">stříhání živých plotů a keřů</a> nebo na to, <a href="/strihani-tuji-cena">na čem závisí cena stříhání tújí</a>. Přerostlé túje, které už zachránit nejde, pokácíme – viz <a href="/kaceni-stromu">kácení stromů</a>.</p>
 """,
     },
     {

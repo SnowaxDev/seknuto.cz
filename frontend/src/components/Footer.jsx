@@ -141,8 +141,10 @@ const Footer = () => {
               {[
                 { href: '/pravidelne-sekani-travy', label: 'Sekání trávy' },
                 { href: '/sekani-prerostle-travy', label: 'Sekání přerostlé trávy' },
-                { href: '/strihani-keru-kaceni-stromu', label: 'Stříhání keřů a tújí' },
+                { href: '/strihani-tuji-cena', label: 'Stříhání tújí a živých plotů' },
                 { href: '/kaceni-stromu', label: 'Kácení stromů' },
+                { href: '/kaceni-stromu-hradec-kralove', label: 'Kácení stromů Hradec Králové' },
+                { href: '/kaceni-stromu-trutnov', label: 'Kácení stromů Trutnov' },
                 { href: '/likvidace-pozemku', label: 'Likvidace zarostlých pozemků' },
                 { href: '/cisteni-zahrady', label: 'Čištění a úklid zahrady' },
                 { href: '/vertikutace-travniku', label: 'Vertikutace trávníku' },
