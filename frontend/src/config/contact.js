@@ -60,6 +60,26 @@ export const FIRMY_REVIEWS = [
   },
 ];
 
+// Profil firmy na Googlu (Google Business Profile). Odkaz přes CID z mapy –
+// potvrzeno majitelem 11/2026. Když se změní, stačí přepsat tady (patička,
+// kontakt i strukturovaná data sameAs se upraví samy). Prázdný řetězec =
+// odkaz se nezobrazí.
+export const GOOGLE_BUSINESS_URL = 'https://www.google.com/maps?cid=15627454026095645111';
+
+// Sesterská firma (vysokotlaké čištění)
+export const SISTER_COMPANY = { name: 'Smyjemeto.cz', url: 'https://smyjemeto.cz', desc: 'vysokotlaké čištění' };
+
+// Sídlo – souřadnice pro mapu a strukturovaná data
+export const GEO = { lat: 50.4317, lng: 15.8141 };
+
+// Profily firmy jinde na webu (schema.org sameAs)
+export const SAME_AS = [
+  'https://www.facebook.com/seknuto.cz',
+  'https://www.instagram.com/seknuto.cz',
+  REVIEWS.url,
+  GOOGLE_BUSINESS_URL,
+].filter(Boolean);
+
 // Jak hodnocení zobrazit – všude stejně a vždy s uvedením zdroje
 const ratingCz = () => String(REVIEWS.rating).replace('.', ',');
 export const RATING_SHORT = `${ratingCz()}/5 na ${REVIEWS.label}`;

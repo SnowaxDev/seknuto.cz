@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { Phone, Mail, MapPin, MessageCircle } from 'lucide-react';
 import { openConsentSettings } from '../lib/consent';
 import { HOURS, hoursText } from '../config/business';
+import { REVIEWS, GOOGLE_BUSINESS_URL, SISTER_COMPANY } from '../config/contact';
 
 const Footer = () => {
   return (
@@ -110,6 +111,21 @@ const Footer = () => {
                 <span>Dvůr Králové nad Labem<br />a okolí do 50 km</span>
               </li>
             </ul>
+            {/* Profily firmy – lokální signály (audit 11/2026) */}
+            <ul className="mt-5 space-y-2 text-sm" data-testid="footer-profiles">
+              <li>
+                <a href={REVIEWS.url} target="_blank" rel="noopener noreferrer" className="text-gray-300 hover:text-[#3FA34D] transition-colors" data-testid="footer-firmy">
+                  Hodnocení na {REVIEWS.label}
+                </a>
+              </li>
+              {GOOGLE_BUSINESS_URL && (
+                <li>
+                  <a href={GOOGLE_BUSINESS_URL} target="_blank" rel="noopener noreferrer" className="text-gray-300 hover:text-[#3FA34D] transition-colors" data-testid="footer-google">
+                    Najdete nás na Google
+                  </a>
+                </li>
+              )}
+            </ul>
           </div>
 
           {/* Working Hours */}
@@ -186,6 +202,15 @@ const Footer = () => {
           <p className="text-gray-400 text-sm">
             © {new Date().getFullYear()} SeknuTo.cz. Všechna práva vyhrazena.
           </p>
+          <a
+            href={SISTER_COMPANY.url}
+            target="_blank"
+            rel="noopener"
+            className="text-gray-400 hover:text-white text-sm transition-colors"
+            data-testid="footer-sister"
+          >
+            Sesterská firma {SISTER_COMPANY.name} – {SISTER_COMPANY.desc}
+          </a>
           <p className="text-gray-400 text-xs text-center">
             Sekání trávy, stříhání tújí, kácení stromů a úklid zahrad · Dvůr Králové nad Labem · Hradec Králové · Trutnov · Vrchlabí · Jaroměř · Náchod · Hostinné · Hořice · Jičín · Česká Skalice · Nová Paka · Úpice · Hronov · Smiřice
           </p>

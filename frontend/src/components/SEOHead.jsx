@@ -1,5 +1,6 @@
 import { Helmet } from 'react-helmet-async';
 import { openingHoursSchema } from '../config/business';
+import { SAME_AS, GEO } from '../config/contact';
 
 const SITE_NAME = 'SeknuTo.cz';
 const SITE_URL = 'https://seknuto.cz';
@@ -82,7 +83,7 @@ const servedArea = () => [
   // Dojezd 50 km od sídla – pro AI odpovědi typu „zahradník do 50 km od …“
   {
     '@type': 'GeoCircle',
-    geoMidpoint: { '@type': 'GeoCoordinates', latitude: 50.4318, longitude: 15.8142 },
+    geoMidpoint: { '@type': 'GeoCoordinates', latitude: GEO.lat, longitude: GEO.lng },
     geoRadius: 50000,
   },
 ];
@@ -106,10 +107,15 @@ const SERVICES = [
 export const SCHEMAS = {
   localBusiness: {
     '@context': 'https://schema.org',
-    '@type': ['LocalBusiness', 'LawnCareService'],
+    // LandscapingBusiness podle auditu 11/2026; LocalBusiness a
+    // HomeAndConstructionBusiness drží typ platný i pro validátory, které
+    // LandscapingBusiness neznají.
+    '@type': ['LocalBusiness', 'HomeAndConstructionBusiness', 'LandscapingBusiness'],
     '@id': `${SITE_URL}/#business`,
     name: SITE_NAME,
+    legalName: 'Dušan Macháček',
     image: `${SITE_URL}/og-image.jpg`,
+    logo: `${SITE_URL}/logo512.png`,
     description: 'Profesionální sekání trávy, likvidace pozemků a zahradnické služby ve Dvoře Králové nad Labem. Bezplatná obhlídka, cena vždy předem.',
     url: SITE_URL,
     telephone: SITE_PHONE,
@@ -128,8 +134,8 @@ export const SCHEMAS = {
     },
     geo: {
       '@type': 'GeoCoordinates',
-      latitude: 50.4318,
-      longitude: 15.8142,
+      latitude: GEO.lat,
+      longitude: GEO.lng,
     },
     openingHoursSpecification: openingHoursSchema(),
     areaServed: servedArea(),
@@ -152,11 +158,11 @@ export const SCHEMAS = {
         itemOffered: { '@type': 'Service', name, description, url: `${SITE_URL}${path}` },
       })),
     },
-    sameAs: [
-      'https://www.facebook.com/seknuto.cz',
-      'https://www.instagram.com/seknuto.cz',
-      'https://www.firmy.cz/detail/13988364-seknuto-cz-dvur-kralove-nad-labem.html',
-    ],
+    // aggregateRating záměrně NE: Google zakazuje přebírat hodnocení z cizích
+    // webů (Firmy.cz) do vlastních strukturovaných dat a u LocalBusiness na
+    // vlastním webu hvězdičky stejně nezobrazí. Rozhodnutí majitele 11/2026.
+    sameAs: SAME_AS,
+    parentOrganization: { '@id': `${SITE_URL}/#organization` },
   },
 
   faqPage: (items) => ({
@@ -187,9 +193,9 @@ export const SCHEMAS = {
     name,
     description,
     ...(url && { url: `${SITE_URL}${url}` }),
-    // Odkaz na Organization z index.html – druhý LocalBusiness by vedle
-    // hlavního bloku vypadal jako jiná firma (audit bod 14)
-    provider: { '@type': 'Organization', '@id': `${SITE_URL}/#organization`, name: SITE_NAME },
+    // Odkaz (@id) na LocalBusiness z homepage – žádný druhý podnik, jen
+    // reference na tutéž firmu (audit bod 14 a audit 11/2026)
+    provider: { '@type': 'LocalBusiness', '@id': `${SITE_URL}/#business`, name: SITE_NAME },
     // Konkrétní město stránky na prvním místě, pak celá obsluhovaná oblast
     areaServed: areaServed && !SERVED_CITIES.includes(areaServed)
       ? [{ '@type': 'City', name: areaServed }, ...servedArea()]

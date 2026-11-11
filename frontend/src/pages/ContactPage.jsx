@@ -8,6 +8,8 @@ import axios from 'axios';
 import { Phone, Mail, MapPin, MessageCircle, Clock, Send, Loader2 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Card, CardContent } from '../components/ui/card';
+import LazyMap from '../components/LazyMap';
+import { TEL_HREF, MAILTO_HREF, EMAIL, REVIEWS, GOOGLE_BUSINESS_URL } from '../config/contact';
 import SEOHead, { SCHEMAS } from '../components/SEOHead';
 import Reveal from '../components/Reveal';
 import { Input } from '../components/ui/input';
@@ -317,7 +319,7 @@ const ContactPage = () => {
         </div>
       </section>
 
-      {/* Map placeholder */}
+      {/* Mapa (lazy) + NAP + oblast působení */}
       <section className="py-12 md:py-20 bg-[#F9FAFB]">
         <div className="max-w-7xl mx-auto px-4 md:px-8">
           <Reveal>
@@ -325,6 +327,25 @@ const ContactPage = () => {
               Naše oblast působení
             </h2>
           </Reveal>
+          <div className="grid lg:grid-cols-2 gap-6 mb-6 items-stretch">
+            <LazyMap />
+            {/* Plný NAP – stejně jako v patičce a ve strukturovaných datech */}
+            <address className="not-italic bg-white rounded-2xl p-6 border border-gray-100 text-[#374151] leading-relaxed" data-testid="contact-nap">
+              <p className="text-lg font-bold text-[#222222]">SeknuTo.cz – Dušan Macháček</p>
+              <p>Fibichova 1294</p>
+              <p>544 01 Dvůr Králové nad Labem</p>
+              <p className="mt-2">IČO: 24889229</p>
+              <p>Tel.: <a href={TEL_HREF} className="text-[#2E8B3E] font-semibold hover:underline">+420 730 588 372</a></p>
+              <p>E-mail: <a href={MAILTO_HREF} className="text-[#2E8B3E] font-semibold hover:underline">{EMAIL}</a></p>
+              <p className="mt-2">Působnost: do 50 km od Dvora Králové nad Labem</p>
+              <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+                <a href={REVIEWS.url} target="_blank" rel="noopener noreferrer" className="text-[#2E8B3E] hover:underline">Profil na {REVIEWS.label}</a>
+                {GOOGLE_BUSINESS_URL && (
+                  <a href={GOOGLE_BUSINESS_URL} target="_blank" rel="noopener noreferrer" className="text-[#2E8B3E] hover:underline">Najdete nás na Google</a>
+                )}
+              </p>
+            </address>
+          </div>
           <Reveal variant="reveal-scale" delay={100} className="bg-white rounded-2xl p-8 text-center border border-gray-100">
             <MapPin className="w-12 h-12 text-[#3FA34D] mx-auto mb-4" />
             <h3 className="text-xl font-bold text-[#222222] mb-2">Dvůr Králové nad Labem</h3>
