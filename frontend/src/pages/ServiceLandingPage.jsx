@@ -9,6 +9,8 @@ import { Card, CardContent } from '../components/ui/card';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '../components/ui/accordion';
 import SEOHead, { SCHEMAS } from '../components/SEOHead';
 import Reveal from '../components/Reveal';
+import QuickLeadForm from '../components/QuickLeadForm';
+import { TrustLine } from '../components/TrustLine';
 
 // Odkazy na tematické stránky (audit bod 17) – přidají se k „Dalším službám"
 const TOPIC_LINKS = {
@@ -141,6 +143,18 @@ const SERVICE_DATA = {
     ],
   },
   'likvidace-pozemku': {
+    quickForm: { service: 'land_clearing', heading: 'Zarostlý pozemek? Pošlete rychlou poptávku' },
+    // Audit 11/2026: samostatná sekce na „likvidace náletů“
+    extraSections: [
+      {
+        h2: 'Likvidace náletů a křovin',
+        paragraphs: [
+          'Náletové dřeviny – bříza, osika, javor, akát nebo trnka – dokážou z neudržované louky udělat za pár let houštinu. Likvidace náletů proto nekončí u jednoho seknutí: náletové dřeviny a křoviny vyřežeme u země, silnější kmínky nařežeme a odvezeme, slabší porost spolu s ostružiním a buření zmulčujeme mulčovačem přímo na místě.',
+          'Kde mají zůstat čisté plochy pro trávník, stavbu nebo výsadbu, zajistíme i klučení pařezů a kořenových náběhů, aby nálety z pařezů znovu nevyrážely. Naopak tam, kde má zůstat pár zdravých stromů nebo keřů, je při čištění vyznačíme a necháme stát. Biomasu, kterou nejde nechat na pozemku jako mulč, naložíme a odvezeme k ekologické likvidaci – po nás zůstane průchozí plocha bez větví a hromad.',
+          'Likvidace náletů se nejlépe dělá mimo hnízdní období, tedy od podzimu do brzkého jara. Pak doporučujeme pozemek jednou až dvakrát ročně posekat nebo zmulčovat, aby nálety nezarostly znovu – i tuhle navazující údržbu rádi převezmeme. Pokud jde o větší plochu, například zahradu po letech bez péče, sad nebo okraj stavební parcely, rozdělíme práci do etap, aby pozemek šel co nejdřív použít.',
+        ],
+      },
+    ],
     aboutTitle: 'Pozemek znovu použitelný',
     about: [
       'Zarostlý pozemek vyčistíme postupně: nejdřív vysekáme vysokou trávu a buřeň, pak vyřežeme křoviny a nálety, biomasu zmulčujeme nebo naložíme a odvezeme. Výsledkem je průchozí a přehledný pozemek připravený ke stavbě, prodeji, výsadbě nebo pravidelnému sekání.',
@@ -174,6 +188,7 @@ const SERVICE_DATA = {
       { question: 'Vyčistíte i pozemek, který nebyl roky sekaný?', answer: 'Ano, to je naše specialita. Zvládneme i několik let neudržované parcely s vysokou buření, kopřivami, ostružiním, křovinami i náletovými dřevinami. Postupujeme od hrubého vyčištění po finální úklid.' },
       { question: 'Odvezete zelený odpad a větve?', answer: 'Ano. Biomasu podle rozsahu buď namulčujeme přímo na místě, nebo naložíme, odvezeme a ekologicky zlikvidujeme. Odvoz i úklid jsou součástí nabídky.' },
       { question: 'Kolik stojí likvidace zarostlého pozemku?', answer: 'Cena závisí na výměře, hustotě a typu porostu a přístupnosti pozemku. Přesnou cenu dostanete při bezplatné nezávazné obhlídce – bez čekání a bez skrytých poplatků.' },
+      { question: 'Kolik stojí likvidace náletů?', answer: 'Paušální cenu nezveřejňujeme, protože každý pozemek je jiný. Cena závisí na ploše, hustotě a síle náletových dřevin, na tom, jestli se mají klučit i pařezy, a jestli biomasu zmulčujeme na místě, nebo odvezeme. Roli hraje i přístup techniky na pozemek. Přijedeme na obhlídku zdarma (nebo stačí fotka přes WhatsApp) a cenu řekneme předem.' },
       { question: 'Čistíte i pozemky před prodejem nebo stavbou?', answer: 'Ano, běžně čistíme parcely před prodejem, geodetickým zaměřením nebo zahájením stavby a spolupracujeme i s obcemi a firmami. Pozemek předáme průchozí a připravený.' },
       { question: 'Jak rychle můžete přijet?', answer: 'Na poptávku odpovídáme do 24 hodin a termín obhlídky domluvíme co nejdříve. V sezóně řešíme i urgentní vyčištění.' },
     ],
@@ -370,9 +385,10 @@ const ServiceLandingPage = ({ serviceSlug: propSlug }) => {
           <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 mb-4" style={{ fontFamily: 'Poppins, sans-serif' }}>
             {data.h1} Dvůr Králové a okolí
           </h1>
-          <p className="text-gray-600 max-w-2xl mx-auto mb-8 text-base sm:text-lg">
+          <p className="text-gray-600 max-w-2xl mx-auto mb-6 text-base sm:text-lg">
             {data.hero}
           </p>
+          <TrustLine className="mb-5" />
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link to="/rezervace">
               <Button size="lg" className="bg-[#3FA34D] hover:bg-[#2d7a38] text-white rounded-full px-8 h-14 text-base font-bold shadow-lg">
@@ -390,6 +406,15 @@ const ServiceLandingPage = ({ serviceSlug: propSlug }) => {
         </Reveal>
       </section>
 
+      {data.quickForm && (
+        <QuickLeadForm
+          service={data.quickForm.service}
+          pageSlug={slug}
+          pageLabel={data.h1}
+          heading={data.quickForm.heading}
+        />
+      )}
+
       {/* Úvodní text služby */}
       {data.about && (
         <section className="py-10 bg-white" data-testid="service-about">
@@ -403,6 +428,20 @@ const ServiceLandingPage = ({ serviceSlug: propSlug }) => {
           </div>
         </section>
       )}
+
+      {/* Doplňkové SEO sekce (např. likvidace náletů) */}
+      {(data.extraSections || []).map((sec) => (
+        <section key={sec.h2} className="py-10 bg-white" data-testid="service-extra-section">
+          <div className="max-w-3xl mx-auto px-4">
+            <h2 className="text-2xl font-bold text-gray-900 mb-4" style={{ fontFamily: 'Poppins, sans-serif' }}>
+              {sec.h2}
+            </h2>
+            {sec.paragraphs.map((p) => (
+              <p key={p.slice(0, 32)} className="text-gray-700 leading-relaxed mb-4">{p}</p>
+            ))}
+          </div>
+        </section>
+      ))}
 
       {/* 3 Steps */}
       <section className="py-12 bg-white">

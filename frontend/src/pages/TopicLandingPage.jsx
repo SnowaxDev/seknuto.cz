@@ -8,6 +8,8 @@ import BeforeAfterSlider from '../components/BeforeAfterSlider';
 import { TOPIC_PAGES } from '../data/topicPages';
 import TOPIC_PHOTOS from '../data/topicPhotos.json';
 import { whatsappHref } from '../config/contact';
+import QuickLeadForm from '../components/QuickLeadForm';
+import { TrustLine } from '../components/TrustLine';
 
 /**
  * Tematická SEO stránka (audit bod 17) – šablona podle stránek měst:
@@ -54,7 +56,8 @@ const TopicLandingPage = ({ slug }) => {
           <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 mb-4" style={{ fontFamily: 'Poppins, sans-serif' }}>
             {page.h1}
           </h1>
-          <p className="text-gray-600 max-w-2xl mx-auto mb-8 text-base sm:text-lg">{page.lead}</p>
+          <p className="text-gray-600 max-w-2xl mx-auto mb-6 text-base sm:text-lg">{page.lead}</p>
+          <TrustLine className="mb-5" />
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link to={bookingHref} data-track-location="hero">
               <Button size="lg" className="w-full bg-[#2E8B3E] hover:bg-[#256F32] text-white rounded-full px-8 h-14 text-base font-bold shadow-lg">
@@ -71,6 +74,16 @@ const TopicLandingPage = ({ slug }) => {
           </div>
         </Reveal>
       </section>
+
+      {/* Krátký formulář – jen u stránek s vysokou poptávkou (topicPages.quickForm) */}
+      {page.quickForm && (
+        <QuickLeadForm
+          service={page.quickForm.service}
+          pageSlug={slug}
+          pageLabel={page.h1}
+          heading={page.quickForm.heading}
+        />
+      )}
 
       {/* Obsah */}
       <article className="max-w-3xl mx-auto px-4 py-10 space-y-10">

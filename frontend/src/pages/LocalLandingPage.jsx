@@ -7,6 +7,7 @@ import {
 import { Button } from '../components/ui/button';
 import { Card, CardContent } from '../components/ui/card';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '../components/ui/accordion';
+import { TrustLine } from '../components/TrustLine';
 import SEOHead, { SCHEMAS } from '../components/SEOHead';
 import Reveal from '../components/Reveal';
 
@@ -357,10 +358,11 @@ const LocalLandingPage = ({ citySlug: propSlug }) => {
           <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 mb-4" style={{ fontFamily: 'Poppins, sans-serif' }}>
             Sekání trávy {name} a okolí
           </h1>
-          <p className="text-gray-600 max-w-2xl mx-auto mb-8 text-base sm:text-lg">
+          <p className="text-gray-600 max-w-2xl mx-auto mb-6 text-base sm:text-lg">
             Místní tým SeknuTo.cz ze Dvora Králové. Sekáme, stříháme, kácíme a uklízíme zahrady {loc} a okolí.
             Bezplatná prohlídka, cena vždy předem.
           </p>
+          <TrustLine className="mb-5" />
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link to="/rezervace">
               <Button size="lg" className="bg-[#3FA34D] hover:bg-[#2d7a38] text-white rounded-full px-8 h-14 text-base font-bold shadow-lg">

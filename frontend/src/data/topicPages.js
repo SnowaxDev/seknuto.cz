@@ -80,6 +80,7 @@ export const TOPIC_PAGES = {
   },
 
   'strihani-tuji-cena': {
+    quickForm: { service: 'tree_shrub_care', heading: 'Chcete ostříhat túje? Pošlete poptávku' },
     metaTitle: 'Stříhání tújí cena – nacenění z fotky do 24 h | SeknuTo.cz',
     metaDescription: 'Kolik stojí stříhání tújí (tůjí) a živých plotů? Pošlete fotku přes WhatsApp a cenu za váš plot máte do 24 hodin – zdarma. Dvůr Králové a okolí 50 km.',
     badge: 'Túje · živé ploty · Dvůr Králové a okolí',
@@ -157,6 +158,7 @@ export const TOPIC_PAGES = {
   },
 
   'kaceni-stromu': {
+    quickForm: { service: 'tree_shrub_care', heading: 'Potřebujete pokácet strom? Pošlete poptávku' },
     metaTitle: 'Kácení stromů Dvůr Králové – i rizikové | SeknuTo.cz',
     metaDescription: 'Kácení stromů ve Dvoře Králové a okolí 50 km: rizikové kácení po částech u domu i vedení, štěpkování a odvoz dřeva. Obhlídka zdarma, cena předem.',
     badge: 'Kácení · rizikové kácení · štěpkování',
@@ -237,6 +239,7 @@ export const TOPIC_PAGES = {
   },
 
   'kaceni-stromu-hradec-kralove': {
+    quickForm: { service: 'tree_shrub_care', heading: 'Kácení v Hradci Králové – rychlá poptávka' },
     metaTitle: 'Kácení stromů Hradec Králové – i rizikové | SeknuTo.cz',
     metaDescription: 'Kácení stromů v Hradci Králové a okolí: rizikové kácení po částech u domu, plotu a vedení, štěpkování a odvoz dřeva. Obhlídka zdarma, cena předem.',
     keywords: 'kácení stromů Hradec Králové, rizikové kácení Hradec Králové, pokácení stromu Hradec Králové, kácení stromů cena Hradec Králové',
