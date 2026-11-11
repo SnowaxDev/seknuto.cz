@@ -58,7 +58,9 @@ test.describe('Krátký formulář', () => {
     await expect(page.getByTestId('thank-you-page')).toContainText('Ozveme se do 24 hodin');
     await expect(page.getByTestId('booking-number')).toContainText('ABCD1234');
     await expect(page.getByTestId('thanks-call')).toHaveAttribute('href', /^tel:/);
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+    // index.html má výchozí „index, follow“; noindex přidá Helmet (Google bere přísnější) a X-Robots-Tag
+    const robots = await page.locator('meta[name="robots"]').evaluateAll((els) => els.map((e) => e.content).join(' | '));
+    expect(robots).toContain('noindex');
 
     // Do backendu: předvyplněná služba, bez e-mailu, s původem formuláře
     expect(body.service).toBe('tree_shrub_care');

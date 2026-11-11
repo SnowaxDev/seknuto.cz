@@ -195,7 +195,9 @@ export const SCHEMAS = {
     ...(url && { url: `${SITE_URL}${url}` }),
     // Odkaz (@id) na LocalBusiness z homepage – žádný druhý podnik, jen
     // reference na tutéž firmu (audit bod 14 a audit 11/2026)
-    provider: { '@type': 'LocalBusiness', '@id': `${SITE_URL}/#business`, name: SITE_NAME },
+    // Bez @type: čistá reference na uzel – jinak by stránka vypadala, že
+    // obsahuje víc firem (hlídá verify-prerender)
+    provider: { '@id': `${SITE_URL}/#business`, name: SITE_NAME },
     // Konkrétní město stránky na prvním místě, pak celá obsluhovaná oblast
     areaServed: areaServed && !SERVED_CITIES.includes(areaServed)
       ? [{ '@type': 'City', name: areaServed }, ...servedArea()]

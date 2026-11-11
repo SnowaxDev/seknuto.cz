@@ -110,13 +110,19 @@ test.describe('Rezervace – konverzní tok', () => {
     await page.goto('/rezervace');
     await goToContactStep(page);
     await fillContactStep(page, { email: 'jan@email.cz' });
+    // Adresa s ulicí – do GA nesmí odejít, jen obec ze seznamu (parametr city, audit 11/2026)
+    await page.getByTestId('input-property-address').fill('Fibichova 1294, Dvůr Králové nad Labem');
     await page.getByTestId('btn-submit').click();
     await expect(page.getByTestId('btn-submit')).toBeHidden({ timeout: 10000 });
 
-    const blob = JSON.stringify(await events(page)).toLowerCase();
-    for (const secret of ['jan novák', 'jan@email.cz', '730 588 372', '730588372', 'dvůr králové']) {
+    const evs = await events(page);
+    const blob = JSON.stringify(evs).toLowerCase();
+    for (const secret of ['jan novák', 'jan@email.cz', '730 588 372', '730588372', 'fibichova', '1294']) {
       expect(blob).not.toContain(secret.toLowerCase());
     }
+    // Obec je jen hodnota z pevného seznamu, ne text, který zákazník napsal
+    const lead = evs.find((e) => e.name === 'generate_lead');
+    expect(lead.params.city).toBe('Dvůr Králové nad Labem');
   });
 
   test('chyba serveru ukáže hlášku a nabídne WhatsApp i telefon', async ({ page }) => {

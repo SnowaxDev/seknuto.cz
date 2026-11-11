@@ -69,13 +69,6 @@
     "h1": "Sekání přerostlé trávy a hrubé sekání Dvůr Králové a okolí",
     "intro": "Posekáme i vysokou, přerostlou trávu, kterou běžná sekačka nezvládne. Hrubé sekání zanedbaných zahrad a ploch ve Dvoře Králové nad Labem a okolí do 50 km – s úklidem a odvozem posečené hmoty."
   },
-  "/strihani-keru-kaceni-stromu": {
-    "title": "Stříhání živých plotů, tújí a keřů Dvůr Králové | SeknuTo.cz",
-    "description": "Stříhání živých plotů, tújí a okrasných keřů, ořez stromů ve Dvoře Králové a okolí 50 km. Úklid a odvoz větví v ceně, obhlídka a nacenění zdarma.",
-    "canonical": "https://seknuto.cz/strihani-keru-kaceni-stromu",
-    "h1": "Stříhání keřů a živých plotů Dvůr Králové a okolí",
-    "intro": "Stříhání a tvarování živých plotů, tújí a okrasných keřů a ořez stromů ve Dvoře Králové nad Labem a okolí do 50 km. Profesionální technika, úklid a odvoz větví v ceně. Kácení stromů řešíme na samostatné stránce."
-  },
   "/vertikutace-travniku": {
     "title": "Vertikutace a provzdušnění trávníku Dvůr Králové | SeknuTo.cz",
     "description": "Vertikutace, provzdušnění a hnojení trávníku ve Dvoře Králové a okolí. Odstranění mechu a plsti, regenerace a zahuštění trávníku. Bezplatná obhlídka. 730 588 372",
@@ -138,6 +131,13 @@
     "canonical": "https://seknuto.cz/kaceni-stromu-hradec-kralove",
     "h1": "Kácení stromů Hradec Králové",
     "intro": "Do Hradce Králové jezdíme kácet stromy, které na zahradě překážejí, stíní nebo začínají být nebezpečné. Bříza nad střechou, smrk u plotu sousedů nebo suchý ořešák nad garáží – i v husté zástavbě je umíme bezpečně snést po kusech a po sobě uklidit."
+  },
+  "/kaceni-stromu-trutnov": {
+    "title": "Kácení stromů Trutnov – i rizikové | SeknuTo.cz",
+    "description": "Kácení a rizikové kácení stromů v Trutnově a okolí. Štěpkování a odvoz dřeva, obhlídka zdarma, cena předem. Místní parta z Dvora Králové.",
+    "canonical": "https://seknuto.cz/kaceni-stromu-trutnov",
+    "h1": "Kácení stromů Trutnov",
+    "intro": "Do Trutnova to máme ze Dvora Králové kolem dvaceti kilometrů, takže sem jezdíme pravidelně. Kácíme suché smrky, přerostlé břízy nad střechou, nahnilé ovocné stromy i stromy, které musí ustoupit stavbě. Kde strom nejde položit vcelku, snášíme ho bezpečně po částech – a po práci po sobě uklidíme."
   },
   "/cisteni-zahrady": {
     "title": "Čištění a úklid zahrady Dvůr Králové | SeknuTo.cz",
