@@ -1,4 +1,5 @@
 import { Helmet } from 'react-helmet-async';
+import { krystofSchemaPerson } from '../data/contacts';
 
 const SITE_NAME = 'SeknuTo.cz';
 const SITE_URL = 'https://seknuto.cz';
@@ -74,6 +75,7 @@ export const SCHEMAS = {
     url: SITE_URL,
     telephone: SITE_PHONE,
     email: 'info@seknuto.cz',
+    employee: [krystofSchemaPerson()],
     priceRange: 'Kč',
     address: {
       '@type': 'PostalAddress',

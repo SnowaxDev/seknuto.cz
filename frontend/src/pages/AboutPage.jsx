@@ -4,6 +4,7 @@ import { Button } from '../components/ui/button';
 import { Card, CardContent } from '../components/ui/card';
 import SEOHead from '../components/SEOHead';
 import Reveal from '../components/Reveal';
+import ContactPersons from '../components/ContactPersons';
 
 const AboutPage = () => {
   const values = [
@@ -166,6 +167,23 @@ const AboutPage = () => {
                 <p className="text-sm text-[#4B5563]">Nasazení</p>
               </div>
             </div>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* Kontaktní osoby */}
+      <section className="py-12 md:py-20 bg-white" data-testid="about-contact-persons">
+        <div className="max-w-4xl mx-auto px-4 md:px-8">
+          <Reveal>
+            <h2 className="text-3xl font-bold text-[#222222] text-center mb-4 tracking-tight" style={{ fontFamily: 'Poppins, sans-serif' }}>
+              Na koho se obrátit
+            </h2>
+            <p className="text-center text-[#4B5563] mb-10 max-w-2xl mx-auto">
+              Jsme malý tým – ozvěte se přímo tomu, koho potřebujete.
+            </p>
+          </Reveal>
+          <Reveal delay={100}>
+            <ContactPersons testIdPrefix="about-person" />
           </Reveal>
         </div>
       </section>

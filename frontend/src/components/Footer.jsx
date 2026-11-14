@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Phone, Mail, MapPin, MessageCircle } from 'lucide-react';
+import { KRYSTOF, toTelHref, emailWithBreak } from '../data/contacts';
 
 const Footer = () => {
   return (
@@ -31,6 +32,24 @@ const Footer = () => {
                 E-mail:{' '}
                 <a href="mailto:info@seknuto.cz" className="hover:text-[#3FA34D] transition-colors">
                   info@seknuto.cz
+                </a>
+              </p>
+            </div>
+            <div className="text-gray-400 text-sm leading-relaxed mb-4" data-testid="footer-krystof">
+              <p className="text-white font-medium">{KRYSTOF.name}</p>
+              <p>{KRYSTOF.role}</p>
+              {KRYSTOF.phone && (
+                <p>
+                  Tel:{' '}
+                  <a href={toTelHref(KRYSTOF.phone)} className="hover:text-[#3FA34D] transition-colors">
+                    {KRYSTOF.phoneDisplay}
+                  </a>
+                </p>
+              )}
+              <p>
+                E-mail:{' '}
+                <a href={`mailto:${KRYSTOF.email}`} className="hover:text-[#3FA34D] transition-colors">
+                  {emailWithBreak(KRYSTOF.email)}
                 </a>
               </p>
             </div>

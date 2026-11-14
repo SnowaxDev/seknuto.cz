@@ -14,6 +14,7 @@ import {
 } from '../components/ui/accordion';
 import SEOHead, { SCHEMAS } from '../components/SEOHead';
 import Reveal from '../components/Reveal';
+import ContactPersons from '../components/ContactPersons';
 import CountUp from '../components/CountUp';
 
 const HomePage = () => {
@@ -540,6 +541,8 @@ const HomePage = () => {
               </Button>
             </a>
           </div>
+
+          <ContactPersons variant="dark" className="mt-12 max-w-3xl mx-auto" testIdPrefix="home-person" />
         </div>
       </section>
     </div>

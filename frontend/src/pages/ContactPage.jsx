@@ -5,6 +5,7 @@ import { Button } from '../components/ui/button';
 import { Card, CardContent } from '../components/ui/card';
 import SEOHead, { SCHEMAS } from '../components/SEOHead';
 import Reveal from '../components/Reveal';
+import ContactPersons from '../components/ContactPersons';
 import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
 import { Textarea } from '../components/ui/textarea';
@@ -93,6 +94,18 @@ const ContactPage = () => {
               Máte dotaz nebo chcete nezávaznou cenovou nabídku?
               Ozvěte se nám – rádi pomůžeme!
             </p>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* Kontaktní osoby */}
+      <section className="pt-12 md:pt-16 bg-white" data-testid="contact-persons-section">
+        <div className="max-w-4xl mx-auto px-4 md:px-8">
+          <Reveal>
+            <h2 className="text-2xl font-bold text-[#222222] mb-6 text-center tracking-tight" style={{ fontFamily: 'Poppins, sans-serif' }}>
+              Kontaktní osoby
+            </h2>
+            <ContactPersons testIdPrefix="contact-page-person" />
           </Reveal>
         </div>
       </section>
