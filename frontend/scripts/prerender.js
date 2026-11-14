@@ -199,6 +199,37 @@ function runFallback(routes, reason) {
   return done;
 }
 
+// ─── Výběr prohlížeče ────────────────────────────────────────────────────────
+// Na Vercelu (Amazon Linux 2023) chybí systémové knihovny pro Chrome stažený
+// puppeteerem (libnspr4.so apod.), takže tam používáme @sparticuz/chromium,
+// který si potřebné knihovny nese s sebou, + puppeteer-core. Lokálně (nebo když
+// je nastaven PUPPETEER_EXECUTABLE_PATH) běží klasický puppeteer.
+async function getLauncher() {
+  const useSparticuz = process.env.VERCEL && !process.env.PUPPETEER_EXECUTABLE_PATH;
+  if (useSparticuz) {
+    const puppeteerCore = require('puppeteer-core');
+    // @sparticuz/chromium je čistě ESM balíček → dynamický import.
+    const chromium = (await import('@sparticuz/chromium')).default;
+    return {
+      name: '@sparticuz/chromium',
+      launch: async () => puppeteerCore.launch({
+        headless: true,
+        executablePath: await chromium.executablePath(),
+        args: [...chromium.args, '--disable-dev-shm-usage'],
+      }),
+    };
+  }
+  const puppeteer = require('puppeteer');
+  return {
+    name: 'puppeteer',
+    launch: () => puppeteer.launch({
+      headless: 'new',
+      executablePath: process.env.PUPPETEER_EXECUTABLE_PATH || undefined,
+      args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage'],
+    }),
+  };
+}
+
 async function run() {
   const indexPath = path.join(BUILD_DIR, 'index.html');
   if (!fs.existsSync(indexPath)) {
@@ -207,11 +238,11 @@ async function run() {
   }
   PRISTINE_SHELL = fs.readFileSync(indexPath, 'utf8');
 
-  let puppeteer;
+  let launcher;
   try {
-    puppeteer = require('puppeteer');
+    launcher = await getLauncher();
   } catch (e) {
-    runFallback(ROUTES, `puppeteer není nainstalovaný: ${e.message}`);
+    runFallback(ROUTES, `puppeteer není k dispozici: ${e.message}`);
     return;
   }
 
@@ -219,13 +250,10 @@ async function run() {
   let browser;
   try {
     try {
-      browser = await puppeteer.launch({
-        headless: 'new',
-        executablePath: process.env.PUPPETEER_EXECUTABLE_PATH || undefined,
-        args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage'],
-      });
+      browser = await launcher.launch();
+      console.log(`[prerender] Prohlížeč spuštěn (${launcher.name}).`);
     } catch (e) {
-      runFallback(ROUTES, `prohlížeč se nepodařilo spustit: ${e.message}`);
+      runFallback(ROUTES, `prohlížeč se nepodařilo spustit (${launcher.name}): ${e.message}`);
       return;
     }
 
