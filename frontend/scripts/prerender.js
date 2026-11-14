@@ -125,6 +125,15 @@ function emptyRoot(html) {
   return html;
 }
 
+// Kontaktní osoby pro záložní režim (bez prohlížeče). Zdroj pravdy je
+// src/data/contacts.js – při změně kontaktů upravte i tento blok a noscript
+// v public/index.html. Telefon Kryštofa doplňte až se skutečným číslem.
+const FALLBACK_CONTACTS_HTML = [
+  '<h2>Kontaktní osoby</h2>',
+  '<p><strong>Dušan Macháček</strong> – majitel<br>Telefon: <a href="tel:+420730588372">730 588 372</a><br>E-mail: <a href="mailto:info@seknuto.cz">info@seknuto.cz</a></p>',
+  '<p><strong>Kryštof Borovský</strong> – HR manager<br>E-mail: <a href="mailto:krystof.borovsky@seknuto.cz">krystof.borovsky@seknuto.cz</a><br>S dotazy, požadavky nebo připomínkami se můžete obrátit i na Kryštofa.</p>',
+].join('\n');
+
 function applyFallbackMeta(shellHtml, route, meta) {
   let html = emptyRoot(shellHtml);
   if (meta.title) {
@@ -152,6 +161,7 @@ function applyFallbackMeta(shellHtml, route, meta) {
     meta.intro ? `<p>${escHtml(meta.intro)}</p>` : '',
     meta.description ? `<p>${escHtml(meta.description)}</p>` : '',
     '<p>Telefon <a href="tel:+420730588372">730 588 372</a> · <a href="/">SeknuTo.cz</a></p>',
+    FALLBACK_CONTACTS_HTML,
     '</div>',
     '</noscript>',
   ].filter(Boolean).join('\n');
