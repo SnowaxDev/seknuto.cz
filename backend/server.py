@@ -23,6 +23,8 @@ from typing import List, Optional, Dict
 import uuid
 from datetime import datetime, timezone, timedelta
 import requests
+import hmac
+import secrets
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -65,10 +67,23 @@ except ImportError:
 # Create the main app
 import emails  # noqa: E402  – jednotný vzhled e-mailů
 
-app = FastAPI(title="SeknuTo.cz API", version="1.0.0")
+# Dokumentace API (/docs, /openapi.json) jen lokálně – v produkci by ukazovala
+# celou mapu API včetně admin endpointů. Zapnout lze přes ENABLE_API_DOCS=1.
+_docs_on = os.environ.get("ENABLE_API_DOCS", "") == "1"
+app = FastAPI(title="SeknuTo.cz API", version="1.0.0",
+              docs_url="/docs" if _docs_on else None,
+              redoc_url="/redoc" if _docs_on else None,
+              openapi_url="/openapi.json" if _docs_on else None)
 
 # Rate limiter
-limiter = Limiter(key_func=get_remote_address)
+def _client_ip(request: Request) -> str:
+    """IP pro rate limit. Render stojí za Cloudflare, který CF-Connecting-IP vždy
+    přepíše skutečnou IP klienta. X-Forwarded-For si klient umí podvrhnout
+    (uvicorn běží s --forwarded-allow-ips="*"), takže na něj nespoléháme."""
+    return request.headers.get("cf-connecting-ip") or get_remote_address(request)
+
+
+limiter = Limiter(key_func=_client_ip)
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
@@ -624,11 +639,16 @@ async def google_auth_status():
     }
 
 @api_router.get("/auth/google/login")
-async def google_auth_login():
-    """Start Google OAuth flow for calendar access"""
+async def google_auth_login(request: Request):
+    """Start Google OAuth flow for calendar access (admin only)"""
+    await verify_admin(request)
     if not GOOGLE_CLIENT_ID or not GOOGLE_CLIENT_SECRET:
         raise HTTPException(status_code=400, detail="Google Calendar not configured. Set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in .env")
     
+    # Jednorázový state – callback přijme jen přihlášení, které spustil admin
+    state = secrets.token_urlsafe(24)
+    await db.google_oauth_states.insert_one({"state": state, "created_at": datetime.now(timezone.utc).isoformat()})
+
     # Build authorization URL
     scopes = [
         'https://www.googleapis.com/auth/calendar',
@@ -642,16 +662,26 @@ async def google_auth_login():
         f"response_type=code&"
         f"scope={'+'.join(scopes)}&"
         f"access_type=offline&"
-        f"prompt=consent"
+        f"prompt=consent&"
+        f"state={state}"
     )
     
     return {"authorization_url": auth_url}
 
 @api_router.get("/auth/google/callback")
-async def google_auth_callback(code: str):
+async def google_auth_callback(code: str = "", state: str = ""):
     """Handle Google OAuth callback"""
     if not code:
         raise HTTPException(status_code=400, detail="No authorization code provided")
+    saved = await db.google_oauth_states.find_one_and_delete({"state": state}) if state else None
+    if not saved:
+        raise HTTPException(status_code=400, detail="Neplatný nebo použitý požadavek na přihlášení Google")
+    try:
+        started = datetime.fromisoformat(saved["created_at"])
+        if datetime.now(timezone.utc) - started > timedelta(minutes=15):
+            raise HTTPException(status_code=400, detail="Přihlášení Google vypršelo, zkuste to znovu")
+    except (KeyError, ValueError):
+        raise HTTPException(status_code=400, detail="Neplatný požadavek na přihlášení Google")
     
     try:
         # Exchange code for tokens
@@ -703,7 +733,8 @@ async def google_auth_disconnect(request: Request):
     return {"message": "Google Calendar disconnected"}
 
 @api_router.post("/bookings", response_model=Booking)
-async def create_booking(booking_data: BookingCreate):
+@limiter.limit("5/minute;30/hour")
+async def create_booking(request: Request, booking_data: BookingCreate):
     booking = Booking(**booking_data.model_dump())
     doc = booking.model_dump()
     
@@ -777,17 +808,8 @@ async def create_booking(booking_data: BookingCreate):
     
     return booking
 
-@api_router.get("/bookings/{booking_id}", response_model=Booking)
-async def get_booking(booking_id: str):
-    booking = await db.bookings.find_one({"id": booking_id}, {"_id": 0})
-    if not booking:
-        raise HTTPException(status_code=404, detail="Booking not found")
-    return booking
-
-@api_router.get("/bookings", response_model=List[Booking])
-async def get_all_bookings():
-    bookings = await db.bookings.find({}, {"_id": 0}).to_list(1000)
-    return bookings
+# Bookings are read only through /api/admin/bookings (verify_admin). There is
+# deliberately no public GET /api/bookings[/{id}]: it would expose customer PII.
 
 @api_router.post("/pricing/calculate")
 async def calculate_price(data: PriceCalculation):
@@ -850,7 +872,8 @@ async def get_availability():
     return {"available_dates": available_dates}
 
 @api_router.post("/contact")
-async def submit_contact_form(form: ContactForm):
+@limiter.limit("5/minute;30/hour")
+async def submit_contact_form(request: Request, form: ContactForm):
     doc = {
         "id": str(uuid.uuid4()),
         "name": form.name,
@@ -900,7 +923,8 @@ async def submit_contact_form(form: ContactForm):
     return {"message": "Děkujeme za zprávu! Brzy se vám ozveme.", "id": doc["id"]}
 
 @api_router.post("/subscribe")
-async def subscribe_email(data: EmailSubscription, background_tasks: BackgroundTasks):
+@limiter.limit("5/minute;20/hour")
+async def subscribe_email(request: Request, data: EmailSubscription, background_tasks: BackgroundTasks):
     """Subscribe to newsletter and get 5% discount coupon"""
     try:
         # Check if already subscribed
@@ -1158,8 +1182,9 @@ async def claim_voucher(request: Request, code: str):
     }
 
 @api_router.post("/vouchers/{code}/redeem")
-async def redeem_voucher(code: str, booking_id: str, discount_applied: float = 0):
-    """Redeem a voucher when booking is completed - atomic operation prevents race conditions"""
+async def redeem_voucher(request: Request, code: str, booking_id: str, discount_applied: float = 0):
+    """Redeem a voucher when booking is completed (admin only) - atomic operation prevents race conditions"""
+    await verify_admin(request)
     # Atomically find and increment uses_count only if still valid
     voucher = await db.vouchers.find_one_and_update(
         {
@@ -1201,8 +1226,9 @@ async def redeem_voucher(code: str, booking_id: str, discount_applied: float = 0
     return {"success": True, "redemption_id": redemption.id}
 
 @api_router.get("/vouchers/stats/overview")
-async def get_voucher_stats():
-    """Get voucher statistics for admin dashboard"""
+async def get_voucher_stats(request: Request):
+    """Get voucher statistics for admin dashboard (admin only)"""
+    await verify_admin(request)
     active_count = await db.vouchers.count_documents({"status": "active"})
     total_redemptions = await db.voucher_redemptions.count_documents({})
     
@@ -1746,7 +1772,11 @@ async def health_check():
 
 # ─── ADMIN AUTH ───────────────────────────────────────────────────────────────
 
-ADMIN_PASSWORD = os.environ.get('ADMIN_PASSWORD', 'SeknuTo2025!')
+# Heslo jen z env proměnné na Renderu. Bez ní je přihlášení vypnuté – dřív tu
+# byla výchozí hodnota, která je známá z repozitáře.
+ADMIN_PASSWORD = os.environ.get('ADMIN_PASSWORD', '')
+if not ADMIN_PASSWORD:
+    logging.getLogger(__name__).error("ADMIN_PASSWORD není nastavené – přihlášení do adminu je vypnuté")
 
 class AdminLogin(BaseModel):
     password: str
@@ -1754,7 +1784,9 @@ class AdminLogin(BaseModel):
 @api_router.post("/admin/login")
 @limiter.limit("5/minute")
 async def admin_login(request: Request, data: AdminLogin):
-    if data.password != ADMIN_PASSWORD:
+    if not ADMIN_PASSWORD:
+        raise HTTPException(status_code=503, detail="Přihlášení není na serveru nastavené (chybí ADMIN_PASSWORD)")
+    if not hmac.compare_digest(data.password.encode("utf-8"), ADMIN_PASSWORD.encode("utf-8")):
         logger.warning(f"Failed admin login attempt from {request.client.host if request.client else 'unknown'}")
         raise HTTPException(status_code=401, detail="Nesprávné heslo")
     token = str(uuid.uuid4())

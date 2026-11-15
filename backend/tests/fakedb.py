@@ -54,6 +54,10 @@ class Cursor:
         self.docs.sort(key=lambda d: (_get(d, key) or ""), reverse=direction == -1)
         return self
 
+    def skip(self, n):
+        self.docs = self.docs[n:]
+        return self
+
     def limit(self, n):
         self.docs = self.docs[:n]
         return self
@@ -89,6 +93,12 @@ class Collection:
         for d in self.docs:
             if matches(d, flt):
                 return copy.deepcopy(d)
+        return None
+
+    async def find_one_and_delete(self, flt):
+        for i, d in enumerate(self.docs):
+            if matches(d, flt):
+                return self.docs.pop(i)
         return None
 
     async def insert_one(self, doc):

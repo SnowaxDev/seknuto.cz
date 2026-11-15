@@ -488,7 +488,7 @@ Otevřete `https://seknuto.cz` a ověřte:
 - [ ] Všechny env proměnné na Renderu jsou vyplněny
 - [ ] `CORS_ORIGINS` obsahuje finální produkční URL
 - [ ] `GOOGLE_REDIRECT_URI` odpovídá záznamu v Google Cloud Console
-- [ ] Admin heslo změněno na silné (ne výchozí `SeknuTo2025!`)
+- [ ] Admin heslo změněno na silné (nastavené v `ADMIN_PASSWORD` na Renderu, bez něj je přihlášení vypnuté)
 
 ### Integrace
 - [ ] `/api/health` vrací `{"status": "ok"}`
@@ -598,7 +598,7 @@ curl http://localhost:8001/api/health
 # Test admin přihlášení
 curl -X POST http://localhost:8001/api/admin/login \
   -H "Content-Type: application/json" \
-  -d '{"password": "SeknuTo2025!"}'
+  -d '{"password": "VASE_ADMIN_HESLO"}'
 ```
 
 ---

@@ -248,25 +248,25 @@ class SeknuToAPITester:
         return success, response.get('id') if success else None
 
     def test_booking_retrieval(self, booking_id):
-        """Test booking retrieval by ID"""
+        """Booking detail must NOT be publicly readable (PII) - expect 404"""
         if not booking_id:
             print("❌ Skipping booking retrieval - no booking ID")
             return False, {}
         
         return self.run_test(
-            "Booking Retrieval",
+            "Booking Retrieval is not public",
             "GET",
             f"bookings/{booking_id}",
-            200
+            404
         )
 
     def test_all_bookings(self):
-        """Test getting all bookings"""
+        """Booking list must NOT be publicly readable (PII) - only POST exists, expect 405"""
         return self.run_test(
-            "All Bookings",
+            "All Bookings is not public",
             "GET",
             "bookings",
-            200
+            405
         )
 
     def test_contact_form(self):
