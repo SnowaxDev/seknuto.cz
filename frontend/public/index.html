@@ -41,82 +41,39 @@
         <link rel="apple-touch-icon" sizes="180x180" href="%PUBLIC_URL%/apple-touch-icon.png" />
         <link rel="manifest" href="%PUBLIC_URL%/manifest.json" />
 
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-        <!-- Neblokující načtení fontů: stránka se vykreslí hned, fonty se doplní (display=swap) -->
-        <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
-        <noscript>
-            <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
-        </noscript>
+        <!-- Písma: self-hostovaná (žádný dotaz na Google Fonts – rychlejší a bez
+             předávání IP adres Googlu). Jen Poppins 600/700 na nadpisy a Inter
+             (variabilní, jeden soubor pro všechny řezy textu). Každé písmo má
+             malý doplněk s českými znaky (č ř ž ě ů …) – stáhne se jen s nimi.
+             Hlavní soubory se přednačítají, font-display: swap = text je vidět hned. -->
+        <link rel="preload" href="/fonts/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin />
+        <link rel="preload" href="/fonts/poppins-latin-700.woff2" as="font" type="font/woff2" crossorigin />
+        <style>
+            @font-face { font-family: 'Inter'; font-style: normal; font-display: swap; font-weight: 100 900;
+                src: url(/fonts/inter-latin-var.woff2) format('woff2');
+                unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+            @font-face { font-family: 'Inter'; font-style: normal; font-display: swap; font-weight: 100 900;
+                src: url(/fonts/inter-cz-var.woff2) format('woff2');
+                unicode-range: U+010C-010F,U+011A-011B,U+0147-0148,U+0158-0161,U+0164-0165,U+016E-016F,U+017D-017E; }
+            @font-face { font-family: 'Poppins'; font-style: normal; font-display: swap; font-weight: 600;
+                src: url(/fonts/poppins-latin-600.woff2) format('woff2');
+                unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+            @font-face { font-family: 'Poppins'; font-style: normal; font-display: swap; font-weight: 600;
+                src: url(/fonts/poppins-cz-600.woff2) format('woff2');
+                unicode-range: U+010C-010F,U+011A-011B,U+0147-0148,U+0158-0161,U+0164-0165,U+016E-016F,U+017D-017E; }
+            @font-face { font-family: 'Poppins'; font-style: normal; font-display: swap; font-weight: 700 900;
+                src: url(/fonts/poppins-latin-700.woff2) format('woff2');
+                unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+            @font-face { font-family: 'Poppins'; font-style: normal; font-display: swap; font-weight: 700 900;
+                src: url(/fonts/poppins-cz-700.woff2) format('woff2');
+                unicode-range: U+010C-010F,U+011A-011B,U+0147-0148,U+0158-0161,U+0164-0165,U+016E-016F,U+017D-017E; }
+            /* Náhradní písmo s upravenými rozměry, aby se text po načtení fontu nepřeskládal (CLS) */
+            @font-face { font-family: 'Inter Fallback'; src: local('Arial'); size-adjust: 107.06%; ascent-override: 90.49%; descent-override: 22.56%; line-gap-override: 0%; }
+            @font-face { font-family: 'Poppins Fallback'; src: local('Arial'); size-adjust: 112.5%; ascent-override: 93%; descent-override: 31%; line-gap-override: 8.9%; }
+        </style>
 
-        <script type="application/ld+json">
-        {
-          "@context": "https://schema.org",
-          "@type": ["LocalBusiness", "LawnCareService"],
-          "@id": "https://seknuto.cz/#business",
-          "name": "SeknuTo.cz",
-          "description": "Profesionální sekání trávy a zahradnické služby ve Dvoře Králové nad Labem a okolí.",
-          "url": "https://seknuto.cz",
-          "telephone": "+420730588372",
-          "email": "info@seknuto.cz",
-          "image": "https://seknuto.cz/og-image.jpg",
-          "logo": "https://seknuto.cz/logo512.png",
-          "employee": [
-            {
-              "@type": "Person",
-              "name": "Kryštof Borovský",
-              "jobTitle": "HR manager",
-              "email": "krystof.borovsky@seknuto.cz"
-            }
-          ],
-          "address": {
-            "@type": "PostalAddress",
-            "addressLocality": "Dvůr Králové nad Labem",
-            "addressRegion": "Královéhradecký kraj",
-            "postalCode": "544 01",
-            "addressCountry": "CZ"
-          },
-          "geo": {
-            "@type": "GeoCoordinates",
-            "latitude": 50.4318,
-            "longitude": 15.8142
-          },
-          "areaServed": [
-            {"@type": "City", "name": "Dvůr Králové nad Labem"},
-            {"@type": "City", "name": "Hradec Králové"},
-            {"@type": "City", "name": "Trutnov"},
-            {"@type": "City", "name": "Vrchlabí"},
-            {"@type": "City", "name": "Hostinné"},
-            {"@type": "City", "name": "Jaroměř"},
-            {"@type": "City", "name": "Náchod"},
-            {"@type": "City", "name": "Hořice"},
-            {"@type": "City", "name": "Jičín"}
-          ],
-          "openingHoursSpecification": [
-            {
-              "@type": "OpeningHoursSpecification",
-              "dayOfWeek": ["Monday","Tuesday","Wednesday","Thursday","Friday"],
-              "opens": "08:00", "closes": "18:00"
-            },
-            {
-              "@type": "OpeningHoursSpecification",
-              "dayOfWeek": "Saturday",
-              "opens": "09:00", "closes": "15:00"
-            }
-          ],
-          "aggregateRating": {
-            "@type": "AggregateRating",
-            "ratingValue": "5.0",
-            "reviewCount": 24,
-            "bestRating": "5",
-            "worstRating": "1"
-          },
-          "sameAs": [
-            "https://www.facebook.com/seknuto.cz",
-            "https://www.instagram.com/seknuto.cz"
-          ]
-        }
-        </script>
+        <!-- LocalBusiness tu schválně není: přidává ho jen homepage, /kontakt a
+             stránky měst (SEOHead). Statický blok by se na nich zdvojil. -->
         <script type="application/ld+json">
         {
           "@context": "https://schema.org",
@@ -129,6 +86,18 @@
           "telephone": "+420730588372",
           "email": "info@seknuto.cz",
           "areaServed": "Dvůr Králové nad Labem a okolí do 50 km",
+          "description": "Zahradnická firma ze Dvora Králové nad Labem: sekání trávy, stříhání tújí a keřů, kácení stromů, likvidace a čištění pozemků, úklid zahrad, travní koberec a realizace zahrad. Cena po bezplatné obhlídce.",
+          "slogan": "Trávník bez starostí",
+          "founder": { "@type": "Person", "name": "Dušan Macháček" },
+          "identifier": { "@type": "PropertyValue", "propertyID": "IČO", "value": "24889229" },
+          "address": {
+            "@type": "PostalAddress",
+            "streetAddress": "Fibichova 1294",
+            "addressLocality": "Dvůr Králové nad Labem",
+            "postalCode": "544 01",
+            "addressRegion": "Královéhradecký kraj",
+            "addressCountry": "CZ"
+          },
           "employee": [
             {
               "@type": "Person",
@@ -146,7 +115,8 @@
           },
           "sameAs": [
             "https://www.facebook.com/seknuto.cz",
-            "https://www.instagram.com/seknuto.cz"
+            "https://www.instagram.com/seknuto.cz",
+            "https://www.firmy.cz/detail/13988364-seknuto-cz-dvur-kralove-nad-labem.html"
           ]
         }
         </script>
@@ -169,21 +139,30 @@
                 <p>Profesionální sekání trávy a zahradnické služby ve Dvoře Králové nad Labem a okolí do 50 km (Hradec Králové, Trutnov, Vrchlabí, Jaroměř, Náchod, Hostinné, Hořice, Jičín). Bezplatná prohlídka a kalkulace zdarma. Telefon <a href="tel:+420730588372">730 588 372</a>.</p>
                 <h2>Naše služby</h2>
                 <ul>
-                    <li><a href="/sluzby">Sekání trávy</a> – pravidelné i jednorázové, s hnojením i bez</li>
-                    <li><a href="/pokladani-travniku">Pokládání trávníku</a> – travní koberec i setí ze semene</li>
-                    <li><a href="/strihani-keru-kaceni-stromu">Stříhání keřů a kácení stromů</a> – keře, túje, živé ploty, ořez a kácení stromů</li>
-                    <li><a href="/realizace-zahrad">Realizace zahrad</a> – návrh, založení trávníku, výsadba</li>
-                    <li>Likvidace a čištění zarostlých pozemků</li>
-                    <li>Vertikutace trávníku, hnojení, sezónní balíčky a celoroční VIP servis</li>
+                    <li><a href="/pravidelne-sekani-travy">Sekání trávy</a> – pravidelné i jednorázové, <a href="/sekani-prerostle-travy">přerostlá tráva</a></li>
+                    <li><a href="/strihani-keru-kaceni-stromu">Stříhání keřů, tújí a živých plotů</a></li>
+                    <li><a href="/kaceni-stromu">Kácení stromů</a> – i rizikové kácení po částech</li>
+                    <li><a href="/likvidace-pozemku">Likvidace a čištění zarostlých pozemků</a></li>
+                    <li><a href="/cisteni-zahrady">Čištění a úklid zahrady</a> – jaro, podzim, listí</li>
+                    <li><a href="/pokladani-travniku">Pokládání trávníku</a> a <a href="/realizace-zahrad">realizace zahrad</a></li>
+                    <li><a href="/vertikutace-travniku">Vertikutace</a>, <a href="/udrzba-zahrady">údržba zahrady</a>, <a href="/odvoz-bioodpadu">odvoz bioodpadu</a></li>
                 </ul>
                 <h2>Sekání trávy v okolí</h2>
                 <ul>
+                    <li><a href="/zahradnik-dvur-kralove">Zahradník Dvůr Králové nad Labem</a></li>
                     <li><a href="/sekani-travy-hradec-kralove">Sekání trávy Hradec Králové</a></li>
                     <li><a href="/sekani-travy-trutnov">Sekání trávy Trutnov</a></li>
                     <li><a href="/sekani-travy-vrchlabi">Sekání trávy Vrchlabí</a></li>
                     <li><a href="/sekani-travy-jaromer">Sekání trávy Jaroměř</a></li>
                     <li><a href="/sekani-travy-nachod">Sekání trávy Náchod</a></li>
                     <li><a href="/sekani-travy-hostinne">Sekání trávy Hostinné</a></li>
+                    <li><a href="/sekani-travy-horice">Sekání trávy Hořice</a></li>
+                    <li><a href="/sekani-travy-jicin">Sekání trávy Jičín</a></li>
+                    <li><a href="/sekani-travy-ceska-skalice">Sekání trávy Česká Skalice</a></li>
+                    <li><a href="/sekani-travy-nova-paka">Sekání trávy Nová Paka</a></li>
+                    <li><a href="/sekani-travy-upice">Sekání trávy Úpice</a></li>
+                    <li><a href="/sekani-travy-hronov">Sekání trávy Hronov</a></li>
+                    <li><a href="/sekani-travy-smirice">Sekání trávy Smiřice</a></li>
                 </ul>
                 <h2>Další stránky</h2>
                 <p><a href="/cenik">Jak to funguje a ceník</a> · <a href="/nase-prace">Naše práce</a> · <a href="/o-nas">O nás</a> · <a href="/kontakt">Kontakt</a> · <a href="/rezervace">Nezávazná poptávka</a></p>

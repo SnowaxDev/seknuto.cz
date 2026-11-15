@@ -258,3 +258,12 @@ credentials.json
 *.pem
 *.key
 .credentials
+
+# Playwright výstupy z e2e testů
+frontend/test-results/
+frontend/playwright-report/
+
+# Fotky realizací pro homepage – stahují se při buildu (scripts/fetch-content.js)
+frontend/public/realizace/
+frontend/public/data/blog/
+frontend/public/blog-img/

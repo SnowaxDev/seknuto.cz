@@ -1,30 +1,45 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
+import { DENIED, readConsent, toGtagConsent } from '../lib/consent';
 
 // Google Analytics Measurement ID - nastavte v .env jako REACT_APP_GA_ID
 const GA_MEASUREMENT_ID = process.env.REACT_APP_GA_ID;
+
+let initialized = false;
 
 // Initialize Google Analytics
 export const initGA = () => {
   if (!GA_MEASUREMENT_ID) {
     return; // Tiše ignorovat pokud GA není nakonfigurováno
   }
-
-  // Load gtag script
-  const script = document.createElement('script');
-  script.async = true;
-  script.src = `https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`;
-  document.head.appendChild(script);
+  // Při prerenderu značku nenačítáme: <script> přidaný do <head> by se uložil
+  // do HTML každé stránky a React by ho u návštěvníka přidal znovu – značka
+  // Google by se pak načítala dvakrát.
+  if (window.__PRERENDER__ || initialized) return;
+  initialized = true;
 
   // Initialize gtag
   window.dataLayer = window.dataLayer || [];
   window.gtag = function() {
     window.dataLayer.push(arguments);
   };
+
+  // Consent Mode v2: výchozí stav MUSÍ přijít před 'config', jinak by první
+  // hit odešel ještě se zapnutými cookies. wait_for_update dá liště čas.
+  window.gtag('consent', 'default', { ...DENIED, wait_for_update: 500 });
+  const stored = readConsent();
+  if (stored) window.gtag('consent', 'update', toGtagConsent(stored));
+
   window.gtag('js', new Date());
   window.gtag('config', GA_MEASUREMENT_ID, {
     send_page_view: false // We'll send page views manually for SPA
   });
+
+  // Load gtag script
+  const script = document.createElement('script');
+  script.async = true;
+  script.src = `https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`;
+  document.head.appendChild(script);
 };
 
 // Track page views

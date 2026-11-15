@@ -1,5 +1,6 @@
 import { Helmet } from 'react-helmet-async';
 import { krystofSchemaPerson } from '../data/contacts';
+import { openingHoursSchema } from '../config/business';
 
 const SITE_NAME = 'SeknuTo.cz';
 const SITE_URL = 'https://seknuto.cz';
@@ -14,6 +15,13 @@ const DEFAULT_SEO = {
   image: DEFAULT_IMAGE,
 };
 
+// og:image a JSON-LD potřebují absolutní URL; data: URI (base64 z databáze)
+// do hlavičky nepatří – nahradí se výchozím obrázkem.
+export const absoluteImage = (src) => {
+  if (!src || typeof src !== 'string' || src.startsWith('data:')) return DEFAULT_IMAGE;
+  return src.startsWith('/') ? `${SITE_URL}${src}` : src;
+};
+
 export default function SEOHead({
   title = DEFAULT_SEO.title,
   description = DEFAULT_SEO.description,
@@ -24,13 +32,14 @@ export default function SEOHead({
   noindex = false,
 }) {
   const fullTitle = title.includes(SITE_NAME) ? title : `${title} | ${SITE_NAME}`;
+  image = absoluteImage(image);
 
   return (
     <Helmet>
       <html lang="cs" />
       <title>{fullTitle}</title>
       <meta name="description" content={description} />
-      <meta name="keywords" content={keywords} />
+      {keywords && <meta name="keywords" content={keywords} />}
       <link rel="canonical" href={canonical} />
       {noindex && <meta name="robots" content="noindex, nofollow" />}
 
@@ -64,6 +73,37 @@ export default function SEOHead({
   );
 }
 
+// Obsluhovaná města – jedna definice pro LocalBusiness i jednotlivé služby
+const SERVED_CITIES = [
+  'Dvůr Králové nad Labem', 'Hradec Králové', 'Trutnov', 'Vrchlabí', 'Hostinné',
+  'Jaroměř', 'Náchod', 'Hořice', 'Jičín', 'Česká Skalice', 'Nová Paka', 'Úpice', 'Hronov', 'Smiřice',
+];
+const servedArea = () => [
+  ...SERVED_CITIES.map((name) => ({ '@type': 'City', name })),
+  // Dojezd 50 km od sídla – pro AI odpovědi typu „zahradník do 50 km od …“
+  {
+    '@type': 'GeoCircle',
+    geoMidpoint: { '@type': 'GeoCoordinates', latitude: 50.4318, longitude: 15.8142 },
+    geoRadius: 50000,
+  },
+];
+
+// Všechny služby s odkazem na vlastní stránku – AI asistenti i Google tak
+// vidí úplnou nabídku a vědí, kam odkázat. Žádné ceny (jen po obhlídce).
+const SERVICES = [
+  ['Sekání trávy', 'Pravidelné i jednorázové sekání trávníků s vyžnutím okrajů, odvozem nebo mulčováním', '/pravidelne-sekani-travy'],
+  ['Sekání přerostlé trávy', 'Hrubé sekání vysoké trávy a buřeně křovinořezem a mulčovačem', '/sekani-prerostle-travy'],
+  ['Stříhání keřů, tújí a živých plotů', 'Stříhání a tvarování keřů, tújí a živých plotů, ořez a prořez stromů', '/strihani-keru-kaceni-stromu'],
+  ['Kácení stromů', 'Kácení stromů včetně rizikového kácení po částech, štěpkování a odvozu dřeva', '/kaceni-stromu'],
+  ['Likvidace a čištění zarostlých pozemků', 'Vyčištění zarostlých pozemků od křovin, náletů a vysoké trávy, mulčování a odvoz', '/likvidace-pozemku'],
+  ['Čištění a úklid zahrady', 'Jarní a podzimní úklid zahrady, hrabání listí, čištění záhonů a odplevelení', '/cisteni-zahrady'],
+  ['Realizace zahrad', 'Realizace zahrad na klíč – návrh, terénní úpravy, výsadba a zakládání trávníků', '/realizace-zahrad'],
+  ['Pokládání trávníku', 'Pokládka travního koberce i zakládání trávníku ze semene včetně přípravy podloží', '/pokladani-travniku'],
+  ['Vertikutace trávníku', 'Vertikutace, provzdušnění, hnojení a obnova trávníku', '/vertikutace-travniku'],
+  ['Údržba zahrady', 'Pravidelná péče o zahradu, sezónní balíčky a celoroční VIP servis', '/udrzba-zahrady'],
+  ['Odvoz bioodpadu', 'Naložení, odvoz a ekologická likvidace trávy, listí a větví', '/odvoz-bioodpadu'],
+];
+
 export const SCHEMAS = {
   localBusiness: {
     '@context': 'https://schema.org',
@@ -76,9 +116,13 @@ export const SCHEMAS = {
     telephone: SITE_PHONE,
     email: 'info@seknuto.cz',
     employee: [krystofSchemaPerson()],
-    priceRange: 'Kč',
+    // Volný text je pro Google i AI užitečnější než samotné „Kč“
+    priceRange: 'Cena po bezplatné obhlídce, předem a bez skrytých poplatků',
     address: {
       '@type': 'PostalAddress',
+      // Stejná adresa jako v patičce webu (sídlo podle IČO) – jednotné údaje
+      // o firmě (NAP) pomáhají lokálnímu vyhledávání i AI odpovědím
+      streetAddress: 'Fibichova 1294',
       addressLocality: 'Dvůr Králové nad Labem',
       addressRegion: 'Královéhradecký kraj',
       postalCode: '544 01',
@@ -89,79 +133,31 @@ export const SCHEMAS = {
       latitude: 50.4318,
       longitude: 15.8142,
     },
-    openingHoursSpecification: [
-      {
-        '@type': 'OpeningHoursSpecification',
-        dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
-        opens: '08:00',
-        closes: '18:00',
-      },
-      {
-        '@type': 'OpeningHoursSpecification',
-        dayOfWeek: 'Saturday',
-        opens: '09:00',
-        closes: '15:00',
-      },
-    ],
-    aggregateRating: {
-      '@type': 'AggregateRating',
-      ratingValue: '5.0',
-      reviewCount: 24,
-      bestRating: '5',
-      worstRating: '1',
-    },
-    areaServed: [
-      { '@type': 'City', name: 'Dvůr Králové nad Labem' },
-      { '@type': 'City', name: 'Hradec Králové' },
-      { '@type': 'City', name: 'Trutnov' },
-      { '@type': 'City', name: 'Vrchlabí' },
-      { '@type': 'City', name: 'Hostinné' },
-      { '@type': 'City', name: 'Jaroměř' },
-      { '@type': 'City', name: 'Náchod' },
-      { '@type': 'City', name: 'Hořice' },
-      { '@type': 'City', name: 'Jičín' },
+    openingHoursSpecification: openingHoursSchema(),
+    areaServed: servedArea(),
+    slogan: 'Trávník bez starostí',
+    founder: { '@type': 'Person', name: 'Dušan Macháček' },
+    identifier: { '@type': 'PropertyValue', propertyID: 'IČO', value: '24889229' },
+    paymentAccepted: 'Hotově, bankovním převodem',
+    currenciesAccepted: 'CZK',
+    knowsAbout: [
+      'sekání trávy', 'údržba trávníku', 'stříhání tújí a živých plotů', 'kácení stromů',
+      'rizikové kácení', 'likvidace zarostlých pozemků', 'úklid zahrady', 'vertikutace',
+      'pokládka travního koberce', 'realizace zahrad', 'odvoz bioodpadu',
     ],
     hasOfferCatalog: {
       '@type': 'OfferCatalog',
       name: 'Zahradnické služby',
-      itemListElement: [
-        {
-          '@type': 'Offer',
-          itemOffered: { '@type': 'Service', name: 'Sekání trávy', description: 'Profesionální sekání trávníku – cena po bezplatné obhlídce' },
-        },
-        {
-          '@type': 'Offer',
-          itemOffered: { '@type': 'Service', name: 'Stříhání keřů a živých plotů', description: 'Stříhání a tvarování keřů, tújí a živých plotů' },
-        },
-        {
-          '@type': 'Offer',
-          itemOffered: { '@type': 'Service', name: 'Kácení a ořez stromů', description: 'Ořez, prořez a kácení stromů včetně rizikového kácení a odvozu větví' },
-        },
-        {
-          '@type': 'Offer',
-          itemOffered: { '@type': 'Service', name: 'Realizace zahrad', description: 'Realizace zahrad na klíč – návrh, zakládání trávníků a výsadba zeleně' },
-        },
-        {
-          '@type': 'Offer',
-          itemOffered: { '@type': 'Service', name: 'Pokládání trávníku', description: 'Pokládka travního koberce i zakládání trávníku ze semene včetně přípravy podloží' },
-        },
-        {
-          '@type': 'Offer',
-          itemOffered: { '@type': 'Service', name: 'Likvidace a čištění pozemků', description: 'Kompletní vyčištění zarostlých pozemků a parcel' },
-        },
-        {
-          '@type': 'Offer',
-          itemOffered: { '@type': 'Service', name: 'Vertikutace trávníku', description: 'Provzdušnění trávníku' },
-        },
-        {
-          '@type': 'Offer',
-          itemOffered: { '@type': 'Service', name: 'Celoroční VIP servis', description: 'Kompletní celoroční péče o zahradu' },
-        },
-      ],
+      itemListElement: SERVICES.map(([name, description, path]) => ({
+        '@type': 'Offer',
+        description: 'Cena po bezplatné obhlídce, předem a bez skrytých poplatků',
+        itemOffered: { '@type': 'Service', name, description, url: `${SITE_URL}${path}` },
+      })),
     },
     sameAs: [
       'https://www.facebook.com/seknuto.cz',
       'https://www.instagram.com/seknuto.cz',
+      'https://www.firmy.cz/detail/13988364-seknuto-cz-dvur-kralove-nad-labem.html',
     ],
   },
 
@@ -186,23 +182,24 @@ export const SCHEMAS = {
     })),
   }),
 
-  service: ({ name, description, areaServed = 'Dvůr Králové nad Labem' }) => ({
+  service: ({ name, description, areaServed = null, url = null }) => ({
     '@context': 'https://schema.org',
     '@type': 'Service',
     serviceType: name,
+    name,
     description,
-    provider: {
-      '@type': 'LocalBusiness',
-      name: SITE_NAME,
-      telephone: SITE_PHONE,
-      url: SITE_URL,
-      address: {
-        '@type': 'PostalAddress',
-        addressLocality: 'Dvůr Králové nad Labem',
-        addressCountry: 'CZ',
-      },
+    ...(url && { url: `${SITE_URL}${url}` }),
+    // Odkaz na Organization z index.html – druhý LocalBusiness by vedle
+    // hlavního bloku vypadal jako jiná firma (audit bod 14)
+    provider: { '@type': 'Organization', '@id': `${SITE_URL}/#organization`, name: SITE_NAME },
+    // Konkrétní město stránky na prvním místě, pak celá obsluhovaná oblast
+    areaServed: areaServed && !SERVED_CITIES.includes(areaServed)
+      ? [{ '@type': 'City', name: areaServed }, ...servedArea()]
+      : servedArea(),
+    offers: {
+      '@type': 'Offer',
+      description: 'Bezplatná obhlídka, cena předem a bez skrytých poplatků',
     },
-    areaServed: { '@type': 'City', name: areaServed },
   }),
 
   blogPost: ({ title, description, slug, datePublished, dateModified, image }) => ({
@@ -210,7 +207,7 @@ export const SCHEMAS = {
     '@type': 'BlogPosting',
     headline: title,
     description,
-    image: image || `${SITE_URL}/og-image.jpg`,
+    image: absoluteImage(image),
     url: `${SITE_URL}/blog/${slug}`,
     datePublished,
     dateModified: dateModified || datePublished,
@@ -248,35 +245,14 @@ export const SCHEMAS = {
     };
   },
 
-  reviews: (reviewItems) => reviewItems.map((r) => ({
-    '@context': 'https://schema.org',
-    '@type': 'Review',
-    author: { '@type': 'Person', name: r.name },
-    reviewRating: {
-      '@type': 'Rating',
-      ratingValue: String(r.rating),
-      bestRating: '5',
-      worstRating: '1',
-    },
-    reviewBody: r.text,
-    datePublished: r.isoDate || '2024-10-01',
-    itemReviewed: { '@type': 'LocalBusiness', name: SITE_NAME },
-  })),
 
-  localLanding: ({ cityName, citySlug }) => ({
-    '@context': 'https://schema.org',
-    '@type': ['LocalBusiness', 'LawnCareService'],
-    name: `${SITE_NAME} – ${cityName}`,
-    url: `${SITE_URL}/sekani-travy-${citySlug}`,
-    telephone: SITE_PHONE,
-    areaServed: { '@type': 'City', name: cityName },
-    address: {
-      '@type': 'PostalAddress',
-      addressLocality: 'Dvůr Králové nad Labem',
-      addressRegion: 'Královéhradecký kraj',
-      postalCode: '544 01',
-      addressCountry: 'CZ',
-    },
-    aggregateRating: { '@type': 'AggregateRating', ratingValue: '5.0', reviewCount: 24 },
-  }),
+  // Stránka města: stejná firma (stejné @id), ne „SeknuTo.cz – Trutnov" jako
+  // další podnik na téže adrese. Město jen doplníme do obsluhované oblasti.
+  localLanding: ({ cityName }) => {
+    const base = SCHEMAS.localBusiness;
+    const served = base.areaServed.some((a) => a.name === cityName)
+      ? base.areaServed
+      : [...base.areaServed, { '@type': 'City', name: cityName }];
+    return { ...base, areaServed: served };
+  },
 };

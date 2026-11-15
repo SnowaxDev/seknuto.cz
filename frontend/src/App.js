@@ -1,53 +1,108 @@
 import "@/App.css";
 import { Suspense, lazy, useEffect } from "react";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
-import { Toaster } from "./components/ui/sonner";
 import { HelmetProvider } from "react-helmet-async";
 import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/react";
-import axios from "axios";
 
 // Layout Components
 import Header from "./components/Header";
 import Footer from "./components/Footer";
 import WhatsAppButton from "./components/WhatsAppButton";
-import EmailPopup from "./components/EmailPopup";
 import GoogleAnalytics from "./components/GoogleAnalytics";
 import ErrorBoundary from "./components/ErrorBoundary";
+import StickyContactBar from "./components/StickyContactBar";
+import CookieConsent from "./components/CookieConsent";
+import { initContactTracking } from "./lib/analytics";
+import { initAttribution } from "./lib/attribution";
+import { isInitialView } from "./lib/initialView";
+import lazyWithPreload from "./lib/lazyWithPreload";
 
 // Homepage se načítá hned (první dojem); ostatní stránky lazy –
 // návštěvník nestahuje admin, rezervaci ani blog, dokud na ně nejde
 import HomePage from "./pages/HomePage";
-// VoucherPage je konverzní landing z kampaní – načítáme eager (v hlavním
-// balíčku), ať ji nikdy neshodí chybějící lazy-chunk po novém nasazení.
-import VoucherPage from "./pages/VoucherPage";
-const ServicesPage = lazy(() => import("./pages/ServicesPage"));
-const PricingPage = lazy(() => import("./pages/PricingPage"));
-const BookingPage = lazy(() => import("./pages/BookingPage"));
-const AboutPage = lazy(() => import("./pages/AboutPage"));
-const ContactPage = lazy(() => import("./pages/ContactPage"));
-const AdminPage = lazy(() => import("./pages/AdminPage"));
-const GalleryPage = lazy(() => import("./pages/GalleryPage"));
-const GalleryDetailPage = lazy(() => import("./pages/GalleryDetailPage"));
-const BlogListPage = lazy(() => import("./pages/BlogPage").then(m => ({ default: m.BlogListPage })));
-const BlogDetailPage = lazy(() => import("./pages/BlogPage").then(m => ({ default: m.BlogDetailPage })));
-const LocalLandingPage = lazy(() => import("./pages/LocalLandingPage"));
-const ServiceLandingPage = lazy(() => import("./pages/ServiceLandingPage"));
+// VoucherPage (landing z kampaní) je lazy jako ostatní, ale index.js její kód
+// stahuje hned při vstupu (preloadRoute) ze stejného nasazení jako HTML –
+// chybějící chunk po novém nasazení jí tak nehrozí.
+const VoucherPage = lazyWithPreload(() => import("./pages/VoucherPage"));
+// Až po startu: popup i toasty nejsou potřeba pro první vykreslení a jen by
+// zvětšovaly hlavní balíček (sonner, formulářové prvky)
+const EmailPopup = lazy(() => import("./components/EmailPopup"));
+const Toaster = lazy(() => import("./components/ui/sonner").then((m) => ({ default: m.Toaster })));
+const ServicesPage = lazyWithPreload(() => import("./pages/ServicesPage"));
+const PricingPage = lazyWithPreload(() => import("./pages/PricingPage"));
+const BookingPage = lazyWithPreload(() => import("./pages/BookingPage"));
+const AboutPage = lazyWithPreload(() => import("./pages/AboutPage"));
+const ContactPage = lazyWithPreload(() => import("./pages/ContactPage"));
+const AdminPage = lazyWithPreload(() => import("./pages/AdminPage"));
+const GalleryPage = lazyWithPreload(() => import("./pages/GalleryPage"));
+const GalleryDetailPage = lazyWithPreload(() => import("./pages/GalleryDetailPage"));
+const BlogListPage = lazyWithPreload(() => import("./pages/BlogPage").then(m => ({ default: m.BlogListPage })));
+const BlogDetailPage = lazyWithPreload(() => import("./pages/BlogPage").then(m => ({ default: m.BlogDetailPage })));
+const LocalLandingPage = lazyWithPreload(() => import("./pages/LocalLandingPage"));
+const ServiceLandingPage = lazyWithPreload(() => import("./pages/ServiceLandingPage"));
+const TopicLandingPage = lazyWithPreload(() => import("./pages/TopicLandingPage"));
+const GdprPage = lazyWithPreload(() => import("./pages/LegalPage").then(m => ({ default: m.GdprPage })));
+const TermsPage = lazyWithPreload(() => import("./pages/LegalPage").then(m => ({ default: m.TermsPage })));
+const NotFoundPage = lazyWithPreload(() => import("./pages/NotFoundPage"));
 
-// Set axios base timeout
-axios.defaults.timeout = 15000;
+// Stránky služeb a měst sdílejí šablonu – seznam drží routy i přednačtení v souladu
+const SERVICE_LANDINGS = [
+  'strihani-keru-kaceni-stromu', 'realizace-zahrad', 'pokladani-travniku', 'likvidace-pozemku',
+  'sekani-prerostle-travy', 'vertikutace-travniku', 'udrzba-zahrady', 'odvoz-bioodpadu',
+];
+const CITY_LANDINGS = ['hradec-kralove', 'trutnov', 'vrchlabi', 'jaromer', 'nachod', 'hostinne', 'horice', 'jicin',
+  'ceska-skalice', 'nova-paka', 'upice', 'hronov', 'smirice'];
+// Tematické stránky (obsah v data/topicPages.js)
+const TOPIC_LANDINGS = [
+  'travni-koberec-hradec-kralove', 'strihani-tuji-cena', 'kaceni-stromu', 'kaceni-stromu-hradec-kralove', 'cisteni-zahrady',
+  'sekani-travy-cena', 'pravidelne-sekani-travy', 'zahradnik-dvur-kralove',
+  'hrabani-listi', 'uklid-snehu', 'rez-ovocnych-stromu', 'udrzba-zelene-pro-firmy',
+];
 
-// Global axios response interceptor – network/CORS errors
-axios.interceptors.response.use(
-  (response) => response,
-  (error) => {
-    if (!error.response) {
-      // Network error or CORS – log pro debugging
-      console.error('[API] Network/CORS error:', error.message, 'URL:', error.config?.url);
+const ROUTE_CHUNKS = [
+  [/^\/sluzby$/, ServicesPage],
+  [/^\/cenik$/, PricingPage],
+  [/^\/rezervace$/, BookingPage],
+  [/^\/o-nas$/, AboutPage],
+  [/^\/kontakt$/, ContactPage],
+  [/^\/admin/, AdminPage],
+  [/^\/nase-prace$/, GalleryPage],
+  [/^\/nase-prace\/./, GalleryDetailPage],
+  [/^\/blog$/, BlogListPage],
+  [/^\/blog\/./, BlogDetailPage],
+  [/^\/sekani-travy-/, LocalLandingPage],
+  [new RegExp(`^/(${SERVICE_LANDINGS.join('|')})$`), ServiceLandingPage],
+  [new RegExp(`^/(${TOPIC_LANDINGS.join('|')})$`), TopicLandingPage],
+  [/^\/poukaz\//, VoucherPage],
+  [/^\/gdpr$/, GdprPage],
+  [/^\/obchodni-podminky$/, TermsPage],
+];
+
+// Stáhne kód stránky pro danou adresu (viz lib/lazyWithPreload.js).
+// Homepage je v hlavním balíčku, tam není co stahovat.
+export function preloadRoute(pathname) {
+  const path = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
+  const hit = ROUTE_CHUNKS.find(([re]) => re.test(path));
+  return hit ? hit[1].preload() : Promise.resolve();
+}
+
+// Globální nastavení axiosu. Axios se stahuje jako samostatný kus až se
+// stránkami, které volají API (homepage ho nepotřebuje). Instance je sdílená,
+// takže nastavení platí i pro importy ve stránkách.
+import("axios").then(({ default: axios }) => {
+  axios.defaults.timeout = 15000;
+  // Globální zachycení chyb sítě / CORS – log pro debugging
+  axios.interceptors.response.use(
+    (response) => response,
+    (error) => {
+      if (!error.response) {
+        console.error('[API] Network/CORS error:', error.message, 'URL:', error.config?.url);
+      }
+      return Promise.reject(error);
     }
-    return Promise.reject(error);
-  }
-);
+  );
+});
 
 // Po změně routy odscrollovat nahoru
 const ScrollToTop = () => {
@@ -62,9 +117,23 @@ const ScrollToTop = () => {
 const PageFade = ({ children }) => {
   const { pathname } = useLocation();
   return (
-    <div key={pathname} className="page-enter">
+    // Na vstupní stránce bez animace – viz lib/initialView.js
+    <div key={pathname} className={isInitialView(pathname) ? undefined : 'page-enter'}>
       {children}
     </div>
+  );
+};
+
+// Na /rezervace schováváme patičku i e-mailový popup – formulář se má vejít
+// na jednu obrazovku a cokoli pod ním by vynutilo scroll.
+const SiteChrome = () => {
+  const { pathname } = useLocation();
+  if (pathname.startsWith('/rezervace')) return null;
+  return (
+    <>
+      <Footer />
+      <Suspense fallback={null}><EmailPopup /></Suspense>
+    </>
   );
 };
 
@@ -75,6 +144,10 @@ const PageLoader = () => (
 );
 
 function App() {
+  // Jeden delegovaný listener na tel:/wa.me/mailto odkazy v celé aplikaci
+  // + zachycení původu návštěvy (gclid, utm_*) hned při vstupu na web
+  useEffect(() => { initContactTracking(); initAttribution(); }, []);
+
   return (
     <HelmetProvider>
     <div className="App">
@@ -95,6 +168,8 @@ function App() {
               <Header />
               <main>
                 <PageFade>
+                {/* Vlastní Suspense: při stahování kódu podstránky zůstane hlavička i patička */}
+                <Suspense fallback={<PageLoader />}>
                 <Routes>
                   <Route path="/" element={<HomePage />} />
                   <Route path="/sluzby" element={<ServicesPage />} />
@@ -107,32 +182,32 @@ function App() {
                   <Route path="/nase-prace/:slug" element={<GalleryDetailPage />} />
                   <Route path="/blog" element={<BlogListPage />} />
                   <Route path="/blog/:slug" element={<BlogDetailPage />} />
-                  <Route path="/sekani-travy-hradec-kralove" element={<LocalLandingPage citySlug="hradec-kralove" />} />
-                  <Route path="/sekani-travy-trutnov" element={<LocalLandingPage citySlug="trutnov" />} />
-                  <Route path="/sekani-travy-vrchlabi" element={<LocalLandingPage citySlug="vrchlabi" />} />
-                  <Route path="/sekani-travy-jaromer" element={<LocalLandingPage citySlug="jaromer" />} />
-                  <Route path="/sekani-travy-nachod" element={<LocalLandingPage citySlug="nachod" />} />
-                  <Route path="/sekani-travy-hostinne" element={<LocalLandingPage citySlug="hostinne" />} />
-                  <Route path="/strihani-keru-kaceni-stromu" element={<ServiceLandingPage serviceSlug="strihani-keru-kaceni-stromu" />} />
-                  <Route path="/realizace-zahrad" element={<ServiceLandingPage serviceSlug="realizace-zahrad" />} />
-                  <Route path="/pokladani-travniku" element={<ServiceLandingPage serviceSlug="pokladani-travniku" />} />
-                  <Route path="/likvidace-pozemku" element={<ServiceLandingPage serviceSlug="likvidace-pozemku" />} />
-                  <Route path="/sekani-prerostle-travy" element={<ServiceLandingPage serviceSlug="sekani-prerostle-travy" />} />
-                  <Route path="/vertikutace-travniku" element={<ServiceLandingPage serviceSlug="vertikutace-travniku" />} />
-                  <Route path="/udrzba-zahrady" element={<ServiceLandingPage serviceSlug="udrzba-zahrady" />} />
-                  <Route path="/odvoz-bioodpadu" element={<ServiceLandingPage serviceSlug="odvoz-bioodpadu" />} />
+                  {CITY_LANDINGS.map((slug) => (
+                    <Route key={slug} path={`/sekani-travy-${slug}`} element={<LocalLandingPage citySlug={slug} />} />
+                  ))}
+                  {SERVICE_LANDINGS.map((slug) => (
+                    <Route key={slug} path={`/${slug}`} element={<ServiceLandingPage serviceSlug={slug} />} />
+                  ))}
+                  {TOPIC_LANDINGS.map((slug) => (
+                    <Route key={slug} path={`/${slug}`} element={<TopicLandingPage slug={slug} />} />
+                  ))}
+                  <Route path="/gdpr" element={<GdprPage />} />
+                  <Route path="/obchodni-podminky" element={<TermsPage />} />
+                  <Route path="*" element={<NotFoundPage />} />
                 </Routes>
+                </Suspense>
                 </PageFade>
               </main>
-              <Footer />
+              <SiteChrome />
               <WhatsAppButton />
-              <EmailPopup />
+              <StickyContactBar />
+              <CookieConsent />
             </>
           } />
         </Routes>
+        <Suspense fallback={null}><Toaster position="top-center" richColors /></Suspense>
         </Suspense>
         </ErrorBoundary>
-        <Toaster position="top-center" richColors />
       </BrowserRouter>
     </div>
     </HelmetProvider>

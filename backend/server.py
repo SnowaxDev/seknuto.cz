@@ -5,6 +5,7 @@ from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
 from pymongo.errors import OperationFailure
+from pymongo import ReturnDocument
 from slowapi import Limiter, _rate_limit_exceeded_handler
 from slowapi.util import get_remote_address
 from slowapi.errors import RateLimitExceeded
@@ -62,6 +63,8 @@ except ImportError:
     logger.warning("Google Calendar libraries not available")
 
 # Create the main app
+import emails  # noqa: E402  – jednotný vzhled e-mailů
+
 app = FastAPI(title="SeknuTo.cz API", version="1.0.0")
 
 # Rate limiter
@@ -109,9 +112,18 @@ def _public_base_url(request: Request) -> str:
     that resolve from the frontend's origin. Prefers PUBLIC_BACKEND_URL (set in
     Render) and falls back to the incoming request's base URL."""
     env = os.environ.get("PUBLIC_BACKEND_URL", "").strip()
-    if env:
-        return env.rstrip("/")
-    return str(request.base_url).rstrip("/")
+    base = (env or str(request.base_url)).rstrip("/")
+    return _force_https(base)
+
+
+def _force_https(url: str) -> str:
+    """Behind Render's proxy request.base_url is http:// – the browser then blocks
+    the images as mixed content. Every non-local host is served over https."""
+    if url.startswith("http://"):
+        host = url[len("http://"):].split("/", 1)[0].split(":", 1)[0]
+        if host not in ("localhost", "127.0.0.1"):
+            return "https://" + url[len("http://"):]
+    return url
 
 
 def _resize_image_to_webp(raw: bytes, width: int) -> bytes:
@@ -279,6 +291,48 @@ ID rezervace: {booking.id}""",
 
 # ============== MODELS ==============
 
+class LeadAttribution(BaseModel):
+    """Odkud poptávka přišla – kvůli offline konverzím v GA4 / Google Ads.
+
+    ga_client_id a ga_session_id jsou z cookies _ga a _ga_<ID>. Existují jen
+    se souhlasem s analytickými cookies; bez nich se konverze Googlu neposílá.
+    Neobsahuje nic, co by identifikovalo člověka (jméno, telefon, e-mail).
+    """
+    ga_client_id: Optional[str] = None
+    ga_session_id: Optional[str] = None
+    gclid: Optional[str] = None
+    gbraid: Optional[str] = None
+    wbraid: Optional[str] = None
+    utm_source: Optional[str] = None
+    utm_medium: Optional[str] = None
+    utm_campaign: Optional[str] = None
+    utm_term: Optional[str] = None
+    utm_content: Optional[str] = None
+    landing_page: Optional[str] = None
+    consent_state: Optional[str] = None
+
+    @field_validator('*', mode='before')
+    @classmethod
+    def trim(cls, v):
+        # Hodnoty přicházejí z URL a cookies – ořízneme je, ať se do DB
+        # nedostane nic přerostlého
+        if v is None:
+            return None
+        v = str(v).strip()[:500]
+        return v or None
+
+    @field_validator('ga_client_id')
+    @classmethod
+    def client_id_format(cls, v):
+        # GA4 client_id má tvar "číslo.číslo" – cokoli jiného by MP zahodil
+        return v if v and re.fullmatch(r"\d+\.\d+", v) else None
+
+    @field_validator('ga_session_id')
+    @classmethod
+    def session_id_format(cls, v):
+        return v if v and v.isdigit() else None
+
+
 class BookingCreate(BaseModel):
     service: str
     property_size: int
@@ -286,6 +340,11 @@ class BookingCreate(BaseModel):
     additional_services: List[str] = []
     preferred_date: str
     preferred_time: str = "anytime"
+    # Do kdy má být hotovo (asap/2weeks/month/season/date). Konkrétní datum už
+    # po zákazníkovi nechceme – nezná naši obsazenost a byla to zbytečná překážka.
+    deadline: Optional[str] = None
+    # Kudy se zákazníkovi ozvat: phone / whatsapp / email
+    preferred_channel: str = "phone"
     alternative_date: Optional[str] = None
     customer_name: str
     customer_phone: str
@@ -296,6 +355,7 @@ class BookingCreate(BaseModel):
     gdpr_consent: bool = True
     coupon_code: Optional[str] = None
     voucher_fixed_discount: Optional[int] = 0
+    attribution: Optional[LeadAttribution] = None
 
     @field_validator('service')
     @classmethod
@@ -331,6 +391,8 @@ class Booking(BaseModel):
     customer_name: str
     customer_phone: str
     customer_email: str
+    deadline: Optional[str] = None
+    preferred_channel: str = "phone"
     property_address: str
     notes: Optional[str] = ""
     estimated_price: int
@@ -338,6 +400,7 @@ class Booking(BaseModel):
     discount_applied: int = 0
     coupon_code: Optional[str] = None
     status: str = "pending"
+    attribution: Optional[LeadAttribution] = None
     created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
 
 class PriceCalculation(BaseModel):
@@ -351,6 +414,7 @@ class ContactForm(BaseModel):
     email: EmailStr
     phone: Optional[str] = ""
     message: str
+    attribution: Optional[LeadAttribution] = None
 
 class EmailSubscription(BaseModel):
     email: EmailStr
@@ -516,237 +580,29 @@ TIME_NAMES_CZ = {
 # ============== EMAIL TEMPLATES ==============
 
 def get_customer_email_html(booking: Booking) -> str:
-    service_name = SERVICE_NAMES_CZ.get(booking.service, booking.service)
-    time_name = TIME_NAMES_CZ.get(booking.preferred_time, booking.preferred_time)
-    
-    return f"""<!DOCTYPE html>
-<html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
-<body style="font-family:'Segoe UI',Arial,sans-serif;background:#f4f7f4;margin:0;padding:20px;">
-<div style="max-width:580px;margin:0 auto;">
-  <div style="background:linear-gradient(135deg,#2E8B3E,#3FA34D);padding:36px 32px;border-radius:16px 16px 0 0;text-align:center;">
-    <div style="width:56px;height:56px;background:rgba(255,255,255,0.2);border-radius:50%;display:inline-flex;align-items:center;justify-content:center;margin-bottom:16px;">
-      <span style="font-size:28px;">✓</span>
-    </div>
-    <h1 style="color:white;margin:0;font-size:24px;font-weight:700;">Rezervace přijata!</h1>
-    <p style="color:rgba(255,255,255,0.85);margin:8px 0 0;font-size:14px;">SeknuTo.cz – profesionální péče o trávník</p>
-  </div>
-  <div style="background:white;padding:32px;border:1px solid #e5e7eb;border-top:none;">
-    <p style="font-size:16px;color:#374151;margin:0 0 8px;">Dobrý den, <strong>{booking.customer_name}</strong>,</p>
-    <p style="font-size:14px;color:#6b7280;margin:0 0 24px;">vaše objednávka byla úspěšně přijata. Brzy vás budeme kontaktovat pro potvrzení termínu.</p>
-    <div style="background:#f9fafb;border:1px solid #e5e7eb;border-radius:12px;padding:20px;margin-bottom:24px;">
-      <h3 style="color:#2E8B3E;margin:0 0 16px;font-size:15px;">Přehled rezervace</h3>
-      <table style="width:100%;border-collapse:collapse;font-size:14px;">
-        <tr><td style="padding:8px 0;color:#6b7280;border-bottom:1px solid #f3f4f6;">Služba</td><td style="padding:8px 0;font-weight:600;color:#111827;border-bottom:1px solid #f3f4f6;text-align:right;">{service_name}</td></tr>
-        <tr><td style="padding:8px 0;color:#6b7280;border-bottom:1px solid #f3f4f6;">Datum</td><td style="padding:8px 0;font-weight:600;color:#111827;border-bottom:1px solid #f3f4f6;text-align:right;">{booking.preferred_date}</td></tr>
-        <tr><td style="padding:8px 0;color:#6b7280;border-bottom:1px solid #f3f4f6;">Čas</td><td style="padding:8px 0;font-weight:600;color:#111827;border-bottom:1px solid #f3f4f6;text-align:right;">{time_name}</td></tr>
-        <tr><td style="padding:8px 0;color:#6b7280;border-bottom:1px solid #f3f4f6;">Adresa</td><td style="padding:8px 0;font-weight:600;color:#111827;border-bottom:1px solid #f3f4f6;text-align:right;">{booking.property_address}</td></tr>
-        <tr><td style="padding:8px 0;color:#6b7280;">Cena</td><td style="padding:8px 0;font-weight:700;color:#2E8B3E;font-size:16px;text-align:right;">Po bezplatné obhlídce</td></tr>
-      </table>
-    </div>
-    <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:16px;margin-bottom:24px;">
-      <p style="margin:0;font-size:14px;color:#166534;"><strong>Co dál?</strong><br>Zavoláme vám na <strong>{booking.customer_phone}</strong> pro finální potvrzení.</p>
-    </div>
-    <p style="font-size:13px;color:#9ca3af;margin:0;">Dotazy? <a href="https://wa.me/420730588372" style="color:#2E8B3E;font-weight:600;">WhatsApp: 730 588 372</a> &nbsp;|&nbsp; <a href="mailto:info@seknuto.cz" style="color:#2E8B3E;">info@seknuto.cz</a></p>
-  </div>
-  <div style="background:#1a2e1a;padding:20px;text-align:center;border-radius:0 0 16px 16px;">
-    <p style="color:white;margin:0 0 4px;font-size:14px;font-weight:600;">Tým SeknuTo.cz</p>
-    <p style="color:#3FA34D;margin:0;font-size:12px;">Trávník bez starostí!</p>
-  </div>
-</div>
-</body></html>"""
-
+    return emails.customer_received(booking.model_dump(), SERVICE_NAMES_CZ.get(booking.service, booking.service))
 
 def get_customer_confirmed_email_html(booking_doc: dict) -> str:
-    """Email zákazníkovi: rezervace potvrzena adminem"""
-    service_name = SERVICE_NAMES_CZ.get(booking_doc.get('service',''), booking_doc.get('service',''))
-    time_name = TIME_NAMES_CZ.get(booking_doc.get('preferred_time',''), booking_doc.get('preferred_time',''))
-    return f"""<!DOCTYPE html>
-<html><head><meta charset="UTF-8"></head>
-<body style="font-family:'Segoe UI',Arial,sans-serif;background:#f4f7f4;margin:0;padding:20px;">
-<div style="max-width:580px;margin:0 auto;">
-  <div style="background:linear-gradient(135deg,#0ea5e9,#0284c7);padding:36px 32px;border-radius:16px 16px 0 0;text-align:center;">
-    <div style="font-size:40px;margin-bottom:12px;">📅</div>
-    <h1 style="color:white;margin:0;font-size:24px;font-weight:700;">Termín potvrzen!</h1>
-    <p style="color:rgba(255,255,255,0.85);margin:8px 0 0;font-size:14px;">Vaše rezervace je oficiálně potvrzena</p>
-  </div>
-  <div style="background:white;padding:32px;border:1px solid #e5e7eb;border-top:none;">
-    <p style="font-size:16px;color:#374151;margin:0 0 8px;">Dobrý den, <strong>{booking_doc.get('customer_name','')}</strong>,</p>
-    <p style="font-size:14px;color:#6b7280;margin:0 0 24px;">rádi vám potvrzujeme, že váš termín byl schválen. Těšíme se na vás!</p>
-    <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;padding:20px;margin-bottom:24px;">
-      <h3 style="color:#1d4ed8;margin:0 0 16px;font-size:15px;">Potvrzené detaily</h3>
-      <table style="width:100%;border-collapse:collapse;font-size:14px;">
-        <tr><td style="padding:8px 0;color:#6b7280;border-bottom:1px solid #f3f4f6;">Služba</td><td style="padding:8px 0;font-weight:600;text-align:right;">{service_name}</td></tr>
-        <tr><td style="padding:8px 0;color:#6b7280;border-bottom:1px solid #f3f4f6;">Datum</td><td style="padding:8px 0;font-weight:700;color:#1d4ed8;font-size:16px;text-align:right;">{booking_doc.get('preferred_date','')}</td></tr>
-        <tr><td style="padding:8px 0;color:#6b7280;border-bottom:1px solid #f3f4f6;">Čas</td><td style="padding:8px 0;font-weight:600;text-align:right;">{time_name}</td></tr>
-        <tr><td style="padding:8px 0;color:#6b7280;">Adresa</td><td style="padding:8px 0;font-weight:600;text-align:right;">{booking_doc.get('property_address','')}</td></tr>
-      </table>
-    </div>
-    <div style="background:#fefce8;border:1px solid #fde68a;border-radius:10px;padding:16px;margin-bottom:24px;">
-      <p style="margin:0;font-size:14px;color:#92400e;"><strong>Připomínka:</strong> Ujistěte se prosím, že je přístup na pozemek volný. Děkujeme!</p>
-    </div>
-    <p style="font-size:13px;color:#9ca3af;margin:0;">Dotazy? <a href="https://wa.me/420730588372" style="color:#2E8B3E;font-weight:600;">WhatsApp: 730 588 372</a></p>
-  </div>
-  <div style="background:#1a2e1a;padding:20px;text-align:center;border-radius:0 0 16px 16px;">
-    <p style="color:white;margin:0 0 4px;font-size:14px;font-weight:600;">Tým SeknuTo.cz</p>
-    <p style="color:#3FA34D;margin:0;font-size:12px;">Trávník bez starostí!</p>
-  </div>
-</div>
-</body></html>"""
-
+    """Email zákazníkovi: zakázka potvrzena adminem"""
+    return emails.customer_confirmed(booking_doc, SERVICE_NAMES_CZ.get(booking_doc.get('service', ''), booking_doc.get('service', '')))
 
 def get_customer_completed_email_html(booking_doc: dict) -> str:
     """Email zákazníkovi: práce dokončena"""
-    service_name = SERVICE_NAMES_CZ.get(booking_doc.get('service',''), booking_doc.get('service',''))
-    return f"""<!DOCTYPE html>
-<html><head><meta charset="UTF-8"></head>
-<body style="font-family:'Segoe UI',Arial,sans-serif;background:#f4f7f4;margin:0;padding:20px;">
-<div style="max-width:580px;margin:0 auto;">
-  <div style="background:linear-gradient(135deg,#2E8B3E,#16a34a);padding:36px 32px;border-radius:16px 16px 0 0;text-align:center;">
-    <div style="font-size:44px;margin-bottom:12px;">🌱</div>
-    <h1 style="color:white;margin:0;font-size:24px;font-weight:700;">Práce dokončena!</h1>
-    <p style="color:rgba(255,255,255,0.85);margin:8px 0 0;font-size:14px;">Váš trávník vypadá skvěle</p>
-  </div>
-  <div style="background:white;padding:32px;border:1px solid #e5e7eb;border-top:none;">
-    <p style="font-size:16px;color:#374151;margin:0 0 8px;">Dobrý den, <strong>{booking_doc.get('customer_name','')}</strong>,</p>
-    <p style="font-size:14px;color:#6b7280;margin:0 0 24px;">práce na vašem pozemku byly úspěšně dokončeny. Doufáme, že jste spokojeni s výsledkem!</p>
-    <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;padding:20px;margin-bottom:24px;">
-      <p style="margin:0;font-size:15px;color:#166534;"><strong>Hotová služba:</strong> {service_name}</p>
-      <p style="margin:8px 0 0;font-size:13px;color:#15803d;">Datum: {booking_doc.get('preferred_date','')}</p>
-    </div>
-    <div style="text-align:center;background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:24px;margin-bottom:24px;">
-      <p style="font-size:16px;color:#92400e;font-weight:600;margin:0 0 8px;">Jak jste spokojeni?</p>
-      <p style="font-size:13px;color:#b45309;margin:0 0 16px;">Vaše hodnocení nám velmi pomáhá! Stačí nám napsat zprávu.</p>
-      <a href="https://wa.me/420730588372?text=Hodnocení+SeknuTo.cz:+{booking_doc.get('id','')}" style="display:inline-block;background:#2E8B3E;color:white;padding:12px 28px;border-radius:50px;text-decoration:none;font-weight:700;font-size:14px;">
-        Ohodnotit přes WhatsApp
-      </a>
-    </div>
-    <div style="background:#f9fafb;border-radius:10px;padding:16px;text-align:center;margin-bottom:16px;">
-      <p style="margin:0 0 8px;font-size:14px;color:#374151;font-weight:600;">Příští sekání</p>
-      <p style="margin:0;font-size:13px;color:#6b7280;">Trávník sekáme každé 2–3 týdny. Rezervujte předem a zabezpečte si termín!</p>
-      <a href="https://seknuto.cz/rezervace" style="display:inline-block;margin-top:12px;background:#f0fdf4;color:#2E8B3E;border:1px solid #2E8B3E;padding:8px 20px;border-radius:50px;text-decoration:none;font-weight:600;font-size:13px;">
-        Rezervovat znovu
-      </a>
-    </div>
-    <p style="font-size:13px;color:#9ca3af;margin:0;">Dotazy? <a href="https://wa.me/420730588372" style="color:#2E8B3E;font-weight:600;">WhatsApp: 730 588 372</a></p>
-  </div>
-  <div style="background:#1a2e1a;padding:20px;text-align:center;border-radius:0 0 16px 16px;">
-    <p style="color:white;margin:0 0 4px;font-size:14px;font-weight:600;">Tým SeknuTo.cz</p>
-    <p style="color:#3FA34D;margin:0;font-size:12px;">Trávník bez starostí!</p>
-  </div>
-</div>
-</body></html>"""
-
+    return emails.customer_completed(booking_doc, SERVICE_NAMES_CZ.get(booking_doc.get('service', ''), booking_doc.get('service', '')),
+                                     os.environ.get('REVIEW_URL', 'https://www.firmy.cz/detail/13988364'))
 
 def get_customer_cancelled_email_html(booking_doc: dict) -> str:
-    """Email zákazníkovi: rezervace zrušena"""
-    service_name = SERVICE_NAMES_CZ.get(booking_doc.get('service',''), booking_doc.get('service',''))
-    return f"""<!DOCTYPE html>
-<html><head><meta charset="UTF-8"></head>
-<body style="font-family:'Segoe UI',Arial,sans-serif;background:#f4f7f4;margin:0;padding:20px;">
-<div style="max-width:580px;margin:0 auto;">
-  <div style="background:linear-gradient(135deg,#dc2626,#b91c1c);padding:36px 32px;border-radius:16px 16px 0 0;text-align:center;">
-    <div style="font-size:40px;margin-bottom:12px;">❌</div>
-    <h1 style="color:white;margin:0;font-size:24px;font-weight:700;">Rezervace zrušena</h1>
-    <p style="color:rgba(255,255,255,0.85);margin:8px 0 0;font-size:14px;">Omlouváme se za komplikace</p>
-  </div>
-  <div style="background:white;padding:32px;border:1px solid #e5e7eb;border-top:none;">
-    <p style="font-size:16px;color:#374151;margin:0 0 8px;">Dobrý den, <strong>{booking_doc.get('customer_name','')}</strong>,</p>
-    <p style="font-size:14px;color:#6b7280;margin:0 0 24px;">bohužel musíme vaši rezervaci na <strong>{service_name}</strong> zrušit. Omlouváme se za nepříjemnosti.</p>
-    <div style="background:#fef2f2;border:1px solid #fecaca;border-radius:12px;padding:20px;margin-bottom:24px;">
-      <p style="margin:0;font-size:14px;color:#991b1b;">Zrušená rezervace: <strong>{booking_doc.get('preferred_date','')}</strong></p>
-    </div>
-    <div style="text-align:center;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;padding:24px;margin-bottom:24px;">
-      <p style="font-size:15px;color:#166534;font-weight:600;margin:0 0 12px;">Nový termín?</p>
-      <p style="font-size:13px;color:#15803d;margin:0 0 16px;">Rádi si pro vás najdeme náhradní termín!</p>
-      <a href="https://seknuto.cz/rezervace" style="display:inline-block;background:#2E8B3E;color:white;padding:12px 28px;border-radius:50px;text-decoration:none;font-weight:700;font-size:14px;">
-        Rezervovat nový termín
-      </a>
-    </div>
-    <p style="font-size:13px;color:#6b7280;margin:0;">Nebo nás kontaktujte přímo: <a href="https://wa.me/420730588372" style="color:#2E8B3E;font-weight:600;">WhatsApp: 730 588 372</a></p>
-  </div>
-  <div style="background:#1a2e1a;padding:20px;text-align:center;border-radius:0 0 16px 16px;">
-    <p style="color:white;margin:0 0 4px;font-size:14px;font-weight:600;">Tým SeknuTo.cz</p>
-    <p style="color:#3FA34D;margin:0;font-size:12px;">Trávník bez starostí!</p>
-  </div>
-</div>
-</body></html>"""
-
+    """Email zákazníkovi: zakázka zrušena"""
+    return emails.customer_cancelled(booking_doc, SERVICE_NAMES_CZ.get(booking_doc.get('service', ''), booking_doc.get('service', '')))
 
 def get_contact_ack_email_html(name: str) -> str:
     """Auto-reply zákazníkovi po odeslání kontaktního formuláře"""
-    return f"""<!DOCTYPE html>
-<html><head><meta charset="UTF-8"></head>
-<body style="font-family:'Segoe UI',Arial,sans-serif;background:#f4f7f4;margin:0;padding:20px;">
-<div style="max-width:580px;margin:0 auto;">
-  <div style="background:linear-gradient(135deg,#2E8B3E,#3FA34D);padding:36px 32px;border-radius:16px 16px 0 0;text-align:center;">
-    <div style="font-size:40px;margin-bottom:12px;">📬</div>
-    <h1 style="color:white;margin:0;font-size:24px;font-weight:700;">Zpráva přijata!</h1>
-    <p style="color:rgba(255,255,255,0.85);margin:8px 0 0;font-size:14px;">Děkujeme za kontakt</p>
-  </div>
-  <div style="background:white;padding:32px;border:1px solid #e5e7eb;border-top:none;">
-    <p style="font-size:16px;color:#374151;margin:0 0 8px;">Dobrý den, <strong>{name}</strong>,</p>
-    <p style="font-size:14px;color:#6b7280;margin:0 0 24px;">přijali jsme vaši zprávu a brzy se vám ozveme – obvykle do <strong>24 hodin</strong>.</p>
-    <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;padding:20px;margin-bottom:24px;">
-      <p style="margin:0;font-size:14px;color:#166534;">Potřebujete rychlejší odpověď? Napište nám přes WhatsApp a odpovíme ihned!</p>
-      <a href="https://wa.me/420730588372" style="display:inline-block;margin-top:12px;background:#25D366;color:white;padding:10px 24px;border-radius:50px;text-decoration:none;font-weight:700;font-size:14px;">
-        WhatsApp: 730 588 372
-      </a>
-    </div>
-    <p style="font-size:13px;color:#9ca3af;margin:0;">Nebo rovnou objednejte: <a href="https://seknuto.cz/rezervace" style="color:#2E8B3E;font-weight:600;">seknuto.cz/rezervace</a></p>
-  </div>
-  <div style="background:#1a2e1a;padding:20px;text-align:center;border-radius:0 0 16px 16px;">
-    <p style="color:white;margin:0 0 4px;font-size:14px;font-weight:600;">Tým SeknuTo.cz</p>
-    <p style="color:#3FA34D;margin:0;font-size:12px;">Trávník bez starostí!</p>
-  </div>
-</div>
-</body></html>"""
+    return emails.contact_ack(name)
 
 def get_admin_email_html(booking: Booking) -> str:
-    service_name = SERVICE_NAMES_CZ.get(booking.service, booking.service)
-    time_name = TIME_NAMES_CZ.get(booking.preferred_time, booking.preferred_time)
-    additional = ", ".join(booking.additional_services) if booking.additional_services else "Žádné"
-    
-    return f"""
-    <!DOCTYPE html>
-    <html>
-    <head>
-        <meta charset="UTF-8">
-    </head>
-    <body style="font-family: Arial, sans-serif; line-height: 1.6; color: #222222; max-width: 600px; margin: 0 auto; padding: 20px;">
-        <div style="background: #FF6B35; padding: 20px; text-align: center; border-radius: 10px 10px 0 0;">
-            <h1 style="color: white; margin: 0;">🆕 NOVÁ REZERVACE!</h1>
-        </div>
-        
-        <div style="background: #fff; padding: 25px; border: 2px solid #FF6B35; border-top: none; border-radius: 0 0 10px 10px;">
-            <h2 style="color: #222; margin-top: 0;">Zákazník: {booking.customer_name}</h2>
-            
-            <table style="width: 100%; border-collapse: collapse; margin: 20px 0;">
-                <tr style="background: #f8f9fa;"><td style="padding: 12px; border: 1px solid #dee2e6;"><strong>📞 Telefon:</strong></td><td style="padding: 12px; border: 1px solid #dee2e6;"><a href="tel:{booking.customer_phone}">{booking.customer_phone}</a></td></tr>
-                <tr><td style="padding: 12px; border: 1px solid #dee2e6;"><strong>📧 Email:</strong></td><td style="padding: 12px; border: 1px solid #dee2e6;"><a href="mailto:{booking.customer_email}">{booking.customer_email}</a></td></tr>
-                <tr style="background: #f8f9fa;"><td style="padding: 12px; border: 1px solid #dee2e6;"><strong>📍 Adresa:</strong></td><td style="padding: 12px; border: 1px solid #dee2e6;">{booking.property_address}</td></tr>
-            </table>
-            
-            <h3 style="color: #3FA34D;">Detaily objednávky</h3>
-            <table style="width: 100%; border-collapse: collapse;">
-                <tr><td style="padding: 8px; border-bottom: 1px solid #eee;"><strong>Služba:</strong></td><td style="padding: 8px; border-bottom: 1px solid #eee;">{service_name}</td></tr>
-                <tr><td style="padding: 8px; border-bottom: 1px solid #eee;"><strong>Velikost:</strong></td><td style="padding: 8px; border-bottom: 1px solid #eee;">{booking.property_size} m²</td></tr>
-                <tr><td style="padding: 8px; border-bottom: 1px solid #eee;"><strong>Stav:</strong></td><td style="padding: 8px; border-bottom: 1px solid #eee;">{booking.condition}</td></tr>
-                <tr><td style="padding: 8px; border-bottom: 1px solid #eee;"><strong>Termín:</strong></td><td style="padding: 8px; border-bottom: 1px solid #eee;">{booking.preferred_date} - {time_name}</td></tr>
-                <tr><td style="padding: 8px; border-bottom: 1px solid #eee;"><strong>Doplňkové:</strong></td><td style="padding: 8px; border-bottom: 1px solid #eee;">{additional}</td></tr>
-                <tr><td style="padding: 8px;"><strong>Cena:</strong></td><td style="padding: 8px; color: #3FA34D; font-size: 18px; font-weight: bold;">~{booking.estimated_price} Kč</td></tr>
-            </table>
-            
-            {f'<div style="background: #FFF3CD; padding: 15px; border-radius: 8px; margin: 20px 0;"><strong>📝 Poznámka od zákazníka:</strong><br>{booking.notes}</div>' if booking.notes else ''}
-            
-            <div style="background: #D4EDDA; padding: 15px; border-radius: 8px; margin: 20px 0; text-align: center;">
-                <strong>⚡ AKCE POTŘEBNÁ:</strong><br>
-                → Zavolat zákazníkovi pro potvrzení<br>
-                → Zapsat do kalendáře
-            </div>
-        </div>
-    </body>
-    </html>
-    """
+    doc = booking.model_dump()
+    from admin_ext.insights import lead_source
+    return emails.admin_new_booking(doc, SERVICE_NAMES_CZ.get(booking.service, booking.service), lead_source(doc))
 
 # ============== API ENDPOINTS ==============
 
@@ -1001,6 +857,7 @@ async def submit_contact_form(form: ContactForm):
         "email": form.email,
         "phone": form.phone,
         "message": form.message,
+        "attribution": form.attribution.model_dump() if form.attribution else None,
         "created_at": datetime.now(timezone.utc).isoformat(),
         "status": "new"
     }
@@ -1021,30 +878,7 @@ async def submit_contact_form(form: ContactForm):
                 "from": SENDER_EMAIL,
                 "to": [ADMIN_EMAIL],
                 "subject": f"Nová zpráva od {form.name} - SeknuTo.cz",
-                "html": f"""<!DOCTYPE html>
-<html><head><meta charset="UTF-8"></head>
-<body style="font-family:'Segoe UI',Arial,sans-serif;background:#f4f7f4;margin:0;padding:20px;">
-<div style="max-width:580px;margin:0 auto;">
-  <div style="background:linear-gradient(135deg,#f97316,#ea580c);padding:28px 32px;border-radius:16px 16px 0 0;text-align:center;">
-    <div style="font-size:36px;margin-bottom:8px;">📬</div>
-    <h2 style="color:white;margin:0;font-size:20px;">Nová zpráva z kontaktního formuláře</h2>
-  </div>
-  <div style="background:white;padding:28px;border:1px solid #e5e7eb;border-top:none;border-radius:0 0 16px 16px;">
-    <table style="width:100%;border-collapse:collapse;font-size:14px;">
-      <tr><td style="padding:10px;background:#f9fafb;font-weight:600;width:120px;">Jméno</td><td style="padding:10px;border-bottom:1px solid #f3f4f6;">{form.name}</td></tr>
-      <tr><td style="padding:10px;background:#f9fafb;font-weight:600;">Email</td><td style="padding:10px;border-bottom:1px solid #f3f4f6;"><a href="mailto:{form.email}" style="color:#2E8B3E;">{form.email}</a></td></tr>
-      <tr><td style="padding:10px;background:#f9fafb;font-weight:600;">Telefon</td><td style="padding:10px;border-bottom:1px solid #f3f4f6;">{form.phone or 'Neuvedeno'}</td></tr>
-    </table>
-    <div style="background:#f9fafb;border-radius:8px;padding:16px;margin-top:16px;">
-      <p style="font-weight:600;margin:0 0 8px;color:#374151;">Zpráva:</p>
-      <p style="margin:0;color:#4b5563;white-space:pre-wrap;">{form.message}</p>
-    </div>
-    <div style="text-align:center;margin-top:20px;">
-      <a href="mailto:{form.email}?subject=Re: Váš dotaz – SeknuTo.cz" style="display:inline-block;background:#2E8B3E;color:white;padding:12px 28px;border-radius:50px;text-decoration:none;font-weight:700;font-size:14px;">Odpovědět emailem</a>
-    </div>
-  </div>
-</div>
-</body></html>"""
+                "html": emails.admin_contact(form.name, form.email, form.phone or "", form.message),
             }
             await asyncio.to_thread(resend.Emails.send, params)
         except Exception as e:
@@ -1449,6 +1283,7 @@ class GalleryProjectCreate(BaseModel):
 # below, which streams a single image (optionally downscaled to WebP) with an
 # immutable cache header — so the JSON stays tiny and images load lazily + cached.
 _GALLERY_IMG_FIELDS = {"before": "before_images", "after": "after_images", "extra": "extra_images"}
+_GALLERY_LEGACY_FIELDS = {"before_images": "before_image", "after_images": "after_image"}
 _GALLERY_THUMB_W = 1000   # card thumbnails in the list
 _GALLERY_DETAIL_W = 1600  # larger images on the detail page
 
@@ -1468,6 +1303,12 @@ async def _render_gallery_image(project_id: str, field: str, idx: int, w: int):
         {"_id": 0, field: {"$slice": [idx, 1]}},
     )
     arr = (proj or {}).get(field) or []
+    if not arr and idx == 0 and field in _GALLERY_LEGACY_FIELDS:
+        # Starší projekty mají fotku jen v jednom poli before_image/after_image
+        legacy = _GALLERY_LEGACY_FIELDS[field]
+        doc = await db.gallery_projects.find_one(
+            {"$or": [{"id": project_id}, {"slug": project_id}]}, {"_id": 0, legacy: 1})
+        arr = [(doc or {}).get(legacy)] if (doc or {}).get(legacy) else []
     if not arr or not isinstance(arr[0], str):
         return None
     val = arr[0]
@@ -1566,11 +1407,20 @@ async def list_gallery_projects(request: Request):
                 {"$size": {"$ifNull": ["$extra_images", []]}},
             ]},
             "video_count": {"$size": {"$ifNull": ["$videos", []]}},
-            "has_before": {"$gt": [{"$size": {"$ifNull": ["$before_images", []]}}, 0]},
-            "has_after": {"$gt": [{"$size": {"$ifNull": ["$after_images", []]}}, 0]},
+            "has_before": {"$or": [
+                {"$gt": [{"$size": {"$ifNull": ["$before_images", []]}}, 0]},
+                {"$gt": [{"$strLenCP": {"$ifNull": ["$before_image", ""]}}, 0]},
+            ]},
+            "has_after": {"$or": [
+                {"$gt": [{"$size": {"$ifNull": ["$after_images", []]}}, 0]},
+                {"$gt": [{"$strLenCP": {"$ifNull": ["$after_image", ""]}}, 0]},
+            ]},
         }},
-        # Drop the heavy base64 arrays entirely — the client gets URLs instead.
-        {"$project": {"_id": 0, "before_images": 0, "after_images": 0, "extra_images": 0, "videos": 0}},
+        # Drop the heavy base64 entirely — the client gets URLs instead. The legacy
+        # single fields before_image/after_image hold a base64 copy of the first
+        # photo too (21 projects ≈ 15 MB of JSON and prerendered HTML).
+        {"$project": {"_id": 0, "before_images": 0, "after_images": 0, "extra_images": 0, "videos": 0,
+                      "before_image": 0, "after_image": 0}},
     ]
     try:
         projects = await db.gallery_projects.aggregate(pipeline).to_list(100)
@@ -1587,10 +1437,12 @@ async def list_gallery_projects(request: Request):
             videos = d.get("videos") or []
             d["photo_count"] = len(before) + len(after) + len(extra)
             d["video_count"] = len(videos)
-            d["has_before"] = len(before) > 0
-            d["has_after"] = len(after) > 0
+            d["has_before"] = len(before) > 0 or bool(d.get("before_image"))
+            d["has_after"] = len(after) > 0 or bool(d.get("after_image"))
             d.pop("extra_images", None)
             d.pop("videos", None)
+            d.pop("before_image", None)
+            d.pop("after_image", None)
             out.append(_to_urls(d))  # overwrites base64 before/after arrays with URLs
         return [_json_safe(p) for p in out]
     except Exception as e:
@@ -1611,7 +1463,11 @@ async def get_gallery_project(slug_or_id: str, request: Request):
     pid = project.get("id")
     for kind, field in _GALLERY_IMG_FIELDS.items():
         count = len(project.get(field) or [])
+        if count == 0 and project.get(_GALLERY_LEGACY_FIELDS.get(field, "")):
+            count = 1
         project[field] = [_gallery_image_url(base, pid, kind, i, _GALLERY_DETAIL_W) for i in range(count)]
+    project.pop("before_image", None)
+    project.pop("after_image", None)
     return _json_safe(project)
 
 @api_router.post("/admin/gallery/projects")
@@ -1879,7 +1735,14 @@ async def admin_delete_post(post_id: str, request: Request):
 @api_router.get("/health")
 async def health_check():
     """Health check endpoint for Render deployment"""
-    return {"status": "ok", "service": "SeknuTo.cz API", "version": "1.0.0"}
+    # Render doplňuje větev a commit nasazení – podle nich admin pozná, že
+    # backend zaostává za frontendem (nové sekce by vracely 404).
+    return {
+        "status": "ok", "service": "SeknuTo.cz API", "version": "1.0.0",
+        "branch": os.environ.get("RENDER_GIT_BRANCH", ""),
+        "commit": os.environ.get("RENDER_GIT_COMMIT", "")[:7],
+        "features": ["admin-ext", "map", "ai", "job-log"],
+    }
 
 # ─── ADMIN AUTH ───────────────────────────────────────────────────────────────
 
@@ -1931,6 +1794,7 @@ async def admin_stats(request: Request):
     active_vouchers = await db.vouchers.count_documents({"status": "active"})
     total_coupons = await db.coupons.count_documents({})
     total_subscribers = await db.subscribers.count_documents({})
+    new_messages = await db.contact_messages.count_documents({"status": "new"})
 
     completed_bookings = await db.bookings.count_documents({"status": "completed"})
 
@@ -1949,6 +1813,7 @@ async def admin_stats(request: Request):
         "total_coupons": total_coupons,
         "total_subscribers": total_subscribers,
         "total_revenue_estimate": total_revenue,
+        "new_messages": new_messages,
     }
 
 # ─── ADMIN BOOKINGS ───────────────────────────────────────────────────────────
@@ -1996,8 +1861,13 @@ async def admin_update_booking(booking_id: str, request: Request):
     allowed = {"final_price", "estimated_price", "notes", "customer_name", "customer_phone",
                "customer_email", "property_address", "preferred_date", "preferred_time", "status"}
     update = {k: v for k, v in body.items() if k in allowed}
-    if "status" in update and update["status"] not in VALID_BOOKING_STATUSES:
-        raise HTTPException(status_code=400, detail="Invalid status")
+    # Stav se mění jen přes apply_booking_status – jinak by šlo konverzi obejít
+    new_status = update.pop("status", None)
+    if new_status is not None:
+        applied = await apply_booking_status(booking_id, new_status, update.get("final_price"))
+        update.pop("final_price", None)
+        if not update:
+            return {"success": True, "conversion": applied["conversion"]}
     for pf in ("final_price", "estimated_price"):
         if pf in update and update[pf] not in (None, ""):
             try:
@@ -2007,7 +1877,10 @@ async def admin_update_booking(booking_id: str, request: Request):
     if not update:
         raise HTTPException(status_code=400, detail="Žádná změna")
     update["updated_at"] = datetime.now(timezone.utc).isoformat()
-    result = await db.bookings.update_one({"id": booking_id}, {"$set": update})
+    ops = {"$set": update}
+    if "property_address" in update:
+        ops["$unset"] = {"geo": ""}  # nová adresa → poloha na mapě se dohledá znovu
+    result = await db.bookings.update_one({"id": booking_id}, ops)
     if result.matched_count == 0:
         raise HTTPException(status_code=404, detail="Booking not found")
     return {"success": True}
@@ -2291,7 +2164,10 @@ async def admin_update_client(client_id: str, request: Request):
     if not update:
         raise HTTPException(status_code=400, detail="Žádná změna")
     update["updated_at"] = datetime.now(timezone.utc).isoformat()
-    result = await db.clients.update_one({"id": client_id}, {"$set": update})
+    ops = {"$set": update}
+    if "address" in update:
+        ops["$unset"] = {"geo": ""}  # nová adresa → poloha na mapě se dohledá znovu
+    result = await db.clients.update_one({"id": client_id}, ops)
     if result.matched_count == 0:
         raise HTTPException(status_code=404, detail="Klient nenalezen")
     return {"success": True}
@@ -2312,6 +2188,11 @@ async def admin_sync_clients(request: Request):
     Idempotent — matching is by normalized phone/e-mail, so re-running never
     creates duplicates."""
     await verify_admin(request)
+    return await sync_clients_from_history()
+
+
+async def sync_clients_from_history() -> dict:
+    """Doplní databázi klientů z historie objednávek a zpráv (volá i proces na pozadí)."""
     created = 0
     bookings = await db.bookings.find(
         {}, {"_id": 0, "customer_name": 1, "customer_phone": 1,
@@ -2341,22 +2222,171 @@ async def admin_sync_clients(request: Request):
     return {"created": created, "total": total}
 
 
+# ─── OFFLINE KONVERZE (GA4 MEASUREMENT PROTOCOL) ─────────────────────────────
+# Google Ads se má učit na skutečně objednaných zakázkách, ne na načtení
+# stránky. Při změně stavu v adminu proto pošleme GA4 událost, kterou si Ads
+# importuje jako konverzi:
+#   confirmed → qualify_lead        (obhlídka domluvena / nabídka odeslána)
+#   completed → close_convert_lead  (zakázka hotová, s cenou v Kč)
+#   cancelled → disqualify_lead     (jen pro reporting)
+#
+# API secret patří do env proměnné GA4_MP_API_SECRET na serveru, kde běží
+# TENTO backend (Render) – ne do Vercelu a nikdy do repozitáře.
+
+import httpx  # noqa: E402
+
+GA4_MEASUREMENT_ID = os.environ.get("GA4_MEASUREMENT_ID", "G-PCB2R0BRNX")
+GA4_MP_API_SECRET = os.environ.get("GA4_MP_API_SECRET", "")
+GA4_MP_ENDPOINT = "https://www.google-analytics.com/mp/collect"
+
+STATUS_CONVERSION_EVENT = {
+    "confirmed": "qualify_lead",
+    "completed": "close_convert_lead",
+    "cancelled": "disqualify_lead",
+}
+
+
+def _build_mp_payload(booking: dict, event: str, value: Optional[int]) -> Optional[dict]:
+    attr = booking.get("attribution") or {}
+    client_id = attr.get("ga_client_id")
+    if not client_id:
+        return None
+    params = {
+        "lead_id": booking.get("id"),
+        "form_id": "rezervace",
+        "service_type": booking.get("service") or "neuvedeno",
+        # Bez engagement_time_msec GA4 událost nezapočítá do relace
+        "engagement_time_msec": 1,
+    }
+    if attr.get("ga_session_id"):
+        params["session_id"] = int(attr["ga_session_id"])
+    if event == "close_convert_lead" and value:
+        params["value"] = int(value)
+        params["currency"] = "CZK"
+    # Consent Mode i pro serverové události: reklamní signály jen se souhlasem
+    ads = "GRANTED" if attr.get("consent_state") == "granted" else "DENIED"
+    return {
+        "client_id": client_id,
+        "timestamp_micros": int(datetime.now(timezone.utc).timestamp() * 1_000_000),
+        "consent": {"ad_user_data": ads, "ad_personalization": ads},
+        "events": [{"name": event, "params": params}],
+    }
+
+
+async def send_lead_conversion(booking_id: str, event: str, value: Optional[int] = None) -> dict:
+    """Pošle konverzi do GA4 nejvýš jednou. Výsledek uloží k objednávce, aby ho
+    admin viděl a mohl případně zopakovat. Nikdy nevyhazuje výjimku – změna
+    stavu zakázky nesmí selhat kvůli Googlu."""
+    now = datetime.now(timezone.utc).isoformat()
+    field = f"conversions.{event}"
+
+    # Atomický zámek: odešle jen ten, kdo stav přepne na "sending". Dvě rychlé
+    # změny stavu po sobě tak nepošlou stejnou konverzi dvakrát.
+    claimed = await db.bookings.find_one_and_update(
+        {"id": booking_id, f"{field}.status": {"$nin": ["sent", "sending"]}},
+        {"$set": {f"{field}.status": "sending", f"{field}.at": now}},
+        projection={"_id": 0},
+        return_document=ReturnDocument.AFTER,
+    )
+    if not claimed:
+        current = await db.bookings.find_one({"id": booking_id}, {"_id": 0, field: 1})
+        return ((current or {}).get("conversions") or {}).get(event) or {"status": "unknown"}
+
+    payload = _build_mp_payload(claimed, event, value)
+    if payload is None:
+        result = {"status": "skipped", "reason": "no_client_id", "at": now}
+    elif not GA4_MP_API_SECRET:
+        result = {"status": "failed", "error": "Na serveru chybí GA4_MP_API_SECRET", "at": now}
+    else:
+        try:
+            async with httpx.AsyncClient(timeout=10) as client:
+                r = await client.post(
+                    GA4_MP_ENDPOINT,
+                    params={"measurement_id": GA4_MEASUREMENT_ID, "api_secret": GA4_MP_API_SECRET},
+                    json=payload,
+                )
+            if 200 <= r.status_code < 300:
+                result = {"status": "sent", "at": now, "value": payload["events"][0]["params"].get("value")}
+            else:
+                result = {"status": "failed", "error": f"HTTP {r.status_code}", "at": now}
+        except Exception as e:  # síť, timeout…
+            result = {"status": "failed", "error": str(e)[:200], "at": now}
+
+    if result["status"] == "failed":
+        logger.warning(f"Konverze {event} pro {booking_id} selhala: {result.get('error')}")
+    await db.bookings.update_one({"id": booking_id}, {"$set": {field: result}})
+    return result
+
+
+async def apply_booking_status(booking_id: str, new_status: str, final_price=None) -> dict:
+    """Jediné místo, kde se mění stav objednávky. Všechny cesty v adminu
+    (tlačítka stavu, úprava objednávky, e-mail s „změnit stav") vedou sem,
+    takže konverze nejde obejít."""
+    if new_status not in VALID_BOOKING_STATUSES:
+        raise HTTPException(status_code=400, detail="Invalid status")
+    booking = await db.bookings.find_one({"id": booking_id}, {"_id": 0})
+    if not booking:
+        raise HTTPException(status_code=404, detail="Booking not found")
+
+    update = {"status": new_status}
+    if final_price not in (None, ""):
+        try:
+            final_price = int(final_price)
+        except (TypeError, ValueError):
+            raise HTTPException(status_code=400, detail="Cena musí být číslo v Kč")
+        update["final_price"] = final_price
+    price = final_price if final_price not in (None, "") else booking.get("final_price")
+
+    # Dokončená zakázka bez ceny by Googlu nahlásila konverzi bez hodnoty –
+    # a z té se chytré nabízení nemá co učit.
+    if new_status == "completed" and not (price and int(price) > 0):
+        raise HTTPException(status_code=400, detail="Pro dokončení zadejte cenu zakázky v Kč.")
+
+    update["updated_at"] = datetime.now(timezone.utc).isoformat()
+    # Kdy byla zakázka dokončena – přehled podle toho počítá tržby v období
+    if new_status == "completed" and booking.get("status") != "completed":
+        update["completed_at"] = update["updated_at"]
+    await db.bookings.update_one({"id": booking_id}, {"$set": update})
+
+    conversion = None
+    event = STATUS_CONVERSION_EVENT.get(new_status)
+    if event:
+        conversion = await send_lead_conversion(booking_id, event, price if new_status == "completed" else None)
+    return {"booking": {**booking, **update}, "conversion": conversion}
+
+
+@api_router.post("/admin/bookings/{booking_id}/conversions/{event}/retry")
+async def admin_retry_conversion(booking_id: str, event: str, request: Request):
+    """Znovu odešle konverzi, která selhala (např. před nastavením API secretu)."""
+    await verify_admin(request)
+    if event not in STATUS_CONVERSION_EVENT.values():
+        raise HTTPException(status_code=400, detail="Neznámá konverze")
+    booking = await db.bookings.find_one({"id": booking_id}, {"_id": 0, "final_price": 1, "conversions": 1})
+    if not booking:
+        raise HTTPException(status_code=404, detail="Booking not found")
+    state = (booking.get("conversions") or {}).get(event) or {}
+    if state.get("status") == "sent":
+        return {"conversion": state}
+    # Uvolníme zámek po selhání / uvíznutém "sending"
+    await db.bookings.update_one({"id": booking_id}, {"$set": {f"conversions.{event}.status": "retry"}})
+    value = booking.get("final_price") if event == "close_convert_lead" else None
+    return {"conversion": await send_lead_conversion(booking_id, event, value)}
+
+
 @api_router.patch("/admin/bookings/{booking_id}/status")
 async def admin_update_booking_status(booking_id: str, request: Request):
     await verify_admin(request)
     body = await request.json()
     new_status = body.get("status")
-    if new_status not in ["pending", "confirmed", "completed", "cancelled"]:
-        raise HTTPException(status_code=400, detail="Invalid status")
-    result = await db.bookings.update_one({"id": booking_id}, {"$set": {"status": new_status}})
-    if result.matched_count == 0:
-        raise HTTPException(status_code=404, detail="Booking not found")
+    # Změna stavu + případná konverze do GA4 (Dokončeno vyžaduje cenu)
+    applied = await apply_booking_status(booking_id, new_status, body.get("final_price"))
 
     # E-mail zákazníkovi se posílá JEN když si to admin výslovně přeje (notify=true).
     # Změna kategorie je jinak tichá – nechceme klienta zbytečně obtěžovat.
+    # Konverze výš se odešle nezávisle na tom, jestli e-mail jde, nebo ne.
     notify = bool(body.get("notify"))
     if notify and resend and RESEND_API_KEY:
-        booking_doc = await db.bookings.find_one({"id": booking_id}, {"_id": 0})
+        booking_doc = applied["booking"]
         if booking_doc and booking_doc.get("customer_email"):
             email_map = {
                 "confirmed": {
@@ -2383,8 +2413,8 @@ async def admin_update_booking_status(booking_id: str, request: Request):
                     logger.info(f"Status email '{new_status}' sent to {booking_doc['customer_email']}")
                 except Exception as e:
                     logger.error(f"Status email failed for booking {booking_id}: {str(e)}")
-    
-    return {"success": True}
+
+    return {"success": True, "conversion": applied["conversion"]}
 
 
 # ─── ADMIN CUSTOM EMAIL TO CUSTOMER ──────────────────────────────────────────
@@ -2414,60 +2444,11 @@ def _email_button(label: str, url: str, c1: str, c2: str) -> str:
 
 
 def _render_booking_email(customer_name, service_name, booking_doc, data) -> str:
-    message_html = (data.message or "").replace("\n", "<br>")
-
-    cta_block = ""
-    if (data.cta_label or "").strip() and (data.cta_url or "").strip():
-        cta_block = ('<div style="text-align:center;margin:4px 0 24px;">'
-                     + _email_button(data.cta_label.strip(), data.cta_url.strip(), "#2E8B3E", "#3FA34D")
-                     + '</div>')
-
-    review_buttons = ""
-    if (data.review_google or "").strip() or (data.review_seznam or "").strip():
-        btns = ""
-        if (data.review_google or "").strip():
-            btns += _email_button("★ Ohodnotit na Google", data.review_google.strip(), "#2E8B3E", "#4CAF50")
-        if (data.review_seznam or "").strip():
-            btns += _email_button("★ Ohodnotit na Seznamu", data.review_seznam.strip(), "#c8102e", "#e23b54")
-        review_buttons = (
-            '<div style="text-align:center;margin:8px 0 24px;padding:20px;background:#f0fdf4;'
-            'border:1px solid #d6f0dc;border-radius:14px;">'
-            '<p style="font-size:15px;color:#1B4332;margin:0 0 14px;font-weight:700;">'
-            'Byli jste spokojeni? Budeme moc rádi za hodnocení 🙏</p>'
-            f'{btns}</div>'
-        )
-
-    return f"""<!DOCTYPE html>
-<html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
-<body style="font-family:'Segoe UI',Arial,sans-serif;background:#eef2ee;margin:0;padding:20px;">
-<div style="max-width:600px;margin:0 auto;">
-  <div style="background-color:#2E8B3E;background-image:linear-gradient(135deg,#1B4332,#3FA34D);padding:30px 32px;border-radius:18px 18px 0 0;text-align:center;">
-    <div style="display:inline-block;width:44px;height:44px;line-height:44px;background:rgba(255,255,255,0.16);border-radius:50%;font-size:22px;">🌿</div>
-    <h2 style="color:#ffffff;margin:10px 0 0;font-size:22px;letter-spacing:0.3px;">SeknuTo<span style="color:#c8f5d2;">.cz</span></h2>
-    <p style="color:rgba(255,255,255,0.85);margin:6px 0 0;font-size:13px;">Zpráva k vaší zakázce</p>
-  </div>
-  <div style="background:#ffffff;padding:30px;border:1px solid #e5e7eb;border-top:none;">
-    <p style="font-size:15px;color:#374151;margin:0 0 8px;">Dobrý den, <strong>{customer_name}</strong>,</p>
-    <div style="font-size:15px;color:#4b5563;line-height:1.75;margin:16px 0 22px;">{message_html}</div>
-    {cta_block}
-    {review_buttons}
-    <div style="background:#f7faf7;border-left:4px solid #3FA34D;border-radius:8px;padding:14px 16px;margin-bottom:22px;font-size:13px;color:#6b7280;">
-      <strong style="color:#374151;">Služba:</strong> {service_name}<br>
-      <strong style="color:#374151;">Termín:</strong> {booking_doc.get('preferred_date','') or '–'}<br>
-      <strong style="color:#374151;">Adresa:</strong> {booking_doc.get('property_address','') or '–'}
-    </div>
-    <p style="font-size:13px;color:#9ca3af;margin:0;text-align:center;">
-      Máte dotaz? <a href="https://wa.me/420730588372" style="color:#2E8B3E;font-weight:600;text-decoration:none;">WhatsApp 730 588 372</a>
-      &nbsp;·&nbsp; <a href="mailto:info@seknuto.cz" style="color:#2E8B3E;text-decoration:none;">info@seknuto.cz</a>
-    </p>
-  </div>
-  <div style="background:#12210f;padding:18px;text-align:center;border-radius:0 0 18px 18px;">
-    <p style="color:#7fce90;margin:0;font-size:12px;font-weight:600;">SeknuTo.cz — Trávník bez starostí!</p>
-    <p style="color:#5a6b57;margin:6px 0 0;font-size:11px;">Dušan Macháček · IČO 24889229 · Dvůr Králové nad Labem</p>
-  </div>
-</div>
-</body></html>"""
-
+    return emails.custom_message(
+        customer_name, data.message, service_name, booking_doc,
+        cta_label=data.cta_label or "", cta_url=data.cta_url or "",
+        review_links=[("Ohodnotit na Google", data.review_google or ""), ("Ohodnotit na Seznamu", data.review_seznam or "")],
+    )
 
 def _voucher_card_html(code, discount_text, valid_until_cz, url) -> str:
     return (
@@ -2482,53 +2463,12 @@ def _voucher_card_html(code, discount_text, valid_until_cz, url) -> str:
 
 
 def _render_marketing_email(name, message, cta_label, cta_url, review_google, review_seznam, unsubscribe_url, voucher_html="") -> str:
-    """Branded bulk/marketing e-mail. Like the booking e-mail but without the
-    per-booking info box and WITH an unsubscribe link in the footer (anti-spam)."""
-    message_html = (message or "").replace("\n", "<br>")
-
-    cta_block = ""
-    if (cta_label or "").strip() and (cta_url or "").strip():
-        cta_block = ('<div style="text-align:center;margin:8px 0 24px;">'
-                     + _email_button(cta_label.strip(), cta_url.strip(), "#2E8B3E", "#3FA34D")
-                     + '</div>')
-
-    review_buttons = ""
-    if (review_google or "").strip() or (review_seznam or "").strip():
-        btns = ""
-        if (review_google or "").strip():
-            btns += _email_button("★ Ohodnotit na Google", review_google.strip(), "#2E8B3E", "#4CAF50")
-        if (review_seznam or "").strip():
-            btns += _email_button("★ Ohodnotit na Seznamu", review_seznam.strip(), "#c8102e", "#e23b54")
-        review_buttons = ('<div style="text-align:center;margin:8px 0 24px;">' + btns + '</div>')
-
-    return f"""<!DOCTYPE html>
-<html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
-<body style="font-family:'Segoe UI',Arial,sans-serif;background:#eef2ee;margin:0;padding:20px;">
-<div style="max-width:600px;margin:0 auto;">
-  <div style="background-color:#2E8B3E;background-image:linear-gradient(135deg,#1B4332,#3FA34D);padding:30px 32px;border-radius:18px 18px 0 0;text-align:center;">
-    <div style="display:inline-block;width:44px;height:44px;line-height:44px;background:rgba(255,255,255,0.16);border-radius:50%;font-size:22px;">🌿</div>
-    <h2 style="color:#ffffff;margin:10px 0 0;font-size:22px;letter-spacing:0.3px;">SeknuTo<span style="color:#c8f5d2;">.cz</span></h2>
-    <p style="color:rgba(255,255,255,0.85);margin:6px 0 0;font-size:13px;">Nabídka &amp; novinky</p>
-  </div>
-  <div style="background:#ffffff;padding:30px;border:1px solid #e5e7eb;border-top:none;">
-    <p style="font-size:15px;color:#374151;margin:0 0 8px;">Dobrý den, <strong>{name}</strong>,</p>
-    <div style="font-size:15px;color:#4b5563;line-height:1.75;margin:16px 0 22px;">{message_html}</div>
-    {voucher_html}
-    {cta_block}
-    {review_buttons}
-    <p style="font-size:13px;color:#9ca3af;margin:0;text-align:center;">
-      Máte dotaz? <a href="https://wa.me/420730588372" style="color:#2E8B3E;font-weight:600;text-decoration:none;">WhatsApp 730 588 372</a>
-      &nbsp;·&nbsp; <a href="mailto:info@seknuto.cz" style="color:#2E8B3E;text-decoration:none;">info@seknuto.cz</a>
-    </p>
-  </div>
-  <div style="background:#12210f;padding:18px;text-align:center;border-radius:0 0 18px 18px;">
-    <p style="color:#7fce90;margin:0;font-size:12px;font-weight:600;">SeknuTo.cz — Trávník bez starostí!</p>
-    <p style="color:#5a6b57;margin:6px 0 0;font-size:11px;">Dušan Macháček · IČO 24889229 · Dvůr Králové nad Labem</p>
-    <p style="margin:10px 0 0;font-size:11px;"><a href="{unsubscribe_url}" style="color:#5a6b57;text-decoration:underline;">Odhlásit se z nabídek</a></p>
-  </div>
-</div>
-</body></html>"""
-
+    """Hromadný e-mail – jednotný vzhled, s odkazem na odhlášení (anti-spam)."""
+    return emails.marketing(
+        name, message, cta_label or "", cta_url or "",
+        review_links=[("Ohodnotit na Google", review_google or ""), ("Ohodnotit na Seznamu", review_seznam or "")],
+        unsubscribe_url=unsubscribe_url, voucher_html=voucher_html,
+    )
 
 class BulkEmailRequest(BaseModel):
     subject: str
@@ -2815,6 +2755,11 @@ async def admin_send_custom_email(booking_id: str, data: AdminEmailRequest, requ
         raise HTTPException(status_code=400, detail="Zákazník nemá email")
 
     subject = ("[TEST] " + data.subject) if is_test else data.subject
+    wants_status = (not is_test and data.set_status in VALID_BOOKING_STATUSES) and data.set_status
+    # Cenu ověříme PŘED odesláním – jinak by e-mail odešel a admin by pak
+    # dostal matoucí chybu, že se odeslat nepodařil.
+    if wants_status == "completed" and not (booking_doc.get("final_price") or 0) > 0:
+        raise HTTPException(status_code=400, detail="Pro dokončení zadejte nejdřív cenu zakázky v Kč.")
     try:
         await asyncio.to_thread(resend.Emails.send, {
             "from": SENDER_EMAIL,
@@ -2823,15 +2768,18 @@ async def admin_send_custom_email(booking_id: str, data: AdminEmailRequest, requ
             "html": email_html,
         })
         logger.info(f"Admin email {'(test) ' if is_test else ''}sent to {recipient} for booking {booking_id}")
-        # Real send only: optionally advance the booking status (no 2nd auto email).
-        status_changed = None
-        if not is_test and data.set_status and data.set_status in VALID_BOOKING_STATUSES:
-            await db.bookings.update_one({"id": booking_id}, {"$set": {"status": data.set_status}})
-            status_changed = data.set_status
-        return {"success": True, "message": f"Email odeslán na {recipient}", "status": status_changed, "test": is_test}
     except Exception as e:
         logger.error(f"Admin custom email failed: {str(e)}")
         raise HTTPException(status_code=500, detail=f"Nepodařilo se odeslat email: {str(e)}")
+
+    # Real send only: optionally advance the booking status (no 2nd auto email).
+    # Stejná cesta jako tlačítka stavu, takže se odešle i konverze.
+    status_changed, conversion = None, None
+    if wants_status:
+        applied = await apply_booking_status(booking_id, wants_status)
+        status_changed, conversion = wants_status, applied["conversion"]
+    return {"success": True, "message": f"Email odeslán na {recipient}", "status": status_changed,
+            "conversion": conversion, "test": is_test}
 
 # ─── ADMIN COUPONS ────────────────────────────────────────────────────────────
 
@@ -3041,6 +2989,13 @@ async def stripe_webhook(request: Request):
 # ─────────────────────────────────────────────────────────────────────────────
 
 # Include the router in the main app
+# Rozšířená administrace: evidence práce, přehled, mapa, AI asistent
+from admin_ext.routes import make_router as make_admin_ext_router  # noqa: E402
+api_router.include_router(make_admin_ext_router(
+    db, verify_admin, SERVICE_NAMES_CZ, _json_safe,
+    deps={"upsert_client": _upsert_client, "apply_booking_status": apply_booking_status},
+))
+
 app.include_router(api_router)
 
 app.add_middleware(
@@ -3088,6 +3043,25 @@ async def startup_db_client():
         logger.info("Gallery indexes created successfully")
     except Exception as e:
         logger.warning(f"Gallery index creation warning (may already exist): {str(e)}")
+
+@app.on_event("startup")
+async def seed_blog():
+    """Úvodní články blogu (viz blog_seed.py) – každý se vloží jen jednou."""
+    try:
+        from blog_seed import seed_blog_posts
+        await seed_blog_posts(db)
+    except Exception as e:
+        logger.warning(f"Blog seed warning: {str(e)}")
+
+@app.on_event("startup")
+async def start_backfill():
+    """Z historie objednávek doplní na pozadí klienty a polohy na mapě
+    (hned po startu a pak každých 6 hodin). Vypnout: AUTO_BACKFILL=0."""
+    if os.environ.get("AUTO_BACKFILL", "1") == "0":
+        return
+    from admin_ext.geocoder import backfill_loop
+    app.state.backfill_task = asyncio.create_task(backfill_loop(db, sync_clients_from_history))
+
 
 @app.on_event("shutdown")
 async def shutdown_db_client():

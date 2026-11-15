@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { Users, Heart, MapPin, Leaf, ArrowRight, User, Hash, Building2, FileCheck, Phone, Mail } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Card, CardContent } from '../components/ui/card';
-import SEOHead from '../components/SEOHead';
+import SEOHead, { SCHEMAS } from '../components/SEOHead';
 import Reveal from '../components/Reveal';
 import ContactPersons from '../components/ContactPersons';
 
@@ -37,6 +37,7 @@ const AboutPage = () => {
         description="Jsme lokální tým zahradníků z Dvůru Králové nad Labem. Poskytujeme profesionální sekání trávy a zahradnické služby s důrazem na spolehlivost a férové ceny."
         canonical="https://seknuto.cz/o-nas"
         keywords="zahradník Dvůr Králové, zahradnická firma Královéhradecký kraj, lokální zahradnické služby"
+        schema={SCHEMAS.breadcrumb([{ name: 'Úvod', url: '/' }, { name: 'O nás', url: '/o-nas' }])}
       />
       {/* Hero */}
       <section className="py-12 md:py-20 bg-gradient-to-br from-[#F0FDF4] via-white to-[#F9FAFB]">
@@ -67,7 +68,11 @@ const AboutPage = () => {
             <Reveal variant="reveal-right" delay={150} className="relative">
               <img
                 src="https://images.pexels.com/photos/6728919/pexels-photo-6728919.jpeg?auto=compress&cs=tinysrgb&w=800" 
-                alt="Tým SeknuTo.cz při práci"
+                // Ilustrační foto z fotobanky – nevydávat za náš tým (TODO majitel: vlastní fotka)
+                alt="Ilustrační fotografie – péče o trávník"
+                width={800}
+                height={533}
+                loading="lazy"
                 className="rounded-2xl shadow-2xl w-full object-cover h-[400px]"
               />
               <div className="absolute -bottom-6 -left-6 bg-white rounded-xl shadow-lg p-4">
@@ -202,64 +207,64 @@ const AboutPage = () => {
 
           <Reveal delay={100}>
             <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 md:p-8">
-              <dl className="grid sm:grid-cols-2 gap-x-8 gap-y-6">
+              <div className="grid sm:grid-cols-2 gap-x-8 gap-y-6">
                 <div className="flex items-start gap-3">
                   <User className="w-5 h-5 text-[#3FA34D] mt-0.5 shrink-0" />
                   <div>
-                    <dt className="text-sm text-[#6B7280]">Jméno a příjmení</dt>
-                    <dd className="font-semibold text-[#222222]">Dušan Macháček</dd>
+                    <p className="text-sm text-[#6B7280]">Jméno a příjmení</p>
+                    <p className="font-semibold text-[#222222]">Dušan Macháček</p>
                   </div>
                 </div>
 
                 <div className="flex items-start gap-3">
                   <Hash className="w-5 h-5 text-[#3FA34D] mt-0.5 shrink-0" />
                   <div>
-                    <dt className="text-sm text-[#6B7280]">IČO</dt>
-                    <dd className="font-semibold text-[#222222]">24889229</dd>
+                    <p className="text-sm text-[#6B7280]">IČO</p>
+                    <p className="font-semibold text-[#222222]">24889229</p>
                   </div>
                 </div>
 
                 <div className="flex items-start gap-3">
                   <Building2 className="w-5 h-5 text-[#3FA34D] mt-0.5 shrink-0" />
                   <div>
-                    <dt className="text-sm text-[#6B7280]">Místo podnikání</dt>
-                    <dd className="font-semibold text-[#222222]">Fibichova 1294, 544 01 Dvůr Králové nad Labem</dd>
+                    <p className="text-sm text-[#6B7280]">Místo podnikání</p>
+                    <p className="font-semibold text-[#222222]">Fibichova 1294, 544 01 Dvůr Králové nad Labem</p>
                   </div>
                 </div>
 
                 <div className="flex items-start gap-3">
                   <FileCheck className="w-5 h-5 text-[#3FA34D] mt-0.5 shrink-0" />
                   <div>
-                    <dt className="text-sm text-[#6B7280]">Zápis v rejstříku</dt>
-                    <dd className="font-semibold text-[#222222]">
+                    <p className="text-sm text-[#6B7280]">Zápis v rejstříku</p>
+                    <p className="font-semibold text-[#222222]">
                       Fyzická osoba zapsaná v živnostenském rejstříku
-                    </dd>
-                    <dd className="text-sm text-[#6B7280] mt-1">
+                    </p>
+                    <p className="text-sm text-[#6B7280] mt-1">
                       Úřad příslušný podle §71 odst. 2 živnostenského zákona: Městský úřad Dvůr Králové nad Labem
-                    </dd>
+                    </p>
                   </div>
                 </div>
 
                 <div className="flex items-start gap-3">
                   <Phone className="w-5 h-5 text-[#3FA34D] mt-0.5 shrink-0" />
                   <div>
-                    <dt className="text-sm text-[#6B7280]">Telefon</dt>
-                    <dd className="font-semibold text-[#222222]">
+                    <p className="text-sm text-[#6B7280]">Telefon</p>
+                    <p className="font-semibold text-[#222222]">
                       <a href="tel:+420730588372" className="hover:text-[#3FA34D] transition-colors">730 588 372</a>
-                    </dd>
+                    </p>
                   </div>
                 </div>
 
                 <div className="flex items-start gap-3">
                   <Mail className="w-5 h-5 text-[#3FA34D] mt-0.5 shrink-0" />
                   <div>
-                    <dt className="text-sm text-[#6B7280]">E-mail</dt>
-                    <dd className="font-semibold text-[#222222]">
+                    <p className="text-sm text-[#6B7280]">E-mail</p>
+                    <p className="font-semibold text-[#222222]">
                       <a href="mailto:info@seknuto.cz" className="hover:text-[#3FA34D] transition-colors">info@seknuto.cz</a>
-                    </dd>
+                    </p>
                   </div>
                 </div>
-              </dl>
+              </div>
 
               <div className="mt-8 pt-6 border-t border-gray-100 flex flex-wrap gap-x-6 gap-y-2 text-sm">
                 <Link to="/gdpr" className="text-[#3FA34D] hover:underline font-medium">

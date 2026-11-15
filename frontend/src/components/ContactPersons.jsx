@@ -34,7 +34,7 @@ const ContactPersons = ({ variant = 'light', className = '', testIdPrefix = 'con
     : 'bg-white border border-gray-100 shadow-sm';
   const nameCls = dark ? 'text-white' : 'text-[#222222]';
   const textCls = dark ? 'text-gray-300' : 'text-[#4B5563]';
-  const mutedCls = dark ? 'text-gray-400' : 'text-[#6B7280]';
+  const mutedCls = dark ? 'text-gray-300' : 'text-[#6B7280]';
   const linkCls = dark
     ? 'text-white hover:text-[#3FA34D]'
     : 'text-[#222222] hover:text-[#3FA34D]';

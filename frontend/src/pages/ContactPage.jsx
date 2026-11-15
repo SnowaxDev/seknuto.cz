@@ -1,4 +1,9 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { formatCzPhone } from '../lib/validation';
+import { HOURS, hoursText, hoursSummary } from '../config/business';
+import { trackFormStart, trackLead, trackFormError } from '../lib/analytics';
+import { getLeadAttribution } from '../lib/attribution';
 import axios from 'axios';
 import { Phone, Mail, MapPin, MessageCircle, Clock, Send, Loader2 } from 'lucide-react';
 import { Button } from '../components/ui/button';
@@ -14,6 +19,23 @@ import { toast } from 'sonner';
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
 
+const CITY_LINKS = [
+  { to: '/zahradnik-dvur-kralove', label: 'Dvůr Králové' },
+  { to: '/sekani-travy-hradec-kralove', label: 'Hradec Králové' },
+  { to: '/sekani-travy-trutnov', label: 'Trutnov' },
+  { to: '/sekani-travy-jaromer', label: 'Jaroměř' },
+  { to: '/sekani-travy-nachod', label: 'Náchod' },
+  { to: '/sekani-travy-vrchlabi', label: 'Vrchlabí' },
+  { to: '/sekani-travy-hostinne', label: 'Hostinné' },
+  { to: '/sekani-travy-horice', label: 'Hořice' },
+  { to: '/sekani-travy-jicin', label: 'Jičín' },
+  { to: '/sekani-travy-ceska-skalice', label: 'Česká Skalice' },
+  { to: '/sekani-travy-nova-paka', label: 'Nová Paka' },
+  { to: '/sekani-travy-upice', label: 'Úpice' },
+  { to: '/sekani-travy-hronov', label: 'Hronov' },
+  { to: '/sekani-travy-smirice', label: 'Smiřice' },
+];
+
 const ContactPage = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formData, setFormData] = useState({
@@ -27,17 +49,21 @@ const ContactPage = () => {
     e.preventDefault();
     
     if (!formData.name || !formData.email || !formData.message) {
+      trackFormError('validation', 'kontakt');
       toast.error('Vyplňte prosím všechna povinná pole');
       return;
     }
 
     setIsSubmitting(true);
     try {
-      await axios.post(`${API}/contact`, formData);
+      await axios.post(`${API}/contact`, { ...formData, attribution: getLeadAttribution() });
+      // Konverze až po 2xx – dřív se z /kontakt v kódu neměřilo vůbec nic
+      trackLead({ formId: 'kontakt', serviceType: 'dotaz', preferredChannel: formData.phone ? 'phone' : 'email' });
       toast.success('Zpráva byla úspěšně odeslána! Brzy se vám ozveme.');
       setFormData({ name: '', email: '', phone: '', message: '' });
     } catch (error) {
       console.error('Contact form failed:', error);
+      trackFormError('submit_failed', 'kontakt');
       toast.error('Při odesílání došlo k chybě. Zkuste to prosím znovu.');
     } finally {
       setIsSubmitting(false);
@@ -50,7 +76,7 @@ const ContactPage = () => {
       title: 'Telefon',
       value: '+420 730 588 372',
       link: 'tel:+420730588372',
-      description: 'Volejte Po-Pá 8-18h',
+      description: hoursSummary(),
     },
     {
       icon: MessageCircle,
@@ -81,7 +107,7 @@ const ContactPage = () => {
         title="Kontakt | SeknuTo.cz – Sekání trávy Dvůr Králové"
         description="Kontaktujte SeknuTo.cz pro nezávaznou cenovou nabídku. Tel: 730 588 372. Zahradnické služby ve Dvoře Králové nad Labem a okolí."
         canonical="https://seknuto.cz/kontakt"
-        schema={SCHEMAS.localBusiness}
+        schema={[SCHEMAS.localBusiness, SCHEMAS.breadcrumb([{ name: 'Úvod', url: '/' }, { name: 'Kontakt', url: '/kontakt' }])]}
       />
       {/* Hero */}
       <section className="py-12 md:py-20 bg-gradient-to-br from-[#F0FDF4] via-white to-[#F9FAFB]">
@@ -167,18 +193,12 @@ const ContactPage = () => {
                     <h3 className="font-semibold text-[#222222]">Pracovní doba</h3>
                   </div>
                   <div className="space-y-2 text-sm">
-                    <div className="flex justify-between">
-                      <span className="text-[#4B5563]">Pondělí - Pátek</span>
-                      <span className="font-medium text-[#222222]">8:00 - 18:00</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-[#4B5563]">Sobota</span>
-                      <span className="font-medium text-[#222222]">9:00 - 15:00</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-[#4B5563]">Neděle</span>
-                      <span className="text-[#9CA3AF]">Zavřeno</span>
-                    </div>
+                    {HOURS.map((h) => (
+                      <div key={h.label} className="flex justify-between">
+                        <span className="text-[#4B5563]">{h.label}</span>
+                        <span className={h.opens ? 'font-medium text-[#222222]' : 'text-[#9CA3AF]'}>{hoursText(h)}</span>
+                      </div>
+                    ))}
                   </div>
                 </CardContent>
               </Card>
@@ -213,7 +233,7 @@ const ContactPage = () => {
               
               <Card className="rounded-xl border-gray-100 shadow-lg">
                 <CardContent className="p-6 md:p-8">
-                  <form onSubmit={handleSubmit} className="space-y-5">
+                  <form onSubmit={handleSubmit} className="space-y-5" onFocus={() => trackFormStart('kontakt')}>
                     {/* Name */}
                     <div>
                       <Label htmlFor="name" className="text-sm font-medium text-[#222222]">
@@ -255,10 +275,14 @@ const ContactPage = () => {
                       <Input
                         id="phone"
                         type="tel"
+                        inputMode="tel"
+                        autoComplete="tel"
                         value={formData.phone}
-                        onChange={(e) => setFormData(prev => ({ ...prev, phone: e.target.value }))}
+                        /* Stejné formátování jako v poptávce – zákazník píše číslice,
+                           mezery doplníme za něj. */
+                        onChange={(e) => setFormData(prev => ({ ...prev, phone: formatCzPhone(e.target.value) }))}
                         className="mt-2 h-12"
-                        placeholder="+420 123 456 789"
+                        placeholder="730 588 372"
                         data-testid="contact-input-phone"
                       />
                     </div>
@@ -318,10 +342,74 @@ const ContactPage = () => {
             <MapPin className="w-12 h-12 text-[#3FA34D] mx-auto mb-4" />
             <h3 className="text-xl font-bold text-[#222222] mb-2">Dvůr Králové nad Labem</h3>
             <p className="text-[#4B5563] mb-4">a okolí do vzdálenosti 50 km</p>
-            <p className="text-sm text-[#9CA3AF]">
-              Trutnov • Jaroměř • Náchod • Hradec Králové • a další
+            <p className="text-sm text-[#4B5563]">
+              {CITY_LINKS.map((c, i) => (
+                <span key={c.to}>
+                  {i > 0 && ' • '}
+                  <Link to={c.to} className="hover:text-[#2E8B3E] hover:underline">{c.label}</Link>
+                </span>
+              ))}
             </p>
           </Reveal>
+        </div>
+      </section>
+
+      {/* Jak nás kontaktovat – praktické informace (dost textu pro vyhledávače i AI) */}
+      <section className="py-12 md:py-16 bg-white" data-testid="contact-guide">
+        <div className="max-w-3xl mx-auto px-4 space-y-8 text-[#374151] leading-relaxed">
+          <div>
+            <h2 className="text-2xl font-bold text-[#222222] mb-3" style={{ fontFamily: 'Poppins, sans-serif' }}>
+              Jak nás nejrychleji kontaktovat
+            </h2>
+            <p className="mb-3">
+              Nejrychlejší je zpráva na WhatsApp nebo nezávazná poptávka přes formulář na webu. Napište, co na zahradě
+              potřebujete, adresu nebo alespoň obec a přidejte pár fotek – u jednoduchých zakázek vám podle fotek
+              řekneme cenu rovnou, u větších se domluvíme na bezplatné obhlídce. Na každou poptávku odpovídáme
+              nejpozději do 24 hodin.
+            </p>
+            <p>
+              Při práci na zahradě často nestihneme vzít telefon. Když nedovoláte, nechte nám zprávu nebo SMS na čísle
+              730 588 372 a ozveme se zpátky, jakmile to půjde.
+            </p>
+          </div>
+          <div>
+            <h2 className="text-2xl font-bold text-[#222222] mb-3" style={{ fontFamily: 'Poppins, sans-serif' }}>
+              Co napsat do poptávky
+            </h2>
+            <ul className="list-disc pl-5 space-y-1.5">
+              <li>Jakou službu potřebujete – sekání, stříhání tújí, kácení, úklid zahrady, vyčištění pozemku…</li>
+              <li>Přibližnou velikost plochy nebo délku a výšku živého plotu.</li>
+              <li>Stav zahrady – pravidelně udržovaná, nebo přerostlá a zanedbaná.</li>
+              <li>Do kdy je potřeba práci udělat a jestli jde o jednorázovou, nebo pravidelnou péči.</li>
+              <li>Fotky – ušetří čas vám i nám a cenu pak řekneme přesněji.</li>
+            </ul>
+          </div>
+          <div>
+            <h2 className="text-2xl font-bold text-[#222222] mb-3" style={{ fontFamily: 'Poppins, sans-serif' }}>
+              S čím vám pomůžeme
+            </h2>
+            <p>
+              Postaráme se o <Link to="/pravidelne-sekani-travy" className="font-semibold text-[#2E8B3E] hover:underline">sekání trávy</Link>,{' '}
+              <Link to="/strihani-keru-kaceni-stromu" className="font-semibold text-[#2E8B3E] hover:underline">stříhání tújí a keřů</Link>,{' '}
+              <Link to="/kaceni-stromu" className="font-semibold text-[#2E8B3E] hover:underline">kácení stromů</Link>,{' '}
+              <Link to="/likvidace-pozemku" className="font-semibold text-[#2E8B3E] hover:underline">likvidaci zarostlých pozemků</Link>,{' '}
+              <Link to="/cisteni-zahrady" className="font-semibold text-[#2E8B3E] hover:underline">úklid zahrady</Link>,{' '}
+              <Link to="/pokladani-travniku" className="font-semibold text-[#2E8B3E] hover:underline">pokládku travního koberce</Link> i{' '}
+              <Link to="/realizace-zahrad" className="font-semibold text-[#2E8B3E] hover:underline">realizaci celé zahrady</Link>.
+              Obhlídka a nacenění jsou zdarma, cenu znáte předem a platíte až po dokončení práce. V okruhu 50 km od
+              Dvora Králové nad Labem si neúčtujeme dojezd.
+            </p>
+          </div>
+          <div>
+            <h2 className="text-2xl font-bold text-[#222222] mb-3" style={{ fontFamily: 'Poppins, sans-serif' }}>
+              Fakturační údaje
+            </h2>
+            <p>
+              Dušan Macháček – SeknuTo.cz, Fibichova 1294, 544 01 Dvůr Králové nad Labem, IČO 24889229. Fyzická osoba
+              zapsaná v živnostenském rejstříku. Další informace o nás najdete na stránce{' '}
+              <Link to="/o-nas" className="font-semibold text-[#2E8B3E] hover:underline">O nás</Link>.
+            </p>
+          </div>
         </div>
       </section>
     </div>

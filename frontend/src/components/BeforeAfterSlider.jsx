@@ -4,8 +4,14 @@ import { ChevronsLeftRight } from 'lucide-react';
 /**
  * Interaktivní porovnání PŘED/PO – tažením čáry po obrázku se odkrývá výsledek.
  * Funguje myší i dotykem (pointer events).
+ *
+ * Volitelně beforeSrcSet/afterSrcSet + sizes: mobil si stáhne menší variantu.
+ * width/height určují poměr stran obrázku (prohlížeč si rezervuje místo → CLS 0).
  */
-const BeforeAfterSlider = ({ before, after, alt = '', className = '', showLabels = true, priority = false }) => {
+const BeforeAfterSlider = ({
+  before, after, alt = '', className = '', showLabels = true, priority = false,
+  beforeSrcSet, afterSrcSet, sizes, width, height, eager = false,
+}) => {
   const containerRef = useRef(null);
   const draggingRef = useRef(false);
   const [position, setPosition] = useState(50); // % zleva
@@ -45,10 +51,14 @@ const BeforeAfterSlider = ({ before, after, alt = '', className = '', showLabels
       {/* PO – podklad */}
       <img
         src={after}
+        srcSet={afterSrcSet}
+        sizes={sizes}
+        width={width}
+        height={height}
         alt={`Po – ${alt}`}
         className="absolute inset-0 w-full h-full object-cover"
         draggable={false}
-        loading={priority ? 'eager' : 'lazy'}
+        loading={priority || eager ? 'eager' : 'lazy'}
         fetchpriority={priority ? 'high' : 'auto'}
         decoding="async"
       />
@@ -59,10 +69,14 @@ const BeforeAfterSlider = ({ before, after, alt = '', className = '', showLabels
       >
         <img
           src={before}
+          srcSet={beforeSrcSet}
+          sizes={sizes}
+          width={width}
+          height={height}
           alt={`Před – ${alt}`}
           className="absolute inset-0 w-full h-full object-cover"
           draggable={false}
-          loading={priority ? 'eager' : 'lazy'}
+          loading={priority || eager ? 'eager' : 'lazy'}
           decoding="async"
         />
       </div>

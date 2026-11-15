@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { RATING_SHORT, REVIEWS, whatsappHref } from '../config/contact';
 import { 
   CheckCircle, ArrowRight, Star, Shield, Clock,
   Scissors, Sprout, Package, Phone, Zap,
@@ -55,7 +56,7 @@ const PricingPage = () => {
   ];
 
   const benefits = [
-    { icon: Star, title: '5/5 hodnocení', desc: 'Přes 20 spokojených zákazníků nás hodnotí na plný počet hvězd.' },
+    { icon: Star, title: RATING_SHORT, desc: `Hodnocení od ${REVIEWS.count} zákazníků na nezávislém katalogu ${REVIEWS.label}.` },
     { icon: Shield, title: 'Cena vždy předem', desc: 'Nikdy nezačínáme bez odsouhlasené ceny. Žádná překvapení.' },
     { icon: Clock, title: 'Odpověď do 24h', desc: 'Na každou poptávku odpovídáme nejpozději do druhého dne.' },
     { icon: MapPin, title: 'Dvůr Králové + 50 km', desc: 'Nově i Hradec Králové. Pokrýváme Trutnov, Vrchlabí, Hostinné, Jaroměř, Náchod, Hořice, Jičín a okolí.' },
@@ -65,6 +66,36 @@ const PricingPage = () => {
     { question: 'Proč nezveřejňujete ceník?', answer: 'Každá zahrada je jiná. Cena závisí na velikosti, stavu a přístupnosti. Chceme vám dát přesnou cenu – ne orientační číslo, které pak nesedí.' },
     { question: 'Je prohlídka opravdu zdarma?', answer: 'Ano, 100% zdarma a bez závazku. Přijedeme, podíváme se a nacenujeme. Pokud se nedohodneme, nic neplatíte.' },
     { question: 'Jak rychle dostanu cenu?', answer: 'Cenu dostanete přímo při prohlídce – na místě, bez čekání.' },
+  ];
+
+  // Jak se tvoří cena u hlavních služeb – bez částek (pravidlo značky: žádné Kč
+  // na webu), s odkazem na stránku služby. Kácení první: přes sitelink „Ceník“
+  // sem z Google Ads chodí hlavně lidé, kteří hledají „kácení stromů cena“.
+  const servicePricing = [
+    {
+      icon: TreeDeciduous,
+      title: 'Kácení stromů',
+      to: '/kaceni-stromu',
+      text: 'Cenu určuje hlavně výška a průměr kmene a to, co je kolem – dům, plot, vedení nebo záhon. Rizikové kácení po částech trvá déle než položení celého stromu. Záleží i na tom, jestli dřevo necháte na místě, nebo ho odvezeme.',
+    },
+    {
+      icon: Scissors,
+      title: 'Stříhání tújí a živých plotů',
+      to: '/strihani-tuji-cena',
+      text: 'Počítá se délka a výška plotu, o kolik se zkracuje a jak je plot přístupný z obou stran. V ceně je i úklid a odvoz ořezaných větví.',
+    },
+    {
+      icon: Flame,
+      title: 'Likvidace zarostlých pozemků',
+      to: '/likvidace-pozemku',
+      text: 'Rozhoduje plocha, hustota a výška porostu – jiná je vysoká tráva, jiné husté křoviny a nálety. Do ceny se promítá i množství biomasy na odvoz.',
+    },
+    {
+      icon: Leaf,
+      title: 'Sekání trávy',
+      to: '/sekani-travy-cena',
+      text: 'Hlavní je plocha a stav trávníku: pravidelně sekaný trávník je rychlejší než přerostlý. Pravidelná péče vychází výhodněji než jednorázové sekání.',
+    },
   ];
 
   const priceFactors = [
@@ -78,14 +109,14 @@ const PricingPage = () => {
   return (
     <div className="min-h-screen pt-16" data-testid="pricing-page">
       <SEOHead
-        title="Cena sekání trávy – transparentně a bez překvapení | SeknuTo.cz"
-        description="Cenu vždy stanovíme po bezplatné prohlídce vaší zahrady. Žádné skryté poplatky. Sekání trávy, stříhání keřů, kácení stromů, realizace zahrad, likvidace pozemků. Dvůr Králové a okolí."
+        title="Ceník zahradnických prací Dvůr Králové – cena předem | SeknuTo.cz"
+        description="Jak se počítá cena kácení stromů, stříhání tújí, likvidace pozemku a sekání trávy. Cenu řekneme předem po obhlídce zdarma, z fotky na WhatsApp do 24 h."
         canonical="https://seknuto.cz/cenik"
         keywords="cena sekání trávy, cena pokládky travního koberce, travní koberec cena za m2, cena stříhání keřů, cena kácení stromu, cena realizace zahrady, kalkulace zahradník, bezplatná obhlídka zahrady, zahradnické služby Dvůr Králové"
         schema={[
           SCHEMAS.breadcrumb([
             { name: 'Úvod', url: '/' },
-            { name: 'Jak to funguje', url: '/cenik' },
+            { name: 'Ceník', url: '/cenik' },
           ]),
           SCHEMAS.faqPage(faqItems),
         ]}
@@ -100,7 +131,7 @@ const PricingPage = () => {
               <span className="text-sm font-medium text-[#3FA34D]">Bezplatná obhlídka • Cena vždy předem</span>
             </div>
             <h1 className="text-3xl md:text-4xl font-bold text-gray-900 mb-3" style={{ fontFamily: 'Poppins, sans-serif' }}>
-              Jak zjistíte cenu?
+              Ceník zahradnických prací Dvůr Králové
             </h1>
             <p className="text-gray-600 max-w-2xl mx-auto mb-6">
               Každá zahrada je jiná. Proto nabízíme <strong>bezplatnou obhlídku</strong> na místě,
@@ -111,7 +142,7 @@ const PricingPage = () => {
           <div className="flex flex-wrap justify-center gap-6 text-sm text-gray-500">
             <div className="flex items-center gap-2">
               <Star className="w-4 h-4 text-yellow-500 fill-yellow-500" />
-              <span>5/5 hodnocení</span>
+              <span>{RATING_SHORT}</span>
             </div>
             <div className="flex items-center gap-2">
               <Shield className="w-4 h-4 text-[#3FA34D]" />
@@ -121,6 +152,57 @@ const PricingPage = () => {
               <Clock className="w-4 h-4 text-[#3FA34D]" />
               <span>Odpověď do 24h</span>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Jak se počítá cena u jednotlivých služeb */}
+      <section className="py-12 bg-white" data-testid="pricing-by-service">
+        <div className="max-w-6xl mx-auto px-4">
+          <Reveal>
+            <h2 className="text-2xl font-bold text-center text-gray-900 mb-3" style={{ fontFamily: 'Poppins, sans-serif' }}>
+              Jak se počítá cena u jednotlivých služeb
+            </h2>
+            <p className="text-center text-gray-600 mb-8 max-w-2xl mx-auto">
+              Pevný ceník nedává smysl – dva stromy stejné výšky můžou být úplně jiná práce.
+              Tady je, podle čeho cenu stanovujeme.
+            </p>
+          </Reveal>
+          <div className="grid sm:grid-cols-2 gap-5">
+            {servicePricing.map((item, idx) => (
+              <Reveal key={item.to} delay={(idx % 2) * 100} variant="reveal-scale">
+                <Card className="rounded-2xl border-2 border-gray-100 hover:border-[#3FA34D]/30 transition-all h-full">
+                  <CardContent className="p-6">
+                    <div className="flex items-center gap-3 mb-3">
+                      <div className="w-11 h-11 bg-[#F0FDF4] rounded-xl flex items-center justify-center shrink-0">
+                        <item.icon className="w-6 h-6 text-[#2E8B3E]" aria-hidden="true" />
+                      </div>
+                      <h3 className="font-bold text-gray-900" style={{ fontFamily: 'Poppins, sans-serif' }}>{item.title}</h3>
+                    </div>
+                    <p className="text-sm text-gray-600 leading-relaxed mb-4">{item.text}</p>
+                    <Link to={item.to} className="text-[#287D37] text-sm font-semibold hover:underline inline-flex items-center gap-1">
+                      {item.title} – více informací <ArrowRight className="w-3 h-3" aria-hidden="true" />
+                    </Link>
+                  </CardContent>
+                </Card>
+              </Reveal>
+            ))}
+          </div>
+
+          <div className="mt-8 rounded-2xl bg-[#F0FDF4] border border-[#3FA34D]/20 p-6 flex flex-col md:flex-row items-center justify-between gap-4" data-track-location="cenik-fotka">
+            <p className="text-gray-800 font-semibold text-center md:text-left">
+              Pošlete fotku přes WhatsApp, cenu řekneme do 24 h.
+            </p>
+            <a
+              href={whatsappHref('Dobrý den, posílám fotku a prosím o cenu. Služba a lokalita: ')}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded-full bg-[#2E8B3E] hover:bg-[#256d31] text-white font-semibold px-6 h-12 shrink-0"
+              data-testid="pricing-whatsapp"
+            >
+              <MessageCircle className="w-5 h-5" aria-hidden="true" />
+              Poslat fotku na WhatsApp
+            </a>
           </div>
         </div>
       </section>

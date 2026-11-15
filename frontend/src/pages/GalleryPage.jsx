@@ -86,6 +86,29 @@ export default function GalleryPage() {
 
   useEffect(() => {
     let cancelled = false;
+    let haveData = !!cached;
+
+    // 1) Statický snapshot z buildu (public/data/gallery.json) je na CDN a je tu
+    //    hned – galerie se ukáže do vteřiny i když backend teprve vstává.
+    //    Prerender z něj vykreslí realizace do HTML pro vyhledávače.
+    const loadSnapshot = async () => {
+      try {
+        const r = await fetch('/data/gallery.json', { cache: 'no-cache' });
+        if (!r.ok) return;
+        const snap = await r.json();
+        if (cancelled || !Array.isArray(snap) || !snap.length || haveData) return;
+        haveData = true;
+        setProjects(snap.map(normalizeProject));
+        setLoading(false);
+      } catch { /* snapshot je jen zrychlení, nic se neděje */ }
+      finally {
+        // Při prerenderu API nevoláme – bez tohohle by prázdný snapshot nechal
+        // v HTML navždy kostru karet místo informace, že ukázky připravujeme.
+        if (window.__PRERENDER__ && !cancelled) setLoading(false);
+      }
+    };
+
+    // 2) Aktuální data z API – přepíšou snapshot, jakmile backend odpoví.
     // Zobrazujeme VÝHRADNĚ vlastní nahrané realizace. Žádné ukázkové/stock fotky –
     // při prázdnu nebo chybě raději nic (resp. hláška), ať web nepůsobí falešně.
     // Backend (Render free) se může uspat → pár pokusů, ať přežijeme studený start.
@@ -98,6 +121,7 @@ export default function GalleryPage() {
           const r = await axios.get(`${API}/gallery/projects`, { timeout: 30000 });
           if (cancelled) return;
           const data = (Array.isArray(r.data) ? r.data : []).map(normalizeProject);
+          haveData = true;
           setProjects(data);
           setError(false);
           setLoading(false);
@@ -107,10 +131,13 @@ export default function GalleryPage() {
           // zkusíme znovu; error nastavíme až po vyčerpání pokusů
         }
       }
-      // Když máme cache, necháme ji být (žádná chyba); jinak ukážeme hlášku.
-      if (!cancelled) { setLoading(false); if (!cached) setError(true); }
+      // Když máme cache nebo snapshot, necháme je být (žádná chyba); jinak hláška.
+      if (!cancelled) { setLoading(false); if (!haveData) setError(true); }
     };
-    load();
+
+    loadSnapshot();
+    // Při prerenderu je /api/ zablokované – stačí snapshot, retry by jen zdržoval
+    if (!window.__PRERENDER__) load();
     return () => { cancelled = true; };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -124,8 +151,8 @@ export default function GalleryPage() {
   return (
     <div className="min-h-screen" data-testid="gallery-page">
       <SEOHead
-        title="Ukázky naší práce – Sekání trávy Dvůr Králové | SeknuTo.cz"
-        description="Prohlédněte si realizace SeknuTo.cz – sekání přerostlé trávy, stříhání keřů, jarní balíčky, pravidelná údržba zahrad. Výsledky před a po z Dvůra Králové, Trutnova a okolí."
+        title="Realizace před a po – kácení, túje, pozemky | SeknuTo.cz"
+        description="Realizace před a po ze skutečných zakázek: kácení stromů, stříhání tújí a živých plotů, likvidace zarostlých pozemků i sekání. Dvůr Králové a okolí."
         canonical="https://seknuto.cz/nase-prace"
         keywords="sekání trávy před a po, realizace zahrad Dvůr Králové, ukázky sekání trávy, fotky trávníku, zahradnické práce výsledky"
         schema={SCHEMAS.breadcrumb([
@@ -224,6 +251,61 @@ export default function GalleryPage() {
               )}
             </>
           )}
+        </div>
+      </section>
+
+      {/* O realizacích – stálý text stránky s odkazy na služby */}
+      <section className="py-12 bg-white" data-testid="gallery-about">
+        <div className="max-w-3xl mx-auto px-4 text-[#374151] leading-relaxed space-y-6">
+          <div>
+            <h2 className="text-2xl font-bold text-[#1B4332] mb-3" style={{ fontFamily: 'Poppins, sans-serif' }}>
+              Skutečné zakázky, žádné fotky z fotobanky
+            </h2>
+            <p>
+              Všechny fotky v galerii pocházejí z našich vlastních zakázek ve Dvoře Králové nad Labem a okolí.
+              Fotky před a po pořizujeme sami přímo na místě – posuvníkem na fotce uvidíte, jak se zahrada nebo
+              pozemek po naší práci změnil.
+            </p>
+            <p className="mt-3">
+              Galerii průběžně doplňujeme o nové zakázky. U každé realizace najdete, co jsme dělali a kde – od malých
+              předzahrádek ve městě přes zahrady rodinných domů a chalup až po velké zarostlé parcely, sady a firemní
+              areály. Kliknutím na zakázku otevřete detail s dalšími fotkami, případně videem. Fotky si můžete prohlédnout i podle druhu práce pomocí filtru nahoře.
+            </p>
+          </div>
+          <div>
+            <h2 className="text-2xl font-bold text-[#1B4332] mb-3" style={{ fontFamily: 'Poppins, sans-serif' }}>
+              Co v galerii najdete
+            </h2>
+            <ul className="list-disc pl-5 space-y-1.5">
+              <li><Link to="/sekani-prerostle-travy" className="font-semibold text-[#2E8B3E] hover:underline">Sekání přerostlé trávy</Link> a pravidelně sekané trávníky.</li>
+              <li><Link to="/likvidace-pozemku" className="font-semibold text-[#2E8B3E] hover:underline">Vyčištěné zarostlé pozemky</Link> – křoviny, nálety, buřeň.</li>
+              <li><Link to="/strihani-keru-kaceni-stromu" className="font-semibold text-[#2E8B3E] hover:underline">Stříhání tújí a živých plotů</Link> a ořez keřů.</li>
+              <li><Link to="/kaceni-stromu" className="font-semibold text-[#2E8B3E] hover:underline">Kácení stromů</Link> a úklid po něm.</li>
+              <li><Link to="/cisteni-zahrady" className="font-semibold text-[#2E8B3E] hover:underline">Jarní a podzimní úklid zahrad</Link>.</li>
+              <li><Link to="/pokladani-travniku" className="font-semibold text-[#2E8B3E] hover:underline">Pokládku travního koberce</Link> a <Link to="/realizace-zahrad" className="font-semibold text-[#2E8B3E] hover:underline">realizace zahrad</Link>.</li>
+            </ul>
+          </div>
+          <div>
+            <h2 className="text-2xl font-bold text-[#1B4332] mb-3" style={{ fontFamily: 'Poppins, sans-serif' }}>
+              Jak taková zakázka probíhá
+            </h2>
+            <ol className="list-decimal pl-5 space-y-1.5">
+              <li>Pošlete poptávku nebo fotku zahrady – ozveme se do 24 hodin.</li>
+              <li>Přijedeme na bezplatnou obhlídku, projdeme pozemek a řekneme přesnou cenu.</li>
+              <li>V domluvený termín práci uděláme, odpad naložíme a odvezeme.</li>
+              <li>Pozemek předáme uklizený a platíte až po dokončení – hotově nebo převodem.</li>
+            </ol>
+          </div>
+          <div>
+            <h2 className="text-2xl font-bold text-[#1B4332] mb-3" style={{ fontFamily: 'Poppins, sans-serif' }}>
+              Chcete podobnou proměnu?
+            </h2>
+            <p>
+              Pošlete nám fotku své zahrady přes WhatsApp nebo nezávaznou poptávku. Odpovíme do 24 hodin, přijedeme
+              na bezplatnou obhlídku a cenu vám řekneme předem. Pracujeme ve Dvoře Králové nad Labem a v okolí do
+              50 km – v Hradci Králové, Trutnově, Jaroměři, Náchodě, Vrchlabí, Hostinném, Hořicích i Jičíně.
+            </p>
+          </div>
         </div>
       </section>
 

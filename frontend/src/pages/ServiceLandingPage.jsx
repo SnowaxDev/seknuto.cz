@@ -10,16 +10,36 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '..
 import SEOHead, { SCHEMAS } from '../components/SEOHead';
 import Reveal from '../components/Reveal';
 
+// Odkazy na tematické stránky (audit bod 17) – přidají se k „Dalším službám"
+const TOPIC_LINKS = {
+  'pokladani-travniku': [{ to: '/travni-koberec-hradec-kralove', label: 'Travní koberec Hradec Králové' }],
+  'strihani-keru-kaceni-stromu': [
+    { to: '/kaceni-stromu', label: 'Kácení stromů' },
+    { to: '/strihani-tuji-cena', label: 'Stříhání tújí – cena' },
+  ],
+  'likvidace-pozemku': [{ to: '/cisteni-zahrady', label: 'Čištění a úklid zahrady' }, { to: '/kaceni-stromu', label: 'Kácení stromů' }],
+  'sekani-prerostle-travy': [{ to: '/sekani-travy-cena', label: 'Sekání trávy – cena' }, { to: '/pravidelne-sekani-travy', label: 'Pravidelné sekání trávy' }],
+  'udrzba-zahrady': [{ to: '/pravidelne-sekani-travy', label: 'Pravidelné sekání trávy' }, { to: '/cisteni-zahrady', label: 'Čištění a úklid zahrady' }],
+  'vertikutace-travniku': [{ to: '/pravidelne-sekani-travy', label: 'Pravidelné sekání trávy' }],
+  'odvoz-bioodpadu': [{ to: '/cisteni-zahrady', label: 'Čištění a úklid zahrady' }],
+  'realizace-zahrad': [{ to: '/zahradnik-dvur-kralove', label: 'Zahradník Dvůr Králové' }],
+};
+
 // Samostatné SEO landing stránky pro hlavní služby
 const SERVICE_DATA = {
   'strihani-keru-kaceni-stromu': {
+    aboutTitle: 'Stříhání a ořez se zahradníkem z okolí',
+    about: [
+      'Živý plot z tújí, habru nebo ptačího zobu zůstane hustý jen tehdy, když se stříhá pravidelně a ve správnou dobu. Stříháme ze země, ze žebříku i s výškovou technikou, do roviny i do tvaru, a vždy po sobě uklidíme odstřižky z trávníku i dlažby.',
+      'U stromů děláme zdravotní a bezpečnostní ořez, prosvětlení korun a řez ovocných stromů. Když už strom zachránit nejde nebo ohrožuje dům, pokácíme ho – i po částech v těsném prostoru. Podrobnosti najdete na stránce o kácení stromů.',
+    ],
     badge: 'Keře · túje · živé ploty · stromy',
-    h1: 'Stříhání keřů a kácení stromů',
-    hero: 'Stříhání a tvarování keřů, tújí a živých plotů, ořez i kompletní kácení stromů ve Dvoře Králové nad Labem a okolí do 50 km. Profesionální technika, úklid a odvoz větví v ceně.',
-    metaTitle: 'Stříhání keřů a kácení stromů Dvůr Králové | SeknuTo.cz',
-    metaDescription: 'Profesionální stříhání keřů, živých plotů a tújí, ořez a kácení stromů ve Dvoře Králové a okolí. Rizikové kácení, štěpkování a odvoz větví. Bezplatná obhlídka. 730 588 372',
+    h1: 'Stříhání keřů a živých plotů',
+    hero: 'Stříhání a tvarování živých plotů, tújí a okrasných keřů a ořez stromů ve Dvoře Králové nad Labem a okolí do 50 km. Profesionální technika, úklid a odvoz větví v ceně. Kácení stromů řešíme na samostatné stránce.',
+    metaTitle: 'Stříhání živých plotů, tújí a keřů Dvůr Králové | SeknuTo.cz',
+    metaDescription: 'Stříhání živých plotů, tújí a okrasných keřů, ořez stromů ve Dvoře Králové a okolí 50 km. Úklid a odvoz větví v ceně, obhlídka a nacenění zdarma.',
     keywords: 'stříhání keřů Dvůr Králové, stříhání živých plotů, tvarování tújí, ořez stromů, kácení stromů Dvůr Králové, rizikové kácení, prořez ovocných stromů, štěpkování větví, řez keřů Trutnov',
-    serviceName: 'Stříhání keřů a kácení stromů',
+    serviceName: 'Stříhání živých plotů, tújí a keřů',
     serviceDesc: 'Stříhání a tvarování keřů, tújí a živých plotů, ořez a kácení stromů včetně rizikového kácení, štěpkování a odvozu větví.',
     services: [
       { icon: Scissors, title: 'Stříhání keřů a tújí', desc: 'Tvarování okrasných keřů, tújí a zerav do roviny i do tvaru.' },
@@ -34,7 +54,7 @@ const SERVICE_DATA = {
       'Rizikové kácení po částech tam, kde nelze kácet celé',
       'Štěpkování a odvoz větví rovnou v ceně',
       'Cena jasná před zahájením prací',
-      'Místní firma z Dvůra Králové, dojezd do 50 km',
+      'Místní firma ze Dvora Králové, dojezd do 50 km',
       'Rychlá odpověď do 24 hodin',
     ],
     faq: [
@@ -45,11 +65,16 @@ const SERVICE_DATA = {
     ],
   },
   'pokladani-travniku': {
+    aboutTitle: 'Nový trávník, který vydrží',
+    about: [
+      'Kvalita trávníku se rozhoduje pod zemí. Proto věnujeme nejvíc času přípravě podloží – odstranění starého drnu a plevele, nakypření, srovnání se spádem od domu a zhutnění. Teprve pak pokládáme travní koberec nebo vyséváme kvalitní travní směs.',
+      'Po pokládce vám předáme přesný režim zálivky a poradíme s prvním sečením. Pokud nechcete trávník udržovat sami, rádi ho převezmeme do pravidelného sekání.',
+    ],
     badge: 'Travní koberec · setý trávník · podloží',
     h1: 'Pokládání trávníku',
     hero: 'Pokládka travního koberce i zakládání trávníku ze semene ve Dvoře Králové nad Labem a okolí do 50 km. Připravíme podloží, položíme rolovaný trávník a předáme vám okamžitě zelenou zahradu – s úklidem a poradenstvím o péči.',
     metaTitle: 'Pokládání trávníku a travní koberec Dvůr Králové | SeknuTo.cz',
-    metaDescription: 'Pokládka travního koberce a zakládání trávníku ze semene ve Dvoře Králové a okolí. Příprava podloží, rolovaný trávník, okamžitě zelená zahrada. Bezplatná obhlídka. 730 588 372',
+    metaDescription: 'Pokládka travního koberce i trávník ze semene ve Dvoře Králové a okolí. Příprava podloží, pokládka do 24 h od sloupnutí. Obhlídka a nacenění zdarma.',
     keywords: 'pokládání trávníku, pokládka travního koberce, travní koberec cena, travní koberec cena za m2, založení trávníku, rolovaný trávník, anglický trávník, založení trávníku ze semene, výsev trávníku, příprava podloží pod trávník, nový trávník Dvůr Králové, travní koberec Dvůr Králové, pokládka trávníku Trutnov, pokládka trávníku Vrchlabí, zahradník Dvůr Králové',
     serviceName: 'Pokládání trávníku',
     serviceDesc: 'Pokládka travního koberce i zakládání trávníku ze semene – příprava podloží, rotavace, pokládka rolovaného trávníku, zaválcování a poradenství o závlaze a péči.',
@@ -66,11 +91,11 @@ const SERVICE_DATA = {
       'Koberec pokládáme do 24 hodin od sloupnutí pro maximální ujmutí',
       'Poradíme: travní koberec vs. setí ze semene podle vašeho rozpočtu',
       'Správně připravené podloží = trávník, který vydrží',
-      'Místní firma z Dvůra Králové, dojezd do 50 km',
+      'Místní firma ze Dvora Králové, dojezd do 50 km',
       'Cena jasná před zahájením, rychlá odpověď do 24 hodin',
     ],
     faq: [
-      { question: 'Kolik stojí travní koberec za m² včetně pokládky?', answer: 'Orientačně se cena travního koberce včetně pokládky pohybuje kolem 170–260 Kč/m² podle rozsahu a náročnosti přípravy podloží. Přesnou cenu vždy stanovíme po bezplatné nezávazné obhlídce.' },
+      { question: 'Kolik stojí travní koberec za m² včetně pokládky?', answer: 'Cenu travního koberce nezveřejňujeme paušálně – záleží na velikosti plochy, stavu podloží, dovozu zeminy a přístupu na zahradu. Přesnou cenu včetně pokládky vám řekneme předem po bezplatné nezávazné obhlídce, bez skrytých poplatků.' },
       { question: 'Je lepší travní koberec, nebo trávník ze semene?', answer: 'Travní koberec je okamžitě funkční, hustý a bez plevele; setí ze semene je levnější, ale plně se zapojí až za sezónu či dvě a vyžaduje víc péče. Při obhlídce doporučíme variantu vhodnou pro vaši zahradu a rozpočet.' },
       { question: 'Kdy se travní koberec pokládá?', answer: 'V bezmrazém období, nejčastěji od dubna do října. Ideální je jaro a podzim kvůli nižší spotřebě vody a lepšímu zakořenění.' },
       { question: 'Jak připravíte podloží?', answer: 'Odstraníme plevel a kameny, nakypříme a urovnáme vegetační vrstvu (cca 20 cm) tak, aby byl trávník rovný a dobře zakořenil.' },
@@ -79,11 +104,16 @@ const SERVICE_DATA = {
     ],
   },
   'realizace-zahrad': {
+    aboutTitle: 'Zahrada od prvního nápadu po hotovou výsadbu',
+    about: [
+      'Novou zahradu u novostavby i proměnu staré zahrady řešíme jako jeden celek: nejdřív si projdeme pozemek a vaše představy, pak navrhneme řešení a postupně ho zrealizujeme – terénní úpravy, trávník, záhony, výsadbu stromů a keřů, obruby i přípravu závlahy.',
+      'Výhodou je, že vše dělá jeden tým, takže nemusíte koordinovat několik firem. Po dokončení se můžeme o zahradu dál starat v rámci pravidelné údržby.',
+    ],
     badge: 'Návrh · trávníky · výsadba · úpravy',
     h1: 'Realizace zahrad',
     hero: 'Kompletní realizace zahrad na klíč ve Dvoře Králové nad Labem a okolí – od návrhu přes terénní úpravy a založení trávníku až po výsadbu zeleně. Nová zahrada od základu i proměna té stávající.',
     metaTitle: 'Realizace zahrad Dvůr Králové | Návrh a založení | SeknuTo.cz',
-    metaDescription: 'Realizace zahrad na klíč ve Dvoře Králové a okolí – návrh zahrady, zakládání trávníků ze semene i travního koberce, výsadba zeleně a terénní úpravy. Bezplatná obhlídka. 730 588 372',
+    metaDescription: 'Realizace zahrad na klíč ve Dvoře Králové a okolí – terénní úpravy, trávník, výsadba stromů a keřů, příprava závlahy. Obhlídka a nacenění zdarma.',
     keywords: 'realizace zahrad Dvůr Králové, realizace zahrady cena, návrh zahrady, zahradní architekt Dvůr Králové, zakládání trávníků, pokládka travního koberce, založení trávníku ze semene, výsadba zeleně, terénní úpravy zahrada, automatická závlaha, nová zahrada na klíč, realizace zahrad Trutnov, realizace zahrad Vrchlabí',
     serviceName: 'Realizace zahrad',
     serviceDesc: 'Realizace zahrad na klíč – návrh, terénní úpravy, zakládání trávníků ze semene i travního koberce a výsadba zeleně.',
@@ -100,7 +130,7 @@ const SERVICE_DATA = {
       'Trávník ze semene i rychlá pokládka travního koberce',
       'Poradíme s výběrem rostlin vhodných pro vaši zahradu',
       'Cena jasná před zahájením prací',
-      'Místní firma z Dvůra Králové, dojezd do 50 km',
+      'Místní firma ze Dvora Králové, dojezd do 50 km',
       'Rychlá odpověď do 24 hodin',
     ],
     faq: [
@@ -111,11 +141,16 @@ const SERVICE_DATA = {
     ],
   },
   'likvidace-pozemku': {
+    aboutTitle: 'Pozemek znovu použitelný',
+    about: [
+      'Zarostlý pozemek vyčistíme postupně: nejdřív vysekáme vysokou trávu a buřeň, pak vyřežeme křoviny a nálety, biomasu zmulčujeme nebo naložíme a odvezeme. Výsledkem je průchozí a přehledný pozemek připravený ke stavbě, prodeji, výsadbě nebo pravidelnému sekání.',
+      'Pracujeme pro majitele zahrad a chalup, dědice zanedbaných nemovitostí, realitní kanceláře, firmy i obce.',
+    ],
     badge: 'Zarostlé parcely · křoviny · nálety',
     h1: 'Likvidace a čištění zarostlých pozemků',
     hero: 'Vyčistíme i roky neudržovaný pozemek – vysekání přerostlé trávy a buřeně, odstranění křovin a náletových dřevin, mulčování, úklid a odvoz. Dvůr Králové nad Labem a okolí do 50 km, cenu znáte předem.',
     metaTitle: 'Likvidace zarostlých pozemků Dvůr Králové | SeknuTo.cz',
-    metaDescription: 'Vyčištění a likvidace zarostlých pozemků, křovin a náletových dřevin ve Dvoře Králové a okolí. Přerostlá tráva, buřeň, mulčování, úklid a odvoz. Bezplatná obhlídka. 730 588 372',
+    metaDescription: 'Vyčištění zarostlých pozemků od křovin, náletů a vysoké trávy ve Dvoře Králové a okolí 50 km. Mulčování, odvoz a úklid. Obhlídka a nacenění zdarma.',
     keywords: 'likvidace pozemků Dvůr Králové, čištění zarostlých pozemků, vyčištění pozemku, likvidace náletových dřevin, odstranění křovin, sekání přerostlé trávy, mulčování pozemku, mýcení náletů, vyčištění parcely, úklid zarostlé zahrady, likvidace buřeně, zarostlá zahrada, likvidace pozemků Trutnov, likvidace pozemků Náchod, likvidace pozemků Jaroměř, čištění pozemků Hradec Králové, vyčištění pozemku Vrchlabí',
     serviceName: 'Likvidace a čištění zarostlých pozemků',
     serviceDesc: 'Kompletní vyčištění zarostlých pozemků a parcel – mýcení náletových dřevin, odstranění křovin, vysekání přerostlé trávy a buřeně, mulčování biomasy, úklid a ekologický odvoz.',
@@ -133,7 +168,7 @@ const SERVICE_DATA = {
       'Mulčování a odvoz bioodpadu rovnou v ceně',
       'Vhodné před prodejem pozemku, stavbou i pro obce',
       'Cena jasná před zahájením, žádné skryté poplatky',
-      'Místní firma z Dvůra Králové, dojezd do 50 km',
+      'Místní firma ze Dvora Králové, dojezd do 50 km',
     ],
     faq: [
       { question: 'Vyčistíte i pozemek, který nebyl roky sekaný?', answer: 'Ano, to je naše specialita. Zvládneme i několik let neudržované parcely s vysokou buření, kopřivami, ostružiním, křovinami i náletovými dřevinami. Postupujeme od hrubého vyčištění po finální úklid.' },
@@ -144,11 +179,16 @@ const SERVICE_DATA = {
     ],
   },
   'sekani-prerostle-travy': {
+    aboutTitle: 'Když tráva přeroste sekačku',
+    about: [
+      'Tráva vysoká po kolena, kopřivy a buřeň běžnou sekačku zahltí. Proto přerostlé porosty sečeme nejdřív křovinořezem nebo mulčovačem a pak plochu dočistíme sekačkou, aby trávník znovu vypadal upraveně. Posečenou hmotu sebereme a odvezeme, nebo zmulčujeme na místě.',
+      'Po prvním hrubém sekání doporučujeme přejít na pravidelné sekání – trávník se rychle vzpamatuje a příští sezónu už nepřeroste.',
+    ],
     badge: 'Přerostlá tráva · hrubé sekání',
     h1: 'Sekání přerostlé trávy a hrubé sekání',
     hero: 'Posekáme i vysokou, přerostlou trávu, kterou běžná sekačka nezvládne. Hrubé sekání zanedbaných zahrad a ploch ve Dvoře Králové nad Labem a okolí do 50 km – s úklidem a odvozem posečené hmoty.',
     metaTitle: 'Sekání přerostlé trávy a hrubé sekání Dvůr Králové | SeknuTo.cz',
-    metaDescription: 'Hrubé sekání a sekání přerostlé trávy ve Dvoře Králové a okolí. Vysoká tráva, zanedbané zahrady a plochy, úklid a odvoz posečené hmoty. Bezplatná obhlídka. 730 588 372',
+    metaDescription: 'Hrubé sekání přerostlé trávy a zanedbaných zahrad ve Dvoře Králové a okolí. Křovinořez, mulčování, odvoz trávy. Obhlídka a nacenění zdarma.',
     keywords: 'sekání přerostlé trávy, hrubé sekání, sekání vysoké trávy, posekání zarostlé zahrady, sekání zanedbané zahrady Dvůr Králové, mulčování trávy, sekání trávy křovinořezem, hrubé sekání Trutnov, sekání přerostlé trávy Jaroměř, sekání vysoké trávy Náchod',
     serviceName: 'Sekání přerostlé trávy a hrubé sekání',
     serviceDesc: 'Hrubé sekání a sekání vysoké, přerostlé trávy křovinořezem a mulčovačem včetně úklidu a odvozu posečené hmoty.',
@@ -166,7 +206,7 @@ const SERVICE_DATA = {
       'Úklid a odvoz posečené hmoty v ceně',
       'Ideální po dovolené, koupi nemovitosti nebo dlouhé zimě',
       'Navážeme pravidelnou údržbou, ať už to nezaroste',
-      'Místní firma z Dvůra Králové, dojezd do 50 km',
+      'Místní firma ze Dvora Králové, dojezd do 50 km',
     ],
     faq: [
       { question: 'Jak vysokou trávu ještě zvládnete posekat?', answer: 'Běžně sekáme trávu vysokou i přes 50 cm. Pro přerostlé a zanedbané plochy používáme profesionální křovinořezy a mulčovače, které si s vysokou trávou i buření poradí.' },
@@ -176,6 +216,11 @@ const SERVICE_DATA = {
     ],
   },
   'vertikutace-travniku': {
+    aboutTitle: 'Hustý a zelený trávník bez mechu',
+    about: [
+      'Vertikutace prořeže drn, vytrhá mech a stařinu a otevře půdu vzduchu, vodě i živinám. Trávník po ní pár dní vypadá pocuchaně, ale brzy zhoustne a zezelená. Děláme ji na jaře a na podzim, obvykle spolu s hnojením a dosevem holých míst.',
+      'Vyhrabaný materiál odvezeme a poradíme, jak o obnovený trávník pečovat, aby mech znovu nezarostl.',
+    ],
     badge: 'Vertikutace · provzdušnění · hnojení',
     h1: 'Vertikutace a provzdušnění trávníku',
     hero: 'Vyhrabeme z trávníku mech a plsť, provzdušníme půdu a přihnojíme – trávník znovu zhoustne a zezelená. Vertikutace a regenerace trávníku ve Dvoře Králové nad Labem a okolí do 50 km.',
@@ -198,7 +243,7 @@ const SERVICE_DATA = {
       'Ideální na jaře a na podzim jako pravidelná regenerace',
       'Dosev prořídlých míst pro souvislý trávník',
       'Cena jasná před zahájením prací',
-      'Místní firma z Dvůra Králové, dojezd do 50 km',
+      'Místní firma ze Dvora Králové, dojezd do 50 km',
     ],
     faq: [
       { question: 'Co je vertikutace a proč ji trávník potřebuje?', answer: 'Vertikutace je prořezání drnu a vyhrabání mechu a travní plsti, která se v trávníku hromadí a dusí ho. Po vertikutaci se ke kořenům lépe dostane voda, vzduch i živiny a trávník zhoustne.' },
@@ -208,6 +253,11 @@ const SERVICE_DATA = {
     ],
   },
   'udrzba-zahrady': {
+    aboutTitle: 'Zahrada udržovaná bez vaší námahy',
+    about: [
+      'Pravidelná údržba zahrady znamená, že nemusíte nic hlídat: sekání, stříhání živých plotů, péči o záhony, jarní a podzimní úklid i odvoz odpadu naplánujeme za vás. Vhodné pro rodinné domy, chalupy, bytové domy i firmy.',
+      'Rozsah péče přizpůsobíme zahradě a rozpočtu – od několika návštěv za sezónu po celoroční VIP servis.',
+    ],
     badge: 'Pravidelná i jednorázová péče',
     h1: 'Údržba zahrady a zahradnické práce',
     hero: 'Postaráme se o vaši zahradu po celý rok – sekání trávy, plení a údržba záhonů, stříhání keřů, úklid listí i sezónní práce. Pravidelná i jednorázová údržba zahrady ve Dvoře Králové nad Labem a okolí do 50 km.',
@@ -230,7 +280,7 @@ const SERVICE_DATA = {
       'Sekání, záhony, keře, listí i sezónní práce',
       'Ideální pro zaneprázdněné majitele i rekreační objekty',
       'Cena jasná předem, žádné skryté poplatky',
-      'Místní firma z Dvůra Králové, dojezd do 50 km',
+      'Místní firma ze Dvora Králové, dojezd do 50 km',
     ],
     faq: [
       { question: 'Můžete se o zahradu starat pravidelně po celý rok?', answer: 'Ano. Domluvíme si rozvrh (např. sekání každé 2 týdny) a postaráme se o sečení, záhony, keře, úklid listí i sezónní práce. Můžete využít i jednorázovou údržbu.' },
@@ -240,6 +290,11 @@ const SERVICE_DATA = {
     ],
   },
   'odvoz-bioodpadu': {
+    aboutTitle: 'Zahradní odpad pryč jedním odvozem',
+    about: [
+      'Po sekání, stříhání plotů, kácení nebo jarním úklidu zůstává hromada trávy, listí a větví, která se do hnědé popelnice nevejde. Odpad naložíme, odvezeme a předáme k ekologickému zpracování. Větve můžeme na místě naštěpkovat, takže objem odpadu výrazně klesne.',
+      'Odvoz nabízíme samostatně i jako součást jakékoli naší práce na zahradě.',
+    ],
     badge: 'Zelený odpad · větve · úklid',
     h1: 'Odvoz bioodpadu a zeleného odpadu',
     hero: 'Naložíme a ekologicky zlikvidujeme trávu, listí, větve i další zelený odpad ze zahrady. Odvoz bioodpadu ve Dvoře Králové nad Labem a okolí do 50 km – klidně i jako doplněk k sekání či úklidu.',
@@ -262,7 +317,7 @@ const SERVICE_DATA = {
       'Ekologická likvidace na kompostárně či sběrném místě',
       'Ideální doplněk k sekání, úklidu nebo čištění pozemku',
       'Cena jasná předem, bez skrytých poplatků',
-      'Místní firma z Dvůra Králové, dojezd do 50 km',
+      'Místní firma ze Dvora Králové, dojezd do 50 km',
     ],
     faq: [
       { question: 'Jaký odpad odvezete?', answer: 'Zelený zahradní odpad – posečenou trávu, listí, větve, ořez a vyřezané křoviny. Odpad naložíme, odvezeme a ekologicky zlikvidujeme.' },
@@ -295,7 +350,7 @@ const ServiceLandingPage = ({ serviceSlug: propSlug }) => {
         canonical={`https://seknuto.cz/${slug}`}
         keywords={data.keywords}
         schema={[
-          SCHEMAS.service({ name: data.serviceName, description: data.serviceDesc, areaServed: 'Dvůr Králové nad Labem' }),
+          SCHEMAS.service({ name: data.serviceName, description: data.serviceDesc, url: `/${slug}` }),
           SCHEMAS.faqPage(data.faq),
           SCHEMAS.breadcrumb([
             { name: 'Úvod', url: '/' },
@@ -334,6 +389,20 @@ const ServiceLandingPage = ({ serviceSlug: propSlug }) => {
           </div>
         </Reveal>
       </section>
+
+      {/* Úvodní text služby */}
+      {data.about && (
+        <section className="py-10 bg-white" data-testid="service-about">
+          <div className="max-w-3xl mx-auto px-4">
+            <h2 className="text-2xl font-bold text-gray-900 mb-4" style={{ fontFamily: 'Poppins, sans-serif' }}>
+              {data.aboutTitle}
+            </h2>
+            {data.about.map((p) => (
+              <p key={p.slice(0, 32)} className="text-gray-700 leading-relaxed mb-4">{p}</p>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* 3 Steps */}
       <section className="py-12 bg-white">
@@ -440,6 +509,13 @@ const ServiceLandingPage = ({ serviceSlug: propSlug }) => {
             </h2>
           </Reveal>
           <div className="flex flex-wrap justify-center gap-2.5">
+            {(TOPIC_LINKS[slug] || []).map((t) => (
+              <Link key={t.to} to={t.to}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-[#3FA34D] text-sm font-semibold text-[#1B4332] bg-[#F0FDF4] hover:bg-white transition-all">
+                <Leaf className="w-3.5 h-3.5 text-[#3FA34D]" />
+                {t.label}
+              </Link>
+            ))}
             {Object.entries(SERVICE_DATA)
               .filter(([s]) => s !== slug)
               .map(([s, d]) => (

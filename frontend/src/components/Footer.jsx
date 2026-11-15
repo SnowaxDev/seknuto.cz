@@ -1,6 +1,8 @@
 import { Link } from 'react-router-dom';
 import { Phone, Mail, MapPin, MessageCircle } from 'lucide-react';
 import { KRYSTOF, toTelHref, emailWithBreak } from '../data/contacts';
+import { openConsentSettings } from '../lib/consent';
+import { HOURS, hoursText } from '../config/business';
 
 const Footer = () => {
   return (
@@ -20,15 +22,15 @@ const Footer = () => {
             </p>
             <div className="text-gray-400 text-sm leading-relaxed mb-4 not-italic" data-testid="footer-business-info">
               <p className="text-white font-medium">Dušan Macháček</p>
-              <p>Fibichova 1294, 544 01 Dvůr Králové nad Labem</p>
-              <p>IČO: 24889229</p>
-              <p>
+              <p className="text-gray-300">Fibichova 1294, 544 01 Dvůr Králové nad Labem</p>
+              <p className="text-gray-300">IČO: 24889229</p>
+              <p className="text-gray-300">
                 Tel:{' '}
                 <a href="tel:+420730588372" className="hover:text-[#3FA34D] transition-colors">
                   730 588 372
                 </a>
               </p>
-              <p>
+              <p className="text-gray-300">
                 E-mail:{' '}
                 <a href="mailto:info@seknuto.cz" className="hover:text-[#3FA34D] transition-colors">
                   info@seknuto.cz
@@ -37,16 +39,16 @@ const Footer = () => {
             </div>
             <div className="text-gray-400 text-sm leading-relaxed mb-4" data-testid="footer-krystof">
               <p className="text-white font-medium">{KRYSTOF.name}</p>
-              <p>{KRYSTOF.role}</p>
+              <p className="text-gray-300">{KRYSTOF.role}</p>
               {KRYSTOF.phone && (
-                <p>
+                <p className="text-gray-300">
                   Tel:{' '}
                   <a href={toTelHref(KRYSTOF.phone)} className="hover:text-[#3FA34D] transition-colors">
                     {KRYSTOF.phoneDisplay}
                   </a>
                 </p>
               )}
-              <p>
+              <p className="text-gray-300">
                 E-mail:{' '}
                 <a href={`mailto:${KRYSTOF.email}`} className="hover:text-[#3FA34D] transition-colors">
                   {emailWithBreak(KRYSTOF.email)}
@@ -60,13 +62,13 @@ const Footer = () => {
 
           {/* Quick Links */}
           <div>
-            <h4 className="font-semibold text-lg mb-4" style={{ fontFamily: 'Poppins, sans-serif' }}>
+            <h2 className="font-semibold text-lg mb-4 text-white" style={{ fontFamily: 'Poppins, sans-serif' }}>
               Rychlé odkazy
-            </h4>
+            </h2>
             <ul className="space-y-3">
               {[
                 { href: '/sluzby', label: 'Služby' },
-                { href: '/cenik', label: 'Jak to funguje' },
+                { href: '/cenik', label: 'Ceník' },
                 { href: '/rezervace', label: 'Rezervace' },
                 { href: '/o-nas', label: 'O nás' },
                 { href: '/kontakt', label: 'Kontakt' },
@@ -86,9 +88,9 @@ const Footer = () => {
 
           {/* Contact */}
           <div>
-            <h4 className="font-semibold text-lg mb-4" style={{ fontFamily: 'Poppins, sans-serif' }}>
+            <h2 className="font-semibold text-lg mb-4 text-white" style={{ fontFamily: 'Poppins, sans-serif' }}>
               Kontakt
-            </h4>
+            </h2>
             <ul className="space-y-3">
               <li>
                 <a
@@ -131,22 +133,16 @@ const Footer = () => {
 
           {/* Working Hours */}
           <div>
-            <h4 className="font-semibold text-lg mb-4" style={{ fontFamily: 'Poppins, sans-serif' }}>
+            <h2 className="font-semibold text-lg mb-4 text-white" style={{ fontFamily: 'Poppins, sans-serif' }}>
               Pracovní doba
-            </h4>
+            </h2>
             <ul className="space-y-2 text-sm text-gray-400">
-              <li className="flex justify-between">
-                <span>Pondělí - Pátek</span>
-                <span className="text-white">8:00 - 18:00</span>
-              </li>
-              <li className="flex justify-between">
-                <span>Sobota</span>
-                <span className="text-white">9:00 - 15:00</span>
-              </li>
-              <li className="flex justify-between">
-                <span>Neděle</span>
-                <span className="text-gray-500">Zavřeno</span>
-              </li>
+              {HOURS.map((h) => (
+                <li key={h.label} className="flex justify-between">
+                  <span>{h.label}</span>
+                  <span className={h.opens ? 'text-white' : 'text-gray-400'}>{hoursText(h)}</span>
+                </li>
+              ))}
             </ul>
             <div className="mt-6 p-4 bg-[#3FA34D]/10 rounded-lg">
               <p className="text-[#3FA34D] text-sm font-medium">
@@ -157,25 +153,40 @@ const Footer = () => {
 
           {/* Oblast působení */}
           <div>
-            <h4 className="font-semibold text-lg mb-4" style={{ fontFamily: 'Poppins, sans-serif' }}>
-              Oblast působení
-            </h4>
+            <h2 className="font-semibold text-lg mb-4 text-white" style={{ fontFamily: 'Poppins, sans-serif' }}>
+              Služby a oblast působení
+            </h2>
             <ul className="space-y-2 text-sm">
               {[
-                { href: '/likvidace-pozemku', label: 'Likvidace zarostlých pozemků' },
+                { href: '/pravidelne-sekani-travy', label: 'Sekání trávy' },
                 { href: '/sekani-prerostle-travy', label: 'Sekání přerostlé trávy' },
-                { href: '/strihani-keru-kaceni-stromu', label: 'Stříhání keřů a kácení stromů' },
+                { href: '/strihani-keru-kaceni-stromu', label: 'Stříhání keřů a tújí' },
+                { href: '/kaceni-stromu', label: 'Kácení stromů' },
+                { href: '/likvidace-pozemku', label: 'Likvidace zarostlých pozemků' },
+                { href: '/cisteni-zahrady', label: 'Čištění a úklid zahrady' },
                 { href: '/vertikutace-travniku', label: 'Vertikutace trávníku' },
                 { href: '/realizace-zahrad', label: 'Realizace zahrad' },
                 { href: '/pokladani-travniku', label: 'Pokládání trávníku' },
                 { href: '/udrzba-zahrady', label: 'Údržba zahrady' },
                 { href: '/odvoz-bioodpadu', label: 'Odvoz bioodpadu' },
+                { href: '/hrabani-listi', label: 'Hrabání listí' },
+                { href: '/rez-ovocnych-stromu', label: 'Řez ovocných stromů' },
+                { href: '/uklid-snehu', label: 'Úklid sněhu' },
+                { href: '/udrzba-zelene-pro-firmy', label: 'Pro firmy a SVJ' },
+                { href: '/zahradnik-dvur-kralove', label: 'Zahradník Dvůr Králové' },
                 { href: '/sekani-travy-hradec-kralove', label: 'Sekání trávy Hradec Králové' },
                 { href: '/sekani-travy-trutnov',  label: 'Sekání trávy Trutnov' },
                 { href: '/sekani-travy-vrchlabi', label: 'Sekání trávy Vrchlabí' },
                 { href: '/sekani-travy-jaromer',  label: 'Sekání trávy Jaroměř' },
                 { href: '/sekani-travy-nachod',   label: 'Sekání trávy Náchod' },
                 { href: '/sekani-travy-hostinne', label: 'Sekání trávy Hostinné' },
+                { href: '/sekani-travy-horice',   label: 'Sekání trávy Hořice' },
+                { href: '/sekani-travy-jicin',    label: 'Sekání trávy Jičín' },
+                { href: '/sekani-travy-ceska-skalice', label: 'Sekání trávy Česká Skalice' },
+                { href: '/sekani-travy-nova-paka', label: 'Sekání trávy Nová Paka' },
+                { href: '/sekani-travy-upice', label: 'Sekání trávy Úpice' },
+                { href: '/sekani-travy-hronov', label: 'Sekání trávy Hronov' },
+                { href: '/sekani-travy-smirice', label: 'Sekání trávy Smiřice' },
               ].map((link) => (
                 <li key={link.href}>
                   <Link to={link.href} className="text-gray-400 hover:text-[#3FA34D] transition-colors text-sm">
@@ -189,19 +200,27 @@ const Footer = () => {
 
         {/* Bottom */}
         <div className="mt-12 pt-8 border-t border-gray-800 flex flex-col md:flex-row justify-between items-center gap-4">
-          <p className="text-gray-500 text-sm">
+          <p className="text-gray-400 text-sm">
             © {new Date().getFullYear()} SeknuTo.cz. Všechna práva vyhrazena.
           </p>
-          <p className="text-gray-600 text-xs text-center">
-            Sekání trávy Dvůr Králové nad Labem · Hradec Králové · Trutnov · Vrchlabí · Jaroměř · Náchod · Hostinné
+          <p className="text-gray-400 text-xs text-center">
+            Sekání trávy, stříhání tújí, kácení stromů a úklid zahrad · Dvůr Králové nad Labem · Hradec Králové · Trutnov · Vrchlabí · Jaroměř · Náchod · Hostinné · Hořice · Jičín · Česká Skalice · Nová Paka · Úpice · Hronov · Smiřice
           </p>
           <div className="flex gap-6 text-sm">
-            <Link to="/gdpr" className="text-gray-500 hover:text-gray-300 transition-colors">
+            <Link to="/gdpr" className="text-gray-400 hover:text-white transition-colors">
               Ochrana osobních údajů
             </Link>
-            <Link to="/obchodni-podminky" className="text-gray-500 hover:text-gray-300 transition-colors">
+            <Link to="/obchodni-podminky" className="text-gray-400 hover:text-white transition-colors">
               Obchodní podmínky
             </Link>
+            <button
+              type="button"
+              onClick={openConsentSettings}
+              className="text-gray-400 hover:text-white transition-colors"
+              data-testid="footer-cookie-settings"
+            >
+              Nastavení cookies
+            </button>
           </div>
         </div>
       </div>

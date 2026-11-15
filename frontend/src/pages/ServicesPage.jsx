@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { RATING_SHORT } from '../config/contact';
 import { Link } from 'react-router-dom';
 import { 
   Scissors, TreeDeciduous, Sprout, Package, Leaf,
@@ -6,8 +7,40 @@ import {
   Star, Shield, Clock, Phone, Zap, ChevronDown, ChevronUp, Flame
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '../components/ui/accordion';
 import SEOHead, { SCHEMAS } from '../components/SEOHead';
 import Reveal from '../components/Reveal';
+
+// Časté otázky – hotové odpovědi, které rádi citují i AI vyhledávače
+const SERVICES_FAQ = [
+  { question: 'Jaké zahradnické služby nabízíte?', answer: 'Sekání trávy (pravidelné i jednorázové, s hnojením i bez), hrubé sekání přerostlé trávy, stříhání keřů, tújí a živých plotů, ořez a kácení stromů, pokládku travního koberce i výsev trávníku, realizace zahrad, vertikutaci, likvidaci zarostlých pozemků a odvoz bioodpadu.' },
+  { question: 'Kde služby poskytujete?', answer: 'Ve Dvoře Králové nad Labem a okolí do 50 km – mimo jiné v Hradci Králové, Trutnově, Jaroměři, Náchodě, Vrchlabí, Hostinném, Hořicích a Jičíně. Za dojezd v této oblasti nic neúčtujeme.' },
+  { question: 'Kolik služby stojí?', answer: 'Cena záleží na rozsahu a stavu zahrady. Přesnou cenu řekneme předem po bezplatné nezávazné obhlídce, případně podle fotek poslaných přes WhatsApp. Žádné skryté poplatky.' },
+  { question: 'Jak rychle se ozvete?', answer: 'Na poptávku odpovídáme do 24 hodin. Termín obhlídky nebo práce pak domluvíme podle vašich možností.' },
+  { question: 'Odvezete posekanou trávu a větve?', answer: 'Ano. Úklid posekané trávy je v ceně sekání, větve a další bioodpad odvezeme a ekologicky zlikvidujeme.' },
+];
+
+const SERVICE_DIRECTORY = [
+  { to: '/pravidelne-sekani-travy', label: 'Pravidelné sekání trávy' },
+  { to: '/sekani-prerostle-travy', label: 'Sekání přerostlé trávy' },
+  { to: '/sekani-travy-cena', label: 'Sekání trávy – cena' },
+  { to: '/strihani-keru-kaceni-stromu', label: 'Stříhání keřů a živých plotů' },
+  { to: '/strihani-tuji-cena', label: 'Stříhání tújí – cena' },
+  { to: '/kaceni-stromu', label: 'Kácení stromů (i rizikové)' },
+  { to: '/likvidace-pozemku', label: 'Likvidace zarostlých pozemků' },
+  { to: '/cisteni-zahrady', label: 'Čištění a úklid zahrady' },
+  { to: '/vertikutace-travniku', label: 'Vertikutace trávníku' },
+  { to: '/pokladani-travniku', label: 'Pokládání trávníku' },
+  { to: '/travni-koberec-hradec-kralove', label: 'Travní koberec Hradec Králové' },
+  { to: '/realizace-zahrad', label: 'Realizace zahrad' },
+  { to: '/udrzba-zahrady', label: 'Údržba zahrady a celoroční péče' },
+  { to: '/odvoz-bioodpadu', label: 'Odvoz bioodpadu' },
+  { to: '/hrabani-listi', label: 'Hrabání listí a podzimní úklid' },
+  { to: '/rez-ovocnych-stromu', label: 'Řez ovocných stromů' },
+  { to: '/uklid-snehu', label: 'Úklid sněhu a zimní údržba' },
+  { to: '/udrzba-zelene-pro-firmy', label: 'Údržba zeleně pro firmy a SVJ' },
+  { to: '/zahradnik-dvur-kralove', label: 'Zahradník Dvůr Králové' },
+];
 
 const ServicesPage = () => {
   const [expandedService, setExpandedService] = useState(null);
@@ -15,6 +48,7 @@ const ServicesPage = () => {
   const basicServices = [
     {
       id: 'lawn_mowing',
+      page: '/pravidelne-sekani-travy',
       icon: Scissors,
       title: 'Sekání trávy',
       subtitle: 'Základní služba',
@@ -34,6 +68,7 @@ const ServicesPage = () => {
     },
     {
       id: 'land_clearing',
+      page: '/likvidace-pozemku',
       icon: Flame,
       title: 'Likvidace a čištění pozemků',
       subtitle: 'Zarostlé parcely',
@@ -53,6 +88,7 @@ const ServicesPage = () => {
     },
     {
       id: 'tree_shrub_care',
+      page: '/strihani-keru-kaceni-stromu',
       icon: TreeDeciduous,
       title: 'Stříhání keřů a kácení stromů',
       subtitle: 'Keře, túje, živé ploty, stromy',
@@ -73,6 +109,7 @@ const ServicesPage = () => {
     },
     {
       id: 'garden_realization',
+      page: '/realizace-zahrad',
       icon: Sprout,
       title: 'Realizace zahrad',
       subtitle: 'Návrh a založení nové zahrady',
@@ -93,6 +130,7 @@ const ServicesPage = () => {
     },
     {
       id: 'turf_laying',
+      page: '/pokladani-travniku',
       icon: Sprout,
       title: 'Pokládání trávníku',
       subtitle: 'Travní koberec i setý trávník',
@@ -113,6 +151,7 @@ const ServicesPage = () => {
     },
     {
       id: 'garden_work',
+      page: '/udrzba-zahrady',
       icon: TreeDeciduous,
       title: 'Zahradnické práce',
       subtitle: 'Ruční práce',
@@ -243,8 +282,8 @@ const ServicesPage = () => {
   return (
     <div className="min-h-screen pt-16" data-testid="services-page">
       <SEOHead
-        title="Zahradnické služby Dvůr Králové | Sekání trávy, pokládání trávníku, stříhání keřů, kácení stromů, realizace zahrad | SeknuTo.cz"
-        description="Kompletní zahradnické služby ve Dvoře Králové a okolí: sekání trávy, pokládání trávníku a travní koberec, stříhání keřů a živých plotů, kácení a ořez stromů, realizace zahrad, likvidace pozemků, sezónní balíčky. Bezplatná obhlídka."
+        title="Zahradník Dvůr Králové – sekání, túje, kácení, úklid | SeknuTo.cz"
+        description="Všechny zahradnické služby na jednom místě: sekání trávy, stříhání tújí, kácení stromů, úklid zahrad a likvidace pozemků. Odpověď do 24 h, obhlídka zdarma."
         canonical="https://seknuto.cz/sluzby"
         keywords="zahradnické služby Dvůr Králové, sekání trávy, pokládání trávníku, pokládka travního koberce, travní koberec cena, založení trávníku, stříhání keřů, stříhání živých plotů, tvarování tújí, kácení stromů Dvůr Králové, ořez stromů, rizikové kácení, realizace zahrad, návrh zahrady, likvidace pozemků, vertikutace, údržba zahrad Trutnov"
         schema={[
@@ -252,25 +291,26 @@ const ServicesPage = () => {
             { name: 'Úvod', url: '/' },
             { name: 'Služby', url: '/sluzby' },
           ]),
+          SCHEMAS.faqPage(SERVICES_FAQ),
           SCHEMAS.service({
             name: 'Sekání trávy',
             description: 'Profesionální sekání trávníků všech velikostí s možností hnojení a mulčování.',
-            areaServed: 'Dvůr Králové nad Labem',
+            url: '/pravidelne-sekani-travy',
           }),
           SCHEMAS.service({
             name: 'Stříhání keřů a kácení stromů',
             description: 'Stříhání a tvarování keřů, tújí a živých plotů, ořez a kácení stromů včetně rizikového kácení a odvozu větví.',
-            areaServed: 'Dvůr Králové nad Labem',
+            url: '/strihani-keru-kaceni-stromu',
           }),
           SCHEMAS.service({
             name: 'Realizace zahrad',
             description: 'Realizace zahrad na klíč – návrh, terénní úpravy, zakládání trávníků ze semene i travního koberce a výsadba zeleně.',
-            areaServed: 'Dvůr Králové nad Labem',
+            url: '/realizace-zahrad',
           }),
           SCHEMAS.service({
             name: 'Pokládání trávníku',
             description: 'Pokládka travního koberce i zakládání trávníku ze semene včetně přípravy podloží a poradenství o péči.',
-            areaServed: 'Dvůr Králové nad Labem',
+            url: '/pokladani-travniku',
           }),
         ]}
       />
@@ -294,7 +334,7 @@ const ServicesPage = () => {
           <div className="flex flex-wrap justify-center gap-6 text-sm text-gray-500">
             <div className="flex items-center gap-2">
               <Star className="w-4 h-4 text-yellow-500 fill-yellow-500" />
-              <span>5/5 hodnocení</span>
+              <span>{RATING_SHORT}</span>
             </div>
             <div className="flex items-center gap-2">
               <Shield className="w-4 h-4 text-[#3FA34D]" />
@@ -337,7 +377,13 @@ const ServicesPage = () => {
                       <service.icon className={`w-5 h-5 ${service.iconColor}`} />
                     </div>
                     <div>
-                      <h3 className="font-bold text-gray-900">{service.title}</h3>
+                      <h3 className="font-bold text-gray-900">
+                        {service.page ? (
+                          <Link to={service.page} onClick={(e) => e.stopPropagation()} className="hover:text-[#2E8B3E] hover:underline">
+                            {service.title}
+                          </Link>
+                        ) : service.title}
+                      </h3>
                       <p className="text-xs text-gray-500">{service.subtitle}</p>
                     </div>
                   </div>
@@ -386,6 +432,28 @@ const ServicesPage = () => {
           </div>
         </div>
       </section>
+
+      {/* Rozcestník – každá služba má vlastní podrobnou stránku (interní prolinkování pro SEO i AI) */}
+      <nav className="py-10 bg-white border-t border-gray-100" aria-label="Podrobně o službách" data-testid="services-directory">
+        <div className="max-w-6xl mx-auto px-4">
+          <h2 className="text-xl font-bold text-gray-900 mb-2 text-center" style={{ fontFamily: 'Poppins, sans-serif' }}>
+            Podrobně o každé službě
+          </h2>
+          <p className="text-sm text-gray-600 text-center mb-6 max-w-2xl mx-auto">
+            Postup, co je v ceně, na co si dát pozor a odpovědi na časté otázky – vše na samostatných stránkách.
+          </p>
+          <ul className="grid sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+            {SERVICE_DIRECTORY.map((l) => (
+              <li key={l.to}>
+                <Link to={l.to} className="flex items-center gap-2 px-4 py-3 rounded-xl border border-gray-200 text-sm text-gray-800 hover:border-[#3FA34D] hover:bg-[#F0FDF4] transition-all">
+                  <ArrowRight className="w-4 h-4 text-[#3FA34D] shrink-0" aria-hidden="true" />
+                  {l.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </nav>
 
       {/* Seasonal Packages */}
       <section className="py-12 bg-gray-50">
@@ -595,6 +663,23 @@ const ServicesPage = () => {
             </table>
           </div>
           </Reveal>
+        </div>
+      </section>
+
+      {/* Časté otázky */}
+      <section className="py-12 md:py-16 bg-white" data-testid="services-faq">
+        <div className="max-w-3xl mx-auto px-4">
+          <h2 className="text-2xl md:text-3xl font-bold text-center text-gray-900 mb-8" style={{ fontFamily: 'Poppins, sans-serif' }}>
+            Časté otázky
+          </h2>
+          <Accordion type="single" collapsible className="space-y-3">
+            {SERVICES_FAQ.map((item, i) => (
+              <AccordionItem key={item.question} value={`faq-${i}`} className="bg-gray-50 rounded-xl border border-gray-100 px-5">
+                <AccordionTrigger className="text-left font-semibold text-gray-900 text-sm py-4">{item.question}</AccordionTrigger>
+                <AccordionContent className="text-sm text-gray-600 pb-4">{item.answer}</AccordionContent>
+              </AccordionItem>
+            ))}
+          </Accordion>
         </div>
       </section>
 
