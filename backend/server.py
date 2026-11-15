@@ -177,7 +177,8 @@ SERVICE_NAMES = {
     'winter_snow': 'Zimní balíček',
     'vip_annual': 'VIP Celoroční',
     'land_clearing': 'Likvidace a čištění pozemků',
-    'tree_shrub_care': 'Stříhání keřů a kácení stromů',
+    'tree_shrub_care': 'Stříhání keřů a ořez stromů',
+    'tree_felling': 'Kácení stromů',
     'garden_realization': 'Realizace zahrad',
     'turf_laying': 'Pokládání trávníku',
     'garden_work': 'Zahradnické práce',
@@ -250,7 +251,7 @@ async def add_booking_to_google_calendar(booking):
 📏 Plocha: {booking.property_size} m²
 💰 Cena: ~{booking.estimated_price} Kč
 📞 Telefon: {booking.customer_phone}
-📧 Email: {booking.customer_email}
+📧 Email: {booking.customer_email or '–'}
 📝 Poznámka: {booking.notes or 'Žádná'}
 
 Služba: {service_name}
@@ -333,6 +334,12 @@ class LeadAttribution(BaseModel):
         return v if v and v.isdigit() else None
 
 
+MAX_BOOKING_PHOTOS = 3
+# ~1,5 MB obrázku v base64 (prohlížeč posílá ~1600 px JPEG, typicky 200–400 kB)
+MAX_BOOKING_PHOTO_CHARS = 2_000_000
+BOOKING_PHOTO_RE = re.compile(r'^data:image/(jpeg|png|webp);base64,')
+
+
 class BookingCreate(BaseModel):
     service: str
     property_size: int
@@ -348,14 +355,36 @@ class BookingCreate(BaseModel):
     alternative_date: Optional[str] = None
     customer_name: str
     customer_phone: str
-    customer_email: EmailStr
+    # E-mail je nepovinný (audit 11/2026: 5 povinných polí + checkbox = 15 %
+    # dokončení). Bez e-mailu jen neodejde potvrzení – ozýváme se telefonem.
+    customer_email: Optional[EmailStr] = None
     property_address: str
     notes: Optional[str] = ""
     estimated_price: int = 0
     gdpr_consent: bool = True
+    # Fotky k poptávce (data:image/...;base64), zmenšené už v prohlížeči.
+    # Ukládají se zvlášť (booking_photos), ať seznam poptávek v adminu nebobtná.
+    photos: List[str] = []
     coupon_code: Optional[str] = None
     voucher_fixed_discount: Optional[int] = 0
     attribution: Optional[LeadAttribution] = None
+
+    @field_validator('customer_email', mode='before')
+    @classmethod
+    def empty_email_is_none(cls, v):
+        return None if v is None or not str(v).strip() else str(v).strip()
+
+    @field_validator('photos')
+    @classmethod
+    def validate_photos(cls, v):
+        if len(v) > MAX_BOOKING_PHOTOS:
+            raise ValueError(f'Nejvýš {MAX_BOOKING_PHOTOS} fotky')
+        for p in v:
+            if not BOOKING_PHOTO_RE.match(p[:40]):
+                raise ValueError('Fotka musí být JPG, PNG nebo WEBP')
+            if len(p) > MAX_BOOKING_PHOTO_CHARS:
+                raise ValueError('Fotka je příliš velká')
+        return v
 
     @field_validator('service')
     @classmethod
@@ -390,7 +419,7 @@ class Booking(BaseModel):
     alternative_date: Optional[str] = None
     customer_name: str
     customer_phone: str
-    customer_email: str
+    customer_email: Optional[str] = ""
     deadline: Optional[str] = None
     preferred_channel: str = "phone"
     property_address: str
@@ -401,6 +430,7 @@ class Booking(BaseModel):
     coupon_code: Optional[str] = None
     status: str = "pending"
     attribution: Optional[LeadAttribution] = None
+    photo_count: int = 0
     created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
 
 class PriceCalculation(BaseModel):
@@ -485,7 +515,8 @@ SERVICE_PRICES = {
     
     # Projektové služby (cena po domluvě)
     "land_clearing": 0,            # Likvidace a čištění pozemků - projektová cena
-    "tree_shrub_care": 0,          # Stříhání keřů a kácení stromů - projektová cena
+    "tree_shrub_care": 0,          # Stříhání keřů a ořez stromů - projektová cena
+    "tree_felling": 0,             # Kácení / rizikové kácení - projektová cena
     "garden_realization": 0,       # Realizace zahrad - individuální projekt
     "turf_laying": 0,              # Pokládání trávníku - dle plochy a podloží
     "garden_work": 0,              # Zahradnické práce - dle rozsahu
@@ -562,7 +593,8 @@ SERVICE_NAMES_CZ = {
     "winter_snow": "❄️ Zimní balíček – Úklid sněhu",
     "vip_annual": "🌀 Celoroční VIP servis",
     "land_clearing": "Likvidace a čištění pozemků",
-    "tree_shrub_care": "Stříhání keřů a kácení stromů",
+    "tree_shrub_care": "Stříhání keřů a ořez stromů",
+    "tree_felling": "Kácení stromů (i rizikové)",
     "garden_realization": "Realizace zahrad (návrh a založení)",
     "turf_laying": "Pokládání trávníku (travní koberec / setí)",
     "garden_work": "Zahradnické práce (ruční)",
@@ -704,10 +736,18 @@ async def google_auth_disconnect(request: Request):
 
 @api_router.post("/bookings", response_model=Booking)
 async def create_booking(booking_data: BookingCreate):
-    booking = Booking(**booking_data.model_dump())
+    data = booking_data.model_dump()
+    photos = data.pop("photos", []) or []
+    data["customer_email"] = data.get("customer_email") or ""
+    booking = Booking(**data, photo_count=len(photos))
     doc = booking.model_dump()
     
     await db.bookings.insert_one(doc)
+    if photos:
+        await db.booking_photos.insert_one({
+            "booking_id": booking.id, "photos": photos,
+            "created_at": booking.created_at,
+        })
     logger.info(f"New booking created: {booking.id} for {booking.customer_name}")
 
     # Auto-capture the customer into the CRM (best-effort, must never block a booking)
@@ -727,7 +767,7 @@ async def create_booking(booking_data: BookingCreate):
         logger.info(f"Coupon {booking_data.coupon_code} marked as used for booking {booking.id}")
     
     # Add booking email to Resend Contacts (independent of email sending)
-    if resend and RESEND_API_KEY:
+    if resend and RESEND_API_KEY and booking.customer_email:
         try:
             contact_params = {
                 "email": booking.customer_email,
@@ -752,8 +792,9 @@ async def create_booking(booking_data: BookingCreate):
             logger.info(f"Customer confirmation email sent to {booking.customer_email}")
         except Exception as e:
             logger.error(f"Failed to send customer email: {str(e)}")
-        
-        # Send admin notification email (separate try block)
+
+    # Admin dostane upozornění i na poptávku bez e-mailu zákazníka
+    if resend and RESEND_API_KEY:
         if ADMIN_EMAIL:
             try:
                 admin_params = {
@@ -1892,7 +1933,16 @@ async def admin_delete_booking(booking_id: str, request: Request):
     result = await db.bookings.delete_one({"id": booking_id})
     if result.deleted_count == 0:
         raise HTTPException(status_code=404, detail="Booking not found")
+    await db.booking_photos.delete_many({"booking_id": booking_id})
     return {"success": True}
+
+
+@api_router.get("/admin/bookings/{booking_id}/photos")
+async def admin_booking_photos(booking_id: str, request: Request):
+    """Fotky, které zákazník přiložil k poptávce (data URL)."""
+    await verify_admin(request)
+    doc = await db.booking_photos.find_one({"booking_id": booking_id}, {"_id": 0, "photos": 1})
+    return {"photos": (doc or {}).get("photos", [])}
 
 
 @api_router.get("/admin/analytics")

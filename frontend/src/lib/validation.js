@@ -30,8 +30,8 @@ export const formatCzPhone = (raw) => {
   return prefix + (digits.match(/.{1,3}/g) || []).join(' ');
 };
 
-// E-mail je povinný – posíláme na něj potvrzení poptávky a páruje se podle něj
-// zákazník v CRM. Prázdná hodnota proto neprojde.
+// Formát e-mailu. Prázdná hodnota neprojde – v poptávce je ale e-mail
+// nepovinný, proto ho formulář kontroluje jen když je vyplněný.
 export const isValidEmail = (raw) => {
   const v = String(raw || '').trim();
   if (!v) return false;
@@ -47,8 +47,10 @@ export const SLUZBA_PARAM_MAP = {
   pozemek: 'land_clearing',
   likvidace: 'land_clearing',
   ploty: 'tree_shrub_care',
-  kaceni: 'tree_shrub_care',
-  stromy: 'tree_shrub_care',
+  kaceni: 'tree_felling',
+  'rizikove-kaceni': 'tree_felling',
+  stromy: 'tree_shrub_care', // řez ovocných stromů – ořez, ne kácení
+  'orez-stromu': 'tree_shrub_care',
   'pravidelna-udrzba': 'lawn_mowing',
   tuje: 'tree_shrub_care',
   'travni-koberec': 'turf_laying',

@@ -34,7 +34,6 @@ test.describe('Atribuce poptávky', () => {
     await page.getByTestId('input-customer-phone').fill('730588372');
     await page.getByTestId('input-customer-email').fill('jan@email.cz');
     await page.getByTestId('input-property-address').fill('Trutnov');
-    await page.getByTestId('gdpr-consent').click();
     await page.getByTestId('btn-submit').click();
     await expect.poll(() => bookingBody).not.toBeNull();
 

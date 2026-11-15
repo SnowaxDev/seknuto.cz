@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { CheckCircle, ArrowRight, MessageCircle, Leaf, Tag } from 'lucide-react';
+import { CheckCircle, ArrowRight, MessageCircle, Leaf, Tag, Star } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '../components/ui/accordion';
 import SEOHead, { SCHEMAS } from '../components/SEOHead';
@@ -7,7 +7,7 @@ import Reveal from '../components/Reveal';
 import BeforeAfterSlider from '../components/BeforeAfterSlider';
 import { TOPIC_PAGES } from '../data/topicPages';
 import TOPIC_PHOTOS from '../data/topicPhotos.json';
-import { whatsappHref } from '../config/contact';
+import { whatsappHref, REVIEWS } from '../config/contact';
 
 /**
  * Tematická SEO stránka (audit bod 17) – šablona podle stránek měst:
@@ -44,30 +44,65 @@ const TopicLandingPage = ({ slug }) => {
         ]}
       />
 
-      {/* Hero */}
-      <section className="py-12 bg-gradient-to-b from-[#F0FDF4] to-white">
-        <Reveal className="max-w-4xl mx-auto px-4 text-center">
-          <div className="inline-flex items-center gap-2 bg-white border border-[#3FA34D]/30 rounded-full px-4 py-1.5 mb-4">
-            <Leaf className="w-4 h-4 text-[#3FA34D]" aria-hidden="true" />
-            <span className="text-sm font-medium text-[#2E8B3E]">{page.badge}</span>
-          </div>
-          <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 mb-4" style={{ fontFamily: 'Poppins, sans-serif' }}>
-            {page.h1}
-          </h1>
-          <p className="text-gray-600 max-w-2xl mx-auto mb-8 text-base sm:text-lg">{page.lead}</p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link to={bookingHref} data-track-location="hero">
-              <Button size="lg" className="w-full bg-[#2E8B3E] hover:bg-[#256F32] text-white rounded-full px-8 h-14 text-base font-bold shadow-lg">
-                Nezávazná poptávka zdarma
-                <ArrowRight className="w-5 h-5 ml-2" aria-hidden="true" />
-              </Button>
-            </Link>
-            <a href={waHref} target="_blank" rel="noopener noreferrer" data-track-location="hero">
-              <Button size="lg" variant="outline" className="w-full border-2 border-[#2E8B3E] text-[#2E8B3E] hover:bg-[#F0FDF4] rounded-full px-8 h-14 text-base font-bold">
-                <MessageCircle className="w-5 h-5 mr-2" aria-hidden="true" />
-                Poslat fotku na WhatsApp
-              </Button>
+      {/* Hero – audit 11/2026: hodnocení a skutečná fotka PŘED/PO nad ohybem.
+          Mobil: nadpis → hodnocení → fotka → text a tlačítka. Desktop: text vlevo, fotka vpravo. */}
+      <section className="py-8 md:py-12 bg-gradient-to-b from-[#F0FDF4] to-white">
+        <Reveal className={`mx-auto px-4 ${photo ? 'max-w-6xl grid gap-5 md:grid-cols-2 md:gap-x-10 md:items-center text-center md:text-left' : 'max-w-4xl text-center'}`}>
+          <div>
+            <div className="inline-flex items-center gap-2 bg-white border border-[#3FA34D]/30 rounded-full px-4 py-1.5 mb-4">
+              <Leaf className="w-4 h-4 text-[#3FA34D]" aria-hidden="true" />
+              <span className="text-sm font-medium text-[#2E8B3E]">{page.badge}</span>
+            </div>
+            <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 mb-3" style={{ fontFamily: 'Poppins, sans-serif' }}>
+              {page.h1}
+            </h1>
+            <a href={REVIEWS.url} target="_blank" rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 text-sm text-gray-700 hover:underline" data-testid="topic-rating">
+              <span className="inline-flex" aria-hidden="true">
+                {[0, 1, 2, 3, 4].map((i) => <Star key={i} className="w-4 h-4 text-amber-400 fill-amber-400" />)}
+              </span>
+              <strong>{String(REVIEWS.rating).replace('.', ',')}</strong>
+              <span>· {REVIEWS.count} hodnocení na {REVIEWS.label}</span>
             </a>
+          </div>
+
+          {photo && (
+            <figure className="rounded-2xl overflow-hidden border border-gray-100 shadow-sm bg-white md:col-start-2 md:row-start-1 md:row-span-2 text-left" data-testid="topic-photo">
+              <BeforeAfterSlider
+                before={photo.before[768]}
+                after={photo.after[768]}
+                beforeSrcSet={srcSet(photo.before)}
+                afterSrcSet={srcSet(photo.after)}
+                sizes="(min-width: 768px) 560px, 100vw"
+                width={1200}
+                height={900}
+                alt={photo.alt}
+                className="aspect-[4/3]"
+                priority
+              />
+              <figcaption className="px-4 py-2.5 text-sm text-gray-600">
+                Naše zakázka: <Link to={`/nase-prace/${photo.slug}`} className="font-semibold text-[#2E8B3E] hover:underline">{photo.title}</Link>
+                {photo.location ? ` – ${photo.location}` : ''}
+              </figcaption>
+            </figure>
+          )}
+
+          <div>
+            <p className={`text-gray-600 mb-6 text-base sm:text-lg ${photo ? '' : 'max-w-2xl mx-auto'}`}>{page.lead}</p>
+            <div className={`flex flex-col sm:flex-row sm:flex-wrap gap-3 sm:gap-4 ${photo ? 'justify-center md:justify-start' : 'justify-center'}`}>
+              <Link to={bookingHref} data-track-location="hero">
+                <Button size="lg" className="w-full bg-[#2E8B3E] hover:bg-[#256F32] text-white rounded-full px-8 h-14 text-base font-bold shadow-lg">
+                  Nezávazná poptávka zdarma
+                  <ArrowRight className="w-5 h-5 ml-2" aria-hidden="true" />
+                </Button>
+              </Link>
+              <a href={waHref} target="_blank" rel="noopener noreferrer" data-track-location="hero">
+                <Button size="lg" variant="outline" className="w-full border-2 border-[#2E8B3E] text-[#2E8B3E] hover:bg-[#F0FDF4] rounded-full px-8 h-14 text-base font-bold">
+                  <MessageCircle className="w-5 h-5 mr-2" aria-hidden="true" />
+                  Poslat fotku na WhatsApp
+                </Button>
+              </a>
+            </div>
           </div>
         </Reveal>
       </section>
@@ -140,25 +175,6 @@ const TopicLandingPage = ({ slug }) => {
           </Reveal>
         )}
 
-        {photo && (
-          <Reveal as="figure" className="rounded-2xl overflow-hidden border border-gray-100 shadow-sm" data-testid="topic-photo">
-            <BeforeAfterSlider
-              before={photo.before[768]}
-              after={photo.after[768]}
-              beforeSrcSet={srcSet(photo.before)}
-              afterSrcSet={srcSet(photo.after)}
-              sizes="(min-width: 768px) 720px, 100vw"
-              width={1200}
-              height={900}
-              alt={photo.alt}
-              className="aspect-[4/3]"
-            />
-            <figcaption className="px-4 py-3 text-sm text-gray-600">
-              Naše zakázka: <Link to={`/nase-prace/${photo.slug}`} className="font-semibold text-[#2E8B3E] hover:underline">{photo.title}</Link>
-              {photo.location ? ` – ${photo.location}` : ''}
-            </figcaption>
-          </Reveal>
-        )}
       </article>
 
       {/* FAQ */}

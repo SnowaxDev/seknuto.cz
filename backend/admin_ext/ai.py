@@ -30,7 +30,7 @@ MAX_RESULT_CHARS = 12000
 WEEKDAYS = ["pondělí", "úterý", "středa", "čtvrtek", "pátek", "sobota", "neděle"]
 
 SERVICE_KEYS = [
-    "lawn_mowing", "lawn_with_fertilizer", "overgrown", "land_clearing", "tree_shrub_care",
+    "lawn_mowing", "lawn_with_fertilizer", "overgrown", "land_clearing", "tree_shrub_care", "tree_felling",
     "garden_realization", "turf_laying", "garden_work", "debris_hourly", "spring_package",
     "summer_package", "autumn_package", "winter_snow", "vip_annual", "other",
 ]
@@ -45,7 +45,7 @@ Data:
 - Ceny jsou v Kč. „Člověkohodina“ = hodiny na místě × počet lidí. Tržby = cena dokončených zakázek.
 - Stavy zakázek: pending = čeká na reakci, confirmed = potvrzeno, completed = hotovo, cancelled = zrušeno.
 - Kódy služeb: lawn_mowing sekání bez hnojení, lawn_with_fertilizer sekání s hnojením, overgrown přerostlá \
-tráva / hrubé sekání, land_clearing likvidace pozemku, tree_shrub_care keře a stromy (i túje), \
+tráva / hrubé sekání, land_clearing likvidace pozemku, tree_shrub_care keře, túje a ořez stromů, tree_felling kácení stromů, \
 garden_realization realizace zahrady, turf_laying pokládka trávníku / travní koberec, garden_work ruční \
 zahradnické práce, debris_hourly odvoz odpadu, other ostatní.
 

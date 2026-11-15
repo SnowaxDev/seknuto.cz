@@ -282,6 +282,7 @@ def admin_new_booking(b: dict, service_name: str, source: str = "") -> str:
             ("Adresa", f'<a href="https://mapy.cz/zakladni?q={quote(addr)}" style="color:{GREEN};">{esc(addr)}</a>' if addr else None),
             ("Služba", esc(service_name)),
             ("Plocha", f"{int(b['property_size'])} m²" if b.get("property_size") else None),
+            ("Fotky", f"{int(b['photo_count'])}× – zobrazíte v adminu" if b.get("photo_count") else None),
             ("Kdy", esc(DEADLINE_CZ.get(b.get("deadline") or "", "")) or None),
             ("Ozvat se", esc(CHANNEL_CZ.get(b.get("preferred_channel") or "", "")) or None),
             ("Zdroj", esc(source) or None),

@@ -45,7 +45,8 @@ const SERVICE_NAMES = {
   winter_snow: 'Zimní balíček',
   vip_annual: 'VIP Celoroční',
   land_clearing: 'Likvidace a čištění pozemků',
-  tree_shrub_care: 'Stříhání keřů a kácení stromů',
+  tree_shrub_care: 'Stříhání keřů a ořez stromů',
+  tree_felling: 'Kácení stromů',
   garden_realization: 'Realizace zahrad',
   turf_laying: 'Pokládání trávníku',
   garden_work: 'Zahradnické práce',
@@ -825,6 +826,45 @@ const ConversionStrip = ({ booking, onRetry }) => {
   );
 };
 
+// Fotky, které zákazník přiložil k poptávce – načtou se až na kliknutí,
+// ať seznam poptávek nestahuje megabajty obrázků.
+const BookingPhotos = ({ bookingId, count, headers }) => {
+  const [photos, setPhotos] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [zoomed, setZoomed] = useState(null);
+  const load = async () => {
+    setLoading(true);
+    try {
+      const res = await axios.get(`${API}/admin/bookings/${bookingId}/photos`, { headers });
+      setPhotos(res.data.photos || []);
+    } catch {
+      toast.error('Fotky se nepodařilo načíst');
+    } finally {
+      setLoading(false);
+    }
+  };
+  if (!photos) {
+    return (
+      <button type="button" onClick={load} disabled={loading}
+        className="text-sm font-medium text-[#2E8B3E] underline underline-offset-2" data-testid={`booking-photos-${bookingId}`}>
+        {loading ? 'Načítám fotky…' : `📷 Zobrazit fotky (${count})`}
+      </button>
+    );
+  }
+  return (
+    <div className="flex flex-wrap gap-2">
+      {/* data: URL nejde otevřít v nové záložce (Chrome blokuje) – zvětšujeme na místě */}
+      {photos.map((src, i) => (
+        <button key={i} type="button" onClick={() => setZoomed(zoomed === i ? null : i)}
+          title={zoomed === i ? 'Zmenšit' : 'Zvětšit'} className={zoomed === i ? 'w-full' : ''}>
+          <img src={src} alt={`Fotka zákazníka ${i + 1}`}
+            className={`rounded-lg border border-gray-200 ${zoomed === i ? 'w-full h-auto' : 'w-24 h-24 object-cover'}`} />
+        </button>
+      ))}
+    </div>
+  );
+};
+
 const BookingsTab = ({ token, handle401 }) => {
   const [bookings, setBookings] = useState([]);
   const [total, setTotal] = useState(0);
@@ -1222,6 +1262,7 @@ const BookingsTab = ({ token, handle401 }) => {
                         <div className="text-gray-600">
                           <span className="font-medium">Plocha:</span> {b.property_size > 0 ? `~${b.property_size} m²` : 'Neuvedeno'}
                         </div>
+                        {b.photo_count > 0 && <BookingPhotos bookingId={b.id} count={b.photo_count} headers={headers} />}
                         {b.notes && (
                           <div className="text-gray-600">
                             <span className="font-medium">Poznámka:</span> {b.notes}

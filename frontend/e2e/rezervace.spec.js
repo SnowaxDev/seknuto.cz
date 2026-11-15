@@ -45,7 +45,6 @@ async function fillContactStep(page, { email = 'jan@email.cz' } = {}) {
   await page.getByTestId('input-customer-phone').fill('730588372');
   if (email) await page.getByTestId('input-customer-email').fill(email);
   await page.getByTestId('input-property-address').fill('Dvůr Králové nad Labem');
-  await page.getByTestId('gdpr-consent').click();
 }
 
 // Proklikání z kroku 1 až na kontakt.
@@ -85,15 +84,65 @@ test.describe('Rezervace – konverzní tok', () => {
     expect(steps[0].params).toMatchObject({ step_number: 2, step_name: 'Kontakt' });
   });
 
-  test('bez e-mailu poptávka neprojde a chyba je u pole', async ({ page }) => {
+  test('e-mail je nepovinný – poptávka bez něj projde', async ({ page }) => {
+    let body = null;
+    await page.route('**/api/bookings', async (route) => {
+      body = route.request().postDataJSON();
+      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ id: 'test-123' }) });
+    });
     await page.goto('/rezervace');
     await goToContactStep(page);
     await fillContactStep(page, { email: '' });
+    await expect(page.getByTestId('gdpr-consent')).toHaveCount(0); // checkbox je pryč
     await page.getByTestId('btn-submit').click();
 
-    await expect(page.getByRole('alert').filter({ hasText: 'e-mail' })).toBeVisible();
-    // Neodeslaná poptávka se nesmí počítat jako konverze
-    expect(named(await events(page), 'generate_lead')).toHaveLength(0);
+    await expect(page.getByTestId('btn-submit')).toBeHidden({ timeout: 10000 });
+    expect(body.customer_email).toBe('');
+    expect(named(await events(page), 'generate_lead')).toHaveLength(1);
+  });
+
+  test('kácení: místo m² se ptá na stromy a odpovědi jdou do poznámky', async ({ page }) => {
+    let body = null;
+    await page.route('**/api/bookings', async (route) => {
+      body = route.request().postDataJSON();
+      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ id: 'test-123' }) });
+    });
+    await page.goto('/rezervace?sluzba=kaceni');
+    await page.getByTestId('tree-questions').waitFor();
+    await expect(page.getByTestId('input-property-size')).toHaveCount(0);
+    await page.getByTestId('tree-count-2-3').click();
+    await page.getByTestId('tree-height-10-15').click();
+    await page.getByTestId('tree-near-dum').click();
+    await page.getByTestId('btn-next').click();
+    await fillContactStep(page, { email: '' });
+    await page.getByTestId('btn-submit').click();
+
+    await expect.poll(() => body).not.toBeNull();
+    expect(body.service).toBe('tree_felling');
+    expect(body.property_size).toBe(0);
+    expect(body.notes).toContain('[KÁCENÍ] Počet: 2–3 · Výška: 10–15 m · Kolem: U domu / stavby');
+    expect(body).not.toHaveProperty('tree_near');
+  });
+
+  test('fotka se zmenší a odejde s poptávkou', async ({ page }) => {
+    let body = null;
+    await page.route('**/api/bookings', async (route) => {
+      body = route.request().postDataJSON();
+      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ id: 'test-123' }) });
+    });
+    await page.goto('/rezervace?sluzba=kaceni');
+    await page.getByTestId('photo-picker').waitFor();
+    // 1×1 PNG – stačí na ověření, že se převede na JPEG data URL
+    const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
+    await page.getByTestId('photo-input').setInputFiles({ name: 'strom.png', mimeType: 'image/png', buffer: png });
+    await expect(page.getByAltText('Fotka 1')).toBeVisible();
+    await page.getByTestId('btn-next').click();
+    await fillContactStep(page);
+    await page.getByTestId('btn-submit').click();
+
+    await expect.poll(() => body).not.toBeNull();
+    expect(body.photos).toHaveLength(1);
+    expect(body.photos[0]).toMatch(/^data:image\/jpeg;base64,/);
   });
 
   test('neplatný e-mail ukáže chybu u pole', async ({ page }) => {
@@ -154,7 +203,6 @@ test.describe('Rezervace – konverzní tok', () => {
     await page.getByTestId('input-customer-name').fill('Jan Novák');
     await page.getByTestId('input-customer-email').fill('jan@email.cz');
     await page.getByTestId('input-property-address').fill('Dvůr Králové');
-    await page.getByTestId('gdpr-consent').click();
     await page.getByTestId('btn-submit').click();
     await expect(page.getByTestId('btn-submit')).toBeHidden({ timeout: 10000 });
     expect(named(await events(page), 'generate_lead')).toHaveLength(1);
@@ -167,7 +215,6 @@ test.describe('Rezervace – konverzní tok', () => {
     await page.getByTestId('input-customer-phone').fill('123');
     await page.getByTestId('input-customer-email').fill('jan@email.cz');
     await page.getByTestId('input-property-address').fill('Dvůr Králové');
-    await page.getByTestId('gdpr-consent').click();
     await page.getByTestId('btn-submit').click();
 
     await expect(page.getByRole('alert').filter({ hasText: 'Telefon' })).toBeVisible();

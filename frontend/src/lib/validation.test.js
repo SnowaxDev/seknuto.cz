@@ -87,7 +87,8 @@ describe('serviceFromParam (?sluzba=)', () => {
     expect(serviceFromParam('listi')).toBe('overgrown');
     expect(serviceFromParam('sekani')).toBe('lawn_mowing');
     expect(serviceFromParam('pozemek')).toBe('land_clearing');
-    expect(serviceFromParam('kaceni')).toBe('tree_shrub_care');
+    expect(serviceFromParam('kaceni')).toBe('tree_felling');
+    expect(serviceFromParam('tuje')).toBe('tree_shrub_care');
   });
 
   test('nezáleží na velikosti písmen', () => {

@@ -111,3 +111,68 @@ describe('initGA a Consent Mode', () => {
     expect(document.head.querySelectorAll('script[src*="googletagmanager"]')).toHaveLength(1);
   });
 });
+
+describe('page_view (audit 11/2026 – vstupní stránka „(not set)“)', () => {
+  const load = () => {
+    let mod;
+    jest.isolateModules(() => {
+      process.env.REACT_APP_GA_ID = 'G-TEST123';
+      mod = require('../components/GoogleAnalytics');
+    });
+    return mod;
+  };
+  const pageViews = () => window.dataLayer.filter((a) => a[0] === 'event' && a[1] === 'page_view');
+
+  beforeEach(() => {
+    jest.useFakeTimers();
+    document.title = 'SeknuTo.cz – Sekání trávy Dvůr Králové nad Labem';
+    if (!document.querySelector('title')) document.head.appendChild(document.createElement('title'));
+  });
+  afterEach(() => {
+    jest.useRealTimers();
+    delete process.env.REACT_APP_GA_ID;
+    document.head.querySelectorAll('script[src*="googletagmanager"]').forEach((s) => s.remove());
+  });
+
+  test('page_view jde jako event s page_location, ne opakovaným config', async () => {
+    const { initGA, trackPageView } = load();
+    initGA();
+    trackPageView();
+    jest.advanceTimersByTime(2000);
+    expect(pageViews()).toHaveLength(1);
+    expect(pageViews()[0][2]).toMatchObject({ page_location: window.location.href });
+    expect(window.dataLayer.filter((a) => a[0] === 'config')).toHaveLength(1);
+  });
+
+  test('titulek se vezme až po nastavení stránkou (react-helmet), ne z index.html', async () => {
+    const { initGA, trackPageView } = load();
+    initGA();
+    trackPageView();
+    document.title = 'Kácení stromů Dvůr Králové – i rizikové | SeknuTo.cz';
+    await Promise.resolve(); // MutationObserver se doručí v mikroúloze
+    expect(pageViews()).toHaveLength(1);
+    expect(pageViews()[0][2].page_title).toBe('Kácení stromů Dvůr Králové – i rizikové | SeknuTo.cz');
+  });
+
+  test('po souhlasu s analytikou odejde page_view aktuální stránky znovu', () => {
+    const { initGA, trackPageView } = load();
+    initGA();
+    trackPageView();
+    jest.advanceTimersByTime(2000);
+    saveConsent({ analytics: true, marketing: true });
+    expect(pageViews()).toHaveLength(2);
+    // druhý souhlas (změna v nastavení) už page_view neopakuje
+    saveConsent({ analytics: true, marketing: false });
+    expect(pageViews()).toHaveLength(2);
+  });
+
+  test('kdo měl souhlas uložený z dřívějška, nedostane page_view dvakrát', () => {
+    localStorage.setItem('seknuto_consent_v1', JSON.stringify({ version: 1, analytics: true, marketing: true }));
+    const { initGA, trackPageView } = load();
+    initGA();
+    trackPageView();
+    jest.advanceTimersByTime(2000);
+    saveConsent({ analytics: true, marketing: true });
+    expect(pageViews()).toHaveLength(1);
+  });
+});

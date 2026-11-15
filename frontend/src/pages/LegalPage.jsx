@@ -70,7 +70,8 @@ export function GdprPage() {
 
         <Section id="udaje" title="Jaké údaje a proč">
           <p><strong>Poptávka a kontaktní formulář.</strong> Jméno, telefon, e-mail, obec nebo adresu
-            pozemku, popis požadované práce, poznámku, preferovaný způsob kontaktu a termín. Potřebujeme
+            pozemku, popis požadované práce, poznámku, fotky, které k poptávce sami přiložíte,
+            preferovaný způsob kontaktu a termín. E-mail je nepovinný. Potřebujeme
             je, abychom vám mohli odpovědět, domluvit obhlídku a připravit nabídku. Právním důvodem je
             jednání o smlouvě a její plnění (čl. 6 odst. 1 písm. b) GDPR).</p>
           <p><strong>Realizace zakázky.</strong> Údaje o provedené práci a ceně vedeme kvůli plnění

@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import axios from 'axios';
 import SEOHead from '../components/SEOHead';
 import { 
@@ -7,7 +7,7 @@ import {
   Scissors, Sprout, Leaf, TreeDeciduous, Package, HelpCircle,
   User, Phone, Mail, MapPin, Loader2, Tag, CheckCircle, XCircle,
   Sun, Snowflake, Flower2, Truck, ChevronDown, ChevronUp, Banknote, Gift,
-  ClipboardList, Building2, Home, Shovel, Flame
+  ClipboardList, Building2, Home, Shovel, Flame, Axe, Camera, X
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
@@ -29,6 +29,10 @@ import { TEL_HREF, PHONE_DISPLAY, WHATSAPP_HREF, whatsappHref } from '../config/
 import { TrustStrip } from '../components/BookingReassurance';
 import { isValidCzPhone, isValidEmail, formatCzPhone, serviceFromParam } from '../lib/validation';
 import { getLeadAttribution } from '../lib/attribution';
+import {
+  TREE_SERVICE, TREE_COUNT_CHOICES, TREE_HEIGHT_CHOICES, TREE_NEAR_CHOICES,
+  notesWithTreeDetails, compressPhoto, MAX_PHOTOS,
+} from '../lib/bookingExtras';
 
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
@@ -54,7 +58,13 @@ const INITIAL_FORM = {
   property_address: '',
   notes: '',
   estimated_price: 0,
-  gdpr_consent: false,
+  // Checkbox je pryč (audit 11/2026) – údaje zpracováváme kvůli vyřízení
+  // poptávky, k tomu souhlas nepotřebujeme; informaci dáváme textem u tlačítka.
+  gdpr_consent: true,
+  // Kácení: místo m² se ptáme na to, co určuje cenu (viz lib/bookingExtras)
+  tree_count: '',
+  tree_height: '',
+  tree_near: [],
   coupon_code: '',
   voucher_fixed_discount: 0,
 };
@@ -127,6 +137,10 @@ const BookingPage = () => {
   const [customOrderCustomerType, setCustomOrderCustomerType] = useState('individual'); // 'individual' | 'company'
 
   const [formData, setFormData] = useState({ ...INITIAL_FORM });
+  // Fotky nedáváme do konceptu v sessionStorage – jsou na něj moc velké
+  const [photos, setPhotos] = useState([]);
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const isTreeFelling = formData.service === TREE_SERVICE;
 
   // Obnovení rozpracované poptávky a předvýběr služby z reklamy (?sluzba=)
   useEffect(() => {
@@ -138,6 +152,7 @@ const BookingPage = () => {
           setFormData(prev => ({
             ...prev,
             ...parsed,
+            gdpr_consent: true, // starší koncepty měly false z checkboxu
             // Datum se serializuje na string – vracíme ho zpět na Date
             preferred_date: parsed.preferred_date ? new Date(parsed.preferred_date) : null,
           }));
@@ -272,7 +287,8 @@ const BookingPage = () => {
     { id: 'lawn_with_fertilizer', icon: Sprout, title: 'Sekání trávy (s hnojením)', price: 'Po obhlídce', unit: 'project', info: '✓ Úklid posečené trávy v ceně' },
     { id: 'overgrown', icon: Leaf, title: 'Přerostlá tráva / hrubé sekání', price: 'Po obhlídce', unit: 'project', info: '✓ Úklid posečené trávy v ceně' },
     { id: 'land_clearing', icon: Flame, title: 'Likvidace a čištění pozemků', price: 'Po obhlídce', unit: 'project', info: 'Zarostlé parcely, křoviny, náletové dřeviny' },
-    { id: 'tree_shrub_care', icon: TreeDeciduous, title: 'Stříhání keřů a kácení stromů', price: 'Po obhlídce', unit: 'project', info: 'Keře, túje, živé ploty, ořez a kácení stromů' },
+    { id: 'tree_felling', icon: Axe, title: 'Kácení / rizikové kácení', price: 'Po obhlídce', unit: 'project', info: 'I u domu a vedení – po částech, se štěpkováním' },
+    { id: 'tree_shrub_care', icon: TreeDeciduous, title: 'Stříhání keřů a ořez stromů', price: 'Po obhlídce', unit: 'project', info: 'Keře, túje, živé ploty, ořez stromů' },
     { id: 'garden_realization', icon: Sprout, title: 'Realizace zahrad', price: 'Po obhlídce', unit: 'project', info: 'Návrh, založení trávníku, výsadba, terénní úpravy' },
     { id: 'turf_laying', icon: Sprout, title: 'Pokládání trávníku', price: 'Po obhlídce', unit: 'project', info: 'Travní koberec i setí, příprava podloží' },
     { id: 'garden_work', icon: TreeDeciduous, title: 'Zahradnické práce', price: 'Po domluvě', unit: 'project', info: 'Pletí, výsadba, úpravy terénu' },
@@ -387,10 +403,9 @@ const BookingPage = () => {
           if (!formData.customer_phone.trim()) errs.customer_phone = 'Vyplňte prosím telefon';
           else if (!isValidCzPhone(formData.customer_phone)) errs.customer_phone = 'Telefon nevypadá správně – zkuste formát 730 588 372';
           if (!formData.property_address.trim()) errs.property_address = 'Napište alespoň obec';
-          // E-mail posíláme potvrzení poptávky, proto je povinný
-          if (!formData.customer_email.trim()) errs.customer_email = 'Vyplňte prosím e-mail';
-          else if (!isValidEmail(formData.customer_email)) errs.customer_email = 'E-mail nevypadá správně';
-          if (!formData.gdpr_consent) errs.gdpr_consent = 'Bez souhlasu bohužel nemůžeme poptávku zpracovat';
+          // E-mail je nepovinný (pošleme na něj jen potvrzení) – kontrolujeme ho,
+          // jen když ho zákazník vyplnil
+          if (formData.customer_email.trim() && !isValidEmail(formData.customer_email)) errs.customer_email = 'E-mail nevypadá správně';
           setFieldErrors(errs);
           if (Object.keys(errs).length > 0) {
             trackFormError(Object.keys(errs)[0]);
@@ -406,12 +421,13 @@ const BookingPage = () => {
   };
 
   const handleSubmit = async () => {
+    if (photoBusy) { toast('Chvilku – ještě zpracovávám fotku'); return; }
     if (!validateStep(2)) return;
     
     setIsSubmitting(true);
     try {
       // For custom orders, build notes from the custom order form
-      let notesValue = formData.notes;
+      let notesValue = notesWithTreeDetails(formData);
       if (isCustomOrder(formData.service)) {
         // Do poznámky čitelné názvy – dřív tu admin viděl interní ID (terrain_work…)
         const typesText = customOrderTypes
@@ -421,8 +437,12 @@ const BookingPage = () => {
         notesValue = `[ZAKÁZKOVÁ PRÁCE]\nTyp zákazníka: ${customerTypeText}\nTypy prací: ${typesText}\nPopis: ${customOrderDescription}${formData.notes ? '\nPoznámka: ' + formData.notes : ''}`;
       }
 
+      const { tree_count, tree_height, tree_near, ...formFields } = formData; // eslint-disable-line no-unused-vars
       const payload = {
-        ...formData,
+        ...formFields,
+        // U kácení se plocha nezadává – výchozích 100 m² by v adminu mátlo
+        property_size: isTreeFelling ? 0 : formData.property_size,
+        photos,
         // Původ poptávky pro offline konverze (gclid, utm_*, GA client_id)
         attribution: getLeadAttribution(),
         deadline: formData.deadline || null,
@@ -534,8 +554,10 @@ const BookingPage = () => {
   return (
     <div className="booking-shell flex flex-col bg-gray-50 overflow-hidden" data-testid="booking-page">
       <SEOHead
-        title="Nezávazná poptávka – sekání trávy a zahrada | SeknuTo.cz"
-        description="Pošlete nezávaznou poptávku na sekání trávy nebo zahradnické práce. Ozveme se do 24 hodin, obhlídka i nacenění zdarma. Dvůr Králové a okolí 50 km."
+        title={isTreeFelling
+          ? 'Poptávka kácení stromů – obhlídka zdarma | SeknuTo.cz'
+          : 'Nezávazná poptávka – zahradní práce, kácení, sekání | SeknuTo.cz'}
+        description="Pošlete nezávaznou poptávku na kácení stromů, sekání trávy nebo zahradnické práce. Ozveme se do 24 hodin, obhlídka i nacenění zdarma. Dvůr Králové a okolí 50 km."
         canonical="https://seknuto.cz/rezervace"
         keywords="poptávka sekání trávy, objednat zahradníka, bezplatná obhlídka zahrady, poptávka likvidace pozemku, zahradník Dvůr Králové"
       />
@@ -901,7 +923,9 @@ const BookingPage = () => {
                   </button>
                 </div>
 
-                {/* Property Size – always shown for all services */}
+                {isTreeFelling ? (
+                  <TreeQuestions formData={formData} onChange={updateFormData} />
+                ) : (
                 <div>
                   <Label htmlFor="property_size" className="text-sm font-semibold">
                     Přibližná velikost pozemku (m²)
@@ -920,6 +944,7 @@ const BookingPage = () => {
                     Nemusíte znát přesně – stačí odhad. Pomůže nám to připravit se na obhlídku.
                   </p>
                 </div>
+                )}
 
                 {/* Condition - for lawn services */}
                 {['lawn_mowing', 'lawn_with_fertilizer', 'overgrown', 'land_clearing'].includes(formData.service) && (
@@ -938,7 +963,11 @@ const BookingPage = () => {
                   </div>
                 )}
 
-                {/* Additional Services */}
+                <PhotoPicker photos={photos} setPhotos={setPhotos} busy={photoBusy} setBusy={setPhotoBusy}
+                  hint={isTreeFelling ? 'Fotka stromu a okolí – cenu často řekneme hned z ní.' : 'Pomůže nám odhadnout rozsah práce.'} />
+
+                {/* Additional Services – u kácení nedávají smysl (mulčování trávníku) */}
+                {!isTreeFelling && (
                 <div>
                   <Label className="text-xs font-semibold mb-1 block">Doplňkové služby</Label>
                   <div className="grid grid-cols-2 gap-1.5">
@@ -961,6 +990,7 @@ const BookingPage = () => {
                     ))}
                   </div>
                 </div>
+                )}
 
                 {/* Prohlídka zdarma – jednořádkové ujištění */}
                 <p className="text-[11px] text-[#1B4332]">
@@ -1022,7 +1052,7 @@ const BookingPage = () => {
 
                 <div className="grid sm:grid-cols-2 gap-x-3 gap-y-2">
                 <div>
-                  <Label className="text-xs font-semibold">E-mail *</Label>
+                  <Label className="text-xs font-semibold">E-mail <span className="text-gray-400 font-normal">(nepovinné)</span></Label>
                   <div className="relative mt-1">
                     <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                     <Input
@@ -1190,19 +1220,10 @@ const BookingPage = () => {
                   </div>
                 </div>
 
-                <label className="flex items-start gap-2 cursor-pointer p-2 bg-gray-50 rounded-lg" data-testid="gdpr-consent">
-                  <Checkbox
-                    checked={formData.gdpr_consent}
-                    onCheckedChange={(checked) => updateFormData('gdpr_consent', checked)}
-                    className="mt-0.5"
-                  />
-                  <span className="text-xs text-gray-600">
-                    Souhlasím se zpracováním osobních údajů *
-                  </span>
-                </label>
-                {fieldErrors.gdpr_consent && (
-                  <p className="text-xs text-red-600 -mt-2" role="alert">{fieldErrors.gdpr_consent}</p>
-                )}
+                <p className="text-[11px] text-gray-500" data-testid="privacy-info">
+                  Údaje použijeme jen k vyřízení vaší poptávky.{' '}
+                  <Link to="/gdpr" className="underline underline-offset-2">Jak s nimi zacházíme</Link>
+                </p>
 
                 {/* Když odeslání selže, nenecháme zákazníka viset – nabídneme rychlejší cestu */}
                 {submitFailed && (
@@ -1229,7 +1250,8 @@ const BookingPage = () => {
                   <span className="text-gray-600 truncate">
                     {getServiceName(formData.service)}
                     {/* U zakázky na objednávku plochu nezadává – výchozích 100 m² by mátlo */}
-                    {!isCustomOrder(formData.service) && formData.property_size > 0 ? ` · ~${formData.property_size} m²` : ''}
+                    {!isCustomOrder(formData.service) && !isTreeFelling && formData.property_size > 0 ? ` · ~${formData.property_size} m²` : ''}
+                    {photos.length > 0 ? ` · ${photos.length}× fotka` : ''}
                   </span>
                   <span className="font-bold text-[#1B4332] shrink-0">
                     {isCustomOrder(formData.service) ? 'Cena dle dohody' : 'Cena po obhlídce'}
@@ -1301,6 +1323,7 @@ const BookingPage = () => {
                     setCurrentStep(1);
                     setStep1View('list');
                     setFormData({ ...INITIAL_FORM });
+                    setPhotos([]);
                     setBookingId(null);
                     setCouponCode('');
                     setCouponValid(null);
@@ -1372,6 +1395,106 @@ const BookingPage = () => {
           )}
         </div>
       </div>
+    </div>
+  );
+};
+
+// ─── Kácení: tři rychlé volby místo m² ───────────────────────────────────────
+const Chip = ({ active, onClick, children, testId }) => (
+  <button type="button" aria-pressed={active} onClick={onClick} data-testid={testId}
+    className={`px-2.5 py-1.5 rounded-lg border-2 text-xs font-medium transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#3FA34D] ${
+      active ? 'border-[#3FA34D] bg-[#3FA34D] text-white' : 'border-gray-200 bg-white text-gray-700 hover:border-[#3FA34D]/50'
+    }`}>
+    {children}
+  </button>
+);
+
+const TreeQuestions = ({ formData, onChange }) => {
+  const toggleNear = (id) => {
+    const cur = formData.tree_near || [];
+    let next = cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id];
+    // „Volný prostor“ se s ostatními vylučuje
+    if (id === 'volno' && next.includes('volno')) next = ['volno'];
+    else next = next.filter((x) => x !== 'volno' || id === 'volno');
+    onChange('tree_near', next);
+  };
+  return (
+    <div className="space-y-3" data-testid="tree-questions">
+      <div>
+        <Label className="text-xs font-semibold mb-1 block">Kolik stromů?</Label>
+        <div className="flex flex-wrap gap-1.5">
+          {TREE_COUNT_CHOICES.map((c) => (
+            <Chip key={c.id} active={formData.tree_count === c.id} testId={`tree-count-${c.id}`}
+              onClick={() => onChange('tree_count', formData.tree_count === c.id ? '' : c.id)}>{c.label}</Chip>
+          ))}
+        </div>
+      </div>
+      <div>
+        <Label className="text-xs font-semibold mb-1 block">Jak vysoký (nejvyšší)?</Label>
+        <div className="flex flex-wrap gap-1.5">
+          {TREE_HEIGHT_CHOICES.map((c) => (
+            <Chip key={c.id} active={formData.tree_height === c.id} testId={`tree-height-${c.id}`}
+              onClick={() => onChange('tree_height', formData.tree_height === c.id ? '' : c.id)}>{c.label}</Chip>
+          ))}
+        </div>
+      </div>
+      <div>
+        <Label className="text-xs font-semibold mb-1 block">Co je u stromu? <span className="text-gray-400 font-normal">(i víc možností)</span></Label>
+        <div className="flex flex-wrap gap-1.5">
+          {TREE_NEAR_CHOICES.map((c) => (
+            <Chip key={c.id} active={(formData.tree_near || []).includes(c.id)} testId={`tree-near-${c.id}`}
+              onClick={() => toggleNear(c.id)}>{c.label}</Chip>
+          ))}
+        </div>
+      </div>
+      <p className="text-[11px] text-gray-500">Stačí odhad. Nic z toho není povinné.</p>
+    </div>
+  );
+};
+
+// ─── Fotky k poptávce ────────────────────────────────────────────────────────
+const PhotoPicker = ({ photos, setPhotos, busy, setBusy, hint }) => {
+  const onFiles = async (e) => {
+    const files = Array.from(e.target.files || []).slice(0, MAX_PHOTOS - photos.length);
+    e.target.value = ''; // stejnou fotku jde vybrat znovu
+    if (!files.length) return;
+    trackFormStart();
+    setBusy(true);
+    try {
+      const added = [];
+      for (const f of files) {
+        try { added.push(await compressPhoto(f)); } catch (err) { toast.error(err.message || 'Fotku se nepodařilo přidat'); }
+      }
+      if (added.length) setPhotos((prev) => [...prev, ...added].slice(0, MAX_PHOTOS));
+    } finally {
+      setBusy(false);
+    }
+  };
+  // Jeden řádek: krok musí zůstat na jedné obrazovce i na 375×667 (e2e test)
+  return (
+    <div className="flex items-center gap-2" data-testid="photo-picker">
+      {photos.length < MAX_PHOTOS && (
+        <label className="shrink-0 w-12 h-12 rounded-lg border-2 border-dashed border-[#3FA34D]/50 text-[#2E8B3E] flex flex-col items-center justify-center cursor-pointer hover:bg-[#F0FDF4] text-[9px] font-medium"
+          data-testid="photo-add">
+          {busy ? <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" /> : <Camera className="w-4 h-4" aria-hidden="true" />}
+          <span>{busy ? '…' : 'Fotka'}</span>
+          <input type="file" accept="image/*" multiple className="sr-only" onChange={onFiles} disabled={busy}
+            aria-label="Přidat fotky k poptávce" data-testid="photo-input" />
+        </label>
+      )}
+      {photos.map((src, i) => (
+        <div key={src.slice(-24)} className="relative shrink-0 w-12 h-12 rounded-lg overflow-hidden border border-gray-200">
+          <img src={src} alt={`Fotka ${i + 1}`} className="w-full h-full object-cover" />
+          <button type="button" aria-label={`Odebrat fotku ${i + 1}`}
+            onClick={() => setPhotos((prev) => prev.filter((_, j) => j !== i))}
+            className="absolute top-0.5 right-0.5 w-4 h-4 rounded-full bg-black/60 text-white flex items-center justify-center">
+            <X className="w-2.5 h-2.5" aria-hidden="true" />
+          </button>
+        </div>
+      ))}
+      <p className="min-w-0 text-[11px] leading-tight text-gray-500">
+        <span className="font-semibold text-gray-800">Fotky</span> (nepovinné, až {MAX_PHOTOS}). {hint}
+      </p>
     </div>
   );
 };
