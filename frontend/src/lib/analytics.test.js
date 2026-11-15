@@ -83,8 +83,25 @@ describe('generate_lead', () => {
     window.gtag = (...args) => calls.push(args);
     trackLead({ serviceType: 'overgrown', preferredChannel: 'whatsapp' });
     expect(calls[0][2]).toEqual({
-      form_id: 'rezervace', service_type: 'overgrown', preferred_channel: 'whatsapp', currency: 'CZK',
+      form_id: 'rezervace', service: 'overgrown', service_type: 'overgrown', city: 'neuvedeno',
+      form_location: 'rezervace', preferred_channel: 'whatsapp', currency: 'CZK',
     });
+  });
+
+  test('nese obec a místo formuláře (audit 11/2026)', () => {
+    const calls = [];
+    window.gtag = (...args) => calls.push(args);
+    trackLead({ serviceType: 'tree_felling', city: 'Trutnov', formLocation: 'kratky-formular:kaceni-stromu-trutnov' });
+    expect(calls[0][2]).toMatchObject({
+      service: 'tree_felling', city: 'Trutnov', form_location: 'kratky-formular:kaceni-stromu-trutnov',
+    });
+  });
+
+  test('bez REACT_APP_GADS_ID se konverze Google Ads neposílá', () => {
+    const calls = [];
+    window.gtag = (...args) => calls.push(args);
+    trackLead({ serviceType: 'x', leadId: 'abc' });
+    expect(calls.filter((c) => c[1] === 'conversion')).toHaveLength(0);
   });
 
   test('chybějící údaje nahradí zástupnou hodnotou', () => {
@@ -124,6 +141,38 @@ describe('form_start pro víc formulářů', () => {
     trackFormStart('kontakt');
     const starts = calls.filter((c) => c[1] === 'form_start').map((c) => c[2].form_id);
     expect(starts).toEqual(['kontakt', 'rezervace']);
+  });
+});
+
+describe('konverze Google Ads', () => {
+  test('s ID a štítkem pošle send_to a transaction_id', () => {
+    jest.resetModules();
+    process.env.REACT_APP_GADS_ID = 'AW-123';
+    process.env.REACT_APP_GADS_LEAD_LABEL = 'abcLabel';
+    // eslint-disable-next-line global-require
+    const fresh = require('./analytics');
+    const calls = [];
+    window.gtag = (...args) => calls.push(args);
+    fresh.trackLead({ serviceType: 'x', leadId: 'lead-1' });
+    const conv = calls.find((c) => c[1] === 'conversion');
+    expect(conv[2]).toMatchObject({ send_to: 'AW-123/abcLabel', transaction_id: 'lead-1', currency: 'CZK' });
+    delete process.env.REACT_APP_GADS_ID;
+    delete process.env.REACT_APP_GADS_LEAD_LABEL;
+  });
+});
+
+describe('kliky na kontakty', () => {
+  test('tel: pošle click_call i click_phone, mailto click_email', () => {
+    const { initContactTracking, destroyContactTracking } = require('./analytics'); // eslint-disable-line global-require
+    const calls = [];
+    window.gtag = (...args) => calls.push(args);
+    initContactTracking();
+    document.body.innerHTML = '<main><a href="tel:+420730588372">x</a><a href="mailto:info@seknuto.cz">m</a></main>';
+    document.querySelectorAll('a').forEach((a) => a.addEventListener('click', (e) => e.preventDefault()));
+    document.querySelectorAll('a').forEach((a) => a.click());
+    const names = calls.map((c) => c[1]);
+    expect(names).toEqual(expect.arrayContaining(['click_call', 'click_phone', 'click_email']));
+    destroyContactTracking();
   });
 });
 

@@ -54,6 +54,25 @@ def lead_source(b: dict) -> str:
             if k in src:
                 return label
         return src[:30]
+    # Bez reklamních parametrů rozhoduje doména, odkud návštěvník přišel.
+    # firmy.cz patří Seznamu – proto se kontroluje dřív než seznam.
+    ref = (attr.get("referrer") or "").strip().lower()
+    if ref:
+        if "firmy.cz" in ref:
+            return "Firmy.cz"
+        if "google." in ref:
+            return "Google (organicky)"
+        if "seznam.cz" in ref:
+            return "Seznam (organicky)"
+        if "bing." in ref:
+            return "Bing (organicky)"
+        if "facebook." in ref or ref.endswith("fb.com"):
+            return "Facebook"
+        if "instagram." in ref:
+            return "Instagram"
+        if "smyjemeto.cz" in ref:
+            return "Smyjemeto.cz"
+        return ref[:30]
     return "Web (přímo / neznámo)"
 
 

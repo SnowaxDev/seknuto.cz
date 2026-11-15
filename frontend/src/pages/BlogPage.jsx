@@ -197,7 +197,7 @@ const GARDEN_CALENDAR = [
   { season: 'Březen – duben', text: 'Jarní úklid: shrabat listí a stařinu, ostříhat suché trvalky, vyčistit záhony. Jakmile trávník oschne, je čas na vertikutaci a první hnojení.', link: 'Jarní úklid zahrady', to: '/cisteni-zahrady' },
   { season: 'Duben – květen', text: 'Tráva roste nejrychleji – sekat ideálně jednou týdně a ubírat jen třetinu výšky. Nejlepší období i na pokládku travního koberce.', link: 'Pravidelné sekání trávy', to: '/pravidelne-sekani-travy' },
   { season: 'Květen – červen', text: 'Hlavní řez tújí a živých plotů po jarním růstu. Pozor na hnízdící ptáky v hustých keřích.', link: 'Stříhání tújí', to: '/strihani-tuji-cena' },
-  { season: 'Červenec – srpen', text: 'Za sucha sekat výš a méně často, zalévat vydatně a raději méně často. V srpnu druhý, lehčí řez živých plotů.', link: 'Stříhání keřů a živých plotů', to: '/strihani-keru-kaceni-stromu' },
+  { season: 'Červenec – srpen', text: 'Za sucha sekat výš a méně často, zalévat vydatně a raději méně často. V srpnu druhý, lehčí řez živých plotů.', link: 'Stříhání tújí a živých plotů', to: '/strihani-tuji-cena' },
   { season: 'Září – říjen', text: 'Podzimní vertikutace a hnojení, dosev holých míst, průběžné hrabání listí. Poslední seč na kratší výšku před zimou.', link: 'Vertikutace trávníku', to: '/vertikutace-travniku' },
   { season: 'Listopad – březen', text: 'Období vegetačního klidu je nejvhodnější na kácení stromů a zmlazovací řez. Dobrá doba i na vyčištění zarostlého pozemku, dokud nevyroste nová vegetace.', link: 'Kácení stromů', to: '/kaceni-stromu' },
 ];

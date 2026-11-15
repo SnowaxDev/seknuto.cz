@@ -42,3 +42,13 @@ def test_clanky_bez_cen_a_s_odkazy_na_sluzby():
         assert '<a href="/' in a["content"], a["slug"]
         assert len(re.sub(r"<[^>]+>", " ", a["content"]).split()) >= 300, a["slug"]
         assert re.fullmatch(r"[a-z0-9-]+", a["slug"])
+
+
+def test_drafty_se_vlozi_skryte():
+    # Články z auditu 11/2026 čekají na schválení majitele – na webu nesmí být vidět
+    db = FakeDb()
+    run(seed_blog_posts(db))
+    drafts = [a["slug"] for a in ARTICLES if a.get("published") is False]
+    assert drafts, "čekal jsem aspoň jeden draft"
+    for d in db.blog_posts.docs:
+        assert d["published"] is (d["slug"] not in drafts)

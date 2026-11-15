@@ -7,6 +7,7 @@ import {
 import { Button } from '../components/ui/button';
 import { Card, CardContent } from '../components/ui/card';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '../components/ui/accordion';
+import { TrustLine } from '../components/TrustLine';
 import SEOHead, { SCHEMAS } from '../components/SEOHead';
 import Reveal from '../components/Reveal';
 
@@ -54,6 +55,7 @@ const CITY_DATA = {
       { question: 'Kdy v Trutnově začínáte se sekáním?', answer: 'Podle počasí – v podhůří Krkonoš obvykle od konce dubna nebo začátku května. Pravidelné sekání pak jezdíme zhruba každé 2–3 týdny až do podzimu.' },
     ],
     related: [
+      { to: '/kaceni-stromu-trutnov', label: 'Kácení stromů Trutnov' },
       { to: '/sekani-prerostle-travy', label: 'Sekání přerostlé trávy' },
       { to: '/strihani-tuji-cena', label: 'Stříhání tújí – cena' },
     ],
@@ -114,7 +116,6 @@ const CITY_DATA = {
       { question: 'Stříháte v Náchodě i živé ploty a túje?', answer: 'Ano. Stříháme túje, habry i jiné živé ploty, prořezáváme keře a odstřižky odvezeme. Cenu řekneme předem – stačí poslat fotku přes WhatsApp.' },
     ],
     related: [
-      { to: '/strihani-keru-kaceni-stromu', label: 'Stříhání keřů a kácení stromů' },
       { to: '/strihani-tuji-cena', label: 'Stříhání tújí – cena' },
     ],
   },
@@ -135,7 +136,7 @@ const CITY_DATA = {
     ],
     related: [
       { to: '/udrzba-zahrady', label: 'Údržba zahrady' },
-      { to: '/strihani-keru-kaceni-stromu', label: 'Stříhání keřů a kácení stromů' },
+      { to: '/strihani-tuji-cena', label: 'Stříhání tújí a živých plotů' },
     ],
   },
   horice: {
@@ -155,7 +156,7 @@ const CITY_DATA = {
       { question: 'Jezdíte i do obcí kolem Hořic?', answer: 'Ano – například do Miletína, Lázní Bělohrad, Ostroměře nebo Holovous. Celé okolí je v našem dojezdu do 50 km od Dvora Králové bez příplatku.' },
     ],
     related: [
-      { to: '/strihani-keru-kaceni-stromu', label: 'Stříhání keřů a ořez stromů' },
+      { to: '/strihani-tuji-cena', label: 'Stříhání tújí a živých plotů' },
       { to: '/cisteni-zahrady', label: 'Čištění a úklid zahrady' },
     ],
   },
@@ -312,7 +313,7 @@ const LocalLandingPage = ({ citySlug: propSlug }) => {
   const services = [
     { icon: Scissors, title: 'Pravidelné sekání trávy', desc: 'Sekání trávníků celou sezónu, s odvozem nebo mulčováním.', to: '/pravidelne-sekani-travy' },
     { icon: Scissors, title: 'Sekání přerostlé trávy', desc: 'Hrubé sekání vysoké trávy a buřeně křovinořezem.', to: '/sekani-prerostle-travy' },
-    { icon: TreeDeciduous, title: 'Stříhání tújí a keřů', desc: 'Živé ploty, túje, okrasné keře a ořez stromů.', to: '/strihani-keru-kaceni-stromu' },
+    { icon: TreeDeciduous, title: 'Stříhání tújí a keřů', desc: 'Živé ploty, túje, okrasné keře a ořez stromů.', to: '/strihani-tuji-cena' },
     { icon: Axe, title: 'Kácení stromů', desc: 'I rizikové kácení po částech, štěpkování a odvoz.', to: '/kaceni-stromu' },
     { icon: Flame, title: 'Likvidace pozemků', desc: 'Vyčištění zarostlých parcel – křoviny, nálety, vysoká tráva.', to: '/likvidace-pozemku' },
     { icon: Leaf, title: 'Čištění a úklid zahrady', desc: 'Jarní a podzimní úklid, listí, záhony.', to: '/cisteni-zahrady' },
@@ -357,10 +358,11 @@ const LocalLandingPage = ({ citySlug: propSlug }) => {
           <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 mb-4" style={{ fontFamily: 'Poppins, sans-serif' }}>
             Sekání trávy {name} a okolí
           </h1>
-          <p className="text-gray-600 max-w-2xl mx-auto mb-8 text-base sm:text-lg">
+          <p className="text-gray-600 max-w-2xl mx-auto mb-6 text-base sm:text-lg">
             Místní tým SeknuTo.cz ze Dvora Králové. Sekáme, stříháme, kácíme a uklízíme zahrady {loc} a okolí.
             Bezplatná prohlídka, cena vždy předem.
           </p>
+          <TrustLine className="mb-5" />
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link to="/rezervace">
               <Button size="lg" className="bg-[#3FA34D] hover:bg-[#2d7a38] text-white rounded-full px-8 h-14 text-base font-bold shadow-lg">

@@ -80,6 +80,7 @@ export const TOPIC_PAGES = {
   },
 
   'strihani-tuji-cena': {
+    quickForm: { service: 'tree_shrub_care', heading: 'Chcete ostříhat túje? Pošlete poptávku' },
     metaTitle: 'Stříhání tújí cena – nacenění z fotky do 24 h | SeknuTo.cz',
     metaDescription: 'Kolik stojí stříhání tújí (tůjí) a živých plotů? Pošlete fotku přes WhatsApp a cenu za váš plot máte do 24 hodin – zdarma. Dvůr Králové a okolí 50 km.',
     badge: 'Túje · živé ploty · Dvůr Králové a okolí',
@@ -150,13 +151,14 @@ export const TOPIC_PAGES = {
       { question: 'Musím být při stříhání doma?', answer: 'Nemusíte, pokud bude plot přístupný. Rozsah práce a úklid si domluvíme předem, abyste po návratu našli hotovo.' },
     ],
     related: [
-      { to: '/strihani-keru-kaceni-stromu', label: 'Stříhání keřů a kácení stromů' },
+      { to: '/kaceni-stromu', label: 'Kácení stromů' },
       { to: '/odvoz-bioodpadu', label: 'Odvoz bioodpadu' },
       { to: '/cenik', label: 'Ceník' },
     ],
   },
 
   'kaceni-stromu': {
+    quickForm: { service: 'tree_shrub_care', heading: 'Potřebujete pokácet strom? Pošlete poptávku' },
     metaTitle: 'Kácení stromů Dvůr Králové – i rizikové | SeknuTo.cz',
     metaDescription: 'Kácení stromů ve Dvoře Králové a okolí 50 km: rizikové kácení po částech u domu i vedení, štěpkování a odvoz dřeva. Obhlídka zdarma, cena předem.',
     badge: 'Kácení · rizikové kácení · štěpkování',
@@ -218,6 +220,10 @@ export const TOPIC_PAGES = {
         paragraphs: [
           'Kácíme stromy ve Dvoře Králové nad Labem a v okolí do 50 km – v Hradci Králové, Trutnově, Jaroměři, Náchodě, Vrchlabí, Hostinném, Hořicích, Jičíně i v menších obcích, jako jsou Kuks, Choustníkovo Hradiště, Bílá Třemešná, Dubenec nebo Vítězná. Pracujeme pro majitele rodinných domů, chalupáře, firmy i obce.',
         ],
+        links: [
+          { to: '/kaceni-stromu-hradec-kralove', label: 'Kácení stromů Hradec Králové' },
+          { to: '/kaceni-stromu-trutnov', label: 'Kácení stromů Trutnov' },
+        ],
       },
     ],
     faq: [
@@ -229,7 +235,8 @@ export const TOPIC_PAGES = {
     ],
     related: [
       { to: '/kaceni-stromu-hradec-kralove', label: 'Kácení stromů Hradec Králové' },
-      { to: '/strihani-keru-kaceni-stromu', label: 'Stříhání keřů a ořez stromů' },
+      { to: '/kaceni-stromu-trutnov', label: 'Kácení stromů Trutnov' },
+      { to: '/strihani-tuji-cena', label: 'Stříhání tújí a živých plotů' },
       { to: '/likvidace-pozemku', label: 'Likvidace zarostlých pozemků' },
       { to: '/odvoz-bioodpadu', label: 'Odvoz bioodpadu' },
       { to: '/zahradnik-dvur-kralove', label: 'Zahradník Dvůr Králové' },
@@ -237,6 +244,7 @@ export const TOPIC_PAGES = {
   },
 
   'kaceni-stromu-hradec-kralove': {
+    quickForm: { service: 'tree_shrub_care', heading: 'Kácení v Hradci Králové – rychlá poptávka' },
     metaTitle: 'Kácení stromů Hradec Králové – i rizikové | SeknuTo.cz',
     metaDescription: 'Kácení stromů v Hradci Králové a okolí: rizikové kácení po částech u domu, plotu a vedení, štěpkování a odvoz dřeva. Obhlídka zdarma, cena předem.',
     keywords: 'kácení stromů Hradec Králové, rizikové kácení Hradec Králové, pokácení stromu Hradec Králové, kácení stromů cena Hradec Králové',
@@ -304,6 +312,81 @@ export const TOPIC_PAGES = {
       { to: '/strihani-tuji-cena', label: 'Stříhání tújí' },
       { to: '/likvidace-pozemku', label: 'Likvidace zarostlých pozemků' },
       { to: '/sekani-travy-hradec-kralove', label: 'Sekání trávy Hradec Králové' },
+    ],
+  },
+
+  'kaceni-stromu-trutnov': {
+    quickForm: { service: 'tree_shrub_care', heading: 'Kácení v Trutnově – rychlá poptávka' },
+    metaTitle: 'Kácení stromů Trutnov – i rizikové | SeknuTo.cz',
+    // „cena předem“ bez „písemně“ – cenu neposíláme vždy písemně (majitel 11/2026)
+    metaDescription: 'Kácení a rizikové kácení stromů v Trutnově a okolí. Štěpkování a odvoz dřeva, obhlídka zdarma, cena předem. Místní parta z Dvora Králové.',
+    keywords: 'kácení stromů Trutnov, rizikové kácení Trutnov, pokácení stromu Trutnov, kácení smrků Trutnov, kácení stromů Úpice, kácení stromů Hostinné',
+    badge: 'Trutnov a podhůří Krkonoš · rizikové kácení',
+    h1: 'Kácení stromů Trutnov',
+    lead: 'Do Trutnova to máme ze Dvora Králové kolem dvaceti kilometrů, takže sem jezdíme pravidelně. Kácíme suché smrky, přerostlé břízy nad střechou, nahnilé ovocné stromy i stromy, které musí ustoupit stavbě. Kde strom nejde položit vcelku, snášíme ho bezpečně po částech – a po práci po sobě uklidíme.',
+    areaServed: 'Trutnov',
+    photoTopic: 'kaceni',
+    sections: [
+      {
+        h2: 'Kácení v Trutnově a v podhůří Krkonoš',
+        paragraphs: [
+          'Zahrady v Trutnově a okolí mají svá specifika. Hodně pozemků leží ve svahu, na terasách nebo na okraji lesa a vzrostlé stromy tu často stojí výš než dům. K tomu se přidává vítr a těžký mokrý sníh, které podhůří Krkonoš zná lépe než nížina – stromy se lámou, vyvracejí a větve padají na střechy, ploty a auta.',
+          'Nejčastěji nás tu volají ke smrkům. Smrk vysazený před desítkami let u domu dnes stíní, shazuje jehličí do okapů a při vichřici budí obavy. Suchý nebo napadený smrk navíc rychle ztrácí pevnost a jeho kácení je pak náročnější. Proto se vyplatí řešit ho dřív, než se z něj stane akutní problém.',
+        ],
+      },
+      {
+        h2: 'Kdy je nejlepší doba na kácení',
+        paragraphs: [
+          'Ideální je období vegetačního klidu, zhruba od října do března. Listnaté stromy jsou bez listí, koruna je přehledná a větví na štěpkování je méně. Hlavně ale nehnízdí ptáci, které by kácení v jarních a letních měsících rušilo. Zmrzlá nebo suchá půda navíc unese techniku, takže po nás nezůstanou koleje v trávníku.',
+          'V Trutnově je dobré počítat i se sněhem: v zimě bývají některé pozemky ve svahu hůř přístupné, proto termíny plánujeme podle počasí. Strom, který hrozí pádem – nakloněný po vichřici, s prasklým kmenem nebo nahnilou patou – ale řešíme kdykoli během roku. Bezpečnost na jaro čekat nemůže.',
+        ],
+      },
+      {
+        h2: 'Rizikové kácení po částech',
+        paragraphs: [
+          'Pokud strom roste těsně u domu, garáže, plotu nebo nad přípojkou, nelze ho jednoduše podříznout a nechat padnout. V takovém případě postupujeme shora dolů: nejdřív odstraníme větve, pak kmen zkracujeme po kratších kusech, které spouštíme na lanech nebo směrujeme na volné místo. Tak jde bezpečně pokácet i vysoký smrk na malé zahradě v zástavbě.',
+          'Ve svahu je důležité i to, kam dřevo dopadne a jak se odnese. Při obhlídce proto projdeme celý pozemek, přístup pro techniku a místo, kde naštěpkujeme větve. U stromů v blízkosti elektrického vedení vám řekneme, jestli je nutné vypnutí proudu ze strany distributora, a co je potřeba zařídit.',
+        ],
+      },
+      {
+        h2: 'Povolení ke kácení',
+        paragraphs: [
+          'Jestli ke kácení potřebujete povolení, záleží na tom, kde strom roste a jak je velký. Pro menší stromy a stromy na oplocených zahradách u rodinných domů povolení často potřeba není. U stromů na volně přístupných pozemcích, ve veřejném prostoru, u stromořadí nebo u památných stromů je to jinak.',
+          'O povolení obvykle rozhoduje odbor životního prostředí příslušného úřadu – v Trutnově i v okolních obcích je dobré se na podmínky zeptat předem. Při obhlídce s vámi situaci projdeme a poradíme, jak postupovat, aby kácení proběhlo v klidu a podle pravidel.',
+        ],
+      },
+      {
+        h2: 'Co ovlivňuje cenu kácení',
+        bullets: [
+          'Výška stromu, průměr kmene a rozložitost koruny.',
+          'Jestli jde strom položit vcelku, nebo je nutné rizikové kácení po částech.',
+          'Svah, přístup na pozemek a možnost příjezdu techniky.',
+          'Překážky pod stromem – střecha, plot, vedení, skleník nebo zídka.',
+          'Zdravotní stav dřeva: suchý a nahnilý strom vyžaduje opatrnější postup.',
+          'Co bude se dřevem a větvemi: štěpka na místě, špalky na topení, nebo kompletní odvoz.',
+        ],
+      },
+      {
+        h2: 'Kácíme v Trutnově i v okolních obcích',
+        paragraphs: [
+          'Jezdíme do všech částí Trutnova – od centra a Horního Starého Města přes Poříčí a Volanov až po Babí – a do obcí v okolí. Kácíme v Úpici, Svobodě nad Úpou, Mladých Bukách, Hostinném, Žacléři i v Malých Svatoňovicích. Pracujeme pro majitele rodinných domů a chalup, bytové domy, firmy i obce.',
+          'Jsme místní parta ze Dvora Králové nad Labem a v okruhu 50 km si dojezd neúčtujeme. Kromě kácení vám můžeme rovnou ostříhat túje a živé ploty, vyčistit zarostlou část pozemku nebo odvézt větve a bioodpad.',
+        ],
+      },
+    ],
+    faq: [
+      { question: 'Pokácíte v Trutnově i vysoký smrk u domu?', answer: 'Ano. Stromy u domu, plotu nebo nad přípojkou kácíme rizikově po částech shora dolů, takže nepotřebují volný prostor na pád. Při obhlídce posoudíme stav stromu i okolí.' },
+      { question: 'Kdy je v Trutnově nejlepší kácet?', answer: 'V období vegetačního klidu, zhruba od října do března, kdy nehnízdí ptáci a koruna je přehledná. V zimě plánujeme termíny podle sněhu. Nebezpečný strom pokácíme kdykoli.' },
+      { question: 'Potřebuji ke kácení povolení?', answer: 'Záleží na velikosti stromu a na tom, kde roste. U menších stromů a na oplocených zahradách u rodinných domů často ne. Jinak o povolení obvykle rozhoduje odbor životního prostředí příslušného úřadu – při obhlídce vám poradíme.' },
+      { question: 'Účtujete si za dojezd do Trutnova?', answer: 'Ne. Trutnov je od Dvora Králové asi 20 km a v okruhu 50 km dojezd neúčtujeme – stejně jako do Úpice, Hostinného nebo Žacléře.' },
+      { question: 'Co se stane s dřevem a větvemi?', answer: 'Větve naštěpkujeme na místě nebo odvezeme, kmen nařežeme na špalky, které si můžete nechat na topení, nebo ho odvezeme celý. Domluvíme se předem a cenu znáte dopředu.' },
+    ],
+    related: [
+      { to: '/kaceni-stromu', label: 'Kácení stromů Dvůr Králové' },
+      { to: '/kaceni-stromu-hradec-kralove', label: 'Kácení stromů Hradec Králové' },
+      { to: '/sekani-travy-trutnov', label: 'Sekání trávy Trutnov' },
+      { to: '/strihani-tuji-cena', label: 'Stříhání tújí' },
+      { to: '/likvidace-pozemku', label: 'Likvidace zarostlých pozemků' },
     ],
   },
 
@@ -788,7 +871,7 @@ export const TOPIC_PAGES = {
       { question: 'Kolik stojí řez ovocných stromů?', answer: 'Záleží na počtu, velikosti a stavu stromů. Cenu řekneme předem po bezplatné obhlídce nebo z fotek přes WhatsApp.' },
     ],
     related: [
-      { to: '/strihani-keru-kaceni-stromu', label: 'Stříhání keřů a ořez stromů' },
+      { to: '/strihani-tuji-cena', label: 'Stříhání tújí a živých plotů' },
       { to: '/kaceni-stromu', label: 'Kácení stromů' },
       { to: '/odvoz-bioodpadu', label: 'Odvoz bioodpadu' },
     ],

@@ -8,6 +8,8 @@ import BeforeAfterSlider from '../components/BeforeAfterSlider';
 import { TOPIC_PAGES } from '../data/topicPages';
 import TOPIC_PHOTOS from '../data/topicPhotos.json';
 import { whatsappHref } from '../config/contact';
+import QuickLeadForm from '../components/QuickLeadForm';
+import { TrustLine } from '../components/TrustLine';
 
 /**
  * Tematická SEO stránka (audit bod 17) – šablona podle stránek měst:
@@ -54,7 +56,8 @@ const TopicLandingPage = ({ slug }) => {
           <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 mb-4" style={{ fontFamily: 'Poppins, sans-serif' }}>
             {page.h1}
           </h1>
-          <p className="text-gray-600 max-w-2xl mx-auto mb-8 text-base sm:text-lg">{page.lead}</p>
+          <p className="text-gray-600 max-w-2xl mx-auto mb-6 text-base sm:text-lg">{page.lead}</p>
+          <TrustLine className="mb-5" />
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link to={bookingHref} data-track-location="hero">
               <Button size="lg" className="w-full bg-[#2E8B3E] hover:bg-[#256F32] text-white rounded-full px-8 h-14 text-base font-bold shadow-lg">
@@ -72,6 +75,16 @@ const TopicLandingPage = ({ slug }) => {
         </Reveal>
       </section>
 
+      {/* Krátký formulář – jen u stránek s vysokou poptávkou (topicPages.quickForm) */}
+      {page.quickForm && (
+        <QuickLeadForm
+          service={page.quickForm.service}
+          pageSlug={slug}
+          pageLabel={page.h1}
+          heading={page.quickForm.heading}
+        />
+      )}
+
       {/* Obsah */}
       <article className="max-w-3xl mx-auto px-4 py-10 space-y-10">
         {page.sections.map((section, i) => (
@@ -88,6 +101,18 @@ const TopicLandingPage = ({ slug }) => {
                   <li key={b.slice(0, 32)} className="flex items-start gap-3 text-gray-700">
                     <CheckCircle className="w-5 h-5 text-[#3FA34D] shrink-0 mt-0.5" aria-hidden="true" />
                     <span>{b}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {section.links && (
+              <ul className="flex flex-wrap gap-2.5 mt-2" data-testid="topic-section-links">
+                {section.links.map((l) => (
+                  <li key={l.to}>
+                    <Link to={l.to} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-[#3FA34D] bg-[#F0FDF4] text-sm font-semibold text-[#1B4332] hover:bg-white transition-all">
+                      <ArrowRight className="w-3.5 h-3.5 text-[#3FA34D]" aria-hidden="true" />
+                      {l.label}
+                    </Link>
                   </li>
                 ))}
               </ul>

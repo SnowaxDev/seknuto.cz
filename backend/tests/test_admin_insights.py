@@ -74,6 +74,12 @@ def test_zdroj_poptavky():
     assert lead_source({"attribution": {"utm_source": "facebook"}}) == "Facebook"
     assert lead_source({"source": "admin"}) == "Zadáno ručně"
     assert lead_source({}) == "Web (přímo / neznámo)"
+    # Organika podle domény, odkud návštěvník přišel
+    assert lead_source({"attribution": {"referrer": "www.firmy.cz"}}) == "Firmy.cz"
+    assert lead_source({"attribution": {"referrer": "www.google.com"}}) == "Google (organicky)"
+    assert lead_source({"attribution": {"referrer": "search.seznam.cz"}}) == "Seznam (organicky)"
+    # gclid má přednost před doménou (proklik z reklamy přichází z google.com)
+    assert lead_source({"attribution": {"gclid": "x", "referrer": "www.google.com"}}) == "Google Ads"
 
 
 def test_prehled_kpi_srovnani_a_upozorneni():

@@ -1,6 +1,6 @@
 import "@/App.css";
 import { Suspense, lazy, useEffect } from "react";
-import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
+import { BrowserRouter, Routes, Route, useLocation, Navigate } from "react-router-dom";
 import { HelmetProvider } from "react-helmet-async";
 import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/react";
@@ -45,6 +45,7 @@ const TopicLandingPage = lazyWithPreload(() => import("./pages/TopicLandingPage"
 const GdprPage = lazyWithPreload(() => import("./pages/LegalPage").then(m => ({ default: m.GdprPage })));
 const TermsPage = lazyWithPreload(() => import("./pages/LegalPage").then(m => ({ default: m.TermsPage })));
 const NotFoundPage = lazyWithPreload(() => import("./pages/NotFoundPage"));
+const ThankYouPage = lazyWithPreload(() => import("./pages/ThankYouPage"));
 
 // Stránky služeb a měst sdílejí šablonu – seznam drží routy i přednačtení v souladu
 const SERVICE_LANDINGS = [
@@ -55,7 +56,7 @@ const CITY_LANDINGS = ['hradec-kralove', 'trutnov', 'vrchlabi', 'jaromer', 'nach
   'ceska-skalice', 'nova-paka', 'upice', 'hronov', 'smirice'];
 // Tematické stránky (obsah v data/topicPages.js)
 const TOPIC_LANDINGS = [
-  'travni-koberec-hradec-kralove', 'strihani-tuji-cena', 'kaceni-stromu', 'kaceni-stromu-hradec-kralove', 'cisteni-zahrady',
+  'travni-koberec-hradec-kralove', 'strihani-tuji-cena', 'kaceni-stromu', 'kaceni-stromu-hradec-kralove', 'kaceni-stromu-trutnov', 'cisteni-zahrady',
   'sekani-travy-cena', 'pravidelne-sekani-travy', 'zahradnik-dvur-kralove',
   'hrabani-listi', 'uklid-snehu', 'rez-ovocnych-stromu', 'udrzba-zelene-pro-firmy',
 ];
@@ -77,6 +78,7 @@ const ROUTE_CHUNKS = [
   [/^\/poukaz\//, VoucherPage],
   [/^\/gdpr$/, GdprPage],
   [/^\/obchodni-podminky$/, TermsPage],
+  [/^\/dekujeme$/, ThankYouPage],
 ];
 
 // Stáhne kód stránky pro danou adresu (viz lib/lazyWithPreload.js).
@@ -137,6 +139,14 @@ const SiteChrome = () => {
   );
 };
 
+// Přesměrované stránky (301 řeší vercel.json; tohle pokrývá navigaci uvnitř
+// SPA). Query string (gclid, utm_*) se musí zachovat – vedou sem reklamy.
+const REDIRECTS = { 'strihani-keru-kaceni-stromu': '/strihani-tuji-cena' };
+const RedirectKeepQuery = ({ to }) => {
+  const { search, hash } = useLocation();
+  return <Navigate to={`${to}${search}${hash}`} replace />;
+};
+
 const PageLoader = () => (
   <div className="min-h-screen flex items-center justify-center">
     <div className="w-8 h-8 border-4 border-[#3FA34D] border-t-transparent rounded-full animate-spin" />
@@ -186,13 +196,16 @@ function App() {
                     <Route key={slug} path={`/sekani-travy-${slug}`} element={<LocalLandingPage citySlug={slug} />} />
                   ))}
                   {SERVICE_LANDINGS.map((slug) => (
-                    <Route key={slug} path={`/${slug}`} element={<ServiceLandingPage serviceSlug={slug} />} />
+                    <Route key={slug} path={`/${slug}`} element={REDIRECTS[slug]
+                      ? <RedirectKeepQuery to={REDIRECTS[slug]} />
+                      : <ServiceLandingPage serviceSlug={slug} />} />
                   ))}
                   {TOPIC_LANDINGS.map((slug) => (
                     <Route key={slug} path={`/${slug}`} element={<TopicLandingPage slug={slug} />} />
                   ))}
                   <Route path="/gdpr" element={<GdprPage />} />
                   <Route path="/obchodni-podminky" element={<TermsPage />} />
+                  <Route path="/dekujeme" element={<ThankYouPage />} />
                   <Route path="*" element={<NotFoundPage />} />
                 </Routes>
                 </Suspense>

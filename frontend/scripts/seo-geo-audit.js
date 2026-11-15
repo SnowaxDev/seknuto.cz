@@ -169,7 +169,7 @@ const shingles = (html) => {
   return set;
 };
 const comparable = Object.values(pages).filter((p) => /^\/(sekani-travy-|travni-koberec|strihani-tuji|kaceni-stromu|cisteni-zahrady|pravidelne-sekani|zahradnik-|hrabani-listi|uklid-snehu|rez-ovocnych|udrzba-zelene)/.test(p.route)
-  || ['/likvidace-pozemku', '/sekani-prerostle-travy', '/strihani-keru-kaceni-stromu', '/vertikutace-travniku',
+  || ['/likvidace-pozemku', '/sekani-prerostle-travy', '/strihani-tuji-cena', '/vertikutace-travniku',
     '/realizace-zahrad', '/pokladani-travniku', '/udrzba-zahrady', '/odvoz-bioodpadu'].includes(p.route));
 comparable.forEach((p) => { p.shingles = shingles(p.html); });
 for (let i = 0; i < comparable.length; i += 1) {

@@ -67,18 +67,41 @@ export function trackFormStep(stepNumber, stepName, formId = FORM_ID) {
   track('form_step', { form_id: formId, step_number: stepNumber, step_name: stepName });
 }
 
+// Google Ads – přímý konverzní tag (vedle importu z GA4). ID a štítek jsou
+// v env proměnných, viz docs/MERENI.md. Bez nich se tag tiše neposílá.
+export const GADS_ID = process.env.REACT_APP_GADS_ID || '';
+export const GADS_LEAD_LABEL = process.env.REACT_APP_GADS_LEAD_LABEL || '';
+
+export function trackAdsConversion({ label = GADS_LEAD_LABEL, value, transactionId } = {}) {
+  if (!GADS_ID || !label) return;
+  const params = { send_to: `${GADS_ID}/${label}`, currency: 'CZK' };
+  if (typeof value === 'number' && value > 0) params.value = value;
+  // transaction_id = ID poptávky → Google stejnou konverzi nezapočítá dvakrát
+  if (transactionId) params.transaction_id = String(transactionId);
+  track('conversion', params);
+}
+
 // Poptávka = skutečně uložený záznam. Volá se AŽ po 2xx odpovědi API, nikdy
 // při načtení stránky ani při kliknutí na tlačítko. `value` posíláme jen když
 // ho opravdu známe – odhad by Google Ads naučil optimalizovat na smyšlená čísla.
-export function trackLead({ serviceType, preferredChannel, formId = FORM_ID, value }) {
+//
+// service / city / form_location jsou nové parametry z auditu 11/2026;
+// service_type a preferred_channel zůstávají kvůli návaznosti reportů v GA4.
+export function trackLead({
+  serviceType, preferredChannel, formId = FORM_ID, value, city, formLocation, leadId,
+}) {
   const params = {
     form_id: formId,
+    service: serviceType || 'neuvedeno',
     service_type: serviceType || 'neuvedeno',
+    city: city || 'neuvedeno',
+    form_location: formLocation || formId,
     preferred_channel: preferredChannel || 'neuvedeno',
     currency: 'CZK',
   };
   if (typeof value === 'number' && value > 0) params.value = value;
   track('generate_lead', params);
+  trackAdsConversion({ value, transactionId: leadId });
 }
 
 export function trackFormError(errorType, formId = FORM_ID) {
@@ -105,7 +128,13 @@ function onDocumentClick(e) {
   const link = e.target.closest && e.target.closest('a[href]');
   if (!link) return;
   const href = link.getAttribute('href') || '';
-  if (href.startsWith('tel:')) track('click_phone', { location: locationOf(link) });
+  if (href.startsWith('tel:')) {
+    // click_call = nový název (audit 11/2026). click_phone se posílá dál kvůli
+    // návaznosti historie v GA4 – po čase ho lze vypnout (docs/MERENI.md).
+    const location = locationOf(link);
+    track('click_call', { location });
+    track('click_phone', { location });
+  }
   else if (href.includes('wa.me') || href.includes('api.whatsapp.com')) track('click_whatsapp', { location: locationOf(link) });
   else if (href.startsWith('mailto:')) track('click_email', { location: locationOf(link) });
 }
@@ -126,7 +155,7 @@ export function destroyContactTracking() {
 }
 
 const analytics = {
-  track, trackFormStart, trackFormStep, trackLead, trackFormError,
+  track, trackFormStart, trackFormStep, trackLead, trackFormError, trackAdsConversion,
   resetFormTracking, initContactTracking, destroyContactTracking, FORM_ID,
 };
 export default analytics;

@@ -9,7 +9,7 @@ import SEOHead from '../components/SEOHead';
  */
 const LINKS = [
   { to: '/pravidelne-sekani-travy', label: 'Sekání trávy' },
-  { to: '/strihani-keru-kaceni-stromu', label: 'Stříhání keřů a tújí' },
+  { to: '/strihani-tuji-cena', label: 'Stříhání tújí a živých plotů' },
   { to: '/kaceni-stromu', label: 'Kácení stromů' },
   { to: '/likvidace-pozemku', label: 'Likvidace pozemků' },
   { to: '/cisteni-zahrady', label: 'Úklid zahrady' },
@@ -42,10 +42,15 @@ const NotFoundPage = () => (
           </li>
         ))}
       </ul>
-      <Link to="/" className="inline-flex items-center gap-2 rounded-full bg-[#2E8B3E] hover:bg-[#256d31] text-white font-bold px-8 h-12 transition-colors">
-        Zpět na hlavní stránku
-        <ArrowRight className="w-4 h-4" aria-hidden="true" />
-      </Link>
+      <div className="flex flex-col sm:flex-row gap-3 justify-center">
+        <Link to="/rezervace" className="inline-flex items-center justify-center gap-2 rounded-full bg-[#2E8B3E] hover:bg-[#256d31] text-white font-bold px-8 h-12 transition-colors" data-testid="not-found-cta">
+          Nezávazná poptávka
+          <ArrowRight className="w-4 h-4" aria-hidden="true" />
+        </Link>
+        <Link to="/" className="inline-flex items-center justify-center gap-2 rounded-full border-2 border-[#2E8B3E] text-[#2E8B3E] font-bold px-8 h-12 transition-colors hover:bg-[#F0FDF4]">
+          Zpět na hlavní stránku
+        </Link>
+      </div>
     </div>
   </div>
 );

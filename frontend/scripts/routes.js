@@ -24,7 +24,7 @@ const STATIC_ROUTES = [
   // Služby (samostatné SEO landing stránky)
   '/likvidace-pozemku',
   '/sekani-prerostle-travy',
-  '/strihani-keru-kaceni-stromu',
+  // '/strihani-keru-kaceni-stromu' → 301 na /strihani-tuji-cena (vercel.json, audit 11/2026)
   '/vertikutace-travniku',
   '/realizace-zahrad',
   '/pokladani-travniku',
@@ -35,6 +35,7 @@ const STATIC_ROUTES = [
   '/strihani-tuji-cena',
   '/kaceni-stromu',
   '/kaceni-stromu-hradec-kralove',
+  '/kaceni-stromu-trutnov',
   '/cisteni-zahrady',
   '/sekani-travy-cena',
   '/pravidelne-sekani-travy',
