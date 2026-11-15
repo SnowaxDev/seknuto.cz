@@ -18,9 +18,17 @@ const TOPIC_LINKS = {
     { to: '/strihani-tuji-cena', label: 'Stříhání tújí – cena' },
   ],
   'likvidace-pozemku': [{ to: '/cisteni-zahrady', label: 'Čištění a úklid zahrady' }, { to: '/kaceni-stromu', label: 'Kácení stromů' }],
-  'sekani-prerostle-travy': [{ to: '/sekani-travy-cena', label: 'Sekání trávy – cena' }, { to: '/pravidelne-sekani-travy', label: 'Pravidelné sekání trávy' }],
+  'sekani-prerostle-travy': [
+    { to: '/sekani-travy-cena', label: 'Sekání trávy – cena' },
+    { to: '/pravidelne-sekani-travy', label: 'Pravidelné sekání trávy' },
+    { to: '/blog/prerostla-trava-jak-sekat-postup-zachrana', label: 'Rada: jak sekat přerostlou trávu' },
+  ],
   'udrzba-zahrady': [{ to: '/pravidelne-sekani-travy', label: 'Pravidelné sekání trávy' }, { to: '/cisteni-zahrady', label: 'Čištění a úklid zahrady' }],
-  'vertikutace-travniku': [{ to: '/pravidelne-sekani-travy', label: 'Pravidelné sekání trávy' }],
+  'vertikutace-travniku': [
+    { to: '/pravidelne-sekani-travy', label: 'Pravidelné sekání trávy' },
+    { to: '/blog/proc-roste-mech-v-travniku', label: 'Rada: proč roste mech v trávníku' },
+    { to: '/blog/travnik-po-zime-oziveni-jaro-postup', label: 'Rada: trávník po zimě' },
+  ],
   'odvoz-bioodpadu': [{ to: '/cisteni-zahrady', label: 'Čištění a úklid zahrady' }],
   'realizace-zahrad': [{ to: '/zahradnik-dvur-kralove', label: 'Zahradník Dvůr Králové' }],
 };

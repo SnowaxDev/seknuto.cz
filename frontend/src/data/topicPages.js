@@ -450,6 +450,7 @@ export const TOPIC_PAGES = {
       { to: '/sekani-prerostle-travy', label: 'Sekání přerostlé trávy' },
       { to: '/cenik', label: 'Ceník' },
       { to: '/sekani-travy-hradec-kralove', label: 'Sekání trávy Hradec Králové' },
+      { to: '/blog/jak-spravne-sekat-travu', label: 'Jak správně sekat trávu' },
     ],
   },
 
@@ -516,6 +517,8 @@ export const TOPIC_PAGES = {
       { to: '/udrzba-zahrady', label: 'Údržba zahrady' },
       { to: '/vertikutace-travniku', label: 'Vertikutace trávníku' },
       { to: '/sluzby', label: 'Všechny služby' },
+      { to: '/blog/jak-spravne-sekat-travu', label: 'Jak správně sekat trávu' },
+      { to: '/blog/proc-roste-mech-v-travniku', label: 'Proč roste mech v trávníku' },
     ],
   },
 

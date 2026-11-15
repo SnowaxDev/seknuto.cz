@@ -72,6 +72,7 @@ const Footer = () => {
                 { href: '/rezervace', label: 'Rezervace' },
                 { href: '/o-nas', label: 'O nás' },
                 { href: '/kontakt', label: 'Kontakt' },
+                { href: '/blog', label: 'Blog' },
               ].map((link) => (
                 <li key={link.href}>
                   <Link
@@ -79,6 +80,24 @@ const Footer = () => {
                     className="text-gray-400 hover:text-[#3FA34D] transition-colors text-sm"
                     data-testid={`footer-link-${link.label.toLowerCase()}`}
                   >
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+
+            <h2 className="font-semibold text-lg mt-8 mb-4 text-white" style={{ fontFamily: 'Poppins, sans-serif' }}>
+              Rady z blogu
+            </h2>
+            <ul className="space-y-3">
+              {[
+                { href: '/blog/jak-spravne-sekat-travu', label: 'Jak správně sekat trávu' },
+                { href: '/blog/prerostla-trava-jak-sekat-postup-zachrana', label: 'Jak sekat přerostlou trávu' },
+                { href: '/blog/proc-roste-mech-v-travniku', label: 'Proč roste mech v trávníku' },
+                { href: '/blog/travnik-po-zime-oziveni-jaro-postup', label: 'Trávník po zimě' },
+              ].map((link) => (
+                <li key={link.href}>
+                  <Link to={link.href} className="text-gray-400 hover:text-[#3FA34D] transition-colors text-sm">
                     {link.label}
                   </Link>
                 </li>
@@ -159,6 +178,7 @@ const Footer = () => {
             <ul className="space-y-2 text-sm">
               {[
                 { href: '/pravidelne-sekani-travy', label: 'Sekání trávy' },
+                { href: '/sekani-travy-cena', label: 'Sekání trávy – cena' },
                 { href: '/sekani-prerostle-travy', label: 'Sekání přerostlé trávy' },
                 { href: '/strihani-keru-kaceni-stromu', label: 'Stříhání keřů a tújí' },
                 { href: '/kaceni-stromu', label: 'Kácení stromů' },
