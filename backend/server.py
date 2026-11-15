@@ -921,17 +921,8 @@ async def create_booking(booking_data: BookingCreate):
     
     return booking
 
-@api_router.get("/bookings/{booking_id}", response_model=Booking)
-async def get_booking(booking_id: str):
-    booking = await db.bookings.find_one({"id": booking_id}, {"_id": 0})
-    if not booking:
-        raise HTTPException(status_code=404, detail="Booking not found")
-    return booking
-
-@api_router.get("/bookings", response_model=List[Booking])
-async def get_all_bookings():
-    bookings = await db.bookings.find({}, {"_id": 0}).to_list(1000)
-    return bookings
+# Bookings are read only through /api/admin/bookings (verify_admin). There is
+# deliberately no public GET /api/bookings[/{id}]: it would expose customer PII.
 
 @api_router.post("/pricing/calculate")
 async def calculate_price(data: PriceCalculation):
