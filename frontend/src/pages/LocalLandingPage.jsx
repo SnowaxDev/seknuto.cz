@@ -96,6 +96,7 @@ const CITY_DATA = {
       { question: 'Jezdíte i do Josefova a okolních obcí?', answer: 'Ano – do Josefova, Semonic, Plesu i do České Skalice, Smiřic nebo Černožic. Celé okolí Jaroměře je v našem dojezdu bez příplatku.' },
     ],
     related: [
+      { to: '/kaceni-stromu-jaromer', label: 'Kácení stromů Jaroměř' },
       { to: '/sekani-prerostle-travy', label: 'Sekání přerostlé trávy' },
       { to: '/likvidace-pozemku', label: 'Likvidace zarostlých pozemků' },
     ],

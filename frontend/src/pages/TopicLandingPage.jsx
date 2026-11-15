@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { CheckCircle, ArrowRight, MessageCircle, Leaf, Tag } from 'lucide-react';
+import { CheckCircle, ArrowRight, MessageCircle, Leaf } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '../components/ui/accordion';
 import SEOHead, { SCHEMAS } from '../components/SEOHead';
@@ -10,6 +10,8 @@ import TOPIC_PHOTOS from '../data/topicPhotos.json';
 import { whatsappHref } from '../config/contact';
 import QuickLeadForm from '../components/QuickLeadForm';
 import { TrustLine } from '../components/TrustLine';
+import PriceHint from '../components/PriceHint';
+import RealizaceGallery from '../components/RealizaceGallery';
 
 /**
  * Tematická SEO stránka (audit bod 17) – šablona podle stránek měst:
@@ -19,6 +21,10 @@ import { TrustLine } from '../components/TrustLine';
  * CTA vede na poptávku a WhatsApp, ne na telefon – majitel hovory často
  * nestihne vzít a poptávku/zprávu vyřídí spolehlivěji.
  */
+// Sekce o ceně: „cenu“, „ceník“, „ceně“… – ale ne „kácení“ (obsahuje „cen“),
+// jinak se blok ceny ukázal hned u první sekce stránek o kácení.
+const PRICE_SECTION = /(^|\s)cen/i;
+
 const srcSet = (variants) => Object.entries(variants).map(([w, url]) => `${url} ${w}w`).join(', ');
 
 const TopicLandingPage = ({ slug }) => {
@@ -26,7 +32,8 @@ const TopicLandingPage = ({ slug }) => {
   if (!page) return null;
 
   const photo = TOPIC_PHOTOS[page.photoTopic];
-  const bookingHref = `/rezervace?sluzba=${page.photoTopic}`;
+  // bookingParam = ?sluzba= pro předvýběr v rezervaci, když se liší od tématu fotky
+  const bookingHref = `/rezervace?sluzba=${page.bookingParam || page.photoTopic}`;
   const waHref = whatsappHref(`Dobrý den, mám zájem o nacenění: ${page.h1}. `);
 
   return (
@@ -128,13 +135,10 @@ const TopicLandingPage = ({ slug }) => {
               </ol>
             )}
 
-            {/* Cena hned u sekce, která ji vysvětluje */}
-            {i === page.sections.findIndex((s) => /cen/i.test(s.h2)) && (
-              <div className="mt-6 rounded-2xl border border-[#3FA34D]/30 bg-[#F0FDF4] p-5 flex items-start gap-3" data-testid="topic-price">
-                <Tag className="w-5 h-5 text-[#2E8B3E] shrink-0 mt-0.5" aria-hidden="true" />
-                <p className="text-gray-800">
-                  Cenu nezveřejňujeme paušálně – každá zahrada je jiná. Přesnou cenu vám řekneme <strong>předem a zdarma</strong> po bezplatné obhlídce (nebo z fotky přes WhatsApp). Bez závazku a bez skrytých poplatků.
-                </p>
+            {/* Orientační cena hned u sekce, která ji vysvětluje (bod 3h) */}
+            {i === page.sections.findIndex((sec) => PRICE_SECTION.test(sec.h2)) && (
+              <div className="mt-6" data-testid="topic-price">
+                <PriceHint />
               </div>
             )}
           </Reveal>
@@ -142,26 +146,7 @@ const TopicLandingPage = ({ slug }) => {
 
         {page.realizace && (
           <Reveal as="section" data-testid="topic-realizace">
-            <h2 className="text-2xl font-bold text-gray-900 mb-2" style={{ fontFamily: 'Poppins, sans-serif' }}>
-              {page.realizace.title}
-            </h2>
-            <p className="text-gray-700 mb-5">{page.realizace.text}</p>
-            <div className="grid sm:grid-cols-2 gap-4">
-              {page.realizace.items.map((it) => (
-                <BeforeAfterSlider
-                  key={it.name}
-                  before={`/reference/${it.name}-pred-768.webp`}
-                  after={`/reference/${it.name}-po-768.webp`}
-                  beforeSrcSet={`/reference/${it.name}-pred-480.webp 480w, /reference/${it.name}-pred-768.webp 768w`}
-                  afterSrcSet={`/reference/${it.name}-po-480.webp 480w, /reference/${it.name}-po-768.webp 768w`}
-                  sizes="(min-width: 640px) 360px, 100vw"
-                  width={768}
-                  height={1024}
-                  alt={it.alt}
-                  className="aspect-[3/4] rounded-2xl overflow-hidden border border-gray-100"
-                />
-              ))}
-            </div>
+            <RealizaceGallery {...page.realizace} />
           </Reveal>
         )}
 

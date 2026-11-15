@@ -8,6 +8,8 @@
  * Fotky: jen ze skutečných zakázek – build je vybere z galerie podle
  * `photoTopic` (scripts/fetch-content.js → src/data/topicPhotos.json).
  */
+import { LIKVIDACE_GALLERY } from './likvidaceGallery';
+
 export const TOPIC_PAGES = {
   'travni-koberec-hradec-kralove': {
     metaTitle: 'Travní koberce Hradec Králové – pokládka na klíč | SeknuTo.cz',
@@ -159,10 +161,12 @@ export const TOPIC_PAGES = {
 
   'kaceni-stromu': {
     quickForm: { service: 'tree_shrub_care', heading: 'Potřebujete pokácet strom? Pošlete poptávku' },
-    metaTitle: 'Kácení stromů Dvůr Králové – i rizikové | SeknuTo.cz',
+    // Od 11/2026 přehledová stránka – místní text pro Dvůr Králové je na
+    // /kaceni-stromu-dvur-kralove, aby si obě stránky nekonkurovaly.
+    metaTitle: 'Kácení stromů a rizikové kácení – Dvůr Králové a okolí | SeknuTo.cz',
     metaDescription: 'Kácení stromů ve Dvoře Králové a okolí 50 km: rizikové kácení po částech u domu i vedení, štěpkování a odvoz dřeva. Obhlídka zdarma, cena předem.',
     badge: 'Kácení · rizikové kácení · štěpkování',
-    h1: 'Kácení stromů Dvůr Králové',
+    h1: 'Kácení stromů a rizikové kácení',
     lead: 'Pokácíme strom, který je nemocný, nebezpečný, stíní nebo prostě překáží – na zahradě, u domu, u plotu i v sevřeném prostoru mezi budovami. Kde nejde strom položit celý, kácíme ho bezpečně po částech. Větve naštěpkujeme nebo odvezeme a po sobě uklidíme.',
     areaServed: 'Dvůr Králové nad Labem',
     photoTopic: 'kaceni',
@@ -221,6 +225,8 @@ export const TOPIC_PAGES = {
           'Kácíme stromy ve Dvoře Králové nad Labem a v okolí do 50 km – v Hradci Králové, Trutnově, Jaroměři, Náchodě, Vrchlabí, Hostinném, Hořicích, Jičíně i v menších obcích, jako jsou Kuks, Choustníkovo Hradiště, Bílá Třemešná, Dubenec nebo Vítězná. Pracujeme pro majitele rodinných domů, chalupáře, firmy i obce.',
         ],
         links: [
+          { to: '/kaceni-stromu-dvur-kralove', label: 'Kácení stromů Dvůr Králové' },
+          { to: '/kaceni-stromu-jaromer', label: 'Kácení stromů Jaroměř' },
           { to: '/kaceni-stromu-hradec-kralove', label: 'Kácení stromů Hradec Králové' },
           { to: '/kaceni-stromu-trutnov', label: 'Kácení stromů Trutnov' },
         ],
@@ -234,10 +240,13 @@ export const TOPIC_PAGES = {
       { question: 'Kolik stojí pokácení stromu?', answer: 'Cenu nezveřejňujeme paušálně, protože každý strom a jeho okolí je jiné. Přijedeme na bezplatnou obhlídku nebo nám pošlete fotku přes WhatsApp a cenu vám řekneme předem, bez skrytých poplatků.' },
     ],
     related: [
+      { to: '/kaceni-stromu-dvur-kralove', label: 'Kácení stromů Dvůr Králové' },
+      { to: '/kaceni-stromu-jaromer', label: 'Kácení stromů Jaroměř' },
       { to: '/kaceni-stromu-hradec-kralove', label: 'Kácení stromů Hradec Králové' },
       { to: '/kaceni-stromu-trutnov', label: 'Kácení stromů Trutnov' },
       { to: '/strihani-tuji-cena', label: 'Stříhání tújí a živých plotů' },
       { to: '/likvidace-pozemku', label: 'Likvidace zarostlých pozemků' },
+      { to: '/likvidace-naletu', label: 'Likvidace náletů a křovin' },
       { to: '/odvoz-bioodpadu', label: 'Odvoz bioodpadu' },
       { to: '/zahradnik-dvur-kralove', label: 'Zahradník Dvůr Králové' },
     ],
@@ -308,7 +317,8 @@ export const TOPIC_PAGES = {
       { question: 'Jak rychle mi řeknete cenu?', answer: 'Nejrychleji, když nám pošlete fotku stromu a jeho okolí přes WhatsApp – ozveme se do 24 hodin. Jinak přijedeme na obhlídku zdarma a cenu řekneme předem.' },
     ],
     related: [
-      { to: '/kaceni-stromu', label: 'Kácení stromů Dvůr Králové' },
+      { to: '/kaceni-stromu', label: 'Kácení stromů – přehled' },
+      { to: '/kaceni-stromu-dvur-kralove', label: 'Kácení stromů Dvůr Králové' },
       { to: '/strihani-tuji-cena', label: 'Stříhání tújí' },
       { to: '/likvidace-pozemku', label: 'Likvidace zarostlých pozemků' },
       { to: '/sekani-travy-hradec-kralove', label: 'Sekání trávy Hradec Králové' },
@@ -382,11 +392,249 @@ export const TOPIC_PAGES = {
       { question: 'Co se stane s dřevem a větvemi?', answer: 'Větve naštěpkujeme na místě nebo odvezeme, kmen nařežeme na špalky, které si můžete nechat na topení, nebo ho odvezeme celý. Domluvíme se předem a cenu znáte dopředu.' },
     ],
     related: [
-      { to: '/kaceni-stromu', label: 'Kácení stromů Dvůr Králové' },
+      { to: '/kaceni-stromu', label: 'Kácení stromů – přehled' },
+      { to: '/kaceni-stromu-dvur-kralove', label: 'Kácení stromů Dvůr Králové' },
       { to: '/kaceni-stromu-hradec-kralove', label: 'Kácení stromů Hradec Králové' },
       { to: '/sekani-travy-trutnov', label: 'Sekání trávy Trutnov' },
       { to: '/strihani-tuji-cena', label: 'Stříhání tújí' },
       { to: '/likvidace-pozemku', label: 'Likvidace zarostlých pozemků' },
+    ],
+  },
+
+  'kaceni-stromu-dvur-kralove': {
+    quickForm: { service: 'tree_shrub_care', heading: 'Kácení ve Dvoře Králové – rychlá poptávka' },
+    metaTitle: 'Kácení stromů Dvůr Králové nad Labem | SeknuTo.cz',
+    metaDescription: 'Kácení stromů ve Dvoře Králové nad Labem a okolních obcích: rizikové kácení po částech, štěpkování, špalky na topení. Jsme odsud – obhlídka zdarma, cena předem.',
+    keywords: 'kácení stromů Dvůr Králové nad Labem, rizikové kácení Dvůr Králové, pokácení stromu Dvůr Králové, kácení stromů Kuks, kácení stromů Bílá Třemešná, kácení stromů Vítězná',
+    badge: 'Dvůr Králové nad Labem · jsme odsud',
+    h1: 'Kácení stromů ve Dvoře Králové nad Labem',
+    lead: 'Ve Dvoře Králové bydlíme a máme tu základnu, takže k vám to máme pár minut. Pokácíme strom, který stíní, prorůstá do střechy nebo je suchý a nebezpečný – na zahradě u rodinného domu, u chaty i ve dvoře mezi domy. Kde strom nejde položit vcelku, rozebereme ho bezpečně po kusech.',
+    areaServed: 'Dvůr Králové nad Labem',
+    photoTopic: 'kaceni',
+    sections: [
+      {
+        h2: 'Kácíme tam, kde bydlíme',
+        paragraphs: [
+          'Dvůr Králové známe ulici po ulici. Víme, že na Zálabí a v Žirecké Podstráni jsou zahrady ve svahu nad Labem, kde se dřevo musí odnášet opatrně, a že ve starší zástavbě kolem centra rostou vzrostlé lípy, javory a smrky těsně u domů. Na okrajích města – ve Verdeku, na Sylvárově, v Lipnici nebo v Hrubé Lhotě – zase často kácíme staré ovocné stromy a smrky, které po letech sucha a kůrovce usychají.',
+          'Protože jsme blízko, zvládneme obhlídku rychle a na menší kácení se dá domluvit termín i v řádu dnů. Když se po vichřici nakloní strom nad dům nebo plot, přijedeme co nejdřív a situaci zajistíme.',
+        ],
+      },
+      {
+        h2: 'Jak u vás kácení proběhne',
+        steps: [
+          'Přijedeme na obhlídku zdarma, prohlédneme strom, okolí a přístup a cenu řekneme předem.',
+          'Zjistíme, jestli je potřeba povolení, a poradíme, jak o něj případně požádat.',
+          'V den kácení zajistíme okolí – plot, střechu, záhony i auta na příjezdovce.',
+          'Strom položíme vcelku, nebo ho u domu a vedení snášíme po částech shora dolů.',
+          'Větve naštěpkujeme, kmen nařežeme na špalky, nebo vše odvezeme – jak se domluvíme.',
+          'Uklidíme piliny a větvičky, takže zahrada zůstane čistá.',
+        ],
+      },
+      {
+        h2: 'Rizikové kácení u domů a ve dvorech',
+        paragraphs: [
+          'Ve vnitroblocích a malých zahradách není místo, kam by strom mohl spadnout. Proto ho nejdřív odvětvíme a kmen pak zkracujeme po krátkých kusech, které spouštíme na laně nebo směrujeme na volné místo. Tak jde pokácet i vysoký smrk u garáže nebo bříza nad střechou souseda, aniž by se cokoli poškodilo.',
+          'U stromů, které zasahují do elektrického vedení, vám při obhlídce řekneme, jestli je potřeba vypnutí proudu ze strany distributora a co je potřeba zařídit předem.',
+        ],
+      },
+      {
+        h2: 'Povolení ke kácení ve Dvoře Králové',
+        paragraphs: [
+          'Strom na oplocené zahradě u rodinného domu v zastavěném území a strom s obvodem kmene do 80 cm (měřeno ve výšce 130 cm nad zemí) obvykle pokácet smíte bez povolení. U stromů na neoplocených pozemcích, ve veřejném prostoru, ve stromořadí nebo u památných stromů rozhoduje obecní úřad obce, kde strom roste – ve Dvoře Králové městský úřad, v okolních obcích jejich obecní úřad.',
+          'Pravidla se mohou v jednotlivých případech lišit, proto je u sporných stromů dobré se na úřadě zeptat předem. Při obhlídce s vámi situaci projdeme.',
+        ],
+      },
+      {
+        h2: 'Co ovlivňuje cenu kácení',
+        bullets: [
+          'Výška stromu, průměr kmene a velikost koruny.',
+          'Jestli strom položíme vcelku, nebo je nutné kácení po částech.',
+          'Svah, přístup na zahradu a překážky pod korunou.',
+          'Co bude se dřevem – štěpka na místě, špalky na topení, nebo odvoz.',
+        ],
+        paragraphs: [
+          'Za dojezd po Dvoře Králové ani do okolních obcí nic neúčtujeme. Když máte na zahradě víc stromů nebo k tomu potřebujete ostříhat živý plot, spojíme to do jednoho výjezdu – vyjde to levněji, než řešit každou práci zvlášť.',
+        ],
+      },
+      {
+        h2: 'Obce kolem Dvora Králové',
+        paragraphs: [
+          'Kromě města samotného kácíme v obcích v okolí: v Kuksu, Bílé Třemešné, Vítězné, Dubenci, Choustníkově Hradišti, Doubravici, Nemojově, Mostku, Vlčkovicích v Podkrkonoší, Hajnici, Zábřezí-Řečici nebo v Kocbeřích. Kácení rádi spojíme se stříháním tújí, vyčištěním zarostlé části pozemku nebo odvozem bioodpadu, ať to máte vyřešené najednou.',
+        ],
+      },
+    ],
+    faq: [
+      { question: 'Jak rychle můžete ve Dvoře Králové přijet?', answer: 'Jsme odsud, takže obhlídku domluvíme obvykle během pár dnů. Strom, který hrozí pádem, řešíme přednostně.' },
+      { question: 'Kdo ve Dvoře Králové vydává povolení ke kácení?', answer: 'Když je povolení potřeba, rozhoduje obecní úřad obce, kde strom roste – ve Dvoře Králové městský úřad. Na oplocené zahradě u rodinného domu v zastavěném území a u stromů s obvodem kmene do 80 cm ve výšce 130 cm povolení obvykle potřeba není.' },
+      { question: 'Můžu si dřevo nechat na topení?', answer: 'Ano. Kmen a silnější větve nařežeme na špalky a složíme, kam si řeknete. Větve naštěpkujeme nebo odvezeme.' },
+      { question: 'Kácíte i v okolních obcích?', answer: 'Ano – v Kuksu, Bílé Třemešné, Vítězné, Dubenci, Choustníkově Hradišti a dalších obcích. V okruhu 50 km od Dvora Králové si dojezd neúčtujeme.' },
+    ],
+    related: [
+      { to: '/kaceni-stromu', label: 'Kácení stromů – přehled' },
+      { to: '/kaceni-stromu-jaromer', label: 'Kácení stromů Jaroměř' },
+      { to: '/zahradnik-dvur-kralove', label: 'Zahradník Dvůr Králové' },
+      { to: '/strihani-tuji-cena', label: 'Stříhání tújí' },
+      { to: '/likvidace-naletu', label: 'Likvidace náletů a křovin' },
+    ],
+  },
+
+  'kaceni-stromu-jaromer': {
+    quickForm: { service: 'tree_shrub_care', heading: 'Kácení v Jaroměři – rychlá poptávka' },
+    metaTitle: 'Kácení stromů Jaroměř – i rizikové | SeknuTo.cz',
+    metaDescription: 'Kácení stromů v Jaroměři, Josefově a okolí: rizikové kácení po částech, topoly a vrby u řek, štěpkování a odvoz dřeva. Obhlídka zdarma, cena předem.',
+    keywords: 'kácení stromů Jaroměř, rizikové kácení Jaroměř, pokácení stromu Jaroměř, kácení stromů Josefov, kácení stromů Smiřice, kácení topolů Jaroměř',
+    badge: 'Jaroměř · Josefov · soutok Labe, Úpy a Metuje',
+    h1: 'Kácení stromů Jaroměř',
+    lead: 'Do Jaroměře to máme ze Dvora Králové zhruba patnáct kilometrů, takže sem jezdíme často. Kácíme přerostlé topoly a vrby, suché smrky, staré ořešáky i stromy, které musí ustoupit stavbě. U domů a plotů je snášíme po částech a dřevo podle domluvy naštěpkujeme, nařežeme na špalky nebo odvezeme.',
+    areaServed: 'Jaroměř',
+    photoTopic: 'kaceni',
+    sections: [
+      {
+        h2: 'Stromy v Jaroměři a okolí',
+        paragraphs: [
+          'Jaroměř leží na soutoku Labe, Úpy a Metuje, a to je na zahradách znát. U vody rostou topoly, vrby, olše a jasany, které rychle dorůstají velkých rozměrů, mají křehké dřevo a při větru z nich padají větve. Na zahradách na Pražském a Jakubském Předměstí nebo v Cihelnách zase často řešíme smrky a borovice vysazené před desítkami let, které dnes stíní domy a zasahují do střech.',
+          'Ve starší zástavbě jsou pozemky úzké a stromy stojí blízko budov, proto tu většinou kácíme rizikově – po kusech shora dolů, bez pádu celého stromu.',
+          'Časté jsou i zahrady u rodinných domů v okrajových částech a v okolních obcích, kde po letech přerostly ovocné stromy, ořešáky nebo okrasné jehličnany. Někdy stačí zdravotní ořez, jindy je strom už suchý nebo napadený houbou a jediným bezpečným řešením je pokácení. Při obhlídce vám poctivě řekneme, co dává smysl.',
+        ],
+      },
+      {
+        h2: 'Josefov a památková rezervace',
+        paragraphs: [
+          'Josefov je městská památková rezervace a v okolí pevnosti platí pro zásahy do zeleně často přísnější pravidla. Pokud strom roste v Josefově nebo na veřejném prostranství, doporučujeme si podmínky kácení ověřit na úřadě ještě předtím, než domluvíme termín. Při obhlídce vám řekneme, na co se zeptat.',
+          'Stejně tak u stromů na hrázích a březích řek je dobré předem ověřit, komu pozemek patří a kdo o kácení rozhoduje – ne vždy je to majitel sousední zahrady.',
+        ],
+      },
+      {
+        h2: 'Kácení po částech u domů a vedení',
+        paragraphs: [
+          'Když strom roste u domu, garáže, plotu nebo nad přípojkou, nejdřív ho odvětvíme a pak kmen zkracujeme po krátkých kusech. Ty spouštíme na laně nebo směrujeme na volné místo. U topolů a vrb, které mají často nahnilé nebo duté kmeny, postupujeme obzvlášť opatrně. U stromů ve vedení vám poradíme, jestli je potřeba vypnutí proudu ze strany distributora.',
+        ],
+      },
+      {
+        h2: 'Kdy kácet a jak je to s povolením',
+        paragraphs: [
+          'Nejvhodnější doba je vegetační klid, zhruba od října do března: stromy nemají listí, koruna je přehledná a nehnízdí ptáci. Strom, který hrozí pádem, ale pokácíme kdykoli.',
+          'Na oplocené zahradě u rodinného domu v zastavěném území a u stromu s obvodem kmene do 80 cm ve výšce 130 cm povolení obvykle potřeba není. V ostatních případech rozhoduje obecní úřad obce, kde strom roste – v Jaroměři městský úřad. Památné stromy a stromořadí mají ochranu vždy.',
+        ],
+      },
+      {
+        h2: 'Co ovlivňuje cenu kácení',
+        bullets: [
+          'Výška stromu, průměr kmene a rozložitost koruny.',
+          'Stav dřeva – nahnilý nebo dutý kmen vyžaduje opatrnější postup.',
+          'Jestli jde strom položit vcelku, nebo je nutné kácení po částech.',
+          'Co bude se dřevem a větvemi – štěpka, špalky, nebo kompletní odvoz.',
+        ],
+        paragraphs: [
+          'Cenu zjistíte nejrychleji, když nám pošlete fotku stromu a jeho okolí přes WhatsApp. U většího nebo rizikového kácení přijedeme na obhlídku zdarma. Pokud máte na pozemku i přerostlou trávu nebo nálety, můžeme vše vyřešit při jednom výjezdu.',
+        ],
+      },
+      {
+        h2: 'Kde kácíme',
+        paragraphs: [
+          'Jezdíme do všech částí Jaroměře – od centra přes Pražské a Jakubské Předměstí, Cihelny a Josefov po Semonice, Dolní Dolce a Jezbiny – i do okolních obcí: Černožice, Hořenice, Rasošky, Velichovky, Rožnov, Neznášov, Heřmanice, Holohlavy nebo Smiřice. Dojezd v okruhu 50 km od Dvora Králové neúčtujeme.',
+        ],
+      },
+    ],
+    faq: [
+      { question: 'Pokácíte v Jaroměři i velký topol u domu?', answer: 'Ano. Topoly a vrby u domů kácíme po částech shora dolů, takže strom nepotřebuje volné místo na pád. Při obhlídce posoudíme i stav kmene.' },
+      { question: 'Potřebuji v Josefově ke kácení zvláštní souhlas?', answer: 'Josefov je památková rezervace, kde mohou platit přísnější pravidla. Doporučujeme podmínky ověřit na úřadě předem – při obhlídce vám poradíme, na co se zeptat.' },
+      { question: 'Účtujete si za dojezd do Jaroměře?', answer: 'Ne. Jaroměř je od Dvora Králové asi 15 km a v okruhu 50 km dojezd neúčtujeme.' },
+      { question: 'Co uděláte s dřevem a větvemi?', answer: 'Větve naštěpkujeme na místě nebo odvezeme, kmen nařežeme na špalky, nebo ho odvezeme celý. Domluvíme se předem.' },
+    ],
+    related: [
+      { to: '/kaceni-stromu', label: 'Kácení stromů – přehled' },
+      { to: '/kaceni-stromu-dvur-kralove', label: 'Kácení stromů Dvůr Králové' },
+      { to: '/kaceni-stromu-hradec-kralove', label: 'Kácení stromů Hradec Králové' },
+      { to: '/sekani-travy-jaromer', label: 'Sekání trávy Jaroměř' },
+      { to: '/likvidace-naletu', label: 'Likvidace náletů a křovin' },
+    ],
+  },
+
+  'likvidace-naletu': {
+    quickForm: { service: 'land_clearing', heading: 'Zarůstá vám pozemek náletem? Pošlete rychlou poptávku' },
+    metaTitle: 'Likvidace náletů a křovin Dvůr Králové | SeknuTo.cz',
+    metaDescription: 'Likvidace náletových dřevin, mulčování a vyřezání křovin, klučení pařezů a odvoz biomasy. Dvůr Králové, Trutnov, Hradec Králové do 50 km. Obhlídka zdarma.',
+    keywords: 'likvidace náletů, likvidace náletových dřevin, odstranění náletů, vyřezání křovin, mulčování křovin, klučení pařezů, likvidace náletů Dvůr Králové, likvidace náletů Trutnov, likvidace náletů Hradec Králové',
+    badge: 'Nálety · křoviny · pařezy · odvoz biomasy',
+    h1: 'Likvidace náletů a křovin',
+    lead: 'Bříza, osika, javor, akát, trnka nebo ostružiní – stačí pár let bez sekání a z louky nebo zahrady je houština. Nálety a křoviny vyřežeme, zmulčujeme nebo naštěpkujeme, na přání vyklučíme pařezy a biomasu odvezeme. Pozemek předáme průchozí a připravený k dalšímu použití.',
+    areaServed: 'Dvůr Králové nad Labem',
+    bookingParam: 'likvidace',
+    sections: [
+      {
+        h2: 'Co jsou nálety a proč je řešit včas',
+        paragraphs: [
+          'Nálety jsou dřeviny, které nikdo nesázel – semena přinese vítr nebo ptáci a na neudržované ploše rychle vzejdou. Nejčastěji jde o břízu, osiku, vrbu jívu, javor, akát, borovici nebo trnku, k tomu se přidává ostružiní a šípek. Prvním rokem jsou to jen proutky, které sekačka ještě zvládne. Za tři až pět let už jsou z nich kmínky silné jako zápěstí a pozemek bez motorové pily neprojdete.',
+          'Čím déle se nálety nechají růst, tím víc práce a peněz stojí jejich odstranění. Silnější kořeny navíc rozrušují zídky, podezdívky plotů i zpevněné plochy a stromy rostoucí pod vedením nebo u sousedů se mohou stát problémem. Zarostlý pozemek také ztrácí hodnotu – před prodejem, stavbou nebo dědickým řízením se proto vyplatí ho vyčistit.',
+        ],
+      },
+      {
+        h2: 'Jak likvidace náletů probíhá',
+        steps: [
+          'Vyřezání: náletové dřeviny a křoviny řežeme motorovou pilou a křovinořezem co nejníž u země. Zdravé stromy nebo keře, které mají zůstat, předem vyznačíme a necháme stát.',
+          'Štěpkování nebo mulčování: silnější kmínky a větve naštěpkujeme, slabší porost, ostružiní a buřeň zmulčujeme přímo na ploše. Štěpka může zůstat na pozemku jako mulč.',
+          'Pařezy: kde má vzniknout trávník, stavba nebo výsadba, pařezy a kořenové náběhy vyklučíme nebo odfrézujeme, aby z nich nálety znovu nevyrážely.',
+          'Odvoz: biomasu, která nemá zůstat na místě, naložíme a odvezeme k ekologické likvidaci. Po nás zůstane čistá a průchozí plocha.',
+        ],
+      },
+      {
+        h2: 'Kdy je na likvidaci nejlepší doba',
+        paragraphs: [
+          'Nejvhodnější je období vegetačního klidu, zhruba od října do března. Dřeviny jsou bez listí, porost je přehledný a biomasy je méně. Hlavně ale nehnízdí ptáci, kteří si v křovinách a náletech rádi stavějí hnízda – kácení a vyřezávání v jarních a letních měsících by je rušilo. Na suché nebo zamrzlé půdě navíc technika nenadělá koleje.',
+          'Po vyčištění doporučujeme pozemek jednou až dvakrát ročně posekat nebo zmulčovat. Pařezy totiž rády obrážejí a bez navazující údržby by plocha za pár let zarostla znovu. I tuhle pravidelnou péči rádi převezmeme.',
+        ],
+      },
+      {
+        h2: 'Potřebujete k odstranění náletů povolení?',
+        paragraphs: [
+          'Ke kácení dřevin rostoucích mimo les je obecně potřeba povolení obecního úřadu. Bez povolení se ale smí kácet stromy s obvodem kmene do 80 cm ve výšce 130 cm nad zemí a souvislé keřové porosty do celkové plochy 40 m², stejně jako dřeviny na oplocených zahradách u rodinných domů v zastavěném území. Většina mladých náletů tak povolení nevyžaduje.',
+          'Jinak je tomu u větších souvislých ploch křovin, u silnějších stromů na volně přístupných pozemcích a v chráněných územích. Pravidla se v jednotlivých případech mohou lišit, proto je u větších zakázek dobré se předem zeptat na odboru životního prostředí obce. Při obhlídce vám řekneme, jestli se vás to týká.',
+        ],
+      },
+      {
+        h2: 'Co ovlivňuje cenu',
+        bullets: [
+          'Velikost plochy a hustota porostu.',
+          'Síla náletových dřevin – proutky, nebo kmínky silné jako paže.',
+          'Jestli se mají klučit nebo frézovat i pařezy.',
+          'Jestli biomasu zmulčujeme na místě, nebo ji odvezeme.',
+          'Terén a přístup techniky – svah, mokřina, úzký vjezd.',
+        ],
+        paragraphs: [
+          'Nejrychlejší cestu k ceně máte přes fotku: vyfoťte pozemek z několika stran, ideálně i s něčím pro představu měřítka, a pošlete ji přes WhatsApp. U větších ploch se vyplatí obhlídka, kterou děláme zdarma a bez závazku. Velký pozemek můžeme rozdělit do etap, aby šla nejdůležitější část používat co nejdřív.',
+        ],
+      },
+      {
+        h2: 'Obce, kde nálety likvidujeme',
+        paragraphs: [
+          'Pracujeme ve Dvoře Králové nad Labem a v okolí do 50 km. Nálety a křoviny čistíme v Trutnově, Hradci Králové, Jaroměři, Náchodě, Vrchlabí, Hostinném, Hořicích, Jičíně, Úpici i v menších obcích, jako jsou Kuks, Bílá Třemešná, Vítězná, Dubenec nebo Choustníkovo Hradiště. Pracujeme pro majitele zahrad a chalup, dědice zanedbaných pozemků, realitní kanceláře, firmy i obce. Firmám a obcím vystavíme fakturu na IČO, větší zakázky rádi rozplánujeme do etap.',
+        ],
+        links: [
+          { to: '/likvidace-pozemku', label: 'Likvidace zarostlých pozemků' },
+          { to: '/kaceni-stromu', label: 'Kácení stromů' },
+        ],
+      },
+    ],
+    realizace: {
+      title: 'Před a po: pozemky, které jsme vyčistili',
+      text: 'Skutečné zakázky z okolí Dvora Králové – posuňte čáru na fotce a porovnejte stav před a po.',
+      items: LIKVIDACE_GALLERY.slice(0, 2),
+      ratio: '4/3',
+    },
+    faq: [
+      { question: 'Vyklučíte i pařezy po náletech?', answer: 'Ano. Kde má vzniknout trávník, stavba nebo výsadba, pařezy a kořenové náběhy vyklučíme nebo odfrézujeme. Na ploše, která má zůstat loukou, často stačí seříznutí u země a pravidelné mulčování.' },
+      { question: 'Kdy je nejlepší doba na likvidaci náletů?', answer: 'Od října do března, kdy dřeviny nemají listí a nehnízdí ptáci. Menší plochy a mladé nálety lze mulčovat i během sezóny.' },
+      { question: 'Potřebuji k odstranění náletů povolení?', answer: 'U mladých náletů většinou ne – bez povolení se smí kácet stromy s obvodem kmene do 80 cm ve výšce 130 cm a souvislé keřové porosty do 40 m². U větších ploch křovin, silnějších stromů nebo v chráněných územích doporučujeme se zeptat na obecním úřadě.' },
+      { question: 'Co uděláte s větvemi a dřevem?', answer: 'Větve a slabší porost naštěpkujeme nebo zmulčujeme na místě, silnější dřevo nařežeme nebo odvezeme. Co nemá zůstat na pozemku, naložíme a odvezeme k ekologické likvidaci.' },
+      { question: 'Kolik stojí likvidace náletů?', answer: 'Paušální cenu nezveřejňujeme, protože každý pozemek je jiný. Záleží na ploše, hustotě a síle porostu, na pařezech a na tom, jestli biomasu necháme na místě, nebo odvezeme. Přijedeme na obhlídku zdarma, nebo stačí fotka přes WhatsApp, a cenu řekneme předem.' },
+    ],
+    related: [
+      { to: '/likvidace-pozemku', label: 'Likvidace zarostlých pozemků' },
+      { to: '/kaceni-stromu', label: 'Kácení stromů' },
+      { to: '/sekani-prerostle-travy', label: 'Sekání přerostlé trávy' },
+      { to: '/odvoz-bioodpadu', label: 'Odvoz bioodpadu' },
+      { to: '/cenik', label: 'Ceník' },
     ],
   },
 

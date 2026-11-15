@@ -26,8 +26,11 @@ Web: [SeknuTo.cz – úvodní stránka](https://seknuto.cz/)
 - [Stříhání tújí a živých plotů](https://seknuto.cz/strihani-tuji-cena): stříhání a tvarování tújí, keřů a živých plotů, na čem závisí cena a kdy túje stříhat, odvoz větví.
 - [Kácení stromů Hradec Králové](https://seknuto.cz/kaceni-stromu-hradec-kralove): kácení stromů v Hradci Králové a okolí, rizikové kácení po částech v husté zástavbě, povolení od magistrátu.
 - [Kácení stromů Trutnov](https://seknuto.cz/kaceni-stromu-trutnov): kácení a rizikové kácení stromů v Trutnově a okolí (Úpice, Svoboda nad Úpou, Mladé Buky, Hostinné, Žacléř, Malé Svatoňovice), suché smrky, svahy v podhůří Krkonoš, štěpkování a odvoz dřeva.
+- [Kácení stromů Dvůr Králové](https://seknuto.cz/kaceni-stromu-dvur-kralove): kácení stromů ve Dvoře Králové nad Labem a okolních obcích (Kuks, Bílá Třemešná, Vítězná, Dubenec, Choustníkovo Hradiště), rizikové kácení ve dvorech a u domů, špalky na topení.
+- [Kácení stromů Jaroměř](https://seknuto.cz/kaceni-stromu-jaromer): kácení stromů v Jaroměři, Josefově a okolí (Smiřice, Černožice, Velichovky, Holohlavy), topoly a vrby u řek, rizikové kácení po částech.
 - [Kácení stromů](https://seknuto.cz/kaceni-stromu): kácení stromů na zahradách i u domů, rizikové kácení po částech u budov a vedení, štěpkování, odvoz dřeva, poradenství k povolení ke kácení.
 - [Likvidace zarostlých pozemků](https://seknuto.cz/likvidace-pozemku): vyčištění pozemků od křovin, náletů a vysoké trávy, likvidace náletových dřevin, mulčování, klučení pařezů, odvoz biomasy a úklid.
+- [Likvidace náletů a křovin](https://seknuto.cz/likvidace-naletu): likvidace náletových dřevin (bříza, osika, akát, trnka), vyřezání a mulčování křovin, štěpkování, klučení pařezů a odvoz biomasy; vhodná doba (vegetační klid) a kdy je potřeba povolení.
 - [Čištění a úklid zahrady](https://seknuto.cz/cisteni-zahrady): jarní a podzimní úklid zahrady, hrabání a odvoz listí, čištění záhonů, odplevelení, odstranění náletů.
 - [Vertikutace trávníku](https://seknuto.cz/vertikutace-travniku): vertikutace, provzdušnění, hnojení a obnova trávníku.
 - [Pokládání trávníku](https://seknuto.cz/pokladani-travniku): pokládka travního koberce (rolovaný trávník) i zakládání trávníku ze semene, příprava a srovnání podloží.

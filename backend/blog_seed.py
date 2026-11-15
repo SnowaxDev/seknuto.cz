@@ -261,7 +261,7 @@ ARTICLES = [
   <li>Strom u domu nebo u vedení svěřte firmě, která umí kácet po částech.</li>
 </ol>
 
-<p>Kácíme stromy ve Dvoře Králové nad Labem a v okolí do 50 km – podívejte se na <a href="/kaceni-stromu">kácení stromů</a>, případně na stránky <a href="/kaceni-stromu-hradec-kralove">kácení stromů Hradec Králové</a> a <a href="/kaceni-stromu-trutnov">kácení stromů Trutnov</a>. Obhlídka je zdarma a cenu znáte předem. <a href="/rezervace?sluzba=kaceni">Pošlete nezávaznou poptávku</a> – ozveme se do 24 hodin.</p>
+<p>Kácíme stromy ve Dvoře Králové nad Labem a v okolí do 50 km – podívejte se na <a href="/kaceni-stromu">kácení stromů</a>, případně na stránky <a href="/kaceni-stromu-dvur-kralove">kácení stromů Dvůr Králové</a>, <a href="/kaceni-stromu-jaromer">Jaroměř</a>, <a href="/kaceni-stromu-hradec-kralove">Hradec Králové</a> a <a href="/kaceni-stromu-trutnov">Trutnov</a>. Obhlídka je zdarma a cenu znáte předem. <a href="/rezervace?sluzba=kaceni">Pošlete nezávaznou poptávku</a> – ozveme se do 24 hodin.</p>
 """,
     },
     {
@@ -333,7 +333,7 @@ ARTICLES = [
 <h2>Na čem závisí cena</h2>
 <p>Cena vyčištění pozemku se odvíjí od plochy, hustoty a druhu porostu, síly náletů, toho, jestli se klučí pařezy, a jak naložit s biomasou. Roli hraje i přístup techniky. Proto vždy začínáme bezplatnou obhlídkou, případně stačí fotky přes WhatsApp, a cenu řekneme předem.</p>
 
-<p>Zarostlé pozemky čistíme ve Dvoře Králové nad Labem a okolí do 50 km – podívejte se na <a href="/likvidace-pozemku">likvidaci zarostlých pozemků a náletů</a>. Pokud jde spíš o běžný úklid zahrady, pomůže <a href="/cisteni-zahrady">čištění a úklid zahrady</a>, u vzrostlých stromů <a href="/kaceni-stromu">kácení stromů</a>. <a href="/rezervace?sluzba=likvidace">Pošlete nezávaznou poptávku</a> – ozveme se do 24 hodin.</p>
+<p>Zarostlé pozemky čistíme ve Dvoře Králové nad Labem a okolí do 50 km – podívejte se na <a href="/likvidace-pozemku">likvidaci zarostlých pozemků</a> a podrobněji na <a href="/likvidace-naletu">likvidaci náletů a křovin</a>. Pokud jde spíš o běžný úklid zahrady, pomůže <a href="/cisteni-zahrady">čištění a úklid zahrady</a>, u vzrostlých stromů <a href="/kaceni-stromu">kácení stromů</a>. <a href="/rezervace?sluzba=likvidace">Pošlete nezávaznou poptávku</a> – ozveme se do 24 hodin.</p>
 """,
     },
 ]

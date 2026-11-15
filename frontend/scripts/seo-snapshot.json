@@ -119,10 +119,10 @@
     "intro": "Cena stříhání tújí (někdy psáno i tůjí) se nejčastěji počítá za běžný metr plotu a nejvíc ji ovlivňuje výška, šířka a to, jestli větve odvážíme. Níže najdete, s čím počítat, a cenu pro váš plot vám řekneme zdarma – stačí fotka."
   },
   "/kaceni-stromu": {
-    "title": "Kácení stromů Dvůr Králové – i rizikové | SeknuTo.cz",
+    "title": "Kácení stromů a rizikové kácení – Dvůr Králové a okolí | SeknuTo.cz",
     "description": "Kácení stromů ve Dvoře Králové a okolí 50 km: rizikové kácení po částech u domu i vedení, štěpkování a odvoz dřeva. Obhlídka zdarma, cena předem.",
     "canonical": "https://seknuto.cz/kaceni-stromu",
-    "h1": "Kácení stromů Dvůr Králové",
+    "h1": "Kácení stromů a rizikové kácení",
     "intro": "Pokácíme strom, který je nemocný, nebezpečný, stíní nebo prostě překáží – na zahradě, u domu, u plotu i v sevřeném prostoru mezi budovami. Kde nejde strom položit celý, kácíme ho bezpečně po částech. Větve naštěpkujeme nebo odvezeme a po sobě uklidíme."
   },
   "/kaceni-stromu-hradec-kralove": {
@@ -138,6 +138,27 @@
     "canonical": "https://seknuto.cz/kaceni-stromu-trutnov",
     "h1": "Kácení stromů Trutnov",
     "intro": "Do Trutnova to máme ze Dvora Králové kolem dvaceti kilometrů, takže sem jezdíme pravidelně. Kácíme suché smrky, přerostlé břízy nad střechou, nahnilé ovocné stromy i stromy, které musí ustoupit stavbě. Kde strom nejde položit vcelku, snášíme ho bezpečně po částech – a po práci po sobě uklidíme."
+  },
+  "/kaceni-stromu-dvur-kralove": {
+    "title": "Kácení stromů Dvůr Králové nad Labem | SeknuTo.cz",
+    "description": "Kácení stromů ve Dvoře Králové nad Labem a okolních obcích: rizikové kácení po částech, štěpkování, špalky na topení. Jsme odsud – obhlídka zdarma, cena předem.",
+    "canonical": "https://seknuto.cz/kaceni-stromu-dvur-kralove",
+    "h1": "Kácení stromů ve Dvoře Králové nad Labem",
+    "intro": "Ve Dvoře Králové bydlíme a máme tu základnu, takže k vám to máme pár minut. Pokácíme strom, který stíní, prorůstá do střechy nebo je suchý a nebezpečný – na zahradě u rodinného domu, u chaty i ve dvoře mezi domy. Kde strom nejde položit vcelku, rozebereme ho bezpečně po kusech."
+  },
+  "/kaceni-stromu-jaromer": {
+    "title": "Kácení stromů Jaroměř – i rizikové | SeknuTo.cz",
+    "description": "Kácení stromů v Jaroměři, Josefově a okolí: rizikové kácení po částech, topoly a vrby u řek, štěpkování a odvoz dřeva. Obhlídka zdarma, cena předem.",
+    "canonical": "https://seknuto.cz/kaceni-stromu-jaromer",
+    "h1": "Kácení stromů Jaroměř",
+    "intro": "Do Jaroměře to máme ze Dvora Králové zhruba patnáct kilometrů, takže sem jezdíme často. Kácíme přerostlé topoly a vrby, suché smrky, staré ořešáky i stromy, které musí ustoupit stavbě. U domů a plotů je snášíme po částech a dřevo podle domluvy naštěpkujeme, nařežeme na špalky nebo odvezeme."
+  },
+  "/likvidace-naletu": {
+    "title": "Likvidace náletů a křovin Dvůr Králové | SeknuTo.cz",
+    "description": "Likvidace náletových dřevin, mulčování a vyřezání křovin, klučení pařezů a odvoz biomasy. Dvůr Králové, Trutnov, Hradec Králové do 50 km. Obhlídka zdarma.",
+    "canonical": "https://seknuto.cz/likvidace-naletu",
+    "h1": "Likvidace náletů a křovin",
+    "intro": "Bříza, osika, javor, akát, trnka nebo ostružiní – stačí pár let bez sekání a z louky nebo zahrady je houština. Nálety a křoviny vyřežeme, zmulčujeme nebo naštěpkujeme, na přání vyklučíme pařezy a biomasu odvezeme. Pozemek předáme průchozí a připravený k dalšímu použití."
   },
   "/cisteni-zahrady": {
     "title": "Čištění a úklid zahrady Dvůr Králové | SeknuTo.cz",
