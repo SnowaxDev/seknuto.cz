@@ -166,6 +166,11 @@ SERVICE_NAMES = {
     'vip_annual': 'VIP Celoroční',
     'land_clearing': 'Likvidace a čištění pozemků',
     'tree_shrub_care': 'Stříhání keřů a kácení stromů',
+    'tree_felling': 'Kácení stromů',
+    'risky_tree_felling': 'Rizikové kácení stromů',
+    'tree_pruning': 'Ořez a prořez stromů',
+    'hedge_trimming': 'Stříhání keřů a živých plotů',
+    'wood_chipping': 'Štěpkování a odvoz větví',
     'garden_realization': 'Realizace zahrad',
     'turf_laying': 'Pokládání trávníku',
     'garden_work': 'Zahradnické práce',
@@ -422,6 +427,11 @@ SERVICE_PRICES = {
     # Projektové služby (cena po domluvě)
     "land_clearing": 0,            # Likvidace a čištění pozemků - projektová cena
     "tree_shrub_care": 0,          # Stříhání keřů a kácení stromů - projektová cena
+    "tree_felling": 0,
+    "risky_tree_felling": 0,
+    "tree_pruning": 0,
+    "hedge_trimming": 0,
+    "wood_chipping": 0,
     "garden_realization": 0,       # Realizace zahrad - individuální projekt
     "turf_laying": 0,              # Pokládání trávníku - dle plochy a podloží
     "garden_work": 0,              # Zahradnické práce - dle rozsahu
@@ -499,6 +509,11 @@ SERVICE_NAMES_CZ = {
     "vip_annual": "🌀 Celoroční VIP servis",
     "land_clearing": "Likvidace a čištění pozemků",
     "tree_shrub_care": "Stříhání keřů a kácení stromů",
+    "tree_felling": "Kácení stromů",
+    "risky_tree_felling": "Rizikové kácení stromů",
+    "tree_pruning": "Ořez a prořez stromů",
+    "hedge_trimming": "Stříhání keřů a živých plotů",
+    "wood_chipping": "Štěpkování a odvoz větví",
     "garden_realization": "Realizace zahrad (návrh a založení)",
     "turf_laying": "Pokládání trávníku (travní koberec / setí)",
     "garden_work": "Zahradnické práce (ruční)",
