@@ -63,17 +63,15 @@ const ContactPersons = ({ variant = 'light', className = '', testIdPrefix = 'con
           </div>
 
           <ul className="space-y-2 text-sm">
-            <li className="flex items-center gap-2 min-w-0">
-              <Phone className="w-4 h-4 text-[#3FA34D] shrink-0" aria-hidden="true" />
-              <span className={mutedCls}>Telefon:</span>
-              {person.phone ? (
+            {person.phone && (
+              <li className="flex items-center gap-2 min-w-0">
+                <Phone className="w-4 h-4 text-[#3FA34D] shrink-0" aria-hidden="true" />
+                <span className={mutedCls}>Telefon:</span>
                 <a href={toTelHref(person.phone)} className={`font-semibold transition-colors ${linkCls}`}>
                   {person.phoneDisplay}
                 </a>
-              ) : (
-                <span className={`italic ${mutedCls}`}>bude doplněn</span>
-              )}
-            </li>
+              </li>
+            )}
             <li className="flex items-center gap-2 min-w-0">
               <Mail className="w-4 h-4 text-[#3FA34D] shrink-0" aria-hidden="true" />
               <span className={`${mutedCls} shrink-0`}>E-mail:</span>

@@ -85,7 +85,7 @@ const HomePage = () => {
       title: 'Sekání trávy',
       page: '/pravidelne-sekani-travy',
       description: 'Profesionální sekání trávníků všech velikostí. Pravidelná údržba nebo jednorázová služba.',
-      price: 'Cena po obhlídce',
+      price: 'Po obhlídce',
       features: ['Sekání bez hnojení', 'Sekání s hnojením NPK', 'Hrubé sekání přerostlé trávy'],
     },
     {
@@ -93,7 +93,7 @@ const HomePage = () => {
       title: 'Stříhání keřů a kácení stromů',
       page: '/strihani-keru-kaceni-stromu',
       description: 'Stříhání a tvarování keřů, tújí a živých plotů, ořez a kácení stromů.',
-      price: 'Cena po obhlídce',
+      price: 'Po obhlídce',
       features: ['Stříhání keřů, tújí a živých plotů', 'Ořez a tvarování stromů', 'Kácení stromů a odvoz větví'],
     },
     {
@@ -101,7 +101,7 @@ const HomePage = () => {
       title: 'Likvidace a čištění pozemků',
       page: '/likvidace-pozemku',
       description: 'Kompletní vyčištění zarostlých pozemků, parcel a zahrad – křoviny, nálety, přerostlá vegetace.',
-      price: 'Cena po obhlídce',
+      price: 'Po obhlídce',
       features: ['Kácení křovin a náletů', 'Sekání a mulčování vysoké trávy', 'Odvoz a ekologická likvidace'],
     },
   ];
@@ -113,7 +113,7 @@ const HomePage = () => {
       title: 'Kácení stromů – i rizikové',
       page: '/kaceni-stromu',
       description: 'Klasické kácení i rizikové kácení po částech tam, kde strom nejde položit celý – u domu, plotu nebo vedení.',
-      price: 'Cena po obhlídce',
+      price: 'Po obhlídce',
       features: ['Rizikové kácení po částech shora dolů', 'Ořez a zdravotní prořez stromů', 'Štěpkování a odvoz větví i dřeva'],
     },
     {
@@ -121,7 +121,7 @@ const HomePage = () => {
       title: 'Stříhání tújí, keřů a živých plotů',
       page: '/strihani-tuji-cena',
       description: 'Zkrácení a tvarování přerostlých tújí, živých plotů i okrasných keřů. Po práci uklidíme a odvezeme.',
-      price: 'Cena po obhlídce',
+      price: 'Po obhlídce',
       features: ['Snížení a zmlazení přerostlých tújí', 'Tvarování živých plotů a keřů', 'Úklid a odvoz ořezaných větví'],
     },
     {
@@ -129,7 +129,7 @@ const HomePage = () => {
       title: 'Likvidace zarostlých pozemků',
       page: '/likvidace-pozemku',
       description: 'Vyčistíme zarostlou zahradu, parcelu nebo areál – křoviny, nálety i přerostlou vegetaci.',
-      price: 'Cena po obhlídce',
+      price: 'Po obhlídce',
       features: ['Kácení křovin a náletů', 'Sekání a mulčování vysoké trávy', 'Odvoz a ekologická likvidace'],
     },
     {
@@ -137,7 +137,7 @@ const HomePage = () => {
       title: 'Sekání trávy',
       page: '/pravidelne-sekani-travy',
       description: 'Poslední sekání před zimou i pravidelná péče od jara. Domluvte si termíny na novou sezónu.',
-      price: 'Cena po obhlídce',
+      price: 'Po obhlídce',
       features: ['Poslední sekání před zimou', 'Hrubé sekání přerostlé trávy', 'Pravidelná údržba od jara'],
     },
   ];
@@ -168,7 +168,7 @@ const HomePage = () => {
     },
     {
       question: 'Provádíte kácení a ořez stromů?',
-      answer: 'Provádíme ořez, prořez i kompletní kácení stromů včetně rizikového kácení po částech u domů a vedení. Větve nastěpkujeme nebo odvezeme a po práci uklidíme.',
+      answer: 'Provádíme ořez, prořez i kompletní kácení stromů včetně rizikového kácení po částech u domů a vedení. Větve naštěpkujeme nebo odvezeme a po práci uklidíme.',
     },
     {
       question: 'Co znamená "realizace zahrad"?',

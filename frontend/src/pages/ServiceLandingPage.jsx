@@ -68,7 +68,7 @@ const SERVICE_DATA = {
     faq: [
       { question: 'Kdy je nejlepší stříhat keře a živé ploty?', answer: 'Většinu keřů a živých plotů (např. túje, ptačí zob, habr) stříháme od jara do podzimu, ideálně 1–2× ročně. Konkrétní termín rádi doporučíme při bezplatné obhlídce podle druhu rostlin.' },
       { question: 'Provádíte i rizikové kácení u domu nebo drátů?', answer: 'Ano. Stromy v omezeném prostoru – u domu, plotu nebo elektrického vedení – kácíme bezpečně po částech. Vždy nejprve posoudíme situaci na místě.' },
-      { question: 'Odvážíte větve a uklidíte po sobě?', answer: 'Samozřejmě. Větve nastěpkujeme nebo naložíme a ekologicky zlikvidujeme a místo po práci uklidíme. Vše je součástí nabídky.' },
+      { question: 'Odvážíte větve a uklidíte po sobě?', answer: 'Samozřejmě. Větve naštěpkujeme nebo naložíme a ekologicky zlikvidujeme a místo po práci uklidíme. Vše je součástí nabídky.' },
       { question: 'Kolik stojí stříhání keřů nebo kácení stromu?', answer: 'Cena závisí na rozsahu, výšce a přístupnosti. Přesnou cenu dostanete při bezplatné nezávazné obhlídce – bez čekání a bez skrytých poplatků.' },
     ],
   },
