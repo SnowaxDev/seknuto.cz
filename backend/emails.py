@@ -262,6 +262,13 @@ def marketing(name: str, message: str, cta_label: str = "", cta_url: str = "",
 
 # ─── E-maily majiteli ──────────────────────────────────────────────────────
 
+def company_rows(company: Optional[str], ico: Optional[str]) -> list:
+    """Řádky Firma / IČO pro details() (prázdné se vynechají); IČO s odkazem do ARES."""
+    return [("Firma", esc(company) or None),
+            ("IČO", f'<a href="https://ares.gov.cz/ekonomicke-subjekty?ico={esc(ico)}" style="color:{GREEN};">{esc(ico)}</a>'
+             if ico else None)]
+
+
 def admin_new_booking(b: dict, service_name: str, source: str = "") -> str:
     name = b.get("customer_name") or ""
     first = name.split(" ")[0] if name else ""
@@ -276,6 +283,7 @@ def admin_new_booking(b: dict, service_name: str, source: str = "") -> str:
     body = (
         details([
             ("Zákazník", esc(name)),
+            *company_rows(b.get("company"), b.get("ico")),
             ("Telefon", f'<a href="tel:{esc(phone)}" style="color:{GREEN};">{esc(phone)}</a>' if phone else None),
             ("E-mail", f'<a href="mailto:{esc(b.get("customer_email"))}" style="color:{GREEN};">{esc(b.get("customer_email"))}</a>'
              if b.get("customer_email") else None),
@@ -294,9 +302,11 @@ def admin_new_booking(b: dict, service_name: str, source: str = "") -> str:
                   preheader=f"{service_name} · {addr} · {phone}", body=body)
 
 
-def admin_contact(name: str, email: str, phone: str, message: str) -> str:
+def admin_contact(name: str, email: str, phone: str, message: str,
+                  company: Optional[str] = None, ico: Optional[str] = None) -> str:
     body = (
         details([("Jméno", esc(name)),
+                 *company_rows(company, ico),
                  ("E-mail", f'<a href="mailto:{esc(email)}" style="color:{GREEN};">{esc(email)}</a>' if email else None),
                  ("Telefon", esc(phone) or None)], "Od")
         + note(esc(message).replace("\n", "<br>"), "gray")

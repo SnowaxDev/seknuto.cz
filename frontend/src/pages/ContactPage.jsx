@@ -15,6 +15,7 @@ import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
 import { Textarea } from '../components/ui/textarea';
 import { toast } from 'sonner';
+import { normalizeIco, VAT_NOTE } from '../lib/ico';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
@@ -43,6 +44,8 @@ const ContactPage = () => {
     email: '',
     phone: '',
     message: '',
+    ico: '',
+    company: '',
   });
 
   const handleSubmit = async (e) => {
@@ -54,13 +57,24 @@ const ContactPage = () => {
       return;
     }
 
+    if (formData.ico.trim() && !normalizeIco(formData.ico)) {
+      trackFormError('ico', 'kontakt');
+      toast.error('IČO není platné – zkontrolujte číslice');
+      return;
+    }
+
     setIsSubmitting(true);
     try {
-      await axios.post(`${API}/contact`, { ...formData, attribution: getLeadAttribution() });
+      await axios.post(`${API}/contact`, {
+        ...formData,
+        ico: formData.ico.trim() ? normalizeIco(formData.ico) : null,
+        company: formData.company.trim() || null,
+        attribution: getLeadAttribution(),
+      });
       // Konverze až po 2xx – dřív se z /kontakt v kódu neměřilo vůbec nic
       trackLead({ formId: 'kontakt', serviceType: 'dotaz', preferredChannel: formData.phone ? 'phone' : 'email' });
       toast.success('Zpráva byla úspěšně odeslána! Brzy se vám ozveme.');
-      setFormData({ name: '', email: '', phone: '', message: '' });
+      setFormData({ name: '', email: '', phone: '', message: '', ico: '', company: '' });
     } catch (error) {
       console.error('Contact form failed:', error);
       trackFormError('submit_failed', 'kontakt');
@@ -286,6 +300,40 @@ const ContactPage = () => {
                         data-testid="contact-input-phone"
                       />
                     </div>
+
+
+                    {/* Firma (nepovinné) */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div>
+                        <Label htmlFor="company" className="text-sm font-medium text-[#222222]">
+                          Název firmy (volitelné)
+                        </Label>
+                        <Input
+                          id="company"
+                          value={formData.company}
+                          onChange={(e) => setFormData(prev => ({ ...prev, company: e.target.value }))}
+                          className="mt-2 h-12"
+                          maxLength={200}
+                          autoComplete="organization"
+                          data-testid="contact-input-company"
+                        />
+                      </div>
+                      <div>
+                        <Label htmlFor="ico" className="text-sm font-medium text-[#222222]">
+                          IČO (volitelné)
+                        </Label>
+                        <Input
+                          id="ico"
+                          inputMode="numeric"
+                          value={formData.ico}
+                          onChange={(e) => setFormData(prev => ({ ...prev, ico: e.target.value }))}
+                          className="mt-2 h-12"
+                          maxLength={12}
+                          data-testid="contact-input-ico"
+                        />
+                      </div>
+                    </div>
+                    <p className="text-xs text-gray-500 -mt-2">{VAT_NOTE}</p>
 
                     {/* Message */}
                     <div>

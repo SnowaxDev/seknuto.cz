@@ -13,6 +13,7 @@ import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
 import { Textarea } from '../components/ui/textarea';
+import { normalizeIco, VAT_NOTE } from '../lib/ico';
 import { Checkbox } from '../components/ui/checkbox';
 import {
   Select,
@@ -57,6 +58,8 @@ const INITIAL_FORM = {
   gdpr_consent: false,
   coupon_code: '',
   voucher_fixed_discount: 0,
+  ico: '',
+  company: '',
 };
 
 // U zarostlých ploch dává smysl jen „zarostlý" stav – ne „Běžný stav"
@@ -127,6 +130,7 @@ const BookingPage = () => {
   const [customOrderCustomerType, setCustomOrderCustomerType] = useState('individual'); // 'individual' | 'company'
 
   const [formData, setFormData] = useState({ ...INITIAL_FORM });
+  const [showCompany, setShowCompany] = useState(false);
 
   // Obnovení rozpracované poptávky a předvýběr služby z reklamy (?sluzba=)
   useEffect(() => {
@@ -390,6 +394,7 @@ const BookingPage = () => {
           // E-mail posíláme potvrzení poptávky, proto je povinný
           if (!formData.customer_email.trim()) errs.customer_email = 'Vyplňte prosím e-mail';
           else if (!isValidEmail(formData.customer_email)) errs.customer_email = 'E-mail nevypadá správně';
+          if (formData.ico.trim() && !normalizeIco(formData.ico)) errs.ico = 'IČO není platné – zkontrolujte číslice';
           if (!formData.gdpr_consent) errs.gdpr_consent = 'Bez souhlasu bohužel nemůžeme poptávku zpracovat';
           setFieldErrors(errs);
           if (Object.keys(errs).length > 0) {
@@ -427,6 +432,8 @@ const BookingPage = () => {
         attribution: getLeadAttribution(),
         deadline: formData.deadline || null,
         notes: notesValue,
+        ico: formData.ico.trim() ? normalizeIco(formData.ico) : null,
+        company: formData.company.trim() || null,
         // Backend i admin očekávají konkrétní datum – u rozsahů posíláme
         // dopočítaný cílový termín, ať zůstane kontrakt beze změny.
         preferred_date: resolveTargetDate().toISOString().split('T')[0],
@@ -1062,9 +1069,56 @@ const BookingPage = () => {
                 </div>
                 </div>
 
+
+                {/* Firma (nepovinné) – posílá se jako ico/company, seknuto-ops doplní údaje z ARES */}
+                {!showCompany ? (
+                  <button type="button" onClick={() => setShowCompany(true)}
+                    className="text-xs text-[#3FA34D] underline underline-offset-2 mr-4"
+                    data-testid="toggle-company">
+                    Objednáváte na firmu?
+                  </button>
+                ) : (
+                  <div>
+                    <div className="grid sm:grid-cols-2 gap-x-3 gap-y-2">
+                      <div>
+                        <Label className="text-xs font-semibold">Název firmy <span className="text-gray-400 font-normal">(nepovinné)</span></Label>
+                        <div className="relative mt-1">
+                          <Building2 className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                          <Input
+                            value={formData.company}
+                            onChange={(e) => updateFormData('company', e.target.value)}
+                            className="h-8 sm:h-9 pl-9 border-2 text-sm"
+                            maxLength={200}
+                            autoComplete="organization"
+                            data-testid="input-company"
+                          />
+                        </div>
+                      </div>
+                      <div>
+                        <Label className="text-xs font-semibold">IČO <span className="text-gray-400 font-normal">(nepovinné)</span></Label>
+                        <Input
+                          value={formData.ico}
+                          data-field="ico"
+                          inputMode="numeric"
+                          maxLength={12}
+                          aria-invalid={!!fieldErrors.ico}
+                          onChange={(e) => updateFormData('ico', e.target.value)}
+                          className="h-8 sm:h-9 mt-1 border-2 text-sm"
+                          placeholder="12345678"
+                          data-testid="input-ico"
+                        />
+                        {fieldErrors.ico && (
+                          <p className="text-xs text-red-600 mt-1" role="alert">{fieldErrors.ico}</p>
+                        )}
+                      </div>
+                    </div>
+                    <p className="text-xs text-gray-500 mt-1">{VAT_NOTE}</p>
+                  </div>
+                )}
+
                 {!showNote ? (
                   <button type="button" onClick={() => setShowNote(true)}
-                    className="text-xs text-[#3FA34D] underline underline-offset-2"
+                    className="text-xs text-[#3FA34D] underline underline-offset-2 mr-4"
                     data-testid="toggle-note">
                     Přidat poznámku
                   </button>

@@ -306,6 +306,33 @@ ID rezervace: {booking.id}""",
 
 # ============== MODELS ==============
 
+# ============== IČO ==============
+
+def normalize_ico(value) -> Optional[str]:
+    """IČO: 8 číslic s kontrolní číslicí (vážený součet mod 11); kratší se doplní nulami. Neplatné -> None."""
+    raw = re.sub(r"\s", "", str(value or ""))
+    if not re.fullmatch(r"\d{1,8}", raw):
+        return None
+    ico = raw.zfill(8)
+    mod = sum(int(d) * (8 - i) for i, d in enumerate(ico[:7])) % 11
+    check = 1 if mod == 0 else 0 if mod == 1 else 11 - mod
+    return ico if int(ico[7]) == check else None
+
+
+def _clean_ico(v):
+    if v is None or str(v).strip() == "":
+        return None
+    ico = normalize_ico(v)
+    if not ico:
+        raise ValueError("IČO není platné")
+    return ico
+
+
+def _clean_company(v):
+    v = (v or "").strip()
+    return v[:200] or None
+
+
 class LeadAttribution(BaseModel):
     """Odkud poptávka přišla – kvůli offline konverzím v GA4 / Google Ads.
 
@@ -371,6 +398,18 @@ class BookingCreate(BaseModel):
     coupon_code: Optional[str] = None
     voucher_fixed_discount: Optional[int] = 0
     attribution: Optional[LeadAttribution] = None
+    ico: Optional[str] = None       # firemní zákazník (nepovinné); seknuto-ops doplní údaje z ARES
+    company: Optional[str] = None
+
+    @field_validator('ico')
+    @classmethod
+    def validate_ico(cls, v):
+        return _clean_ico(v)
+
+    @field_validator('company')
+    @classmethod
+    def validate_company(cls, v):
+        return _clean_company(v)
 
     @field_validator('service')
     @classmethod
@@ -414,6 +453,8 @@ class Booking(BaseModel):
     final_price: Optional[int] = None
     discount_applied: int = 0
     coupon_code: Optional[str] = None
+    ico: Optional[str] = None
+    company: Optional[str] = None
     status: str = "pending"
     attribution: Optional[LeadAttribution] = None
     created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
@@ -430,6 +471,18 @@ class ContactForm(BaseModel):
     phone: Optional[str] = ""
     message: str
     attribution: Optional[LeadAttribution] = None
+    ico: Optional[str] = None
+    company: Optional[str] = None
+
+    @field_validator('ico')
+    @classmethod
+    def validate_ico(cls, v):
+        return _clean_ico(v)
+
+    @field_validator('company')
+    @classmethod
+    def validate_company(cls, v):
+        return _clean_company(v)
 
 class EmailSubscription(BaseModel):
     email: EmailStr
@@ -745,7 +798,7 @@ async def create_booking(request: Request, booking_data: BookingCreate):
     try:
         await _upsert_client(name=booking.customer_name, phone=booking.customer_phone,
                              email=booking.customer_email, address=booking.property_address,
-                             source="booking")
+                             source="booking", ico=booking.ico, company=booking.company)
     except Exception as e:
         logger.warning(f"Client auto-capture (booking) failed: {e}")
 
@@ -881,6 +934,8 @@ async def submit_contact_form(request: Request, form: ContactForm):
         "phone": form.phone,
         "message": form.message,
         "attribution": form.attribution.model_dump() if form.attribution else None,
+        "ico": form.ico,
+        "company": form.company,
         "created_at": datetime.now(timezone.utc).isoformat(),
         "status": "new"
     }
@@ -890,7 +945,8 @@ async def submit_contact_form(request: Request, form: ContactForm):
 
     # Auto-capture the sender into the CRM (best-effort)
     try:
-        await _upsert_client(name=form.name, phone=form.phone, email=form.email, source="contact")
+        await _upsert_client(name=form.name, phone=form.phone, email=form.email, source="contact",
+                             ico=form.ico, company=form.company)
     except Exception as e:
         logger.warning(f"Client auto-capture (contact) failed: {e}")
     
@@ -901,7 +957,8 @@ async def submit_contact_form(request: Request, form: ContactForm):
                 "from": SENDER_EMAIL,
                 "to": [ADMIN_EMAIL],
                 "subject": f"Nová zpráva od {form.name} - SeknuTo.cz",
-                "html": emails.admin_contact(form.name, form.email, form.phone or "", form.message),
+                "html": emails.admin_contact(form.name, form.email, form.phone or "", form.message,
+                                             company=form.company, ico=form.ico),
             }
             await asyncio.to_thread(resend.Emails.send, params)
         except Exception as e:
@@ -1985,7 +2042,7 @@ def _norm_email(email: str) -> str:
     return (email or "").strip().lower()
 
 
-async def _upsert_client(name=None, phone=None, email=None, address=None, source="manual", note=""):
+async def _upsert_client(name=None, phone=None, email=None, address=None, source="manual", note="", ico=None, company=None):
     """Create a client if none matches by phone/e-mail; otherwise fill in the
     matched client's missing fields (never overwrites admin edits).
     Returns (client_id, created_bool)."""
@@ -2008,6 +2065,10 @@ async def _upsert_client(name=None, phone=None, email=None, address=None, source
             update["email_norm"] = ne_
         if address and not existing.get("address"):
             update["address"] = address
+        if ico and not existing.get("ico"):
+            update["ico"] = ico
+        if company and not existing.get("company"):
+            update["company"] = company
         if update:
             update["updated_at"] = datetime.now(timezone.utc).isoformat()
             await db.clients.update_one({"id": existing["id"]}, {"$set": update})
@@ -2018,6 +2079,8 @@ async def _upsert_client(name=None, phone=None, email=None, address=None, source
         "phone": phone or "", "phone_norm": np_,
         "email": email or "", "email_norm": ne_,
         "address": address or "",
+        "ico": ico or "",
+        "company": company or "",
         "note": note or "",
         "source": source,
         "created_at": datetime.now(timezone.utc).isoformat(),
