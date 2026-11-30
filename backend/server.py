@@ -8,6 +8,7 @@ from pymongo.errors import OperationFailure
 from slowapi import Limiter, _rate_limit_exceeded_handler
 from slowapi.util import get_remote_address
 from slowapi.errors import RateLimitExceeded
+import html
 import os
 import re
 import logging
@@ -277,6 +278,33 @@ ID rezervace: {booking.id}""",
         logger.error(f"Failed to add event to Google Calendar: {str(e)}")
         return None
 
+
+# ============== IČO ==============
+
+def normalize_ico(value) -> Optional[str]:
+    """IČO: 8 číslic s kontrolní číslicí (vážený součet mod 11); kratší se doplní nulami. Neplatné -> None."""
+    raw = re.sub(r"\s", "", str(value or ""))
+    if not re.fullmatch(r"\d{1,8}", raw):
+        return None
+    ico = raw.zfill(8)
+    mod = sum(int(d) * (8 - i) for i, d in enumerate(ico[:7])) % 11
+    check = 1 if mod == 0 else 0 if mod == 1 else 11 - mod
+    return ico if int(ico[7]) == check else None
+
+
+def _clean_ico(v):
+    if v is None or str(v).strip() == "":
+        return None
+    ico = normalize_ico(v)
+    if not ico:
+        raise ValueError("IČO není platné")
+    return ico
+
+
+def _clean_company(v):
+    v = (v or "").strip()
+    return v[:200] or None
+
 # ============== MODELS ==============
 
 class BookingCreate(BaseModel):
@@ -296,6 +324,18 @@ class BookingCreate(BaseModel):
     gdpr_consent: bool = True
     coupon_code: Optional[str] = None
     voucher_fixed_discount: Optional[int] = 0
+    ico: Optional[str] = None       # firemní zákazník (nepovinné); údaje doplní systém z ARES
+    company: Optional[str] = None
+
+    @field_validator('ico')
+    @classmethod
+    def validate_ico(cls, v):
+        return _clean_ico(v)
+
+    @field_validator('company')
+    @classmethod
+    def validate_company(cls, v):
+        return _clean_company(v)
 
     @field_validator('service')
     @classmethod
@@ -337,6 +377,8 @@ class Booking(BaseModel):
     final_price: Optional[int] = None
     discount_applied: int = 0
     coupon_code: Optional[str] = None
+    ico: Optional[str] = None
+    company: Optional[str] = None
     status: str = "pending"
     created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
 
@@ -351,6 +393,18 @@ class ContactForm(BaseModel):
     email: EmailStr
     phone: Optional[str] = ""
     message: str
+    ico: Optional[str] = None
+    company: Optional[str] = None
+
+    @field_validator('ico')
+    @classmethod
+    def validate_ico(cls, v):
+        return _clean_ico(v)
+
+    @field_validator('company')
+    @classmethod
+    def validate_company(cls, v):
+        return _clean_company(v)
 
 class EmailSubscription(BaseModel):
     email: EmailStr
@@ -701,6 +755,17 @@ def get_contact_ack_email_html(name: str) -> str:
 </div>
 </body></html>"""
 
+def _company_rows_html(company, ico, label_style: str, value_style: str) -> str:
+    """Řádky Firma / IČO do e-mailu majiteli (jen když jsou vyplněné, hodnoty escapované)."""
+    rows = ""
+    if company:
+        rows += f'<tr><td style="{label_style}"><strong>Firma:</strong></td><td style="{value_style}">{html.escape(company)}</td></tr>'
+    if ico:
+        rows += (f'<tr><td style="{label_style}"><strong>IČO:</strong></td><td style="{value_style}">'
+                 f'<a href="https://ares.gov.cz/ekonomicke-subjekty?ico={html.escape(ico)}">{html.escape(ico)}</a></td></tr>')
+    return rows
+
+
 def get_admin_email_html(booking: Booking) -> str:
     service_name = SERVICE_NAMES_CZ.get(booking.service, booking.service)
     time_name = TIME_NAMES_CZ.get(booking.preferred_time, booking.preferred_time)
@@ -724,6 +789,7 @@ def get_admin_email_html(booking: Booking) -> str:
                 <tr style="background: #f8f9fa;"><td style="padding: 12px; border: 1px solid #dee2e6;"><strong>📞 Telefon:</strong></td><td style="padding: 12px; border: 1px solid #dee2e6;"><a href="tel:{booking.customer_phone}">{booking.customer_phone}</a></td></tr>
                 <tr><td style="padding: 12px; border: 1px solid #dee2e6;"><strong>📧 Email:</strong></td><td style="padding: 12px; border: 1px solid #dee2e6;"><a href="mailto:{booking.customer_email}">{booking.customer_email}</a></td></tr>
                 <tr style="background: #f8f9fa;"><td style="padding: 12px; border: 1px solid #dee2e6;"><strong>📍 Adresa:</strong></td><td style="padding: 12px; border: 1px solid #dee2e6;">{booking.property_address}</td></tr>
+                {_company_rows_html(booking.company, booking.ico, 'padding: 12px; border: 1px solid #dee2e6;', 'padding: 12px; border: 1px solid #dee2e6;')}
             </table>
             
             <h3 style="color: #3FA34D;">Detaily objednávky</h3>
@@ -858,7 +924,7 @@ async def create_booking(booking_data: BookingCreate):
     try:
         await _upsert_client(name=booking.customer_name, phone=booking.customer_phone,
                              email=booking.customer_email, address=booking.property_address,
-                             source="booking")
+                             source="booking", ico=booking.ico, company=booking.company)
     except Exception as e:
         logger.warning(f"Client auto-capture (booking) failed: {e}")
 
@@ -1001,6 +1067,8 @@ async def submit_contact_form(form: ContactForm):
         "email": form.email,
         "phone": form.phone,
         "message": form.message,
+        "ico": form.ico,
+        "company": form.company,
         "created_at": datetime.now(timezone.utc).isoformat(),
         "status": "new"
     }
@@ -1010,7 +1078,8 @@ async def submit_contact_form(form: ContactForm):
 
     # Auto-capture the sender into the CRM (best-effort)
     try:
-        await _upsert_client(name=form.name, phone=form.phone, email=form.email, source="contact")
+        await _upsert_client(name=form.name, phone=form.phone, email=form.email, source="contact",
+                             ico=form.ico, company=form.company)
     except Exception as e:
         logger.warning(f"Client auto-capture (contact) failed: {e}")
     
@@ -1034,6 +1103,7 @@ async def submit_contact_form(form: ContactForm):
       <tr><td style="padding:10px;background:#f9fafb;font-weight:600;width:120px;">Jméno</td><td style="padding:10px;border-bottom:1px solid #f3f4f6;">{form.name}</td></tr>
       <tr><td style="padding:10px;background:#f9fafb;font-weight:600;">Email</td><td style="padding:10px;border-bottom:1px solid #f3f4f6;"><a href="mailto:{form.email}" style="color:#2E8B3E;">{form.email}</a></td></tr>
       <tr><td style="padding:10px;background:#f9fafb;font-weight:600;">Telefon</td><td style="padding:10px;border-bottom:1px solid #f3f4f6;">{form.phone or 'Neuvedeno'}</td></tr>
+      {_company_rows_html(form.company, form.ico, 'padding:10px;background:#f9fafb;font-weight:600;', 'padding:10px;border-bottom:1px solid #f3f4f6;')}
     </table>
     <div style="background:#f9fafb;border-radius:8px;padding:16px;margin-top:16px;">
       <p style="font-weight:600;margin:0 0 8px;color:#374151;">Zpráva:</p>
@@ -2080,7 +2150,7 @@ def _norm_email(email: str) -> str:
     return (email or "").strip().lower()
 
 
-async def _upsert_client(name=None, phone=None, email=None, address=None, source="manual", note=""):
+async def _upsert_client(name=None, phone=None, email=None, address=None, source="manual", note="", ico=None, company=None):
     """Create a client if none matches by phone/e-mail; otherwise fill in the
     matched client's missing fields (never overwrites admin edits).
     Returns (client_id, created_bool)."""
@@ -2103,6 +2173,10 @@ async def _upsert_client(name=None, phone=None, email=None, address=None, source
             update["email_norm"] = ne_
         if address and not existing.get("address"):
             update["address"] = address
+        if ico and not existing.get("ico"):
+            update["ico"] = ico
+        if company and not existing.get("company"):
+            update["company"] = company
         if update:
             update["updated_at"] = datetime.now(timezone.utc).isoformat()
             await db.clients.update_one({"id": existing["id"]}, {"$set": update})
@@ -2113,6 +2187,8 @@ async def _upsert_client(name=None, phone=None, email=None, address=None, source
         "phone": phone or "", "phone_norm": np_,
         "email": email or "", "email_norm": ne_,
         "address": address or "",
+        "ico": ico or "",
+        "company": company or "",
         "note": note or "",
         "source": source,
         "created_at": datetime.now(timezone.utc).isoformat(),

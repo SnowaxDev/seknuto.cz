@@ -13,6 +13,7 @@ import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
 import { Textarea } from '../components/ui/textarea';
+import { normalizeIco, VAT_NOTE } from '../lib/ico';
 import { Checkbox } from '../components/ui/checkbox';
 import { Calendar } from '../components/ui/calendar';
 import {
@@ -66,6 +67,8 @@ const BookingPage = () => {
     gdpr_consent: false,
     coupon_code: '',
     voucher_fixed_discount: 0,
+    ico: '',
+    company: '',
   });
 
   useEffect(() => {
@@ -290,6 +293,10 @@ const BookingPage = () => {
           toast.error('Vyplňte všechna povinná pole');
           return false;
         }
+        if (formData.ico.trim() && !normalizeIco(formData.ico)) {
+          toast.error('IČO není platné');
+          return false;
+        }
         if (!formData.gdpr_consent) {
           toast.error('Musíte souhlasit se zpracováním údajů');
           return false;
@@ -316,6 +323,8 @@ const BookingPage = () => {
       const payload = {
         ...formData,
         notes: notesValue,
+        ico: formData.ico.trim() ? normalizeIco(formData.ico) : null,
+        company: formData.company.trim() || null,
         preferred_date: formData.preferred_date ? formData.preferred_date.toISOString().split('T')[0] : null,
         alternative_date: formData.alternative_date ? formData.alternative_date.toISOString().split('T')[0] : null,
       };
@@ -1019,6 +1028,38 @@ const BookingPage = () => {
                   </div>
                 </div>
 
+
+                {/* Firma (nepovinné) - IČO a název se posílají jako ico/company, údaje doplní systém z ARES */}
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <Label className="text-sm font-semibold">Název firmy</Label>
+                    <div className="relative mt-1">
+                      <Building2 className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                      <Input
+                        value={formData.company}
+                        onChange={(e) => updateFormData('company', e.target.value)}
+                        className="h-11 pl-10 border-2"
+                        placeholder="Nepovinné"
+                        maxLength={200}
+                        data-testid="input-company"
+                      />
+                    </div>
+                  </div>
+                  <div>
+                    <Label className="text-sm font-semibold">IČO</Label>
+                    <Input
+                      inputMode="numeric"
+                      value={formData.ico}
+                      onChange={(e) => updateFormData('ico', e.target.value)}
+                      className="h-11 mt-1 border-2"
+                      placeholder="Nepovinné"
+                      maxLength={12}
+                      data-testid="input-ico"
+                    />
+                  </div>
+                </div>
+                <p className="text-xs text-gray-500 -mt-2">Objednáváte na firmu? Vyplňte IČO. {VAT_NOTE}</p>
+
                 <div>
                   <Label className="text-sm font-semibold">Poznámka</Label>
                   <Textarea
@@ -1212,7 +1253,7 @@ const BookingPage = () => {
                       additional_services: [], preferred_date: null, preferred_time: 'anytime',
                       alternative_date: null, customer_name: '', customer_phone: '',
                       customer_email: '', property_address: '', notes: '',
-                      estimated_price: 0, gdpr_consent: false, coupon_code: '',
+                      estimated_price: 0, gdpr_consent: false, coupon_code: '', ico: '', company: '',
                       voucher_fixed_discount: 0,
                     });
                     setCouponCode('');
