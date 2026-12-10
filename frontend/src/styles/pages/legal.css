@@ -1,0 +1,67 @@
+/* Mobilní úpravy právních stránek (/gdpr, /obchodni-podminky), 404 a /poukaz/:code.
+   Vše zúžené na kořenový prvek dané stránky – sdílené styly zůstávají beze změny. */
+
+/* ─── GDPR + obchodní podmínky ───────────────────────────────────────────── */
+
+/* Hero bez trávy a bez CTA: spodní padding heru (70 px) + odsazení sekce dělaly
+   pod perexem ~150 px prázdné díry, než začal text. */
+@media (max-width: 767px) {
+  [data-testid="legal-gdpr"] .b-phero,
+  [data-testid="legal-terms"] .b-phero { padding-bottom: 28px; }
+  [data-testid="legal-gdpr"] .b-phero .b-lead,
+  [data-testid="legal-terms"] .b-phero .b-lead { margin-bottom: 0; }
+  [data-testid="legal-gdpr"] .b-prose,
+  [data-testid="legal-terms"] .b-prose { font-size: 16px; }
+  /* První nadpis nemusí mít plné 2,2em odsazení hned pod datem platnosti */
+  [data-testid="legal-gdpr"] .b-prose > section:first-of-type h2,
+  [data-testid="legal-terms"] .b-prose > section:first-of-type h2 { margin-top: 1.4em; }
+}
+
+/* Dlouhé e-maily / adresy v textu se na úzkém displeji zalomí místo přetečení */
+[data-testid="legal-gdpr"] .b-prose,
+[data-testid="legal-terms"] .b-prose { overflow-wrap: anywhere; }
+
+/* Tlačítko „Změnit nastavení cookies“ – na mobilu přes celou šířku, ať se dobře trefí */
+@media (max-width: 480px) {
+  [data-testid="legal-gdpr"] #cookies .b-btn { width: 100%; }
+}
+
+/* ─── 404 ────────────────────────────────────────────────────────────────── */
+
+/* Tráva (výška min(30vh, 280px)) byla vyšší než spodní padding heru, takže
+   překrývala druhé tlačítko. Padding vždy aspoň o kousek větší než tráva. */
+[data-testid="not-found-page"] .b-phero.grass {
+  padding-bottom: max(clamp(150px, 18vw, 230px), calc(min(30vh, 280px) + 24px));
+}
+
+/* Rozcestník služeb: čipy jako dotykové cíle ≥ 44 px */
+[data-testid="not-found-page"] .b-chips a.b-chip {
+  min-height: 44px;
+  justify-content: center;
+}
+
+/* Štítek „Chyba 404“ měl 12 px */
+[data-testid="not-found-page"] .b-eyebrow { font-size: 13px; }
+
+/* „Bezplatná prohlídka – vybrat termín“ se na 360–390 px nevešla na řádek
+   (nowrap) a text přetékal z tlačítka. Povolit zalomení. */
+@media (max-width: 640px) {
+  [data-testid="not-found-page"] .b-ctas .b-btn {
+    white-space: normal;
+    text-align: center;
+    line-height: 1.25;
+    text-wrap: balance;
+    padding: 12px 22px;
+  }
+}
+
+/* ─── Poukaz ─────────────────────────────────────────────────────────────── */
+
+@media (max-width: 640px) {
+  [data-testid="voucher-page"] { padding-top: 96px !important; }
+  [data-testid="voucher-page"] .b-card { padding: 32px 20px !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-testid="voucher-page"] .animate-spin { animation-duration: 3s; }
+}

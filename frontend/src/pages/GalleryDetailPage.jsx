@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { useParams, Link } from 'react-router-dom';
 import axios from 'axios';
 import { X, ChevronLeft, ChevronRight, MapPin, Calendar, Ruler, Clock, CheckCircle2 } from 'lucide-react';
@@ -9,6 +10,7 @@ import { PageHero, SectionHead, FinalCTA, CutDivider } from '../components/brand
 import { Arrow } from '../components/brand/Arrow';
 import { SERVICES } from '../components/brand/siteData';
 import { normalizeProject, parseVideo } from '../data/galleryData';
+import '../styles/pages/gallery.css';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
@@ -18,8 +20,8 @@ const PHOTO_LABEL = { before: 'PŘED', after: 'PO', extra: 'FOTO' };
 const PHOTO_BADGE_BG = { before: 'rgba(10,16,11,.75)', after: 'var(--g)', extra: 'var(--bg-3)' };
 const badgeStyle = (type, small = false) => ({
   position: 'absolute', zIndex: 2, pointerEvents: 'none', color: '#fff', borderRadius: 999,
-  font: `600 ${small ? 10 : 12}px/1 Poppins, sans-serif`, letterSpacing: '.08em',
-  padding: small ? '5px 8px' : '7px 12px', background: PHOTO_BADGE_BG[type] || PHOTO_BADGE_BG.extra,
+  font: `600 ${small ? 12 : 13}px/1 Poppins, sans-serif`, letterSpacing: small ? '.06em' : '.08em',
+  padding: small ? '6px 9px' : '7px 12px', background: PHOTO_BADGE_BG[type] || PHOTO_BADGE_BG.extra,
 });
 
 // Náhled fotky – při chybě načtení zůstane pruhovaný placeholder
@@ -32,11 +34,13 @@ const Thumb = ({ url, alt }) => {
   );
 };
 
-const lbBtn = 'absolute p-2.5 rounded-full text-white transition-colors';
-const lbBtnStyle = { background: 'rgba(255,255,255,.1)' };
-
-// Jednoduchý lightbox na jednotlivé fotky
+// Lightbox – vlastní vrstva nad hlavičkou i mobilní lištou (portál do <body>, třída „site“ kvůli brand proměnným).
+// Mobil: nahoře štítek + zavřít, uprostřed fotka, dole ovládání (předchozí / počet / další),
+// listování i tažením prstem do stran. Scroll stránky je po dobu otevření zamčený.
 const PhotoLightbox = ({ photos, index, onClose, onPrev, onNext }) => {
+  const closeRef = useRef(null);
+  const swipeRef = useRef(null);
+
   useEffect(() => {
     const handler = (e) => {
       if (e.key === 'Escape') onClose();
@@ -47,38 +51,60 @@ const PhotoLightbox = ({ photos, index, onClose, onPrev, onNext }) => {
     return () => window.removeEventListener('keydown', handler);
   }, [onClose, onPrev, onNext]);
 
+  useEffect(() => {
+    const prevFocus = document.activeElement;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    closeRef.current?.focus({ preventScroll: true });
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      if (prevFocus && prevFocus.focus) prevFocus.focus({ preventScroll: true });
+    };
+  }, []);
+
   const photo = photos[index];
   if (!photo) return null;
+  const many = photos.length > 1;
 
-  return (
-    <div role="dialog" aria-modal="true" aria-label="Fotka z realizace" className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ background: 'rgba(8,10,8,.96)' }} onClick={onClose} data-testid="photo-lightbox">
-      <img
-        src={photo.url}
-        alt={photo.label}
-        className="max-w-full max-h-[85vh] object-contain"
-        style={{ borderRadius: 'var(--r)' }}
-        onClick={e => e.stopPropagation()}
-      />
-      <span style={{ ...badgeStyle(photo.type), top: 16, left: 16 }}>
-        {photo.label}
-      </span>
-      <span className="absolute bottom-4 left-1/2 -translate-x-1/2 b-num" style={{ color: 'var(--fg-2)', fontSize: 14 }}>
-        {index + 1} / {photos.length}
-      </span>
-      <button type="button" aria-label="Zavřít" onClick={onClose} className={`${lbBtn} top-4 right-4`} style={lbBtnStyle}>
-        <X className="w-5 h-5" />
-      </button>
-      {photos.length > 1 && (
-        <>
-          <button type="button" aria-label="Předchozí fotka" onClick={e => { e.stopPropagation(); onPrev(); }} className={`${lbBtn} left-3 top-1/2 -translate-y-1/2`} style={lbBtnStyle}>
-            <ChevronLeft className="w-5 h-5" />
+  const onTouchStart = (e) => { const t = e.touches[0]; swipeRef.current = { x: t.clientX, y: t.clientY }; };
+  const onTouchEnd = (e) => {
+    const s = swipeRef.current; swipeRef.current = null;
+    if (!s || !many) return;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - s.x; const dy = t.clientY - s.y;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) (dx < 0 ? onNext : onPrev)();
+  };
+
+  return createPortal(
+    <div
+      role="dialog" aria-modal="true" aria-label="Fotka z realizace"
+      className="site gd-lb" onClick={onClose} data-testid="photo-lightbox"
+      onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}
+    >
+      <div className="gd-lb-top">
+        <span style={{ ...badgeStyle(photo.type), position: 'static' }}>{photo.label}</span>
+        <button ref={closeRef} type="button" aria-label="Zavřít" onClick={onClose} className="gd-lb-btn">
+          <X className="w-5 h-5" aria-hidden="true" />
+        </button>
+      </div>
+      <div className="gd-lb-stage">
+        <img src={photo.url} alt={photo.label} className="gd-lb-img" onClick={e => e.stopPropagation()} />
+      </div>
+      <div className="gd-lb-bar" onClick={e => e.stopPropagation()}>
+        {many && (
+          <button type="button" aria-label="Předchozí fotka" onClick={onPrev} className="gd-lb-btn gd-lb-prev">
+            <ChevronLeft className="w-6 h-6" aria-hidden="true" />
           </button>
-          <button type="button" aria-label="Další fotka" onClick={e => { e.stopPropagation(); onNext(); }} className={`${lbBtn} right-3 top-1/2 -translate-y-1/2`} style={lbBtnStyle}>
-            <ChevronRight className="w-5 h-5" />
+        )}
+        <span className="b-num gd-lb-count" aria-live="polite">{index + 1} / {photos.length}</span>
+        {many && (
+          <button type="button" aria-label="Další fotka" onClick={onNext} className="gd-lb-btn gd-lb-next">
+            <ChevronRight className="w-6 h-6" aria-hidden="true" />
           </button>
-        </>
-      )}
-    </div>
+        )}
+      </div>
+    </div>,
+    document.body
   );
 };
 
@@ -332,7 +358,7 @@ export default function GalleryDetailPage() {
           <div className="b-wrap">
             <Reveal>
               <SectionHead id="extra-h" eyebrow="Fotky" title={<>Další <em>fotky.</em></>} />
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4 gd-grid gd-grid-43">
                 {extraPhotos.map((photo, i) => (
                   <button
                     key={i}
@@ -357,7 +383,7 @@ export default function GalleryDetailPage() {
           <div className="b-wrap">
             <Reveal>
               <SectionHead id="all-h" eyebrow="Galerie" title={<>Všechny fotky <em className="b-num">({allPhotos.length})</em></>} />
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 gd-grid gd-grid-sq">
                 {allPhotos.map((photo, i) => (
                   <button
                     key={i}

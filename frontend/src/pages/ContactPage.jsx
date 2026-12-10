@@ -15,6 +15,7 @@ import { PageHero, SectionHead, FinalCTA, CutDivider } from '../components/brand
 import { BookLink } from '../components/brand/booking';
 import { Arrow, PhoneIcon } from '../components/brand/Arrow';
 import { PHONE, PHONE_HREF } from '../components/brand/siteData';
+import '../styles/pages/contact.css';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
@@ -147,7 +148,7 @@ const ContactPage = () => {
         ctas={false}
         facts={[['Zdarma', 'prohlídka'], ['50 km', 'dojezd'], ['Předem', 'cena']]}
       >
-        <div className="b-ctas" style={{ marginTop: 32, alignItems: 'center' }}>
+        <div className="b-ctas ct-hero-ctas" style={{ marginTop: 32, alignItems: 'center' }}>
           <BookLink className="b-btn b-btn-primary magnet">Bezplatná prohlídka – vybrat termín <Arrow /></BookLink>
           <a className="b-btn b-btn-ghost magnet" href={PHONE_HREF}><PhoneIcon width="18" height="18" /> {PHONE}</a>
         </div>
@@ -166,13 +167,13 @@ const ContactPage = () => {
       {/* Kontaktní údaje + formulář */}
       <section className="b-sec">
         <div className="b-wrap">
-          <div className="b-grid-2" style={{ alignItems: 'start', gap: 40 }}>
+          <div className="b-grid-2 ct-main" style={{ alignItems: 'start', gap: 40 }}>
             {/* Kontaktní údaje */}
             <Reveal variant="reveal-left">
               <span className="b-eyebrow">Spojte se s námi</span>
               <h2 className="b-h2" style={{ marginTop: 16 }}>Kontaktní <em>údaje.</em></h2>
 
-              <div className="b-grid-2" style={{ marginTop: 28, gap: 14 }}>
+              <div className="b-grid-2 ct-info" style={{ marginTop: 28, gap: 14 }}>
                 {contactInfo.map((item, idx) => (
                   <div
                     key={idx}
@@ -188,7 +189,7 @@ const ContactPage = () => {
                           href={item.link}
                           target={item.link.startsWith('http') ? '_blank' : undefined}
                           rel={item.link.startsWith('http') ? 'noopener noreferrer' : undefined}
-                          className="b-link"
+                          className="b-link ct-info-link"
                           style={{ fontWeight: 600, wordBreak: 'break-word' }}
                         >
                           {item.value}
@@ -420,7 +421,7 @@ const ContactPage = () => {
             </p>
 
             <h2>Fakturační údaje</h2>
-            <div className="b-card" style={{ display: 'flex', gap: 14, alignItems: 'flex-start', margin: '0 0 1.1em' }}>
+            <div className="b-card ct-billing" style={{ display: 'flex', gap: 14, alignItems: 'flex-start', margin: '0 0 1.1em' }}>
               <div style={iconBox}><Building2 width={22} height={22} aria-hidden="true" /></div>
               <address style={{ fontStyle: 'normal' }}>
                 <p style={{ margin: 0 }}>

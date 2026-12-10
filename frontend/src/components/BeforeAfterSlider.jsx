@@ -12,7 +12,7 @@ import { ChevronsLeftRight } from 'lucide-react';
  */
 const tagBase = {
   position: 'absolute', top: 14, zIndex: 3, padding: '7px 12px', borderRadius: 999,
-  font: '600 12px/1 Poppins, sans-serif', letterSpacing: '.08em', color: '#fff',
+  font: '600 13px/1 Poppins, sans-serif', letterSpacing: '.08em', color: '#fff',
   backdropFilter: 'blur(6px)', pointerEvents: 'none',
 };
 
@@ -36,17 +36,44 @@ const BeforeAfterSlider = ({
     setPosition((x / rect.width) * 100);
   }, []);
 
+  // Myš/pero: táhne se hned. Dotyk: rozhodne až směr pohybu – svislý tah nechá
+  // stránku scrollovat (touch-action: pan-y), vodorovný posouvá čáru, ťuknutí
+  // přeskočí čáru na místo dotyku. Na mobilu tak slider neblokuje scroll stránky.
+  const touchRef = useRef(null);
+
   const handlePointerDown = (e) => {
+    if (e.pointerType === 'touch') {
+      touchRef.current = { x: e.clientX, y: e.clientY, id: e.pointerId, moved: false };
+      return;
+    }
     draggingRef.current = true;
     e.currentTarget.setPointerCapture?.(e.pointerId);
     updateFromClientX(e.clientX);
   };
 
   const handlePointerMove = (e) => {
+    const t = touchRef.current;
+    if (t && e.pointerId === t.id && !draggingRef.current) {
+      const dx = Math.abs(e.clientX - t.x);
+      const dy = Math.abs(e.clientY - t.y);
+      if (dx > 6 || dy > 6) {
+        t.moved = true;
+        if (dx > dy) {
+          draggingRef.current = true;
+          e.currentTarget.setPointerCapture?.(e.pointerId);
+        } else {
+          touchRef.current = null; // svislý tah = scroll stránky
+          return;
+        }
+      }
+    }
     if (draggingRef.current) updateFromClientX(e.clientX);
   };
 
-  const handlePointerUp = () => {
+  const handlePointerUp = (e) => {
+    const t = touchRef.current;
+    if (t && e && e.type === 'pointerup' && !t.moved) updateFromClientX(e.clientX);
+    touchRef.current = null;
     draggingRef.current = false;
   };
 
@@ -60,8 +87,8 @@ const BeforeAfterSlider = ({
   return (
     <div
       ref={containerRef}
-      className={`relative w-full overflow-hidden select-none touch-none cursor-ew-resize ${className}`}
-      style={{ background: 'var(--bg-3)' }}
+      className={`relative w-full overflow-hidden select-none cursor-ew-resize ${className}`}
+      style={{ background: 'var(--bg-3)', touchAction: 'pan-y' }}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}

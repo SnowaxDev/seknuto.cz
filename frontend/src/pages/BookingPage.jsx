@@ -31,6 +31,7 @@ import { TEL_HREF, PHONE_DISPLAY, WHATSAPP_HREF, whatsappHref } from '../config/
 import { TrustStrip } from '../components/BookingReassurance';
 import { isValidCzPhone, isValidEmail, formatCzPhone, serviceFromParam } from '../lib/validation';
 import { getLeadAttribution } from '../lib/attribution';
+import '../styles/pages/booking.css';
 
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
@@ -100,22 +101,7 @@ const useSiteHeaderHeight = () => {
   }, []);
 };
 
-// Kompaktní PageHero jen pro /rezervace (brand.css počítá s velkým hero pod
-// průhlednou hlavičkou; tady už shell hlavičku odsazuje sám).
-const BK_HERO_CSS = `
-.bk-page .b-phero{flex:none;padding:12px 0 8px}
-.bk-page .b-phero::before{inset:-40% -10% -20% 50%}
-.bk-page .b-phero .b-crumbs{margin:0}
-.bk-page .b-phero .b-h1{margin:6px 0 4px;max-width:none;font-size:clamp(20px,2.6vw,30px);line-height:1.1}
-.bk-page .b-phero .b-h1 .kw{margin-bottom:4px}
-.bk-page .b-phero .b-lead{margin:0;font-size:14px;line-height:1.45;max-width:70ch}
-.bk-page .b-phero .b-wrap{max-width:calc(48rem + 2rem)}
-@media (max-height:900px){.bk-page .b-phero .b-lead{display:none}}
-@media (max-height:760px){.bk-page .b-phero .b-crumbs{display:none}.bk-page .b-phero{padding:8px 0 4px}}
-@media (max-height:680px){.bk-page .b-phero .b-h1{font-size:17px;margin:2px 0}.bk-page .b-phero .b-h1 .kw{font-size:11px;margin-bottom:2px}}
-@media (max-width:640px) and (max-height:700px){.bk-page [data-testid=step-1-custom-content] textarea{min-height:44px;height:44px}}
-@media (max-width:640px){.bk-page .b-phero{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}}
-`;
+// Kompaktní PageHero a mobilní layout jen pro /rezervace: src/styles/pages/booking.css
 
 const BookingPage = () => {
   useSiteHeaderHeight();
@@ -530,7 +516,7 @@ const BookingPage = () => {
       <button
         type="button"
         onClick={onToggle}
-        className={`w-full flex items-center justify-between px-3 py-2 text-left transition-colors ${
+        className={`bk-sec-toggle w-full flex items-center justify-between px-3 py-2 text-left transition-colors ${
           isExpanded ? 'bg-[#F0FDF4]' : 'hover:bg-gray-50'
         }`}
         data-testid={`section-toggle-${title.toLowerCase().replace(/\s/g, '-')}`}
@@ -568,7 +554,6 @@ const BookingPage = () => {
       {/* Kompaktní hero: stránka se musí vejít na obrazovku (shell má výšku
           100svh − hlavička), proto bez trávy, s menším H1 a perex jen na
           vyšších displejích. Styl jen pro tuto stránku. */}
-      <style>{BK_HERO_CSS}</style>
       <PageHero
         crumbs={[{ name: 'Nezávazná poptávka' }]}
         keyword="Nezávazná poptávka"
@@ -616,7 +601,7 @@ const BookingPage = () => {
       </div>
 
       {/* Main Content - Fills remaining space */}
-      <div className="flex-1 min-h-0 flex flex-col justify-start max-w-3xl mx-auto w-full p-2 sm:p-3">
+      <div className="bk-main flex-1 min-h-0 flex flex-col justify-start max-w-3xl mx-auto w-full p-2 sm:p-3">
         <div className="bg-white rounded-2xl shadow-lg border border-gray-100 min-h-0 max-h-full flex flex-col overflow-hidden">
           
           {/* Step 1: Service Selection - Collapsible */}
@@ -638,7 +623,7 @@ const BookingPage = () => {
                       return (
                         <label
                           key={service.id}
-                          className={`flex items-center gap-2 px-2 py-1.5 rounded-lg border-2 cursor-pointer transition-all ${
+                          className={`bk-tile flex items-center gap-2 px-2 py-1.5 rounded-lg border-2 cursor-pointer transition-all ${
                             active
                               ? 'border-[#3FA34D] bg-[#F0FDF4]'
                               : 'border-gray-100 hover:border-[#3FA34D]/50 hover:bg-gray-50'
@@ -658,7 +643,7 @@ const BookingPage = () => {
                           }`}>
                             <service.icon className={`w-3.5 h-3.5 ${active ? 'text-white' : 'text-gray-500'}`} />
                           </div>
-                          <span className="text-[11px] sm:text-xs font-medium text-gray-900 leading-tight">
+                          <span className="bk-tile-text text-[11px] sm:text-xs font-medium text-gray-900 leading-tight">
                             {service.title}
                           </span>
                         </label>
@@ -675,11 +660,13 @@ const BookingPage = () => {
                   onToggle={() => setExpandedSection(expandedSection === 'packages' ? null : 'packages')}
                   badge="VÝHODNÉ"
                 >
-                  <div className="space-y-2">
+                  {/* Dlaždice jako u základních služeb – 5 širokých řádků se na
+                      nízký displej nevešlo */}
+                  <div className="bk-pkg-grid grid grid-cols-2 sm:grid-cols-3 gap-x-1 gap-y-2.5 pt-2">
                     {packages.map((pkg) => (
                       <label
                         key={pkg.id}
-                        className={`flex items-center gap-3 p-3 rounded-xl border-2 cursor-pointer transition-all relative ${
+                        className={`bk-tile bk-pkg flex items-center gap-2 px-2 py-1.5 rounded-lg border-2 cursor-pointer transition-all relative ${
                           formData.service === pkg.id 
                             ? 'border-[#3FA34D] bg-[#F0FDF4]' 
                             : `${pkg.color} hover:border-[#3FA34D]/50`
@@ -687,7 +674,7 @@ const BookingPage = () => {
                         data-testid={`service-option-${pkg.id}`}
                       >
                         {pkg.popular && (
-                          <span className="absolute -top-2 left-3 text-[10px] bg-[#3FA34D] text-white px-2 py-0.5 rounded-full">
+                          <span className="bk-pkg-badge absolute -top-2 left-3 text-[10px] bg-[#3FA34D] text-white px-2 py-0.5 rounded-full">
                             NEJOBLÍBENĚJŠÍ
                           </span>
                         )}
@@ -699,17 +686,17 @@ const BookingPage = () => {
                           onChange={() => selectService(pkg.id, 'packages')}
                           className="sr-only"
                         />
-                        <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${
-                          formData.service === pkg.id ? 'bg-[#3FA34D]' : 'bg-white shadow-sm'
+                        <div className={`w-6 h-6 shrink-0 rounded-md flex items-center justify-center ${
+                          formData.service === pkg.id ? 'bg-[#3FA34D]' : 'bg-gray-100'
                         }`}>
-                          <pkg.icon className={`w-5 h-5 ${
+                          <pkg.icon className={`w-3.5 h-3.5 ${
                             formData.service === pkg.id ? 'text-white' : 'text-[#3FA34D]'
                           }`} />
                         </div>
                         <div className="flex-1 min-w-0">
-                          <p className="font-medium text-gray-900 text-sm">{pkg.title}</p>
+                          <p className="bk-tile-text font-medium text-gray-900 text-xs leading-tight">{pkg.title}</p>
+                          <p className="bk-pkg-price text-[11px] font-semibold text-[#3FA34D] leading-tight">{pkg.price}</p>
                         </div>
-                        <span className="text-sm font-bold text-[#3FA34D] whitespace-nowrap">{pkg.price}</span>
                       </label>
                     ))}
                   </div>
@@ -828,7 +815,7 @@ const BookingPage = () => {
                     <p className="font-semibold text-gray-900 text-sm truncate">Služby na objednávku</p>
                   </div>
                   <button type="button" onClick={() => setStep1View('list')}
-                    className="shrink-0 text-xs font-semibold text-[#3FA34D] underline underline-offset-2"
+                    className="bk-link shrink-0 text-xs font-semibold text-[#3FA34D] underline underline-offset-2"
                     data-testid="btn-change-service">
                     Změnit
                   </button>
@@ -880,7 +867,7 @@ const BookingPage = () => {
                       <label
                         key={type.id}
                         title={type.label}
-                        className={`flex items-center gap-2 px-2 py-1.5 rounded-lg border-2 cursor-pointer transition-all ${
+                        className={`bk-tile bk-work flex items-center gap-2 px-2 py-1.5 rounded-lg border-2 cursor-pointer transition-all ${
                           customOrderTypes.includes(type.id)
                             ? 'border-[#3FA34D] bg-[#F0FDF4]'
                             : 'border-gray-100 hover:border-gray-200'
@@ -892,7 +879,7 @@ const BookingPage = () => {
                           onCheckedChange={() => toggleCustomOrderType(type.id)}
                         />
                         <type.icon className={`w-3.5 h-3.5 shrink-0 ${customOrderTypes.includes(type.id) ? 'text-[#3FA34D]' : 'text-gray-400'}`} />
-                        <span className="text-[11px] sm:text-xs font-medium text-gray-800 leading-tight">{type.short}</span>
+                        <span className="bk-tile-text text-[11px] sm:text-xs font-medium text-gray-800 leading-tight">{type.short}</span>
                       </label>
                     ))}
                   </div>
@@ -931,7 +918,7 @@ const BookingPage = () => {
                     <p className="font-semibold text-gray-900 text-sm truncate">{getServiceName(formData.service)}</p>
                   </div>
                   <button type="button" onClick={() => setStep1View('list')}
-                    className="shrink-0 text-xs font-semibold text-[#3FA34D] underline underline-offset-2"
+                    className="bk-link shrink-0 text-xs font-semibold text-[#3FA34D] underline underline-offset-2"
                     data-testid="btn-change-service">
                     Změnit
                   </button>
@@ -1100,13 +1087,35 @@ const BookingPage = () => {
 
 
                 {/* Firma (nepovinné) – posílá se jako ico/company, seknuto-ops doplní údaje z ARES */}
-                {!showCompany ? (
-                  <button type="button" onClick={() => setShowCompany(true)}
-                    className="text-xs text-[#3FA34D] underline underline-offset-2 mr-4"
-                    data-testid="toggle-company">
-                    Objednáváte na firmu?
-                  </button>
-                ) : (
+                {/* Volitelné doplňky v jednom řádku – každý odkaz zvlášť zabíral
+                    celý řádek a na nízkém displeji odsouval tlačítko Odeslat */}
+                {(!showCompany || !showNote || (!activeVoucher && !isCustomOrder(formData.service) && !showCoupon)) && (
+                  <div className="bk-toggles flex flex-wrap items-center gap-x-4 gap-y-1">
+                    {!showCompany && (
+                      <button type="button" onClick={() => setShowCompany(true)}
+                        className="bk-link text-xs text-[#3FA34D] underline underline-offset-2"
+                        data-testid="toggle-company">
+                        Objednáváte na firmu?
+                      </button>
+                    )}
+                    {!showNote && (
+                      <button type="button" onClick={() => setShowNote(true)}
+                        className="bk-link text-xs text-[#3FA34D] underline underline-offset-2"
+                        data-testid="toggle-note">
+                        Přidat poznámku
+                      </button>
+                    )}
+                    {!activeVoucher && !isCustomOrder(formData.service) && !showCoupon && (
+                      <button type="button" onClick={() => setShowCoupon(true)}
+                        className="bk-link text-xs text-[#3FA34D] underline underline-offset-2"
+                        data-testid="toggle-coupon">
+                        Mám slevový kupón
+                      </button>
+                    )}
+                  </div>
+                )}
+
+                {showCompany && (
                   <div>
                     <div className="grid sm:grid-cols-2 gap-x-3 gap-y-2">
                       <div>
@@ -1145,13 +1154,7 @@ const BookingPage = () => {
                   </div>
                 )}
 
-                {!showNote ? (
-                  <button type="button" onClick={() => setShowNote(true)}
-                    className="text-xs text-[#3FA34D] underline underline-offset-2 mr-4"
-                    data-testid="toggle-note">
-                    Přidat poznámku
-                  </button>
-                ) : (
+                {showNote && (
                   <div>
                   <Label className="text-xs font-semibold">Poznámka <span className="text-gray-400 font-normal">(nepovinné)</span></Label>
                   <Textarea
@@ -1177,13 +1180,6 @@ const BookingPage = () => {
                 )}
 
                 {/* Coupon – skryt pokud je aktivní voucher nebo custom_order */}
-                {!activeVoucher && !isCustomOrder(formData.service) && !showCoupon && (
-                  <button type="button" onClick={() => setShowCoupon(true)}
-                    className="text-xs text-[#3FA34D] underline underline-offset-2"
-                    data-testid="toggle-coupon">
-                    Mám slevový kupón
-                  </button>
-                )}
                 {!activeVoucher && !isCustomOrder(formData.service) && showCoupon && (
                 <div className="p-2.5 bg-[#F0FDF4] rounded-lg border border-[#3FA34D]/20">
                   <Label className="text-xs font-semibold flex items-center gap-2">
@@ -1407,12 +1403,12 @@ const BookingPage = () => {
 
           {/* Navigation Buttons - Fixed at bottom */}
           {currentStep < 3 && (
-            <div className="flex justify-between p-4 bg-gray-50 border-t border-gray-100 mt-auto">
+            <div className="bk-nav flex justify-between gap-2 p-4 bg-gray-50 border-t border-gray-100 mt-auto">
               {currentStep > 1 ? (
                 <Button
                   onClick={handleBack}
                   variant="outline"
-                  className="border-2 text-gray-600 rounded-full px-5 h-11"
+                  className="bk-nav-back border-2 text-gray-600 rounded-full px-5 h-11"
                   data-testid="btn-back"
                 >
                   <ChevronLeft className="w-4 h-4 mr-1" />
@@ -1425,7 +1421,7 @@ const BookingPage = () => {
               {currentStep < 2 ? (
                 <Button
                   onClick={handleNext}
-                  className="bg-[#3FA34D] hover:bg-[#2d7a38] rounded-full px-6 h-11 font-semibold"
+                  className="bk-nav-main bg-[#3FA34D] hover:bg-[#2d7a38] rounded-full px-6 h-11 font-semibold"
                   data-testid="btn-next"
                 >
                   Pokračovat
@@ -1435,7 +1431,7 @@ const BookingPage = () => {
                 <Button
                   onClick={handleSubmit}
                   disabled={isSubmitting}
-                  className="bg-[#3FA34D] hover:bg-[#2d7a38] rounded-full px-8 h-11 font-semibold"
+                  className="bk-nav-main bg-[#3FA34D] hover:bg-[#2d7a38] rounded-full px-8 h-11 font-semibold"
                   data-testid="btn-submit"
                 >
                   {isSubmitting ? (

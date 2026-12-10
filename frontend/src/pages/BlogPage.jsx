@@ -9,6 +9,7 @@ import { PageHero, SectionHead, FinalCTA, CutDivider } from '../components/brand
 import { BookLink } from '../components/brand/booking';
 import { Arrow, PhoneIcon } from '../components/brand/Arrow';
 import { PHONE, PHONE_HREF, SERVICES } from '../components/brand/siteData';
+import '../styles/pages/blog.css';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
@@ -65,6 +66,12 @@ const PostCard = ({ post, headingTag: H = 'h2' }) => (
     </div>
   </Link>
 );
+
+// Tabulky z administrace obalíme posuvným kontejnerem – na mobilu se posouvají
+// vodorovně uvnitř sloupce místo přetečení stránky (tabindex = posun i klávesnicí).
+const withTableWrap = (html) => String(html || '')
+  .replace(/<table\b/gi, '<div class="blog-table" tabindex="0" role="region" aria-label="Tabulka"><table')
+  .replace(/<\/table>/gi, '</table></div>');
 
 // ─── BLOG LIST PAGE ───────────────────────────────────────────────────────────
 // Když API vrátí obálku jako base64 a snapshot z buildu ji má jako soubor,
@@ -378,7 +385,7 @@ export function BlogDetailPage() {
           <article style={{ maxWidth: 760, margin: '0 auto' }}>
             {post.cover_image && (
               <Reveal>
-                <div className="b-media aspect-video" style={{ marginBottom: 40 }}>
+                <div className="b-media aspect-video blog-cover" style={{ marginBottom: 40 }}>
                   <CoverImg src={post.cover_image} alt={`${post.title} – zahradní tipy SeknuTo.cz`} eager />
                 </div>
               </Reveal>
@@ -388,12 +395,12 @@ export function BlogDetailPage() {
             <div
               className="b-prose"
               onClick={onContentClick}
-              dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(post.content) }}
+              dangerouslySetInnerHTML={{ __html: withTableWrap(DOMPurify.sanitize(post.content)) }}
               data-testid="blog-content"
             />
 
             {/* CTA na konci článku */}
-            <aside className="b-card" style={{ marginTop: 56, padding: 'clamp(28px,4vw,44px)' }} aria-labelledby="blog-cta-h">
+            <aside className="b-card blog-cta" style={{ marginTop: 56, padding: 'clamp(28px,4vw,44px)' }} aria-labelledby="blog-cta-h">
               <span className="b-eyebrow">Bezplatná prohlídka</span>
               <h2 className="b-h3" id="blog-cta-h" style={{ marginTop: 14 }}>Nechcete to řešit sami? <em>Nechte to na nás.</em></h2>
               <p className="b-muted" style={{ margin: '10px 0 22px' }}>

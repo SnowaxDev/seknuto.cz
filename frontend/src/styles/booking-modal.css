@@ -97,14 +97,14 @@
 .bk-back:hover{color:var(--fg)}
 .bk-back[hidden]{display:block;visibility:hidden}
 .bk .b-btn[disabled]{opacity:.6;pointer-events:none}
-.bk .spin{width:18px;height:18px;border-radius:50%;border:2.5px solid rgba(255,255,255,.4);border-top-color:#fff;animation:sp .7s linear infinite;display:none}
+.bk .spin{width:18px;height:18px;border-radius:50%;border:2.5px solid rgba(255,255,255,.4);border-top-color:#fff;animation:bkSp .7s linear infinite;display:none}
 .bk .loading .spin{display:block}.loading .b-arr{display:none}
 @keyframes bkSp{to{transform:rotate(360deg)}}
 /* done */
 .bk-done{text-align:left;padding-top:10px}
-.bk-done .ok{width:84px;height:84px;border-radius:50%;background:var(--g);display:grid;place-items:center;margin-bottom:22px;animation:pop .6s var(--ease-out)}
+.bk-done .ok{width:84px;height:84px;border-radius:50%;background:var(--g);display:grid;place-items:center;margin-bottom:22px;animation:bkPop .6s var(--ease-out)}
 @keyframes bkPop{from{transform:scale(0) rotate(-30deg)}to{transform:none}}
-.bk-done .ok svg path{stroke-dasharray:40;stroke-dashoffset:40;animation:dash .5s .35s var(--ease-out) forwards}
+.bk-done .ok svg path{stroke-dasharray:40;stroke-dashoffset:40;animation:bkDash .5s .35s var(--ease-out) forwards}
 @keyframes bkDash{to{stroke-dashoffset:0}}
 .bk-done h3{font-size:clamp(34px,4vw,52px);font-weight:900;letter-spacing:-.045em;line-height:.95}
 .bk-done h3 em{color:var(--g);font-style:italic}
@@ -129,9 +129,33 @@
 .bk-main{min-height:0;overflow:hidden}
 .bk-body{min-height:0}
 .bk .cal button{aspect-ratio:auto;height:44px}
-@media (max-width:860px){.bk-panel{grid-template-rows:auto minmax(0,1fr)}.cal button{height:auto;aspect-ratio:1.1}}
+@media (max-width:860px){.bk-panel{grid-template-rows:auto minmax(0,1fr)}.bk .cal button{height:auto;aspect-ratio:1.1}}
 
 
 body.bk-lock{overflow:hidden}
 .bk .eyebrow{display:inline-block;font:600 12px/1.2 Poppins;letter-spacing:.18em;text-transform:uppercase}
 .bk .ia{width:16px;height:16px}
+
+/* --- mobilní doladění (agent „sdílené“, 12/2026) --- */
+/* dotykové cíle ≥ 44 px */
+.bk-x{width:44px;height:44px}
+.bk .cal-nav button{width:44px;height:44px}
+.bk-back{min-height:44px;display:inline-flex;align-items:center;gap:6px}
+.bk-back[hidden]{display:inline-flex}
+.bk .firm summary{display:flex;align-items:center;min-height:44px}
+.bk .cal button{min-height:44px}
+/* na dotyku nezůstává „hover“ stav zelených tlačítek po klepnutí */
+@media (hover:none){.bk .cal button:hover:not(:disabled):not(.sel){background:var(--bg-3)}}
+@media (max-width:860px){
+  /* kompaktní zelená hlavička okna – víc místa pro kroky */
+  .bk-side{padding:14px 20px 14px}
+  .bk-side h2{font-size:26px;margin:4px 0 0}
+  .bk-side h2 br{display:none}
+  .bk-side h2 em{margin-left:.24em}
+  .bk-foot{padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+}
+@media (max-width:860px){.bk .cal button{aspect-ratio:auto;height:44px;min-width:0}.bk .cal{grid-template-columns:repeat(7,minmax(0,1fr))}}
+@media (max-width:420px){
+  .bk .row2{grid-template-columns:minmax(0,1fr)}
+  .bk .cal{gap:4px}
+}

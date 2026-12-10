@@ -1,0 +1,158 @@
+/* Galerie /nase-prace a /nase-prace/:slug – mobilní úpravy layoutu.
+   Pravidla jsou zúžená na kořen stránky (data-testid), lightbox má vlastní prefix gd-lb. */
+
+/* --- Dotykové cíle ≥ 44 px (chipy, drobečková navigace) ------------------ */
+:is([data-testid="gallery-page"], [data-testid="gallery-detail-page"]) :is(a, button).b-chip {
+  min-height: 44px;
+}
+:is([data-testid="gallery-page"], [data-testid="gallery-detail-page"]) .b-crumbs a {
+  display: inline-block;
+  padding: 13px 0;
+  margin: -13px 0;
+}
+
+/* --- Dlouhá tlačítka na úzkých displejích -------------------------------
+   .b-btn má white-space:nowrap; „Bezplatná prohlídka – vybrat termín“ se na 360 px
+   nevejde do vnitřního odsazení a text naráží na okraj tlačítka. */
+@media (max-width: 400px) {
+  :is([data-testid="gallery-page"], [data-testid="gallery-detail-page"]) .b-btn {
+    padding-left: 18px;
+    padding-right: 18px;
+    font-size: 15px;
+    gap: 8px;
+    white-space: normal;
+    text-align: center;
+    line-height: 1.25;
+  }
+}
+
+/* --- Detail realizace ---------------------------------------------------- */
+@media (max-width: 640px) {
+  /* Názvy realizací z administrace bývají dlouhé – 44px H1 dělal 7 řádků */
+  [data-testid="gallery-detail-page"] .b-phero .b-h1 {
+    font-size: clamp(32px, 9.6vw, 44px);
+    line-height: .98;
+    max-width: none;
+    overflow-wrap: break-word;
+    hyphens: manual;
+  }
+}
+
+@media (max-width: 720px) {
+  /* Navazující „tight“ sekce měly mezi sebou 112 px prázdna */
+  [data-testid="gallery-detail-page"] .b-sec.tight + .b-sec.tight { padding-top: 8px; }
+  [data-testid="gallery-detail-page"] .b-head { margin-bottom: 28px; }
+}
+
+/* Lichý počet fotek ve 2sloupcové mřížce – poslední fotka přes celou šířku (bez díry) */
+@media (max-width: 639px) {
+  [data-testid="gallery-detail-page"] .gd-grid > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+  [data-testid="gallery-detail-page"] .gd-grid-43 > :last-child:nth-child(odd) { aspect-ratio: 8 / 3; }
+  [data-testid="gallery-detail-page"] .gd-grid-sq > :last-child:nth-child(odd) { aspect-ratio: 2 / 1; }
+}
+
+/* --- Výpis realizací ----------------------------------------------------- */
+@media (max-width: 720px) {
+  [data-testid="gallery-page"] .b-chips[role="group"] { margin-bottom: 24px !important; }
+  /* Kroky postupu: číslo vlevo vedle textu místo samostatného řádku – kratší stránka */
+  [data-testid="gallery-page"] ol.b-grid-4 { gap: 12px; }
+  [data-testid="gallery-page"] ol.b-grid-4 > li {
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1fr);
+    align-items: center;
+    column-gap: 14px;
+    padding: 20px 22px;
+  }
+  [data-testid="gallery-page"] ol.b-grid-4 > li .b-bignum { font-size: 44px; }
+  [data-testid="gallery-page"] ol.b-grid-4 > li p { margin: 0 !important; }
+  /* Karty typů prací: menší dekorativní číslo */
+  [data-testid="gallery-page"] .b-grid-3 .b-cut-card { padding: 22px; }
+  [data-testid="gallery-page"] .b-grid-3 .b-bignum { font-size: 48px; }
+  [data-testid="gallery-page"] .b-grid-3 { gap: 12px; }
+}
+
+/* --- Lightbox ------------------------------------------------------------ */
+.site.gd-lb {
+  position: fixed;
+  inset: 0;
+  z-index: 1150; /* nad hlavičkou (50) i mobilní lištou StickyContactBar (1100) */
+  display: flex;
+  flex-direction: column;
+  background: #070907;
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+  overscroll-behavior: contain;
+  touch-action: pan-y pinch-zoom;
+}
+.gd-lb-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 12px 8px 16px;
+  flex: none;
+}
+.gd-lb-stage {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 12px;
+}
+.gd-lb-img {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: var(--r);
+}
+.gd-lb-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  padding: 12px 16px 16px;
+}
+.gd-lb-count { color: var(--fg-2); font-size: 15px; min-width: 56px; text-align: center; }
+.gd-lb-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 999px;
+  border: 0;
+  color: #fff;
+  background: rgba(255, 255, 255, .12);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14);
+  cursor: pointer;
+  transition: background .2s;
+}
+.gd-lb-btn:hover { background: var(--g); }
+.gd-lb-btn:focus-visible { outline: 2px solid var(--g-lt); outline-offset: 2px; }
+
+/* Desktop: šipky po stranách fotky, dole jen počítadlo */
+@media (min-width: 900px) and (hover: hover) {
+  .gd-lb-stage { padding: 0 88px; }
+  .gd-lb-prev, .gd-lb-next { position: fixed; top: 50%; transform: translateY(-50%); }
+  .gd-lb-prev { left: 20px; }
+  .gd-lb-next { right: 20px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gd-lb-btn { transition: none; }
+}
+
+@media (max-width: 720px) {
+  /* Hlavní porovnání hned pod hlavičkou detailu – bez zbytečné mezery */
+  [data-testid="gallery-detail-page"] .b-phero + .b-sec.tight { padding-top: 16px; }
+}
+
+/* Tablet: typy prací i podobné realizace ve 2 sloupcích místo jednoho širokého */
+@media (min-width: 640px) and (max-width: 960px) {
+  :is([data-testid="gallery-page"], [data-testid="gallery-detail-page"]) .b-grid-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

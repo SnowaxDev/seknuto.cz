@@ -1,0 +1,36 @@
+/* Mobilní úpravy šablony městských stránek (LocalLandingPage).
+   Vše zúžené na kořen stránky .local-page, ať to neovlivní jiné stránky. */
+
+/* Odkazové čipy (služby, další města) – dotykový cíl aspoň 44 px */
+.local-page a.b-chip{min-height:44px}
+
+/* Drobečková navigace – „Domů“ má jinak jen ~19 px na výšku */
+.local-page .b-crumbs a{display:inline-flex;align-items:center;min-height:44px;margin:-12px 0}
+
+/* Tablet: 3sloupcové mřížky (kroky, služby) dvousloupcově místo jednoho dlouhého sloupce */
+@media (min-width:600px) and (max-width:960px){
+  .local-page .b-grid-3{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+@media (max-width:640px){
+  /* Dlouhé texty tlačítek (hero CTA, závěrečné CTA) se na 360 px nevešly na jeden řádek */
+  .local-page .b-ctas .b-btn{white-space:normal;text-align:center;line-height:1.25;padding:12px 20px}
+  /* Karty služeb – menší obrysové číslo, ať 9 karet pod sebou není zbytečně vysokých */
+  .local-page .b-cut-card .b-bignum{font-size:48px}
+  .local-page .b-cut-card .b-h3{margin-top:12px !important}
+}
+
+/* Hero: fakta (Zdarma / km / Předem) končila v pásu animované trávy (.b-grass má výšku
+   min(30vh,280px), ale spodní odsazení hero jen 150 px) – šedý text na zelených stéblech
+   byl nečitelný. Odsazení zvětšíme tak, aby fakta končila nad trávou. */
+@media (max-width:960px){
+  .local-page .b-phero.grass{padding-bottom:max(150px,calc(min(30vh,280px) + 16px))}
+}
+
+/* Lichý poslední prvek ve dvousloupcové mřížce (3. krok, 9. služba) přes celou šířku */
+@media (min-width:600px) and (max-width:960px){
+  .local-page .b-grid-3 > :last-child:nth-child(odd){grid-column:1/-1}
+}
+
+/* Popisky faktů v hero – zalomený popisek měl řádkování po odstavcovém textu (velká mezera) */
+.local-page .b-fact span{display:block;line-height:1.4;margin-top:4px}

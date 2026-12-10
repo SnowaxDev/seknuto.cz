@@ -126,6 +126,15 @@ const PageFade = ({ children }) => {
   );
 };
 
+// Toasty: na veřejném webu tmavé a pod pevnou hlavičkou (64/76 px), v adminu beze změny
+const SiteToaster = () => {
+  const { pathname } = useLocation();
+  const admin = pathname.startsWith("/admin");
+  return admin
+    ? <Toaster position="top-center" richColors />
+    : <Toaster position="top-center" richColors theme="dark" offset={84} mobileOffset={{ top: 72 }} />;
+};
+
 // Náhled (artefakt) běží bez serveru → HashRouter; produkce BrowserRouter
 const Router = process.env.REACT_APP_PREVIEW === "1" ? HashRouter : BrowserRouter;
 
@@ -216,7 +225,7 @@ function App() {
             </PublicLayout>
           } />
         </Routes>
-        <Suspense fallback={null}><Toaster position="top-center" richColors /></Suspense>
+        <Suspense fallback={null}><SiteToaster /></Suspense>
         </Suspense>
         </ErrorBoundary>
       </Router>

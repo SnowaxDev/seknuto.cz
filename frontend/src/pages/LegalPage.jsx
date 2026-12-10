@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import '../styles/pages/legal.css';
 import SEOHead, { SCHEMAS } from '../components/SEOHead';
 import { PageHero } from '../components/brand/Bits';
 import { EMAIL, PHONE_DISPLAY, TEL_HREF, MAILTO_HREF } from '../config/contact';
@@ -47,12 +48,26 @@ const useHashScroll = () => {
   const { hash } = useLocation();
   useEffect(() => {
     if (!hash) return undefined;
-    const t = window.setTimeout(() => {
-      let el = null;
-      try { el = document.querySelector(decodeURIComponent(hash)); } catch { el = null; }
-      if (el) el.scrollIntoView({ block: 'start' });
-    }, 80);
-    return () => window.clearTimeout(t);
+    // html má scroll-behavior: smooth – plynulý dojezd přes ~3000 px textu se
+    // na mobilu přetahoval se ScrollToTop (ten jede plynule nahoru) a s
+    // nástupovou animací stránky, takže sekce končila mimo. Skočit okamžitě
+    // a po doběhnutí layoutu polohu jednou zkontrolovat.
+    const find = () => {
+      try { return document.querySelector(decodeURIComponent(hash)); } catch { return null; }
+    };
+    const jump = () => {
+      const el = find();
+      if (el) el.scrollIntoView({ block: 'start', behavior: 'instant' });
+    };
+    const t1 = window.setTimeout(jump, 80);
+    const t2 = window.setTimeout(() => {
+      const el = find();
+      if (!el) return;
+      const top = el.getBoundingClientRect().top;
+      const margin = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
+      if (Math.abs(top - margin) > 8) jump();
+    }, 600);
+    return () => { window.clearTimeout(t1); window.clearTimeout(t2); };
   }, [hash]);
 };
 

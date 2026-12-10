@@ -352,7 +352,9 @@ body.site-theme [data-radix-popper-content-wrapper] *{font-family:Poppins,system
    ===================================================================== */
 .b-legacy{color:var(--fg)}
 .b-legacy h1,.b-legacy h2,.b-legacy h3,.b-legacy h4{font-family:Montserrat,sans-serif;color:var(--fg)}
-.b-legacy p{color:var(--fg-2)}
+:where(.b-legacy) p{color:var(--fg-2)}
+.b-legacy .hover\:bg-gray-50:hover,.b-legacy .hover\:bg-gray-100:hover{background-color:var(--bg-3)!important}
+.b-legacy .hover\:border-gray-200:hover,.b-legacy .hover\:border-gray-300:hover{border-color:var(--line)!important}
 .b-legacy .bg-white,.b-legacy .bg-card{background-color:var(--bg-2)!important}
 .b-legacy .bg-gray-50,.b-legacy .bg-gray-100,.b-legacy .bg-\[\#F8FAFC\],.b-legacy .bg-\[\#F9FAFB\]{background-color:var(--bg-3)!important}
 .b-legacy .bg-\[\#F0FDF4\],.b-legacy .bg-green-50,.b-legacy .bg-emerald-50{background-color:rgba(63,163,77,.12)!important}
@@ -382,3 +384,134 @@ body.site-theme [data-radix-popper-content-wrapper] *{font-family:Poppins,system
 @media (max-width:767px){body.has-sticky-bar .b-wa{display:none}}
 @media (max-width:767px){.b-hdr .b-wrap{height:64px}}
 body.bk-lock .cookie-consent{visibility:hidden}
+
+/* =====================================================================
+   Mobilní doladění sdíleného layoutu (agent „sdílené“, 12/2026)
+   ===================================================================== */
+/* Závěrečná výzva: dlouhá slova („spolupracovat.“) se na 360–414 px vejdou */
+.b-final .h{font-size:clamp(36px,11vw,176px);overflow-wrap:break-word;hyphens:manual}
+/* Dlouhé texty tlačítek se na úzkých displejích zalomí místo oříznutí */
+@media (max-width:640px){
+  .b-ctas .b-btn{white-space:normal;text-align:center;line-height:1.25;padding-top:12px;padding-bottom:12px}
+}
+@media (max-width:420px){
+  .site .b-btn:not(.sm){white-space:normal;text-align:center;line-height:1.25;padding:10px 18px;font-size:15px}
+}
+/* Fakta v hero podstránky: 2 sloupce, žádný osamocený poslední fakt */
+@media (max-width:520px){
+  .b-phero .b-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 24px}
+}
+/* Klikací štítky – dotykový cíl min. 44 px */
+a.b-chip,button.b-chip{min-height:44px}
+/* Otevřené okno „Bezplatná prohlídka“ i mobilní menu (body.bk-lock): spodní lišta
+   (z-index 1100) by jinak překryla patičku okna s tlačítkem Pokračovat/Odeslat */
+body.bk-lock .sticky-contact-bar{display:none!important}
+
+/* Odrážky v textu článků/právních stránek (Tailwind preflight je vypíná);
+   seznamy s vlastní třídou (.b-list s lomítky apod.) zůstávají beze změny */
+.b-prose ul:not(.b-list){list-style:disc}
+.b-prose ol:not(.b-list){list-style:decimal}
+.b-prose ul:not(.b-list) ul{list-style:circle}
+.b-prose :is(ul,ol) :is(ul,ol){margin:.35em 0 .2em}
+/* Obsah z administrace (blog, právní texty): nic nesmí přetéct sloupec */
+.b-prose{min-width:0;overflow-wrap:break-word}
+.b-prose :is(p,li,blockquote,td,th,a,dd,dt,figcaption){overflow-wrap:anywhere}
+.b-prose :is(h4,h5,h6){font-weight:700;font-size:18px;line-height:1.3;color:var(--fg);margin:1.6em 0 .5em}
+.b-prose :is(img,video,iframe,svg){max-width:100%}
+.b-prose img{height:auto}
+.b-prose iframe{width:100%;aspect-ratio:16/9;height:auto;border:0;border-radius:var(--r)}
+.b-prose table{border-collapse:collapse;font-size:15px;line-height:1.45}
+.b-prose :is(th,td){padding:10px 14px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+.b-prose th{color:var(--fg);font-weight:700;background:var(--bg-3)}
+.b-prose pre{max-width:100%;overflow-x:auto;padding:14px 16px;border-radius:var(--r);background:var(--bg-3);font-size:14px}
+.b-prose hr{border:0;border-top:1px solid var(--line);margin:2em 0}
+/* Závěrečná výzva: na mobilu menší horní odsazení (předchozí sekce už má svůj padding) */
+@media (max-width:720px){.b-final{padding-top:72px}}
+/* Popisky faktů v hero – těsnější řádkování při zalomení */
+.b-fact span{display:block;line-height:1.35;margin-top:4px}
+/* Drobné štítky čitelněji (min. 13 px) */
+.b-eyebrow,.b-tag{font-size:13px}
+/* Drobečky: dotykový cíl 44 px na mobilu, vizuálně beze změny rozestupů */
+@media (max-width:767px){
+  .b-crumbs a{display:inline-flex;align-items:center;min-height:44px;margin:-12px 0}
+  .b-crumbs{row-gap:0}
+}
+/* Dotyk: zelená tlačítka a štítky nezůstanou po klepnutí v „hover“ stavu */
+@media (hover:none){
+  .b-btn-primary:hover{color:#fff}
+  .b-btn-primary:hover::before{clip-path:polygon(0 0,0 0,-20% 100%,-20% 100%)}
+  .b-btn-light:hover{background:var(--fg);color:var(--bg)}
+  .b-btn-ghost:hover{box-shadow:inset 0 0 0 1.5px var(--line)}
+  a.b-chip:hover,button.b-chip:hover{transform:none}
+  .b-phone:hover,.b-wa:hover{transform:none}
+}
+/* Vlastní kurzor nikdy na dotykových zařízeních (pojistka k JS kontrole pointer:fine) */
+@media (hover:none),(pointer:coarse){
+  .b-cur,.b-cur-dot,html.b-has-cur .b-cur,html.b-has-cur .b-cur-dot{display:none!important}
+  html.b-has-cur .site,html.b-has-cur .site *{cursor:auto!important}
+}
+/* WhatsApp bublina: vpravo dole (vlevo dole je na tabletu/desktopu cookie lišta),
+   na tabletu menší, ať nepřekrývá obsah */
+.b-wa{left:auto;right:20px}
+@media (max-width:1024px){.b-wa{width:48px;height:48px;right:16px;bottom:16px}.b-wa svg{width:24px;height:24px}}
+/* Textové odkazy: větší dotyková plocha bez změny řádkování (padding u inline prvku) */
+.b-link{padding:11px 0}
+/* Trojsloupcová mřížka: na tabletu 2 sloupce, 1 sloupec až pod 720 px */
+@media (max-width:960px){.b-grid-3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:720px){.b-grid-3{grid-template-columns:minmax(0,1fr)}}
+/* Drobečky: oddělovač „/“ patří na konec předchozí položky, takže při zalomení
+   dlouhého názvu nevisí na začátku nového řádku */
+.b-crumbs li+li::before{content:none}
+.b-crumbs li:not(:last-child)::after{content:"/";margin-left:8px;color:var(--g)}
+.b-crumbs li:last-child{min-width:0;overflow-wrap:anywhere}
+/* Tráva v hero podstránky a v závěrečné výzvě: na mobilu nižší a spodní odsazení
+   vždy vyšší než tráva – nepřekrývá CTA a nevzniká obří díra */
+@media (max-width:640px){
+  .b-phero .b-grass,.b-final .b-grass{height:min(22vh,170px)}
+  .b-phero.grass{padding-bottom:calc(min(22vh,170px) + 20px)}
+  .b-final{padding-bottom:calc(min(22vh,170px) + 40px)}
+}
+@media (min-width:641px){
+  .b-phero.grass{padding-bottom:max(clamp(150px,18vw,230px),calc(min(30vh,280px) + 24px))}
+}
+/* Mobilní menu: kompaktnější odkazy, CTA dole vždy na očích (přilepené) */
+@media (max-width:767px){
+  .b-mnav{padding-top:84px;padding-bottom:0}
+  .b-mnav a.big{font-size:clamp(28px,8.4vw,44px);padding:5px 0}
+  .b-mnav .sm{margin:18px 0 8px}
+  .b-mnav .sm .b-chip{padding:10px 15px;font-size:13px}
+  .b-mnav .bot{position:sticky;bottom:0;background:var(--bg);padding:14px 0 calc(16px + env(safe-area-inset-bottom,0px));box-shadow:0 -14px 20px -6px var(--bg)}
+  .b-mnav .bot .b-btn{white-space:normal;text-align:center;line-height:1.25}
+}
+/* Patička: odkazy s dotykovou plochou 44 px na mobilu a tabletu */
+.b-brand{min-height:44px}
+@media (max-width:1024px){
+  .b-ftr ul{gap:0}
+  .b-ftr ul a,.b-ftr ul .b-ftr-btn{display:inline-flex;align-items:center;min-height:44px}
+  .b-ftr ul li[style]{align-items:center;min-height:36px}
+  .b-ftr address{gap:2px}
+  .b-ftr address a{display:inline-flex;align-items:center;min-height:44px}
+  .b-ftr .legal a,.b-ftr .legal .b-ftr-btn{display:inline-flex;align-items:center;min-height:44px}
+  .b-ftr .legal{gap:4px 12px}
+}
+/* Brandové proměnné i pro portály do body (modaly, lightboxy, toasty) */
+body.site-theme{
+  --g:#3FA34D; --g-lt:#86d492; --g-dk:#27622f; --g-deep:#0b4d32;
+  --bg:#121512; --bg-2:#1a1d1a; --bg-3:#222622;
+  --fg:#f3f6f1; --fg-2:rgba(243,246,241,.70); --fg-3:rgba(243,246,241,.46);
+  --line:rgba(243,246,241,.10); --ink:#0f1a11;
+  --ease-out:cubic-bezier(.16,1,.3,1); --ease-cut:cubic-bezier(.7,0,.2,1);
+  --r:14px; --pad:clamp(20px,4vw,56px); --max:1320px;
+}
+/* Řez mezi sekcemi nepřesahuje vpravo */
+.b-cutdiv{overflow-x:clip}
+/* Dvě „tight“ sekce se stejným pozadím za sebou: na mobilu bez dvojité mezery */
+@media (max-width:720px){
+  .b-sec.tight:not(.b-alt) + .b-sec.tight:not(.b-alt),
+  .b-sec.tight.b-alt + .b-sec.tight.b-alt{padding-top:24px}
+}
+/* Patička na mobilu: dlouhé seznamy (služby, města) ve 2 sloupcích – kratší stránka */
+@media (max-width:560px){
+  .b-ftr ul:has(> li:nth-child(8)){grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px}
+  .b-ftr ul:has(> li:nth-child(8)) a{line-height:1.3;padding:4px 0}
+}

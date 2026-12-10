@@ -149,8 +149,8 @@ const PartnersSection = () => {
         )}
 
         <Reveal className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4 text-center">
-          <span className="inline-flex items-center gap-2 b-muted" style={{ fontSize: 15 }}>
-            <Building2 className="w-4 h-4" style={{ color: 'var(--g)' }} aria-hidden="true" />
+          <span className="b-muted" style={{ fontSize: 15 }}>
+            <Building2 className="w-4 h-4 inline-block" style={{ color: 'var(--g)', verticalAlign: '-2px', marginRight: 8 }} aria-hidden="true" />
             Máte firmu, provozovnu nebo spravujete dům?
           </span>
           <Link to="/udrzba-zelene-pro-firmy" className="b-btn b-btn-ghost sm" data-testid="partners-cta">

@@ -8,6 +8,7 @@ import { PageHero, SectionHead, FinalCTA, CutDivider } from '../components/brand
 import { BookLink } from '../components/brand/booking';
 import { Arrow } from '../components/brand/Arrow';
 import { PHONE, PHONE_HREF, EMAIL, SERVICES, CITIES } from '../components/brand/siteData';
+import '../styles/pages/about.css';
 
 const values = [
   {
@@ -115,7 +116,7 @@ const AboutPage = () => (
                 width={800}
                 height={533}
                 loading="lazy"
-                style={{ width: '100%', height: 420, objectFit: 'cover', display: 'block' }}
+                className="about-photo"
               />
             </div>
           </Reveal>
@@ -137,9 +138,9 @@ const AboutPage = () => (
         <div className="b-grid-4">
           {values.map((value, idx) => (
             <Reveal key={value.title} delay={(idx % 4) * 100} variant="reveal-scale" className="flex">
-              <div className="b-card b-cut-card" style={{ width: '100%' }} data-testid={`value-${idx}`}>
+              <div className="b-card b-cut-card about-value" style={{ width: '100%' }} data-testid={`value-${idx}`}>
                 <span className="b-bignum">{String(idx + 1).padStart(2, '0')}</span>
-                <div style={{ ...iconBox, marginTop: 18 }}><value.icon width={24} height={24} aria-hidden="true" /></div>
+                <div className="about-value-icon" style={{ ...iconBox, marginTop: 18 }}><value.icon width={24} height={24} aria-hidden="true" /></div>
                 <h3 className="b-h3" style={{ marginTop: 16 }}>{value.title}</h3>
                 <p className="b-muted" style={{ marginTop: 8 }}>{value.description}</p>
               </div>
@@ -166,13 +167,13 @@ const AboutPage = () => (
           </div>
         </Reveal>
 
-        <div className="b-grid-2" style={{ marginTop: 48 }}>
+        <div className="b-grid-2 about-chips-grid" style={{ marginTop: 48 }}>
           <Reveal>
             <h3 className="b-h3">Co pro zahradu <em>děláme</em></h3>
             <div className="b-chips" style={{ marginTop: 16 }}>
               {SERVICES.map((s) => <Link key={s.to} className="b-chip" to={s.to}>{s.name}</Link>)}
             </div>
-            <p style={{ marginTop: 18 }}><Link to="/sluzby" className="b-link">Všechny zahradnické služby</Link></p>
+            <p style={{ marginTop: 18 }}><Link to="/sluzby" className="b-link about-tap">Všechny zahradnické služby</Link></p>
           </Reveal>
           <Reveal delay={100}>
             <h3 className="b-h3">Kam <em>jezdíme</em></h3>
@@ -217,7 +218,7 @@ const AboutPage = () => (
           text="Zákonné informace o provozovateli webu a poskytovateli služeb SeknuTo.cz."
         />
         <Reveal delay={100}>
-          <div className="b-card">
+          <div className="b-card about-legal">
             <dl className="b-grid-2" style={{ gap: '24px 32px', margin: 0 }}>
               {legal.map((row) => (
                 <div key={row.dt} style={{ display: 'flex', alignItems: 'flex-start', gap: 14 }}>
@@ -231,8 +232,8 @@ const AboutPage = () => (
               ))}
             </dl>
             <div className="b-small" style={{ marginTop: 28, paddingTop: 20, borderTop: '1px solid var(--line)', display: 'flex', flexWrap: 'wrap', gap: '8px 24px' }}>
-              <Link to="/gdpr" className="b-link">Zásady ochrany osobních údajů</Link>
-              <Link to="/obchodni-podminky" className="b-link">Obchodní podmínky</Link>
+              <Link to="/gdpr" className="b-link about-tap">Zásady ochrany osobních údajů</Link>
+              <Link to="/obchodni-podminky" className="b-link about-tap">Obchodní podmínky</Link>
             </div>
           </div>
         </Reveal>

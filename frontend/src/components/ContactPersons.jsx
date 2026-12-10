@@ -1,5 +1,5 @@
 import { Phone, Mail } from 'lucide-react';
-import { CONTACT_PERSONS, toTelHref, emailWithBreak } from '../data/contacts';
+import { CONTACT_PERSONS, toTelHref } from '../data/contacts';
 
 /**
  * Kontaktní osoby (Dušan Macháček + Kryštof Borovský) jako dvojice stejně
@@ -44,7 +44,9 @@ const Avatar = ({ person }) =>
   );
 
 const iconStyle = { width: 16, height: 16, color: 'var(--g)', flex: 'none' };
-const rowStyle = { display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 };
+// Řádek i odkaz mají min. 44 px na výšku – dotykový cíl na mobilu (WCAG 2.5.5).
+const rowStyle = { display: 'flex', alignItems: 'center', gap: 8, minWidth: 0, minHeight: 44 };
+const linkStyle = { fontWeight: 600, display: 'inline-flex', alignItems: 'center', minHeight: 44 };
 
 const ContactPersons = ({ variant = 'light', className = '', testIdPrefix = 'contact-person' }) => {
   const translucent = variant === 'dark';
@@ -75,21 +77,22 @@ const ContactPersons = ({ variant = 'light', className = '', testIdPrefix = 'con
             </div>
           </div>
 
-          <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 10, fontSize: 15 }}>
+          <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 2, fontSize: 15 }}>
             {person.phone && (
               <li style={rowStyle}>
                 <Phone style={iconStyle} aria-hidden="true" />
                 <span style={{ color: 'var(--fg-3)' }}>Telefon:</span>
-                <a href={toTelHref(person.phone)} className="b-link" style={{ fontWeight: 600 }}>
+                <a href={toTelHref(person.phone)} className="b-link" style={linkStyle}>
                   {person.phoneDisplay}
                 </a>
               </li>
             )}
-            <li style={rowStyle}>
+            <li style={{ ...rowStyle, flexWrap: 'wrap', columnGap: 8, rowGap: 0 }}>
               <Mail style={iconStyle} aria-hidden="true" />
               <span style={{ color: 'var(--fg-3)', flex: 'none' }}>E-mail:</span>
-              <a href={`mailto:${person.email}`} className="b-link" style={{ fontWeight: 600, minWidth: 0 }}>
-                {emailWithBreak(person.email)}
+              {/* Celý e-mail na jeden řádek – na úzkém displeji se zalomí jako celek pod popisek */}
+              <a href={`mailto:${person.email}`} className="b-link" style={{ ...linkStyle, whiteSpace: 'nowrap' }}>
+                {person.email}
               </a>
             </li>
           </ul>

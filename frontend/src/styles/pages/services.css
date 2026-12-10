@@ -1,0 +1,42 @@
+/* Stránka /sluzby – layout a responzivita. Pravidla jsou zúžená na kořen stránky. */
+
+/* Srovnávací tabulka (desktop/tablet = klasická tabulka) */
+[data-testid="services-page"] .svc-compare{padding:0;overflow-x:auto}
+[data-testid="services-page"] .svc-compare table{width:100%;border-collapse:collapse;font-size:15px}
+[data-testid="services-page"] .svc-compare th{text-align:left;padding:16px 20px;font:600 12px/1.2 Poppins;letter-spacing:.14em;text-transform:uppercase;color:var(--fg-3)}
+[data-testid="services-page"] .svc-compare td{padding:16px 20px;border-top:1px solid var(--line);vertical-align:middle}
+[data-testid="services-page"] .svc-compare .svc-compare-name{font:800 16px/1.25 Montserrat}
+[data-testid="services-page"] .svc-compare .svc-compare-what{color:var(--fg-2)}
+[data-testid="services-page"] .svc-compare .svc-compare-price{text-align:right;white-space:nowrap}
+[data-testid="services-page"] .svc-compare-note{color:var(--fg-3);margin-right:14px}
+[data-testid="services-page"] .svc-compare .b-link{display:inline-flex;align-items:center;min-height:44px}
+
+/* Text v patičce karty služby – bez osamocených slov na konci */
+[data-testid="services-page"] .svc-card-foot > span{text-wrap:pretty}
+
+/* Odkazové čipy (rozcestník, lokality) – dotykový cíl min. 44 px */
+[data-testid="services-page"] a.b-chip{min-height:44px}
+
+/* Mobil: tabulka se skládá do karet, ať je vidět i sloupec s cenou bez vodorovného posouvání */
+@media (max-width:640px){
+  [data-testid="services-page"] .svc-compare{overflow:visible}
+  [data-testid="services-page"] .svc-compare table,
+  [data-testid="services-page"] .svc-compare tbody,
+  [data-testid="services-page"] .svc-compare tr,
+  [data-testid="services-page"] .svc-compare td{display:block;width:100%}
+  [data-testid="services-page"] .svc-compare thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  [data-testid="services-page"] .svc-compare tr{padding:14px 20px 8px;border-top:1px solid var(--line)}
+  [data-testid="services-page"] .svc-compare tr:first-child{border-top:0}
+  [data-testid="services-page"] .svc-compare td{padding:0;border-top:0}
+  [data-testid="services-page"] .svc-compare .svc-compare-what{margin-top:2px;font-size:15px;line-height:1.45}
+  [data-testid="services-page"] .svc-compare .svc-compare-price{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;margin-top:4px}
+  [data-testid="services-page"] .svc-compare-note{margin-right:0;font-size:14px}
+}
+
+/* Úzké telefony: dlouhé popisky tlačítek se zalomí místo přetečení z tlačítka */
+@media (max-width:420px){
+  [data-testid="services-page"] .b-btn{white-space:normal;text-align:center;line-height:1.25;padding:10px 20px}
+}
+
+/* Čipy důvěry v hero leží nad animovanou trávou – plné pozadí kvůli čitelnosti */
+[data-testid="services-page"] [data-testid="services-trust"] .b-chip{background:rgba(18,21,18,.82)}

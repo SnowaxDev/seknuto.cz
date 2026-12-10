@@ -1,0 +1,30 @@
+/* Šablona stránek služeb (ServiceLandingPage) – mobilní a tabletové úpravy.
+   Vše zúžené na kořen .sl-page, aby to neovlivnilo jiné stránky. */
+
+/* Drobečková navigace: větší dotyková plocha bez změny rozložení */
+.sl-page .b-crumbs a{display:inline-block;padding:13px 4px;margin:-13px -4px}
+
+/* Odkazové chipy (Další služby, Kde působíme): dotykový cíl min. 44 px */
+.sl-page a.b-chip{min-height:44px}
+
+/* Tablet: 6 karet služby ve 2 sloupcích, krátké kroky ve 3 sloupcích
+   (sdílený .b-grid-3 přechází do 1 sloupce už pod 960 px) */
+@media (min-width:600px) and (max-width:960px){
+  .sl-page .sl-services{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (min-width:720px) and (max-width:960px){
+  .sl-page .sl-steps{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+
+/* Hero: fakta (Zdarma / 50 km / Předem) nesmí ležet hluboko v trávě –
+   šedý popisek nad stébly byl špatně čitelný. Tráva má výšku min(30vh, 280px). */
+@media (max-width:1024px){
+  .sl-page .b-phero.grass{padding-bottom:max(150px,calc(min(30vh,280px) - 36px))}
+}
+
+/* Úzké telefony: dlouhé popisky tlačítek („Bezplatná prohlídka – vybrat termín“)
+   přetékaly přes okraj tlačítka – povolíme zalomení a zúžíme vnitřní okraj. */
+@media (max-width:420px){
+  .sl-page .b-btn{white-space:normal;text-align:center;line-height:1.25;padding:10px 18px}
+  .sl-page .b-btn.b-btn-primary{font-size:15px}
+}

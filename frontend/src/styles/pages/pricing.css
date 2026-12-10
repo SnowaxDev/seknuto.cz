@@ -1,0 +1,46 @@
+/* Mobilní úpravy stránky /cenik – vše zúžené na kořen stránky. */
+
+/* Odkazy v obsahu (b-link) a drobečková navigace: dotykový cíl >= 44 px
+   bez změny vzhledu (záporný margin vyrovná přidaný padding). */
+[data-testid="pricing-page"] .b-link {
+  display: inline-block;
+  padding: 11px 0;
+  margin: -11px 0;
+  line-height: 1.5;
+}
+[data-testid="pricing-page"] .b-crumbs a {
+  display: inline-block;
+  padding: 13px 0;
+  margin: -13px 0;
+}
+
+/* Úzké telefony: dlouhé popisky tlačítek (white-space:nowrap z brandu)
+   přetékaly přes zaoblený okraj. Povolíme zalomení a zmenšíme padding. */
+@media (max-width: 420px) {
+  [data-testid="pricing-page"] .b-btn {
+    white-space: normal;
+    text-align: center;
+    line-height: 1.25;
+    padding-left: 20px;
+    padding-right: 20px;
+    max-width: 100%;
+  }
+  /* Karta „Pošlete fotku“: tlačítko přes celou šířku, ať se popisek vejde. */
+  [data-testid="pricing-page"] [data-track-location="cenik-fotka"] .b-btn {
+    width: 100%;
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+}
+
+/* Tablet: brand přepíná b-grid-3 už pod 960 px na jeden sloupec – karty služeb
+   pak byly široké s dlouhými řádky. Mezi 721–960 px držíme dva sloupce. */
+@media (min-width: 721px) and (max-width: 960px) {
+  [data-testid="pricing-page"] .b-grid-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  /* Lichý počet karet (9): poslední přes celou šířku, ať nezůstane díra. */
+  [data-testid="pricing-page"] .b-grid-3 > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}

@@ -11,6 +11,7 @@ import { BookLink } from '../components/brand/booking';
 import { Arrow, PhoneIcon } from '../components/brand/Arrow';
 import { PHONE, PHONE_HREF, CITIES } from '../components/brand/siteData';
 import { whatsappHref } from '../config/contact';
+import '../styles/pages/service-landing.css';
 
 // Odkazy na tematické stránky (audit bod 17) – přidají se k „Dalším službám"
 const TOPIC_LINKS = {
@@ -377,7 +378,7 @@ const ServiceLandingPage = ({ serviceSlug: propSlug }) => {
   const waHref = whatsappHref(`Dobrý den, mám zájem o bezplatnou prohlídku: ${data.h1}. Lokalita: `);
 
   return (
-    <div data-testid={`service-landing-${slug}`}>
+    <div className="sl-page" data-testid={`service-landing-${slug}`}>
       <SEOHead
         title={data.metaTitle}
         description={data.metaDescription}
@@ -440,7 +441,7 @@ const ServiceLandingPage = ({ serviceSlug: propSlug }) => {
             title={<>Co pro vás <em>uděláme.</em></>}
             text={data.serviceDesc}
           />
-          <div className="b-grid-3">
+          <div className="b-grid-3 sl-services">
             {data.services.map((s, i) => {
               const Icon = s.icon;
               return (
@@ -469,7 +470,7 @@ const ServiceLandingPage = ({ serviceSlug: propSlug }) => {
             title={<>Tři kroky. <em>Žádná překvapení.</em></>}
             text="Fixní ceník nemáme – každá zahrada je jiná. Přijedeme, podíváme se a cenu řekneme dřív, než začneme pracovat."
           />
-          <div className="b-grid-3">
+          <div className="b-grid-3 sl-steps">
             {STEPS.map(([h, p], i) => (
               <Reveal key={h} delay={i * 80} variant="reveal-scale">
                 <div className="b-card" style={{ height: '100%' }}>

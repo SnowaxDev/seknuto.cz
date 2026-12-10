@@ -7,6 +7,7 @@ import { PageHero, SectionHead, FAQ, FinalCTA, CutDivider, SlashList } from '../
 import { BookLink } from '../components/brand/booking';
 import { Arrow } from '../components/brand/Arrow';
 import { CITIES } from '../components/brand/siteData';
+import '../styles/pages/services.css';
 
 // Časté otázky – hotové odpovědi, které rádi citují i AI vyhledávače
 const SERVICES_FAQ = [
@@ -157,8 +158,6 @@ const compareRows = [
   ['VIP Celoroční servis', 'Kompletní celoroční péče', '#vip'],
 ];
 
-const thStyle = { textAlign: 'left', padding: '16px 20px', font: '600 12px/1.2 Poppins', letterSpacing: '.14em', textTransform: 'uppercase', color: 'var(--fg-3)' };
-const tdStyle = { padding: '16px 20px', borderTop: '1px solid var(--line)', verticalAlign: 'middle' };
 const cardCol = { display: 'flex', flexDirection: 'column', width: '100%' };
 const inlineArrow = { width: 16, height: 16, flex: 'none' };
 
@@ -236,7 +235,7 @@ const ServicesPage = () => (
                 <h3 className="b-h3" style={{ marginTop: 8 }}>{s.title}</h3>
                 <p className="b-muted" style={{ marginTop: 12, fontSize: 15 }}>{s.description}</p>
                 <SlashList ruled items={s.features} />
-                <span style={{ marginTop: 'auto', paddingTop: 22, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, font: '600 14px/1.2 Poppins' }}>
+                <span className="svc-card-foot" style={{ marginTop: 'auto', paddingTop: 22, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, font: '600 14px/1.2 Poppins' }}>
                   <span>Cena po bezplatné prohlídce · {s.time.toLowerCase()}</span>
                   <ArrowRight style={inlineArrow} aria-hidden="true" />
                 </span>
@@ -283,7 +282,7 @@ const ServicesPage = () => (
               <article className="b-card hover" data-testid={`package-${pkg.id}`} style={cardCol}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}>
                   <span className="b-tag">{pkg.season}</span>
-                  {pkg.popular && <span className="b-chip on" style={{ padding: '6px 12px', fontSize: 12 }}>Nejoblíbenější</span>}
+                  {pkg.popular && <span className="b-chip on" style={{ padding: '6px 12px', fontSize: 13 }}>Nejoblíbenější</span>}
                 </div>
                 <h3 className="b-h3" style={{ marginTop: 22 }}>{pkg.title}</h3>
                 <p className="b-small" style={{ marginTop: 6 }}>{pkg.subtitle} · {pkg.time.toLowerCase()}</p>
@@ -334,26 +333,26 @@ const ServicesPage = () => (
           text="Všechny služby na jednom místě. Cena vždy po bezplatné prohlídce – podle velikosti a stavu zahrady."
         />
         <Reveal variant="reveal-cut">
-          <div className="b-card" style={{ padding: 0, overflowX: 'auto' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 15, minWidth: 560 }}>
+          <div className="b-card svc-compare">
+            <table>
               <thead>
                 <tr>
-                  <th scope="col" style={thStyle}>Služba</th>
-                  <th scope="col" style={thStyle}>Co obsahuje</th>
-                  <th scope="col" style={{ ...thStyle, textAlign: 'right' }}>Cena</th>
+                  <th scope="col">Služba</th>
+                  <th scope="col">Co obsahuje</th>
+                  <th scope="col" className="svc-compare-price">Cena</th>
                 </tr>
               </thead>
               <tbody>
                 {compareRows.map(([name, what, to]) => (
                   <tr key={name}>
-                    <td style={{ ...tdStyle, font: '800 16px/1.25 Montserrat' }}>
+                    <td className="svc-compare-name">
                       {to.startsWith('#')
                         ? <a href={to} className="b-link">{name}</a>
                         : <Link to={to} className="b-link">{name}</Link>}
                     </td>
-                    <td style={{ ...tdStyle, color: 'var(--fg-2)' }}>{what}</td>
-                    <td style={{ ...tdStyle, textAlign: 'right', whiteSpace: 'nowrap' }}>
-                      <span style={{ color: 'var(--fg-3)', marginRight: 14 }}>po prohlídce</span>
+                    <td className="svc-compare-what">{what}</td>
+                    <td className="svc-compare-price">
+                      <span className="svc-compare-note">po prohlídce</span>
                       <BookLink className="b-link">Poptat</BookLink>
                     </td>
                   </tr>

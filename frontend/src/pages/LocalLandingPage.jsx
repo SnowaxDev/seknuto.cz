@@ -7,6 +7,7 @@ import { PageHero, SectionHead, FAQ, FinalCTA, CutDivider, SlashList } from '../
 import { BookLink } from '../components/brand/booking';
 import { Arrow, PhoneIcon } from '../components/brand/Arrow';
 import { PHONE, PHONE_HREF, SERVICES, CITIES } from '../components/brand/siteData';
+import '../styles/pages/local.css';
 
 const CITY_DATA = {
   'hradec-kralove': {
@@ -346,7 +347,7 @@ const LocalLandingPage = ({ citySlug: propSlug }) => {
   ];
 
   return (
-    <div data-testid={`landing-${slug}`}>
+    <div className="local-page" data-testid={`landing-${slug}`}>
       <SEOHead
         title={city.title || `Sekání trávy a zahradník ${name} | SeknuTo.cz`}
         description={city.description || `Sekání trávy ${loc} a okolí: pravidelná údržba, přerostlá tráva, stříhání tújí i úklid zahrad. Bezplatná prohlídka, cena předem. 730 588 372`}

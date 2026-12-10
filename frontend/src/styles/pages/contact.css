@@ -1,0 +1,44 @@
+/* Kontakt – mobilní / tabletové úpravy layoutu. Vše zúžené na kořen stránky. */
+
+/* Hero CTA: na úzkém displeji se dlouhý text tlačítka nesmí useknout (b-btn má nowrap). */
+@media (max-width: 640px) {
+  [data-testid="contact-page"] .ct-hero-ctas .b-btn {
+    white-space: normal;
+    line-height: 1.25;
+    text-align: center;
+    padding: 12px 22px;
+  }
+}
+
+/* Údaje + formulář: dvousloupec až od šířky, kde se do půlky vejde i vnitřní mřížka karet. */
+@media (max-width: 1023px) {
+  [data-testid="contact-page"] .ct-main { grid-template-columns: minmax(0, 1fr); }
+}
+/* Karty kontaktních údajů: 2×2 jen když je na ně místo (tablet na celou šířku, nebo široký desktop). */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  [data-testid="contact-page"] .ct-info { grid-template-columns: minmax(0, 1fr); }
+}
+@media (min-width: 600px) and (max-width: 720px) {
+  [data-testid="contact-page"] .ct-info { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Dotykové cíle >= 44 px bez posunu layoutu. */
+[data-testid="contact-page"] .ct-info-link {
+  display: inline-block;
+  padding: 10px 0;
+  margin: -10px 0;
+}
+[data-testid="contact-page"] a.b-chip { min-height: 44px; }
+
+/* Odrážky v textové části (preflight je jinak skryje). */
+[data-testid="contact-guide"] .b-prose ul { list-style: disc; }
+
+@media (max-width: 480px) {
+  /* Fakturační údaje: ikona nad textem, ať text nemá úzký sloupec. */
+  [data-testid="contact-page"] .ct-billing { flex-direction: column; }
+}
+
+@media (max-width: 720px) {
+  /* Menší díra mezi poslední kartou a závěrečnou výzvou. */
+  [data-testid="contact-guide"] { padding-bottom: 40px; }
+}

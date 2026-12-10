@@ -9,6 +9,7 @@ import { SERVICES, CITIES } from '../components/brand/siteData';
 import { TOPIC_PAGES } from '../data/topicPages';
 import TOPIC_PHOTOS from '../data/topicPhotos.json';
 import { whatsappHref } from '../config/contact';
+import '../styles/pages/topic.css';
 
 /**
  * Tematická SEO stránka (audit bod 17) – šablona podle stránek měst:
@@ -40,7 +41,7 @@ const TopicLandingPage = ({ slug }) => {
   const cities = CITIES.filter((c) => c.to !== `/${slug}`);
 
   return (
-    <div data-testid={`topic-${slug}`}>
+    <div className="topic-page" data-testid={`topic-${slug}`}>
       <SEOHead
         title={page.metaTitle}
         description={page.metaDescription}
@@ -79,7 +80,7 @@ const TopicLandingPage = ({ slug }) => {
 
       {/* Obsah */}
       <section className="b-sec" aria-label={page.h1}>
-        <div className="b-wrap grid gap-14 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="b-wrap topic-layout grid gap-14 lg:grid-cols-[minmax(0,1fr)_340px]">
           <article className="b-prose" style={{ maxWidth: 780 }}>
             {page.sections.map((section, i) => (
               <Reveal as="section" key={section.h2}>
@@ -89,7 +90,7 @@ const TopicLandingPage = ({ slug }) => {
                 {section.steps && (
                   <ol style={{ listStyle: 'none', padding: 0, display: 'grid', gap: 12 }}>
                     {section.steps.map((step, n) => (
-                      <li key={step.slice(0, 32)} className="b-card" style={{ display: 'flex', gap: 16, alignItems: 'flex-start', margin: 0, padding: '16px 20px' }}>
+                      <li key={step.slice(0, 32)} className="b-card topic-step" style={{ display: 'flex', gap: 16, alignItems: 'flex-start', margin: 0, padding: '16px 20px' }}>
                         <span className="b-num" style={{ font: '900 22px/1.2 Montserrat', color: 'var(--g)', minWidth: 30 }}>{String(n + 1).padStart(2, '0')}</span>
                         <span>{step}</span>
                       </li>
@@ -154,7 +155,7 @@ const TopicLandingPage = ({ slug }) => {
           </article>
 
           {/* Boční výzva – cena předem, prohlídka zdarma */}
-          <aside className="lg:sticky lg:top-28 self-start" aria-label="Nezávazná poptávka">
+          <aside className="topic-aside lg:sticky lg:top-28 self-start" aria-label="Nezávazná poptávka">
             <div className="b-card">
               <span className="b-eyebrow">Cena předem</span>
               <h2 className="b-h3" style={{ marginTop: 14 }}>Chcete znát cenu <em>pro vaši zahradu?</em></h2>

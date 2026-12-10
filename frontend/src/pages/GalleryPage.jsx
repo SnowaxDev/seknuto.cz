@@ -10,6 +10,7 @@ import { BookLink } from '../components/brand/booking';
 import { Arrow } from '../components/brand/Arrow';
 import { SERVICES, WA_HREF } from '../components/brand/siteData';
 import { normalizeProject } from '../data/galleryData';
+import '../styles/pages/gallery.css';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
@@ -39,12 +40,12 @@ const BeforeAfterCard = ({ project, priority = false }) => {
         {(photoCount > 2 || videoCount > 0) && (
           <div className="absolute flex gap-1.5 pointer-events-none" style={{ bottom: 14, left: 14, zIndex: 3 }}>
             {photoCount > 2 && (
-              <span className="b-pill flex items-center gap-1" style={{ background: 'rgba(10,16,11,.7)', color: '#fff', padding: '6px 11px', fontSize: 12, boxShadow: 'none' }}>
+              <span className="b-pill flex items-center gap-1" style={{ background: 'rgba(10,16,11,.7)', color: '#fff', padding: '6px 11px', fontSize: 13, boxShadow: 'none' }}>
                 <Images className="w-3.5 h-3.5" aria-hidden="true" /> {photoCount}<span className="sr-only"> fotek</span>
               </span>
             )}
             {videoCount > 0 && (
-              <span className="b-pill flex items-center gap-1" style={{ background: 'var(--g)', color: '#fff', padding: '6px 11px', fontSize: 12, boxShadow: 'none' }}>
+              <span className="b-pill flex items-center gap-1" style={{ background: 'var(--g)', color: '#fff', padding: '6px 11px', fontSize: 13, boxShadow: 'none' }}>
                 <PlayCircle className="w-3.5 h-3.5" aria-hidden="true" /> video
               </span>
             )}

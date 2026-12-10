@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import '../styles/pages/legal.css';
 import SEOHead from '../components/SEOHead';
 import { PageHero } from '../components/brand/Bits';
 import { BookLink } from '../components/brand/booking';

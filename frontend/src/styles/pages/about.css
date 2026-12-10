@@ -1,0 +1,36 @@
+/* Mobilní úpravy stránky /o-nas – vše zúžené na kořen stránky. */
+
+/* Ilustrační foto: na desktopu pevná výška, na mobilu poměr stran (ne 420 px vysoký blok). */
+[data-testid="about-page"] .about-photo{width:100%;height:420px;object-fit:cover;display:block}
+@media (max-width:900px){
+  [data-testid="about-page"] .about-photo{height:auto;aspect-ratio:3/2}
+}
+
+/* Tlačítka s dlouhým textem se na úzkých displejích nesmí uříznout. */
+@media (max-width:420px){
+  [data-testid="about-page"] .b-ctas .b-btn{white-space:normal;text-align:center;line-height:1.25;padding:10px 18px;font-size:15px}
+}
+
+/* Fakta v hero: 4 položky jako 2 × 2 místo osiřelého „2025“ na druhém řádku. */
+@media (max-width:520px){
+  [data-testid="about-page"] .b-phero .b-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 24px}
+}
+
+/* Hodnoty: na mobilu kompaktní karta – velké číslo v rohu místo samostatného řádku. */
+@media (max-width:720px){
+  [data-testid="about-page"] .about-value .b-bignum{position:absolute;top:22px;right:22px;font-size:56px}
+  [data-testid="about-page"] .about-value .about-value-icon{margin-top:0 !important}
+}
+
+/* Dotykové cíle ≥ 44 px. */
+[data-testid="about-page"] a.b-chip{min-height:44px}
+[data-testid="about-page"] .about-tap{display:inline-flex;align-items:center;min-height:44px}
+[data-testid="about-page"] .about-legal dd a.b-link{display:inline-block;padding:10px 0;margin:-10px 0}
+
+/* Dva sloupce s čipy pod sebou: víc vzduchu mezi skupinami. */
+@media (max-width:720px){
+  [data-testid="about-page"] .about-chips-grid{row-gap:40px}
+}
+
+/* Závěrečná výzva: „spolupracovat.“ se na 360–414 px nevešlo (min. 56 px písma). */
+[data-testid="about-page"] .b-final .h{font-size:clamp(36px,11vw,176px)}

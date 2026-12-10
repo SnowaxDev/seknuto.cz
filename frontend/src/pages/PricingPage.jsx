@@ -6,6 +6,7 @@ import Reveal from '../components/Reveal';
 import { PageHero, SectionHead, FAQ, FinalCTA, CutDivider, SlashList } from '../components/brand/Bits';
 import { BookLink } from '../components/brand/booking';
 import { Arrow } from '../components/brand/Arrow';
+import '../styles/pages/pricing.css';
 
 const steps = [
   {

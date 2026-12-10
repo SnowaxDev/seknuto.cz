@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { AlertCircle } from 'lucide-react';
+import '../styles/pages/legal.css';
 import SEOHead from '../components/SEOHead';
 import { Arrow } from '../components/brand/Arrow';
 

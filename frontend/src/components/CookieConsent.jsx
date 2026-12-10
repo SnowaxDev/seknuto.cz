@@ -66,7 +66,7 @@ const CookieConsent = () => {
   const row = { display: 'flex', alignItems: 'flex-start', gap: 8, fontSize: 12, lineHeight: 1.45, color: 'var(--fg-2)', cursor: 'pointer' };
   const check = { marginTop: 2, accentColor: 'var(--g)', flex: 'none' };
   const strong = { color: 'var(--fg)', fontWeight: 600 };
-  const btn = { flex: '1 1 7rem', minHeight: 42, padding: '0 14px', fontSize: 14 };
+  const btn = { flex: '1 1 7rem', minHeight: 44, padding: '0 14px', fontSize: 14 };
 
   return (
     <div

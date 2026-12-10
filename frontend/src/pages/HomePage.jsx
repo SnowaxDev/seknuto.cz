@@ -261,12 +261,21 @@ function Packages() {
   useEffect(() => {
     const up = () => {
       const s = sec.current, t = track.current; if (!s || !t) return;
+      // Mobil (home.css): karty se posouvají prstem (overflow-x), ne vertikálním scrollem
+      if (getComputedStyle(t).overflowX !== 'visible') {
+        t.style.transform = '';
+        const m = t.scrollWidth - t.clientWidth;
+        if (bar.current) bar.current.style.setProperty('--p', (m > 0 ? t.scrollLeft / m : 0).toFixed(3));
+        return;
+      }
       const r = s.getBoundingClientRect(), p = Math.max(0, Math.min(1, -r.top / (r.height - window.innerHeight)));
       const max = Math.max(0, t.scrollWidth - window.innerWidth);
       t.style.transform = `translate3d(${-max * p}px,0,0)`; if (bar.current) bar.current.style.setProperty('--p', p.toFixed(3));
     };
+    const tr = track.current;
     up(); window.addEventListener('scroll', up, { passive: true }); window.addEventListener('resize', up);
-    return () => { window.removeEventListener('scroll', up); window.removeEventListener('resize', up); };
+    if (tr) tr.addEventListener('scroll', up, { passive: true });
+    return () => { window.removeEventListener('scroll', up); window.removeEventListener('resize', up); if (tr) tr.removeEventListener('scroll', up); };
   }, []);
   return (
     <section className="pk slant" id="balicky" ref={sec} aria-labelledby="pk-h">
@@ -480,7 +489,14 @@ const HomePage = () => {
   useEffect(() => { const t = requestAnimationFrame(() => requestAnimationFrame(() => setLoaded(true))); return () => cancelAnimationFrame(t); }, []);
   useEffect(() => {
     if (prefersReducedMotion()) return undefined;
-    const up = () => { const y = window.scrollY, el = hw.current; if (!el || y > window.innerHeight * 1.2) return; el.style.transform = `translate3d(0,${y * 0.28}px,0)`; el.style.opacity = Math.max(0, 1 - y / (window.innerHeight * 0.75)); };
+    // Parallax + zeslabení jen když se obsah hero vejde na obrazovku. Na mobilu je
+    // hero vyšší než viewport a text pod CTA by zmizel dřív, než k němu člověk doscrolluje.
+    const up = () => {
+      const y = window.scrollY, el = hw.current; if (!el) return;
+      if (el.offsetHeight > window.innerHeight * 0.9) { if (el.style.opacity) { el.style.transform = ''; el.style.opacity = ''; } return; }
+      if (y > window.innerHeight * 1.2) return;
+      el.style.transform = `translate3d(0,${y * 0.28}px,0)`; el.style.opacity = Math.max(0, 1 - y / (window.innerHeight * 0.75));
+    };
     window.addEventListener('scroll', up, { passive: true });
     return () => window.removeEventListener('scroll', up);
   }, []);

@@ -1,0 +1,44 @@
+/* Tematické stránky (TopicLandingPage) – mobilní úpravy layoutu.
+   Vše zúžené na kořen .topic-page, aby se nedotklo jiných stránek. */
+
+/* Dlouhé popisky tlačítek („Bezplatná prohlídka – vybrat termín“) se na úzkém
+   displeji nevešly na jeden řádek a .b-btn (nowrap + overflow:hidden) je usekl. */
+@media (max-width: 640px) {
+  .topic-page .b-btn {
+    white-space: normal;
+    text-align: center;
+    line-height: 1.25;
+    padding-top: 12px;
+    padding-bottom: 12px;
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+}
+
+/* Boční výzva je pod článkem – tlačítka přes celou šířku karty. */
+.topic-page .topic-aside .b-btn { display: flex; width: 100%; }
+
+/* Štítky souvisejících stránek a měst – dotykový cíl aspoň 44 px. */
+.topic-page .b-chips a.b-chip { min-height: 44px; }
+
+/* Kroky postupu: číslo nesmí zužovat text na úzkých šířkách. */
+@media (max-width: 400px) {
+  .topic-page .topic-step { gap: 12px !important; padding: 14px 16px !important; }
+}
+
+/* Mezi obsahem a boční výzvou na mobilu stačí menší mezera než 56 px. */
+@media (max-width: 1023px) {
+  .topic-page .topic-layout { row-gap: 40px; }
+}
+
+/* Tři fakta v hero: na mobilu se třetí zalamovalo samo na nový řádek –
+   vyrovnaná mřížka 3 sloupců. */
+@media (max-width: 480px) {
+  .topic-page .b-phero .b-facts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-top: 36px !important;
+  }
+  .topic-page .b-phero .b-fact b { font-size: 21px; }
+}

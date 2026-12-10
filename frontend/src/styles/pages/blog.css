@@ -1,0 +1,88 @@
+/* Mobilní úpravy stránek /blog a /blog/:slug – vše zúžené na kořen stránky. */
+
+/* ---------- společné (výpis i detail) ---------- */
+
+/* Drobečková navigace: větší dotyková plocha odkazů bez změny vzhledu. */
+:is([data-testid="blog-list-page"],[data-testid="blog-detail-page"]) .b-crumbs a{display:inline-block;padding:13px 6px;margin:-13px -6px}
+
+/* Tlačítka s dlouhým textem („Bezplatná prohlídka – vybrat termín“) se na úzkých displejích nesmí uříznout. */
+@media (max-width:420px){
+  :is([data-testid="blog-list-page"],[data-testid="blog-detail-page"]) .b-ctas .b-btn{white-space:normal;text-align:center;line-height:1.25;padding:10px 18px;font-size:15px}
+}
+
+/* Textové odkazy (Číst článek, kalendář, Zpět na blog) – dotykový cíl aspoň 44 px na výšku. */
+:is([data-testid="blog-list-page"],[data-testid="blog-detail-page"]) .b-link{display:inline-flex;align-items:center;gap:6px;min-height:44px}
+:is([data-testid="blog-list-page"],[data-testid="blog-detail-page"]) .b-chip{min-height:44px}
+
+/* ---------- detail: obsah článku (HTML z administrace) ---------- */
+[data-testid="blog-content"]{max-width:100%;min-width:0;overflow-wrap:break-word}
+/* Dlouhé URL a dlouhá slova se zalomí kdekoli, místo aby přetekla vpravo. */
+[data-testid="blog-content"] :is(p,li,blockquote,td,th,h2,h3,h4,h5,h6,a,dd,dt,figcaption){overflow-wrap:anywhere}
+[data-testid="blog-content"] > :first-child{margin-top:0}
+
+/* Nadpisy menších úrovní (h4–h6) brand nemá – dorovnání. */
+[data-testid="blog-content"] :is(h4,h5,h6){font-weight:700;font-size:18px;color:var(--fg);margin:1.6em 0 .5em;line-height:1.3}
+[data-testid="blog-content"] :is(h2,h3){line-height:1.2}
+@media (max-width:640px){
+  [data-testid="blog-content"]{font-size:16px;line-height:1.7}
+  [data-testid="blog-content"] h2{margin-top:1.8em}
+}
+
+/* Seznamy: Tailwind preflight ruší odrážky – vrátíme je. */
+[data-testid="blog-content"] ul{list-style:disc}
+[data-testid="blog-content"] ol{list-style:decimal}
+[data-testid="blog-content"] :is(ul,ol) :is(ul,ol){margin:.35em 0 .2em}
+[data-testid="blog-content"] ul ul{list-style:circle}
+[data-testid="blog-content"] :is(ul,ol){padding-left:1.4em}
+
+/* Obrázky a média nikdy širší než sloupec, bez deformace. */
+[data-testid="blog-content"] :is(img,video,iframe,svg){max-width:100%}
+[data-testid="blog-content"] img{height:auto;display:block}
+[data-testid="blog-content"] iframe{width:100%;aspect-ratio:16/9;height:auto;border:0;border-radius:var(--r)}
+[data-testid="blog-content"] figure{margin:1.4em 0}
+[data-testid="blog-content"] figure img{margin:0}
+[data-testid="blog-content"] figcaption{margin-top:8px;font-size:14px;color:var(--fg-3)}
+
+/* Citace */
+[data-testid="blog-content"] blockquote p:last-child{margin-bottom:0}
+@media (max-width:640px){
+  [data-testid="blog-content"] blockquote{padding-left:16px}
+}
+
+/* Tabulky: na mobilu vodorovně posuvné uvnitř sloupce (obal .blog-table přidává BlogPage), ne přes okraj stránky. */
+[data-testid="blog-content"] .blog-table{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;margin:1.4em 0;border-radius:var(--r);box-shadow:inset 0 0 0 1px var(--line)}
+[data-testid="blog-content"] .blog-table:focus-visible{outline:2px solid var(--g);outline-offset:2px}
+[data-testid="blog-content"] table{width:100%;min-width:max(100%,40em);border-collapse:collapse;margin:0;font-size:15px;line-height:1.45}
+[data-testid="blog-content"] :is(th,td){padding:10px 14px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line);overflow-wrap:normal}
+[data-testid="blog-content"] th{color:var(--fg);font-weight:700;background:var(--bg-3);white-space:nowrap}
+[data-testid="blog-content"] tbody tr:last-child td{border-bottom:0}
+
+/* Kód a oddělovač */
+[data-testid="blog-content"] pre{max-width:100%;overflow-x:auto;padding:14px 16px;border-radius:var(--r);background:var(--bg-3);box-shadow:inset 0 0 0 1px var(--line);font-size:14px;margin:1.2em 0}
+[data-testid="blog-content"] :not(pre) > code{overflow-wrap:anywhere;background:var(--bg-3);padding:.1em .35em;border-radius:6px;font-size:.9em}
+[data-testid="blog-content"] hr{border:0;border-top:1px solid var(--line);margin:2em 0}
+
+/* Úvodní obrázek článku: menší odstup na mobilu. */
+@media (max-width:640px){
+  [data-testid="blog-detail-page"] .blog-cover{margin-bottom:28px !important}
+  [data-testid="blog-detail-page"] .blog-cta{margin-top:40px !important}
+}
+
+/* Hero detailu: dlouhý název článku nesmí přetéct, meta řádek se zalomí úhledně. */
+[data-testid="blog-detail-page"] .b-phero .b-h1{overflow-wrap:break-word;max-width:20ch}
+@media (max-width:640px){
+  /* Hero bez CTA a trávy: menší spodní odsazení, ať pod metadaty nezůstává prázdný pás. */
+  [data-testid="blog-detail-page"] .b-phero{padding-bottom:36px}
+}
+@media (max-width:420px){
+  [data-testid="blog-detail-page"] .b-phero .b-h1{font-size:clamp(32px,9.4vw,40px);line-height:1.02}
+}
+
+/* ---------- výpis: karty článků ---------- */
+[data-testid="blog-list-page"] .b-card :is(h2,h3){overflow-wrap:anywhere;hyphens:auto}
+[data-testid="blog-list-page"] .b-tag,[data-testid="blog-detail-page"] .b-tag{max-width:100%;white-space:normal;font-size:13px;line-height:1.2}
+@media (min-width:640px) and (max-width:960px){
+  /* Tablet: 2 sloupce místo jedné obří karty na celou šířku. */
+  [data-testid="blog-list-page"] .b-grid-3,
+  [data-testid="blog-detail-page"] .b-grid-3{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
