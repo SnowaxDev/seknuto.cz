@@ -381,3 +381,4 @@ body.site-theme [data-radix-popper-content-wrapper] *{font-family:Poppins,system
 .site .ia{width:1em;height:1em;display:inline-block;vertical-align:-.12em;margin-left:.3em}
 @media (max-width:767px){body.has-sticky-bar .b-wa{display:none}}
 @media (max-width:767px){.b-hdr .b-wrap{height:64px}}
+body.bk-lock .cookie-consent{visibility:hidden}
