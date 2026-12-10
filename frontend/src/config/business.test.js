@@ -6,7 +6,7 @@ import { TOPIC_PAGES, topicText } from '../data/topicPages';
 const fs = require('fs');
 const path = require('path');
 
-// Částka v Kč za jednotku nebo „od … Kč“ – na webu nesmí být (ceny jen po obhlídce)
+// Částka v Kč za jednotku nebo „od … Kč“ – na webu nesmí být (ceny jen po prohlídce)
 const PRICE_RE = /\d[\d\s.,–-]*\s*Kč|od\s+\d+\s*Kč/;
 import { RATING_SHORT, RATING_LONG } from './contact';
 
@@ -28,8 +28,8 @@ describe('pracovní doba', () => {
 });
 
 describe('ceník', () => {
-  test('ceny se nezveřejňují – vždy po bezplatné obhlídce', () => {
-    expect(PRICE_POLICY).toMatch(/po bezplatné obhlídce/);
+  test('ceny se nezveřejňují – vždy po bezplatné prohlídce', () => {
+    expect(PRICE_POLICY).toMatch(/po bezplatné prohlídce/);
   });
 
   test('tematické stránky neobsahují žádné částky v Kč', () => {

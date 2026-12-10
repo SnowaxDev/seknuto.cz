@@ -9,7 +9,7 @@ const DEFAULT_IMAGE = `${SITE_URL}/og-image.jpg`;
 
 const DEFAULT_SEO = {
   title: 'Sekání trávy Dvůr Králové | Zahradnické služby | SeknuTo.cz',
-  description: 'Profesionální sekání trávy, likvidace zarostlých pozemků a údržba zahrad ve Dvoře Králové nad Labem a okolí. Bezplatná obhlídka a kalkulace na míru. 730 588 372',
+  description: 'Profesionální sekání trávy, likvidace zarostlých pozemků a údržba zahrad ve Dvoře Králové nad Labem a okolí. Bezplatná prohlídka a kalkulace na míru. 730 588 372',
   keywords: 'sekání trávy Dvůr Králové, zahradnické služby, likvidace pozemků, čištění zarostlých parcel, údržba zahrad, vertikutace trávníku, hnojení trávníku, sekání trávy Trutnov, sekání trávy Vrchlabí, zahradník Dvůr Králové',
   canonical: SITE_URL,
   image: DEFAULT_IMAGE,
@@ -89,7 +89,7 @@ const servedArea = () => [
 ];
 
 // Všechny služby s odkazem na vlastní stránku – AI asistenti i Google tak
-// vidí úplnou nabídku a vědí, kam odkázat. Žádné ceny (jen po obhlídce).
+// vidí úplnou nabídku a vědí, kam odkázat. Žádné ceny (jen po prohlídce).
 const SERVICES = [
   ['Sekání trávy', 'Pravidelné i jednorázové sekání trávníků s vyžnutím okrajů, odvozem nebo mulčováním', '/pravidelne-sekani-travy'],
   ['Sekání přerostlé trávy', 'Hrubé sekání vysoké trávy a buřeně křovinořezem a mulčovačem', '/sekani-prerostle-travy'],
@@ -111,13 +111,13 @@ export const SCHEMAS = {
     '@id': `${SITE_URL}/#business`,
     name: SITE_NAME,
     image: `${SITE_URL}/og-image.jpg`,
-    description: 'Profesionální sekání trávy, likvidace pozemků a zahradnické služby ve Dvoře Králové nad Labem. Bezplatná obhlídka, cena vždy předem.',
+    description: 'Profesionální sekání trávy, likvidace pozemků a zahradnické služby ve Dvoře Králové nad Labem. Bezplatná prohlídka, cena vždy předem.',
     url: SITE_URL,
     telephone: SITE_PHONE,
     email: 'info@seknuto.cz',
     employee: [krystofSchemaPerson()],
     // Volný text je pro Google i AI užitečnější než samotné „Kč“
-    priceRange: 'Cena po bezplatné obhlídce, předem a bez skrytých poplatků',
+    priceRange: 'Cena po bezplatné prohlídce, předem a bez skrytých poplatků',
     address: {
       '@type': 'PostalAddress',
       // Stejná adresa jako v patičce webu (sídlo podle IČO) – jednotné údaje
@@ -150,7 +150,7 @@ export const SCHEMAS = {
       name: 'Zahradnické služby',
       itemListElement: SERVICES.map(([name, description, path]) => ({
         '@type': 'Offer',
-        description: 'Cena po bezplatné obhlídce, předem a bez skrytých poplatků',
+        description: 'Cena po bezplatné prohlídce, předem a bez skrytých poplatků',
         itemOffered: { '@type': 'Service', name, description, url: `${SITE_URL}${path}` },
       })),
     },
@@ -198,7 +198,7 @@ export const SCHEMAS = {
       : servedArea(),
     offers: {
       '@type': 'Offer',
-      description: 'Bezplatná obhlídka, cena předem a bez skrytých poplatků',
+      description: 'Bezplatná prohlídka, cena předem a bez skrytých poplatků',
     },
   }),
 

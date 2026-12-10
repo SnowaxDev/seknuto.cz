@@ -3,11 +3,19 @@ import { CONTACT_PERSONS, toTelHref, emailWithBreak } from '../data/contacts';
 
 /**
  * Kontaktní osoby (Dušan Macháček + Kryštof Borovský) jako dvojice stejně
- * velkých karet. Na mobilu pod sebou, od 640 px vedle sebe.
+ * velkých karet v brandu „Čistý řez“. Na mobilu pod sebou, od 640 px vedle sebe.
  *
- * variant="light" – bílé karty na světlém pozadí (Kontakt, O nás)
- * variant="dark"  – průhledné karty na tmavém pozadí (CTA na homepage)
+ * Karty jsou tmavé (b-card) a fungují na jakémkoli tmavém pozadí webu.
+ * variant="light" – plná karta (výchozí; Kontakt, O nás)
+ * variant="dark"  – poloprůhledná karta pro sekce, které už mají vlastní pozadí (CTA na homepage)
  */
+const avatarBox = {
+  width: 64,
+  height: 64,
+  borderRadius: '50%',
+  flex: 'none',
+};
+
 const Avatar = ({ person }) =>
   person.photo ? (
     <img
@@ -15,76 +23,78 @@ const Avatar = ({ person }) =>
       alt={person.name}
       width="64"
       height="64"
-      className="w-16 h-16 rounded-full object-cover shrink-0"
+      loading="lazy"
+      style={{ ...avatarBox, objectFit: 'cover' }}
     />
   ) : (
     <div
-      className="w-16 h-16 rounded-full bg-[#3FA34D] text-white flex items-center justify-center shrink-0 text-xl font-bold tracking-tight"
-      style={{ fontFamily: 'Poppins, sans-serif' }}
       aria-hidden="true"
+      style={{
+        ...avatarBox,
+        display: 'grid',
+        placeItems: 'center',
+        background: 'var(--g)',
+        color: '#fff',
+        font: '800 20px/1 Montserrat, sans-serif',
+        letterSpacing: '-.02em',
+      }}
     >
       {person.initials}
     </div>
   );
 
+const iconStyle = { width: 16, height: 16, color: 'var(--g)', flex: 'none' };
+const rowStyle = { display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 };
+
 const ContactPersons = ({ variant = 'light', className = '', testIdPrefix = 'contact-person' }) => {
-  const dark = variant === 'dark';
-  const card = dark
-    ? 'bg-white/5 border border-white/10'
-    : 'bg-white border border-gray-100 shadow-sm';
-  const nameCls = dark ? 'text-white' : 'text-[#222222]';
-  const textCls = dark ? 'text-gray-300' : 'text-[#4B5563]';
-  const mutedCls = dark ? 'text-gray-300' : 'text-[#6B7280]';
-  const linkCls = dark
-    ? 'text-white hover:text-[#3FA34D]'
-    : 'text-[#222222] hover:text-[#3FA34D]';
+  const translucent = variant === 'dark';
+  const cardStyle = {
+    height: '100%',
+    display: 'flex',
+    flexDirection: 'column',
+    textAlign: 'left',
+    ...(translucent ? { background: 'rgba(255,255,255,.04)' } : null),
+  };
 
   return (
     <div className={`grid grid-cols-1 sm:grid-cols-2 gap-4 ${className}`} data-testid={`${testIdPrefix}s`}>
       {CONTACT_PERSONS.map((person) => (
         <div
           key={person.id}
-          className={`rounded-xl p-5 h-full flex flex-col text-left ${card}`}
+          className="b-card"
+          style={cardStyle}
           data-testid={`${testIdPrefix}-${person.id}`}
         >
-          <div className="flex items-center gap-4 mb-4">
+          <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 18 }}>
             <Avatar person={person} />
-            <div className="min-w-0">
-              <p
-                className={`font-bold text-lg leading-tight tracking-tight ${nameCls}`}
-                style={{ fontFamily: 'Poppins, sans-serif' }}
-              >
+            <div style={{ minWidth: 0 }}>
+              <p className="b-h3" style={{ margin: 0, fontSize: 20, lineHeight: 1.15 }}>
                 {person.name}
               </p>
-              <p className="text-xs uppercase tracking-widest font-semibold text-[#3FA34D] mt-1">
-                {person.role}
-              </p>
+              <span className="b-tag" style={{ marginTop: 8 }}>{person.role}</span>
             </div>
           </div>
 
-          <ul className="space-y-2 text-sm">
+          <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 10, fontSize: 15 }}>
             {person.phone && (
-              <li className="flex items-center gap-2 min-w-0">
-                <Phone className="w-4 h-4 text-[#3FA34D] shrink-0" aria-hidden="true" />
-                <span className={mutedCls}>Telefon:</span>
-                <a href={toTelHref(person.phone)} className={`font-semibold transition-colors ${linkCls}`}>
+              <li style={rowStyle}>
+                <Phone style={iconStyle} aria-hidden="true" />
+                <span style={{ color: 'var(--fg-3)' }}>Telefon:</span>
+                <a href={toTelHref(person.phone)} className="b-link" style={{ fontWeight: 600 }}>
                   {person.phoneDisplay}
                 </a>
               </li>
             )}
-            <li className="flex items-center gap-2 min-w-0">
-              <Mail className="w-4 h-4 text-[#3FA34D] shrink-0" aria-hidden="true" />
-              <span className={`${mutedCls} shrink-0`}>E-mail:</span>
-              <a
-                href={`mailto:${person.email}`}
-                className={`font-semibold transition-colors min-w-0 ${linkCls}`}
-              >
+            <li style={rowStyle}>
+              <Mail style={iconStyle} aria-hidden="true" />
+              <span style={{ color: 'var(--fg-3)', flex: 'none' }}>E-mail:</span>
+              <a href={`mailto:${person.email}`} className="b-link" style={{ fontWeight: 600, minWidth: 0 }}>
                 {emailWithBreak(person.email)}
               </a>
             </li>
           </ul>
 
-          <p className={`text-sm leading-relaxed mt-4 ${textCls}`}>{person.note}</p>
+          <p className="b-muted" style={{ marginTop: 16, fontSize: 15, lineHeight: 1.6 }}>{person.note}</p>
         </div>
       ))}
     </div>

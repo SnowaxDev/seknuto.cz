@@ -2,7 +2,8 @@ import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { AlertCircle } from 'lucide-react';
-import { Button } from '../components/ui/button';
+import SEOHead from '../components/SEOHead';
+import { Arrow } from '../components/brand/Arrow';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
@@ -44,22 +45,39 @@ const VoucherPage = () => {
     return () => { cancelled = true; };
   }, [code, navigate]);
 
+  // Poukazy nepatří do vyhledávačů (robots.txt je zakazuje, tady i noindex)
+  const seo = (
+    <SEOHead
+      title="Dárkový poukaz | SeknuTo.cz"
+      description="Uplatnění dárkového poukazu SeknuTo.cz – platný poukaz otevře nezávaznou poptávku s předvyplněnou slevou."
+      canonical={`https://seknuto.cz/poukaz/${encodeURIComponent(code || '')}`}
+      keywords=""
+      noindex
+    />
+  );
+
+  const wrap = {
+    minHeight: '70vh', display: 'flex', flexDirection: 'column', alignItems: 'center',
+    justifyContent: 'center', gap: 18, padding: '120px 16px 64px', textAlign: 'center',
+  };
+
   if (error) {
     return (
-      <div className="min-h-[70vh] flex items-center justify-center bg-gray-50 p-4">
-        <div className="bg-white rounded-2xl shadow-xl p-8 max-w-md w-full text-center border border-gray-100">
-          <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
-            <AlertCircle className="w-8 h-8 text-red-500" />
+      <div style={wrap} data-testid="voucher-page">
+        {seo}
+        <div className="b-card" style={{ maxWidth: 520, width: '100%', padding: '40px 28px' }}>
+          <div style={{ width: 64, height: 64, borderRadius: '50%', display: 'grid', placeItems: 'center', margin: '0 auto 18px', background: 'rgba(229,72,77,.14)', color: '#ff8a8d' }}>
+            <AlertCircle width={32} height={32} aria-hidden="true" />
           </div>
-          <h1 className="text-2xl font-bold text-gray-900 mb-2">Poukaz nenalezen</h1>
-          <p className="text-gray-600 mb-6">{error} Zkontrolujte prosím odkaz, nebo nám rovnou napište nezávaznou poptávku.</p>
-          <div className="flex flex-col sm:flex-row gap-3 justify-center">
-            <Button onClick={() => navigate('/rezervace')} className="bg-[#3FA34D] hover:bg-[#2d7a38] text-white rounded-full px-6">
-              Nezávazná poptávka
-            </Button>
-            <Button onClick={() => navigate('/')} variant="outline" className="rounded-full px-6">
+          <h1 className="b-h2">Poukaz <em>nenalezen.</em></h1>
+          <p className="b-muted" style={{ marginTop: 12 }}>{error} Zkontrolujte prosím odkaz, nebo nám rovnou napište nezávaznou poptávku.</p>
+          <div className="b-ctas" style={{ justifyContent: 'center', marginTop: 26 }}>
+            <button type="button" onClick={() => navigate('/rezervace')} className="b-btn b-btn-primary">
+              Nezávazná poptávka <Arrow />
+            </button>
+            <button type="button" onClick={() => navigate('/')} className="b-btn b-btn-ghost">
               Zpět na web
-            </Button>
+            </button>
           </div>
         </div>
       </div>
@@ -68,9 +86,11 @@ const VoucherPage = () => {
 
   // Načítání / přesměrování
   return (
-    <div className="min-h-[70vh] flex flex-col items-center justify-center gap-4 bg-gray-50">
-      <div className="animate-spin w-12 h-12 border-4 border-[#3FA34D] border-t-transparent rounded-full" />
-      <p className="text-gray-500 text-sm">Otevíráme vaši slevu…</p>
+    <div style={wrap} data-testid="voucher-page" aria-busy="true">
+      {seo}
+      <div className="animate-spin" style={{ width: 48, height: 48, borderRadius: '50%', border: '4px solid var(--g)', borderTopColor: 'transparent' }} />
+      <h1 className="b-h2" style={{ fontSize: 'clamp(22px, 3vw, 30px)' }}>Otevíráme vaši <em>slevu…</em></h1>
+      <p className="b-muted b-small">Za okamžik vás přesměrujeme na poptávku.</p>
     </div>
   );
 };

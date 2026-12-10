@@ -1,14 +1,70 @@
 import { useState, useEffect } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams, useNavigate } from 'react-router-dom';
 import axios from 'axios';
-import { Calendar, Clock, ArrowRight, ArrowLeft, User, ChevronRight } from 'lucide-react';
-import { Button } from '../components/ui/button';
+import { Calendar, Clock, User } from 'lucide-react';
 import SEOHead, { SCHEMAS } from '../components/SEOHead';
 import Reveal from '../components/Reveal';
 import DOMPurify from 'dompurify';
+import { PageHero, SectionHead, FinalCTA, CutDivider } from '../components/brand/Bits';
+import { BookLink } from '../components/brand/booking';
+import { Arrow, PhoneIcon } from '../components/brand/Arrow';
+import { PHONE, PHONE_HREF, SERVICES } from '../components/brand/siteData';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
+
+const fmtDate = (d, long = false) => {
+  if (!d) return '';
+  const dt = new Date(d);
+  if (Number.isNaN(dt.getTime())) return '';
+  return long
+    ? dt.toLocaleDateString('cs-CZ', { day: 'numeric', month: 'long', year: 'numeric' })
+    : dt.toLocaleDateString('cs-CZ');
+};
+
+// Obrázek s náhradou – když se nenačte (blokovaný hosting apod.), zůstane pruhovaný placeholder
+const CoverImg = ({ src, alt, eager = false }) => {
+  const [bad, setBad] = useState(!src);
+  if (bad) return <div className="b-ph absolute inset-0" aria-hidden="true">SeknuTo.cz</div>;
+  return (
+    <img src={src} alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async" onError={() => { if (!window.__PRERENDER__) setBad(true); }}
+      className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
+  );
+};
+
+// Karta článku (seznam i související články)
+const PostCard = ({ post, headingTag: H = 'h2' }) => (
+  <Link
+    to={`/blog/${post.slug}`}
+    className="b-card hover group flex flex-col"
+    style={{ padding: 0, overflow: 'hidden', height: '100%' }}
+    data-testid={`blog-post-${post.id}`}
+  >
+    <div className="b-media aspect-video" style={{ borderRadius: 0 }}>
+      <CoverImg src={post.cover_image} alt={post.title} />
+    </div>
+    <div className="flex flex-col gap-3" style={{ padding: '20px 22px 24px', flex: 1 }}>
+      <div className="b-small flex flex-wrap items-center gap-x-4 gap-y-1">
+        {fmtDate(post.published_at) && (
+          <span className="flex items-center gap-1">
+            <Calendar className="w-3.5 h-3.5" aria-hidden="true" />
+            <time dateTime={post.published_at}>{fmtDate(post.published_at)}</time>
+          </span>
+        )}
+        <span className="flex items-center gap-1 b-num">
+          <Clock className="w-3.5 h-3.5" aria-hidden="true" />
+          {post.read_time || 3} min čtení
+        </span>
+      </div>
+      {post.category && <span className="b-tag" style={{ alignSelf: 'flex-start' }}>{post.category}</span>}
+      <H className="b-h3" style={{ fontSize: 20, margin: 0 }}>{post.title}</H>
+      {post.excerpt && <p className="b-muted line-clamp-3" style={{ margin: 0, fontSize: 15 }}>{post.excerpt}</p>}
+      <span className="b-link" style={{ marginTop: 'auto', alignSelf: 'flex-start' }}>
+        Číst článek <Arrow className="ia" />
+      </span>
+    </div>
+  </Link>
+);
 
 // ─── BLOG LIST PAGE ───────────────────────────────────────────────────────────
 // Když API vrátí obálku jako base64 a snapshot z buildu ji má jako soubor,
@@ -61,92 +117,55 @@ export function BlogListPage() {
   }, []);
 
   return (
-    <div className="min-h-screen" data-testid="blog-list-page">
+    <div data-testid="blog-list-page">
       <SEOHead
         title="Zahradní blog – Tipy a rady pro váš trávník | SeknuTo.cz"
         description="Rady od profesionálních zahradníků ze Dvora Králové nad Labem. Jak pečovat o trávník, kdy vertikutovat, jak hnojit trávu a jak udržovat zahradu po celý rok."
         canonical="https://seknuto.cz/blog"
         keywords="zahradní blog, tipy pro trávník, kdy vertikutovat trávník, jak hnojit trávu, péče o zahradu Dvůr Králové"
         schema={SCHEMAS.breadcrumb([
-          { name: 'Úvod', url: '/' },
+          { name: 'Domů', url: '/' },
           { name: 'Blog', url: '/blog' },
         ])}
       />
-      {/* Hero */}
-      <section className="pt-28 pb-12 bg-gradient-to-br from-[#F0FDF4] via-white to-[#F8FAFC]">
-        <Reveal className="max-w-6xl mx-auto px-4 md:px-8 text-center">
-          <span className="inline-block text-xs font-semibold tracking-widest text-[#3FA34D] uppercase mb-4 bg-[#3FA34D]/10 px-4 py-1.5 rounded-full">
-            Zahradní blog
-          </span>
-          <h1 className="text-4xl md:text-5xl font-bold text-[#1B4332] mb-4" style={{ fontFamily: 'Poppins, sans-serif' }}>
-            Tipy pro vaši zahradu
-          </h1>
-          <p className="text-[#4B5563] text-lg max-w-2xl mx-auto">
-            Rady od profesionálů – jak pečovat o trávník, zahradu a zeleň po celý rok.
-          </p>
-        </Reveal>
-      </section>
 
-      {/* Posts grid */}
-      <section className="py-12 bg-gray-50">
-        <div className="max-w-6xl mx-auto px-4 md:px-8">
+      <PageHero
+        crumbs={[{ name: 'Blog', to: '/blog' }]}
+        keyword="Zahradní blog – tipy pro vaši zahradu"
+        title={<>Rady, které na zahradě <em>fungují.</em></>}
+        lead="Rady od profesionálů – jak pečovat o trávník, zahradu a zeleň po celý rok."
+      />
+
+      <section className="b-sec" aria-labelledby="clanky-h">
+        <div className="b-wrap">
+          <SectionHead
+            id="clanky-h"
+            eyebrow="Články"
+            title={<>Tipy <em>pro vaši zahradu.</em></>}
+            text="Praktické návody z naší každodenní práce na zahradách v Dvoře Králové a okolí."
+          />
           {loading ? (
-            <div className="flex justify-center py-20" aria-busy="true" aria-label="Načítání článků">
-              <div className="w-8 h-8 border-4 border-[#3FA34D] border-t-transparent rounded-full animate-spin" />
+            <div className="b-grid-3" aria-busy="true" aria-label="Načítání článků">
+              {Array.from({ length: 3 }).map((_, i) => (
+                <div key={i} className="b-card" style={{ padding: 0, overflow: 'hidden' }}>
+                  <div className="aspect-video animate-pulse" style={{ background: 'var(--bg-3)' }} />
+                  <div style={{ padding: 22 }} className="space-y-2">
+                    <div className="h-4 w-2/3 rounded animate-pulse" style={{ background: 'var(--bg-3)' }} />
+                    <div className="h-3 w-full rounded animate-pulse" style={{ background: 'var(--bg-3)' }} />
+                  </div>
+                </div>
+              ))}
             </div>
           ) : posts.length === 0 ? (
-            <div className="text-center py-20 text-gray-400">
-              <p className="text-lg mb-2">Zatím žádné články</p>
-              <p className="text-sm">Brzy přidáme první tipy pro vaši zahradu.</p>
+            <div className="b-card" style={{ textAlign: 'center', padding: 'clamp(40px,6vw,72px) 24px' }}>
+              <h3 className="b-h3" style={{ marginBottom: 8 }}>Zatím žádné články</h3>
+              <p className="b-muted" style={{ margin: 0 }}>Brzy přidáme první tipy pro vaši zahradu.</p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="b-grid-3">
               {posts.map((post, idx) => (
                 <Reveal key={post.id} delay={(idx % 3) * 100} variant="reveal-scale" className="h-full">
-                <Link
-                  to={`/blog/${post.slug}`}
-                  className="block h-full bg-white rounded-2xl overflow-hidden shadow-sm border border-gray-100 hover:shadow-lg transition-all duration-300 group"
-                  data-testid={`blog-post-${post.id}`}
-                >
-                  {post.cover_image && (
-                    <div className="aspect-video overflow-hidden">
-                      <img
-                        src={post.cover_image}
-                        alt={post.title}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                      />
-                    </div>
-                  )}
-                  {!post.cover_image && (
-                    <div className="aspect-video bg-gradient-to-br from-[#1B4332] to-[#3FA34D] flex items-center justify-center">
-                      <span className="text-white/20 text-6xl font-bold">SeknuTo</span>
-                    </div>
-                  )}
-                  <div className="p-5">
-                    <div className="flex items-center gap-3 text-xs text-gray-400 mb-3">
-                      <span className="flex items-center gap-1">
-                        <Calendar className="w-3.5 h-3.5" />
-                        {new Date(post.published_at).toLocaleDateString('cs-CZ')}
-                      </span>
-                      <span className="flex items-center gap-1">
-                        <Clock className="w-3.5 h-3.5" />
-                        {post.read_time || 3} min čtení
-                      </span>
-                    </div>
-                    {post.category && (
-                      <span className="text-xs font-semibold text-[#3FA34D] bg-[#3FA34D]/10 px-2 py-0.5 rounded-full mb-2 inline-block">
-                        {post.category}
-                      </span>
-                    )}
-                    <h2 className="font-bold text-gray-900 mb-2 group-hover:text-[#3FA34D] transition-colors leading-snug" style={{ fontFamily: 'Poppins, sans-serif' }}>
-                      {post.title}
-                    </h2>
-                    <p className="text-sm text-gray-500 line-clamp-2 mb-4">{post.excerpt}</p>
-                    <span className="text-sm font-semibold text-[#3FA34D] flex items-center gap-1">
-                      Číst dál <ChevronRight className="w-4 h-4" />
-                    </span>
-                  </div>
-                </Link>
+                  <PostCard post={post} />
                 </Reveal>
               ))}
             </div>
@@ -154,52 +173,73 @@ export function BlogListPage() {
         </div>
       </section>
 
-      {/* Kalendář péče o zahradu – stálý obsah stránky (rady + odkazy na služby) */}
-      <section className="py-12 bg-white" data-testid="garden-calendar">
-        <div className="max-w-3xl mx-auto px-4 text-[#374151] leading-relaxed">
-          <h2 className="text-2xl font-bold text-[#1B4332] mb-3" style={{ fontFamily: 'Poppins, sans-serif' }}>
-            Kalendář péče o zahradu
-          </h2>
-          <p className="mb-6">
-            Co a kdy na zahradě dělat, aby byl trávník hustý a zahrada upravená. Rady vycházejí z naší práce ve Dvoře
-            Králové nad Labem a v podhůří Krkonoš, kde jaro přichází o něco později než v nížině. Termíny berte
-            jako orientační – rozhoduje hlavně počasí, teplota půdy a stav vaší zahrady.
-          </p>
-          <dl className="space-y-4">
-            {GARDEN_CALENDAR.map((m) => (
-              <div key={m.season} className="rounded-xl border border-gray-100 bg-gray-50 p-4">
-                <dt className="font-bold text-[#1B4332] mb-1">{m.season}</dt>
-                <dd>
-                  {m.text}{' '}
-                  <Link to={m.to} className="font-semibold text-[#2E8B3E] hover:underline">{m.link}</Link>
-                </dd>
-              </div>
+      <CutDivider />
+
+      <section className="b-sec b-slant" data-testid="garden-calendar" aria-labelledby="kalendar-h">
+        <div className="b-wrap">
+          <SectionHead
+            id="kalendar-h"
+            eyebrow="Kalendář"
+            title={<>Kalendář péče <em>o zahradu.</em></>}
+            text="Co a kdy na zahradě dělat, aby byl trávník hustý a zahrada upravená. Rady vycházejí z naší práce ve Dvoře Králové nad Labem a v podhůří Krkonoš, kde jaro přichází o něco později než v nížině. Termíny berte jako orientační – rozhoduje hlavně počasí, teplota půdy a stav vaší zahrady."
+          />
+          <dl className="b-grid-3" style={{ margin: 0 }}>
+            {GARDEN_CALENDAR.map((m, i) => (
+              <Reveal key={m.season} delay={(i % 3) * 80} variant="reveal-cut">
+                <div className="b-card" style={{ height: '100%', display: 'flex', flexDirection: 'column', gap: 10 }}>
+                  <dt className="b-h3" style={{ margin: 0, fontSize: 20 }}>{m.season}</dt>
+                  <dd style={{ margin: 0, display: 'flex', flexDirection: 'column', gap: 14, flex: 1 }}>
+                    <span className="b-muted">{m.text}</span>
+                    <Link to={m.to} className="b-link" style={{ marginTop: 'auto', alignSelf: 'flex-start' }}>{m.link} <Arrow className="ia" /></Link>
+                  </dd>
+                </div>
+              </Reveal>
             ))}
           </dl>
-          <p className="mt-6">
-            Na blogu postupně přidáváme podrobnější návody k péči o trávník, živé ploty, stromy i celou zahradu.
-            Píšeme z vlastní praxe na zahradách v našem kraji. Pokud vás zajímá téma, o kterém jsme ještě nepsali,
-            napište nám – rádi poradíme i bez objednávky. Odpovídáme do 24 hodin, nejrychleji přes WhatsApp.
-          </p>
-          <p className="mt-4">
-            Nechcete na nic z toho myslet? Domluvte si s námi{' '}
-            <Link to="/udrzba-zahrady" className="font-semibold text-[#2E8B3E] hover:underline">celoroční údržbu zahrady</Link>{' '}
-            – obhlídka i nacenění jsou zdarma.
-          </p>
+          <div className="b-prose" style={{ marginTop: 44 }}>
+            <p>
+              Na blogu postupně přidáváme podrobnější návody k péči o trávník, živé ploty, stromy i celou zahradu.
+              Píšeme z vlastní praxe na zahradách v našem kraji. Pokud vás zajímá téma, o kterém jsme ještě nepsali,
+              napište nám – rádi poradíme i bez objednávky. Odpovídáme do 24 hodin, nejrychleji přes WhatsApp.
+            </p>
+            <p>
+              Nechcete na nic z toho myslet? Domluvte si s námi{' '}
+              <Link to="/udrzba-zahrady">celoroční údržbu zahrady</Link>{' '}
+              – prohlídka i nacenění jsou zdarma.
+            </p>
+          </div>
         </div>
       </section>
+
+      <CutDivider />
+
+      <section className="b-sec tight" aria-labelledby="blog-sluzby-h">
+        <div className="b-wrap">
+          <SectionHead
+            id="blog-sluzby-h"
+            eyebrow="Nechcete to dělat sami?"
+            title={<>Postaráme se <em>za vás.</em></>}
+            text="Bezplatná prohlídka, cena předem a bez skrytých poplatků."
+          />
+          <div className="b-chips">
+            {SERVICES.map(sv => <Link key={sv.to} className="b-chip" to={sv.to}>{sv.name}</Link>)}
+          </div>
+        </div>
+      </section>
+
+      <FinalCTA />
     </div>
   );
 }
 
 // Stálý obsah blogu – sezónní rady s odkazy na služby
 const GARDEN_CALENDAR = [
-  { season: 'Březen – duben', text: 'Jarní úklid: shrabat listí a stařinu, ostříhat suché trvalky, vyčistit záhony. Jakmile trávník oschne, je čas na vertikutaci a první hnojení.', link: 'Jarní úklid zahrady', to: '/cisteni-zahrady' },
-  { season: 'Duben – květen', text: 'Tráva roste nejrychleji – sekat ideálně jednou týdně a ubírat jen třetinu výšky. Nejlepší období i na pokládku travního koberce.', link: 'Pravidelné sekání trávy', to: '/pravidelne-sekani-travy' },
-  { season: 'Květen – červen', text: 'Hlavní řez tújí a živých plotů po jarním růstu. Pozor na hnízdící ptáky v hustých keřích.', link: 'Stříhání tújí', to: '/strihani-tuji-cena' },
-  { season: 'Červenec – srpen', text: 'Za sucha sekat výš a méně často, zalévat vydatně a raději méně často. V srpnu druhý, lehčí řez živých plotů.', link: 'Stříhání keřů a živých plotů', to: '/strihani-keru-kaceni-stromu' },
-  { season: 'Září – říjen', text: 'Podzimní vertikutace a hnojení, dosev holých míst, průběžné hrabání listí. Poslední seč na kratší výšku před zimou.', link: 'Vertikutace trávníku', to: '/vertikutace-travniku' },
-  { season: 'Listopad – březen', text: 'Období vegetačního klidu je nejvhodnější na kácení stromů a zmlazovací řez. Dobrá doba i na vyčištění zarostlého pozemku, dokud nevyroste nová vegetace.', link: 'Kácení stromů', to: '/kaceni-stromu' },
+  { season: 'Březen–duben', text: 'Jarní úklid: shrabat listí a stařinu, ostříhat suché trvalky, vyčistit záhony. Jakmile trávník oschne, je čas na vertikutaci a první hnojení.', link: 'Jarní úklid zahrady', to: '/cisteni-zahrady' },
+  { season: 'Duben–květen', text: 'Tráva roste nejrychleji – sekat ideálně jednou týdně a ubírat jen třetinu výšky. Nejlepší období i na pokládku travního koberce.', link: 'Pravidelné sekání trávy', to: '/pravidelne-sekani-travy' },
+  { season: 'Květen–červen', text: 'Hlavní řez tújí a živých plotů po jarním růstu. Pozor na hnízdící ptáky v hustých keřích.', link: 'Stříhání tújí', to: '/strihani-tuji-cena' },
+  { season: 'Červenec–srpen', text: 'Za sucha sekat výš a méně často, zalévat vydatně a raději méně často. V srpnu druhý, lehčí řez živých plotů.', link: 'Stříhání keřů a živých plotů', to: '/strihani-keru-kaceni-stromu' },
+  { season: 'Září–říjen', text: 'Podzimní vertikutace a hnojení, dosev holých míst, průběžné hrabání listí. Poslední seč na kratší výšku před zimou.', link: 'Vertikutace trávníku', to: '/vertikutace-travniku' },
+  { season: 'Listopad–březen', text: 'Období vegetačního klidu je nejvhodnější na kácení stromů a zmlazovací řez. Dobrá doba i na vyčištění zarostlého pozemku, dokud nevyroste nová vegetace.', link: 'Kácení stromů', to: '/kaceni-stromu' },
 ];
 
 // ─── BLOG DETAIL PAGE ─────────────────────────────────────────────────────────
@@ -208,6 +248,7 @@ export function BlogDetailPage() {
   const [post, setPost] = useState(null);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
+  const navigate = useNavigate();
 
   useEffect(() => {
     let cancelled = false;
@@ -243,36 +284,64 @@ export function BlogDetailPage() {
     return () => { cancelled = true; };
   }, [slug]);
 
+  // Odkazy v textu článku (HTML z administrace) na vlastní stránky – např. na služby –
+  // otevřeme přes router, bez znovunačtení celého webu. Externí odkazy nechá prohlížeč.
+  const onContentClick = (e) => {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const a = e.target.closest && e.target.closest('a[href]');
+    if (!a || (a.target && a.target !== '_self') || a.hasAttribute('download')) return;
+    let url;
+    try { url = new URL(a.getAttribute('href'), window.location.href); } catch { return; }
+    if (url.origin !== window.location.origin && !/^https?:\/\/(www\.)?seknuto\.cz$/i.test(url.origin)) return;
+    e.preventDefault();
+    navigate(`${url.pathname}${url.search}${url.hash}`);
+  };
+
   if (loading) return (
-    <div className="min-h-screen flex items-center justify-center" aria-busy="true" aria-label="Načítání článku">
-      <div className="w-8 h-8 border-4 border-[#3FA34D] border-t-transparent rounded-full animate-spin" />
+    <div className="b-sec" style={{ minHeight: '70vh', display: 'grid', placeItems: 'center' }} aria-busy="true">
+      <div className="w-8 h-8 border-4 rounded-full animate-spin" style={{ borderColor: 'var(--g)', borderTopColor: 'transparent' }} />
+      <span className="sr-only">Načítání článku</span>
     </div>
   );
 
-  if (notFound) return (
-    <div className="min-h-screen flex items-center justify-center flex-col gap-4 pt-16">
-      <h1 className="text-2xl font-bold text-gray-900">Článek nenalezen</h1>
-      <Link to="/blog"><Button className="bg-[#3FA34D] hover:bg-[#2d7a38] rounded-full">Zpět na blog</Button></Link>
+  if (notFound || !post) return (
+    <div data-testid="blog-detail-page">
+      <SEOHead noindex title="Článek nenalezen | SeknuTo.cz" description="Tento článek neexistuje nebo byl odstraněn. Další tipy na péči o trávník, vertikutaci, hnojení a údržbu zahrady najdete na našem zahradním blogu SeknuTo.cz." canonical="https://seknuto.cz/blog" />
+      <PageHero
+        crumbs={[{ name: 'Blog', to: '/blog' }, { name: 'Nenalezeno' }]}
+        keyword="Zahradní blog"
+        title={<>Článek <em>nenalezen.</em></>}
+        ctas={false}
+        grass={false}
+      >
+        <div className="b-ctas">
+          <Link to="/blog" className="b-btn b-btn-primary"><Arrow left /> Zpět na blog</Link>
+        </div>
+      </PageHero>
     </div>
   );
+
+  const plain = post.content?.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim() || '';
+  const description = post.excerpt || plain.substring(0, 155) || `${post.title} – zahradní tip od SeknuTo.cz`;
+  const related = Array.isArray(post.related) ? post.related.filter(r => r && r.slug && r.title) : [];
 
   return (
-    <div className="min-h-screen" data-testid="blog-detail-page">
+    <div data-testid="blog-detail-page">
       <SEOHead
         title={post.title}
-        description={post.excerpt || post.content?.replace(/<[^>]+>/g, '').substring(0, 155) || `${post.title} – zahradní tip od SeknuTo.cz`}
+        description={description}
         canonical={`https://seknuto.cz/blog/${post.slug}`}
         image={post.cover_image || undefined}
         keywords={`${post.title}, zahradní blog, tipy pro zahradu Dvůr Králové${post.category ? `, ${post.category}` : ''}`}
         schema={[
           SCHEMAS.breadcrumb([
-            { name: 'Úvod', url: '/' },
+            { name: 'Domů', url: '/' },
             { name: 'Blog', url: '/blog' },
             { name: post.title, url: `/blog/${post.slug}` },
           ]),
           SCHEMAS.blogPost({
             title: post.title,
-            description: post.excerpt || post.content?.replace(/<[^>]+>/g, '').substring(0, 155) || '',
+            description: post.excerpt || plain.substring(0, 155) || '',
             slug: post.slug,
             datePublished: post.published_at,
             dateModified: post.updated_at || post.published_at,
@@ -280,67 +349,80 @@ export function BlogDetailPage() {
           }),
         ]}
       />
-      {/* Cover */}
-      <Reveal>
-      {post.cover_image ? (
-        <div className="relative h-64 md:h-80 overflow-hidden mt-16">
-          <img src={post.cover_image} alt={`${post.title} – zahradní tipy SeknuTo.cz`} className="w-full h-full object-cover" fetchpriority="high" />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#1B4332]/80 to-transparent" />
-          <div className="absolute bottom-8 left-0 right-0 max-w-3xl mx-auto px-4">
-            <span className="text-xs font-semibold text-[#52B788] uppercase tracking-wide">{post.category}</span>
-            <h1 className="text-3xl md:text-4xl font-bold text-white mt-1 leading-tight" style={{ fontFamily: 'Poppins, sans-serif' }}>
-              {post.title}
-            </h1>
-          </div>
+
+      <PageHero
+        crumbs={[{ name: 'Blog', to: '/blog' }, { name: post.title }]}
+        keyword={post.category || 'Zahradní blog'}
+        title={post.title}
+        ctas={false}
+        grass={false}
+      >
+        <div className="b-small flex flex-wrap items-center gap-x-6 gap-y-2" style={{ marginTop: 22, fontSize: 15 }}>
+          <span className="flex items-center gap-1.5">
+            <User className="w-4 h-4" style={{ color: 'var(--g)' }} aria-hidden="true" /> {post.author || 'SeknuTo.cz'}
+          </span>
+          {fmtDate(post.published_at, true) && (
+            <span className="flex items-center gap-1.5">
+              <Calendar className="w-4 h-4" style={{ color: 'var(--g)' }} aria-hidden="true" />
+              <time dateTime={post.published_at}>{fmtDate(post.published_at, true)}</time>
+            </span>
+          )}
+          <span className="flex items-center gap-1.5 b-num">
+            <Clock className="w-4 h-4" style={{ color: 'var(--g)' }} aria-hidden="true" /> {post.read_time || 3} min čtení
+          </span>
         </div>
-      ) : (
-        <div className="pt-28 pb-8 bg-gradient-to-br from-[#1B4332] to-[#2D6A4F]">
-          <div className="max-w-3xl mx-auto px-4">
-            <span className="text-xs font-semibold text-[#52B788] uppercase tracking-wide">{post.category}</span>
-            <h1 className="text-3xl md:text-4xl font-bold text-white mt-1" style={{ fontFamily: 'Poppins, sans-serif' }}>
-              {post.title}
-            </h1>
-          </div>
+      </PageHero>
+
+      <section className="b-sec tight">
+        <div className="b-wrap">
+          <article style={{ maxWidth: 760, margin: '0 auto' }}>
+            {post.cover_image && (
+              <Reveal>
+                <div className="b-media aspect-video" style={{ marginBottom: 40 }}>
+                  <CoverImg src={post.cover_image} alt={`${post.title} – zahradní tipy SeknuTo.cz`} eager />
+                </div>
+              </Reveal>
+            )}
+
+            {/* Render content as HTML */}
+            <div
+              className="b-prose"
+              onClick={onContentClick}
+              dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(post.content) }}
+              data-testid="blog-content"
+            />
+
+            {/* CTA na konci článku */}
+            <aside className="b-card" style={{ marginTop: 56, padding: 'clamp(28px,4vw,44px)' }} aria-labelledby="blog-cta-h">
+              <span className="b-eyebrow">Bezplatná prohlídka</span>
+              <h2 className="b-h3" id="blog-cta-h" style={{ marginTop: 14 }}>Nechcete to řešit sami? <em>Nechte to na nás.</em></h2>
+              <p className="b-muted" style={{ margin: '10px 0 22px' }}>
+                Přijedeme, prohlédneme zahradu a cenu řekneme předem – bez skrytých poplatků. Do 50 km od Dvora Králové nad Labem.
+              </p>
+              <div className="b-ctas">
+                <BookLink className="b-btn b-btn-primary magnet">Bezplatná prohlídka – vybrat termín <Arrow /></BookLink>
+                <a className="b-btn b-btn-ghost magnet" href={PHONE_HREF}><PhoneIcon width="18" height="18" /> {PHONE}</a>
+              </div>
+            </aside>
+
+            <div style={{ marginTop: 32 }}>
+              <Link to="/blog" className="b-link"><Arrow left className="ia" /> Zpět na blog</Link>
+            </div>
+          </article>
         </div>
+      </section>
+
+      {/* Související články (pokud je backend posílá) */}
+      {related.length > 0 && (
+        <section className="b-sec b-alt" aria-labelledby="related-h">
+          <div className="b-wrap">
+            <SectionHead id="related-h" eyebrow="Čtěte dál" title={<>Související <em>články.</em></>} />
+            <div className="b-grid-3">
+              {related.slice(0, 3).map(r => <PostCard key={r.slug} post={r} headingTag="h3" />)}
+            </div>
+          </div>
+        </section>
       )}
-      </Reveal>
-
-      {/* Content */}
-      <article className="max-w-3xl mx-auto px-4 py-10">
-        <div className="flex items-center gap-4 text-sm text-gray-400 mb-8 pb-6 border-b border-gray-100">
-          <span className="flex items-center gap-1.5">
-            <User className="w-4 h-4" /> {post.author || 'SeknuTo.cz'}
-          </span>
-          <span className="flex items-center gap-1.5">
-            <Calendar className="w-4 h-4" /> {new Date(post.published_at).toLocaleDateString('cs-CZ', { day: 'numeric', month: 'long', year: 'numeric' })}
-          </span>
-          <span className="flex items-center gap-1.5">
-            <Clock className="w-4 h-4" /> {post.read_time || 3} min čtení
-          </span>
-        </div>
-
-        {/* Render content as HTML */}
-        <div
-          className="prose prose-green max-w-none text-gray-700 leading-relaxed
-            [&_h2]:font-bold [&_h2]:text-2xl [&_h2]:text-[#1B4332] [&_h2]:mt-8 [&_h2]:mb-4
-            [&_h3]:font-semibold [&_h3]:text-xl [&_h3]:text-[#2D6A4F] [&_h3]:mt-6 [&_h3]:mb-3
-            [&_p]:mb-4 [&_ul]:my-4 [&_ul]:pl-6 [&_li]:mb-2 [&_li]:list-disc
-            [&_strong]:text-[#1B4332] [&_a]:text-[#3FA34D] [&_a]:underline"
-          dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(post.content) }}
-          data-testid="blog-content"
-        />
-
-        <div className="mt-12 pt-8 border-t border-gray-100 flex items-center justify-between flex-wrap gap-4">
-          <Link to="/blog" className="flex items-center gap-2 text-[#3FA34D] font-semibold hover:text-[#2d7a38]">
-            <ArrowLeft className="w-4 h-4" /> Zpět na blog
-          </Link>
-          <Link to="/rezervace">
-            <Button className="bg-[#3FA34D] hover:bg-[#2d7a38] rounded-full px-6">
-              Objednat sekání <ArrowRight className="w-4 h-4 ml-2" />
-            </Button>
-          </Link>
-        </div>
-      </article>
     </div>
   );
 }

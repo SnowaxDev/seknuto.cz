@@ -1,5 +1,5 @@
 /**
- * Odkud poptávka přišla – pro offline konverze (poptávka → obhlídka → zakázka).
+ * Odkud poptávka přišla – pro offline konverze (poptávka → prohlídka → zakázka).
  *
  * Při vstupu na web zachytíme parametry reklamy (gclid, gbraid, wbraid, utm_*)
  * a vstupní stránku. S odesláním formuláře je pošleme do backendu spolu s GA

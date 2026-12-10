@@ -54,55 +54,71 @@ const CookieConsent = () => {
 
   if (!open) return null;
 
+  // Tmavý brand. Pozice (nad sticky lištou na mobilu, vlevo dole na desktopu)
+  // zůstává z .cookie-consent v index.css – inline se přebíjí jen vzhled.
+  const panel = {
+    background: 'var(--bg-2)',
+    border: '1px solid var(--line)',
+    boxShadow: '0 20px 50px -18px rgba(0, 0, 0, 0.75)',
+    color: 'var(--fg)',
+    borderRadius: 'var(--r)',
+  };
+  const row = { display: 'flex', alignItems: 'flex-start', gap: 8, fontSize: 12, lineHeight: 1.45, color: 'var(--fg-2)', cursor: 'pointer' };
+  const check = { marginTop: 2, accentColor: 'var(--g)', flex: 'none' };
+  const strong = { color: 'var(--fg)', fontWeight: 600 };
+  const btn = { flex: '1 1 7rem', minHeight: 42, padding: '0 14px', fontSize: 14 };
+
   return (
     <div
       className="cookie-consent"
+      style={panel}
       role="dialog"
       aria-live="polite"
       aria-label="Nastavení cookies"
       data-testid="cookie-consent"
     >
-      <div className="max-w-3xl mx-auto">
-        <p className="text-xs sm:text-sm text-gray-700 leading-snug">
+      <div style={{ maxWidth: '48rem', margin: '0 auto' }}>
+        <p style={{ margin: 0, fontSize: 13, lineHeight: 1.45, color: 'var(--fg-2)' }}>
           Cookies používáme k měření návštěvnosti a vyhodnocení reklamy. Bez souhlasu se
           nic takového neukládá.{' '}
-          <Link to="/gdpr#cookies" className="text-[#2E8B3E] underline underline-offset-2">Více informací</Link>
+          <Link to="/gdpr#cookies" className="b-link" style={{ fontWeight: 500 }}>Více informací</Link>
         </p>
 
         {showSettings && (
-          <div className="mt-2 space-y-1.5" data-testid="cookie-settings">
-            <label className="flex items-start gap-2 text-xs text-gray-500">
-              <input type="checkbox" checked disabled className="mt-0.5 accent-[#3FA34D]" />
-              <span><strong className="text-gray-700">Nezbytné</strong> – chod webu a uložení této volby. Vždy zapnuté.</span>
+          <div style={{ marginTop: 10, display: 'grid', gap: 8 }} data-testid="cookie-settings">
+            <label style={{ ...row, color: 'var(--fg-3)', cursor: 'default' }}>
+              <input type="checkbox" checked disabled style={check} />
+              <span><strong style={{ color: 'var(--fg-2)', fontWeight: 600 }}>Nezbytné</strong> – chod webu a uložení této volby. Vždy zapnuté.</span>
             </label>
-            <label className="flex items-start gap-2 text-xs text-gray-700 cursor-pointer">
+            <label style={row}>
               <input
                 type="checkbox"
                 checked={analytics}
                 onChange={(e) => setAnalytics(e.target.checked)}
-                className="mt-0.5 accent-[#3FA34D]"
+                style={check}
                 data-testid="consent-analytics"
               />
-              <span><strong>Analytické</strong> – Google Analytics: kolik lidí web navštíví a co je zajímá.</span>
+              <span><strong style={strong}>Analytické</strong> – Google Analytics: kolik lidí web navštíví a co je zajímá.</span>
             </label>
-            <label className="flex items-start gap-2 text-xs text-gray-700 cursor-pointer">
+            <label style={row}>
               <input
                 type="checkbox"
                 checked={marketing}
                 onChange={(e) => setMarketing(e.target.checked)}
-                className="mt-0.5 accent-[#3FA34D]"
+                style={check}
                 data-testid="consent-marketing"
               />
-              <span><strong>Marketingové</strong> – Google Ads: vyhodnocení, která reklama přivedla poptávku.</span>
+              <span><strong style={strong}>Marketingové</strong> – Google Ads: vyhodnocení, která reklama přivedla poptávku.</span>
             </label>
           </div>
         )}
 
-        <div className="flex flex-wrap gap-2 mt-2">
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>
           <button
             type="button"
             onClick={() => decide({ analytics: true, marketing: true })}
-            className="flex-1 min-w-[7rem] min-h-[40px] px-3 rounded-lg bg-[#2E8B3E] text-white text-sm font-semibold"
+            className="b-btn b-btn-primary sm"
+            style={btn}
             data-testid="consent-accept"
           >
             Přijmout vše
@@ -110,7 +126,8 @@ const CookieConsent = () => {
           <button
             type="button"
             onClick={() => decide({ analytics: false, marketing: false })}
-            className="flex-1 min-w-[7rem] min-h-[40px] px-3 rounded-lg border-2 border-gray-300 text-gray-800 text-sm font-semibold"
+            className="b-btn b-btn-ghost sm"
+            style={btn}
             data-testid="consent-reject"
           >
             Odmítnout
@@ -119,7 +136,8 @@ const CookieConsent = () => {
             <button
               type="button"
               onClick={() => decide({ analytics, marketing })}
-              className="flex-1 min-w-[7rem] min-h-[40px] px-3 rounded-lg border-2 border-[#2E8B3E] text-[#2E8B3E] text-sm font-semibold"
+              className="b-btn b-btn-ghost sm"
+              style={{ ...btn, boxShadow: 'inset 0 0 0 1.5px var(--g)', color: 'var(--g-lt)' }}
               data-testid="consent-save"
             >
               Uložit volbu
@@ -128,7 +146,8 @@ const CookieConsent = () => {
             <button
               type="button"
               onClick={() => setShowSettings(true)}
-              className="flex-1 min-w-[7rem] min-h-[40px] px-3 rounded-lg text-gray-700 text-sm font-semibold underline underline-offset-2"
+              className="b-btn sm"
+              style={{ ...btn, background: 'transparent', color: 'var(--fg-2)', textDecoration: 'underline', textUnderlineOffset: 3 }}
               data-testid="consent-settings"
             >
               Nastavení

@@ -1,23 +1,31 @@
 import { Link } from 'react-router-dom';
-import { CheckCircle, ArrowRight, MessageCircle, Leaf, Tag } from 'lucide-react';
-import { Button } from '../components/ui/button';
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '../components/ui/accordion';
+import { MessageCircle, Tag } from 'lucide-react';
 import SEOHead, { SCHEMAS } from '../components/SEOHead';
 import Reveal from '../components/Reveal';
 import BeforeAfterSlider from '../components/BeforeAfterSlider';
+import { PageHero, SectionHead, FAQ, FinalCTA, CutDivider, SlashList } from '../components/brand/Bits';
+import { Arrow } from '../components/brand/Arrow';
+import { SERVICES, CITIES } from '../components/brand/siteData';
 import { TOPIC_PAGES } from '../data/topicPages';
 import TOPIC_PHOTOS from '../data/topicPhotos.json';
 import { whatsappHref } from '../config/contact';
 
 /**
  * Tematická SEO stránka (audit bod 17) – šablona podle stránek měst:
- * hero s CTA, vlastní text, fotka ze skutečné zakázky, cena po obhlídce, FAQ, CTA.
+ * hero s CTA, vlastní text, fotka ze skutečné zakázky, cena po prohlídce, FAQ, CTA.
  * Obsah je v data/topicPages.js.
  *
  * CTA vede na poptávku a WhatsApp, ne na telefon – majitel hovory často
  * nestihne vzít a poptávku/zprávu vyřídí spolehlivěji.
  */
 const srcSet = (variants) => Object.entries(variants).map(([w, url]) => `${url} ${w}w`).join(', ');
+
+// H1 = přesně page.h1 (hlídá e2e/obsah.spec.js). Část za pomlčkou („cena“)
+// zvýrazníme zelenou kurzívou – textový obsah nadpisu se tím nemění.
+const heroTitle = (h1) => {
+  const i = h1.indexOf(' – ');
+  return i < 0 ? h1 : <>{h1.slice(0, i)} – <em>{h1.slice(i + 3)}</em></>;
+};
 
 const TopicLandingPage = ({ slug }) => {
   const page = TOPIC_PAGES[slug];
@@ -26,9 +34,13 @@ const TopicLandingPage = ({ slug }) => {
   const photo = TOPIC_PHOTOS[page.photoTopic];
   const bookingHref = `/rezervace?sluzba=${page.photoTopic}`;
   const waHref = whatsappHref(`Dobrý den, mám zájem o nacenění: ${page.h1}. `);
+  const priceIdx = page.sections.findIndex((s) => /cen/i.test(s.h2));
+  const relatedTo = new Set(page.related.map((r) => r.to));
+  const moreServices = SERVICES.filter((s) => !relatedTo.has(s.to) && s.to !== `/${slug}`);
+  const cities = CITIES.filter((c) => c.to !== `/${slug}`);
 
   return (
-    <div className="min-h-screen pt-16" data-testid={`topic-${slug}`}>
+    <div data-testid={`topic-${slug}`}>
       <SEOHead
         title={page.metaTitle}
         description={page.metaDescription}
@@ -38,184 +50,163 @@ const TopicLandingPage = ({ slug }) => {
           SCHEMAS.service({ name: page.h1, description: page.metaDescription, areaServed: page.areaServed, url: `/${slug}` }),
           SCHEMAS.faqPage(page.faq),
           SCHEMAS.breadcrumb([
-            { name: 'Úvod', url: '/' },
+            { name: 'Domů', url: '/' },
             { name: page.h1, url: `/${slug}` },
           ]),
         ]}
       />
 
-      {/* Hero */}
-      <section className="py-12 bg-gradient-to-b from-[#F0FDF4] to-white">
-        <Reveal className="max-w-4xl mx-auto px-4 text-center">
-          <div className="inline-flex items-center gap-2 bg-white border border-[#3FA34D]/30 rounded-full px-4 py-1.5 mb-4">
-            <Leaf className="w-4 h-4 text-[#3FA34D]" aria-hidden="true" />
-            <span className="text-sm font-medium text-[#2E8B3E]">{page.badge}</span>
-          </div>
-          <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 mb-4" style={{ fontFamily: 'Poppins, sans-serif' }}>
-            {page.h1}
-          </h1>
-          <p className="text-gray-600 max-w-2xl mx-auto mb-8 text-base sm:text-lg">{page.lead}</p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link to={bookingHref} data-track-location="hero">
-              <Button size="lg" className="w-full bg-[#2E8B3E] hover:bg-[#256F32] text-white rounded-full px-8 h-14 text-base font-bold shadow-lg">
-                Nezávazná poptávka zdarma
-                <ArrowRight className="w-5 h-5 ml-2" aria-hidden="true" />
-              </Button>
-            </Link>
-            <a href={waHref} target="_blank" rel="noopener noreferrer" data-track-location="hero">
-              <Button size="lg" variant="outline" className="w-full border-2 border-[#2E8B3E] text-[#2E8B3E] hover:bg-[#F0FDF4] rounded-full px-8 h-14 text-base font-bold">
-                <MessageCircle className="w-5 h-5 mr-2" aria-hidden="true" />
-                Poslat fotku na WhatsApp
-              </Button>
-            </a>
-          </div>
-        </Reveal>
-      </section>
+      <PageHero
+        crumbs={[{ name: page.h1 }]}
+        eyebrow={page.badge}
+        title={heroTitle(page.h1)}
+        lead={page.lead}
+        ctas={false}
+      >
+        <div className="b-ctas" data-track-location="hero">
+          {/* Plná rezervace s předvybranou službou (?sluzba=…) – okno prohlídky předvýběr neumí */}
+          <Link className="b-btn b-btn-primary magnet" to={bookingHref}>Bezplatná prohlídka – vybrat termín <Arrow /></Link>
+          <a className="b-btn b-btn-ghost magnet" href={waHref} target="_blank" rel="noopener noreferrer">
+            <MessageCircle size={18} aria-hidden="true" /> Poslat fotku na WhatsApp
+          </a>
+        </div>
+        <div className="b-facts" style={{ marginTop: 44 }}>
+          {[['Zdarma', 'prohlídka i nacenění'], ['24 h', 'odpověď na poptávku'], ['Předem', 'cena bez skrytých poplatků']].map(([b, t]) => (
+            <div className="b-fact" key={t}><b>{b}</b><span>{t}</span></div>
+          ))}
+        </div>
+      </PageHero>
 
       {/* Obsah */}
-      <article className="max-w-3xl mx-auto px-4 py-10 space-y-10">
-        {page.sections.map((section, i) => (
-          <Reveal as="section" key={section.h2}>
-            <h2 className="text-2xl font-bold text-gray-900 mb-4" style={{ fontFamily: 'Poppins, sans-serif' }}>
-              {section.h2}
-            </h2>
-            {(section.paragraphs || []).map((p) => (
-              <p key={p.slice(0, 32)} className="text-gray-700 leading-relaxed mb-4">{p}</p>
+      <section className="b-sec" aria-label={page.h1}>
+        <div className="b-wrap grid gap-14 lg:grid-cols-[minmax(0,1fr)_340px]">
+          <article className="b-prose" style={{ maxWidth: 780 }}>
+            {page.sections.map((section, i) => (
+              <Reveal as="section" key={section.h2}>
+                <h2 style={i === 0 ? { marginTop: 0 } : undefined}>{section.h2}</h2>
+                {(section.paragraphs || []).map((p) => <p key={p.slice(0, 32)}>{p}</p>)}
+                {section.bullets && <SlashList items={section.bullets} />}
+                {section.steps && (
+                  <ol style={{ listStyle: 'none', padding: 0, display: 'grid', gap: 12 }}>
+                    {section.steps.map((step, n) => (
+                      <li key={step.slice(0, 32)} className="b-card" style={{ display: 'flex', gap: 16, alignItems: 'flex-start', margin: 0, padding: '16px 20px' }}>
+                        <span className="b-num" style={{ font: '900 22px/1.2 Montserrat', color: 'var(--g)', minWidth: 30 }}>{String(n + 1).padStart(2, '0')}</span>
+                        <span>{step}</span>
+                      </li>
+                    ))}
+                  </ol>
+                )}
+
+                {/* Cena hned u sekce, která ji vysvětluje */}
+                {i === priceIdx && (
+                  <div className="b-card" style={{ display: 'flex', gap: 14, alignItems: 'flex-start', marginTop: 20, boxShadow: 'inset 0 0 0 1.5px var(--g)' }} data-testid="topic-price">
+                    <Tag size={20} style={{ color: 'var(--g)', flexShrink: 0, marginTop: 3 }} aria-hidden="true" />
+                    <p style={{ margin: 0 }}>
+                      Cenu nezveřejňujeme paušálně – každá zahrada je jiná. Přesnou cenu vám řekneme <strong>předem a zdarma</strong> po bezplatné prohlídce (nebo z fotky přes WhatsApp). Bez závazku a bez skrytých poplatků.
+                    </p>
+                  </div>
+                )}
+              </Reveal>
             ))}
-            {section.bullets && (
-              <ul className="space-y-2">
-                {section.bullets.map((b) => (
-                  <li key={b.slice(0, 32)} className="flex items-start gap-3 text-gray-700">
-                    <CheckCircle className="w-5 h-5 text-[#3FA34D] shrink-0 mt-0.5" aria-hidden="true" />
-                    <span>{b}</span>
-                  </li>
-                ))}
-              </ul>
-            )}
-            {section.steps && (
-              <ol className="space-y-3">
-                {section.steps.map((step, n) => (
-                  <li key={step.slice(0, 32)} className="flex items-start gap-3 text-gray-700">
-                    <span className="w-7 h-7 rounded-full bg-[#3FA34D] text-white text-sm font-bold flex items-center justify-center shrink-0">{n + 1}</span>
-                    <span className="pt-0.5">{step}</span>
-                  </li>
-                ))}
-              </ol>
+
+            {page.realizace && (
+              <Reveal as="section" data-testid="topic-realizace">
+                <h2>{page.realizace.title}</h2>
+                <p>{page.realizace.text}</p>
+                <div className="grid sm:grid-cols-2 gap-4">
+                  {page.realizace.items.map((it) => (
+                    <BeforeAfterSlider
+                      key={it.name}
+                      before={`/reference/${it.name}-pred-768.webp`}
+                      after={`/reference/${it.name}-po-768.webp`}
+                      beforeSrcSet={`/reference/${it.name}-pred-480.webp 480w, /reference/${it.name}-pred-768.webp 768w`}
+                      afterSrcSet={`/reference/${it.name}-po-480.webp 480w, /reference/${it.name}-po-768.webp 768w`}
+                      sizes="(min-width: 640px) 360px, 100vw"
+                      width={768}
+                      height={1024}
+                      alt={it.alt}
+                      className="aspect-[3/4] b-media"
+                    />
+                  ))}
+                </div>
+              </Reveal>
             )}
 
-            {/* Cena hned u sekce, která ji vysvětluje */}
-            {i === page.sections.findIndex((s) => /cen/i.test(s.h2)) && (
-              <div className="mt-6 rounded-2xl border border-[#3FA34D]/30 bg-[#F0FDF4] p-5 flex items-start gap-3" data-testid="topic-price">
-                <Tag className="w-5 h-5 text-[#2E8B3E] shrink-0 mt-0.5" aria-hidden="true" />
-                <p className="text-gray-800">
-                  Cenu nezveřejňujeme paušálně – každá zahrada je jiná. Přesnou cenu vám řekneme <strong>předem a zdarma</strong> po bezplatné obhlídce (nebo z fotky přes WhatsApp). Bez závazku a bez skrytých poplatků.
-                </p>
-              </div>
-            )}
-          </Reveal>
-        ))}
-
-        {page.realizace && (
-          <Reveal as="section" data-testid="topic-realizace">
-            <h2 className="text-2xl font-bold text-gray-900 mb-2" style={{ fontFamily: 'Poppins, sans-serif' }}>
-              {page.realizace.title}
-            </h2>
-            <p className="text-gray-700 mb-5">{page.realizace.text}</p>
-            <div className="grid sm:grid-cols-2 gap-4">
-              {page.realizace.items.map((it) => (
+            {photo && (
+              <Reveal as="figure" className="b-media" style={{ margin: '40px 0 0' }} data-testid="topic-photo">
                 <BeforeAfterSlider
-                  key={it.name}
-                  before={`/reference/${it.name}-pred-768.webp`}
-                  after={`/reference/${it.name}-po-768.webp`}
-                  beforeSrcSet={`/reference/${it.name}-pred-480.webp 480w, /reference/${it.name}-pred-768.webp 768w`}
-                  afterSrcSet={`/reference/${it.name}-po-480.webp 480w, /reference/${it.name}-po-768.webp 768w`}
-                  sizes="(min-width: 640px) 360px, 100vw"
-                  width={768}
-                  height={1024}
-                  alt={it.alt}
-                  className="aspect-[3/4] rounded-2xl overflow-hidden border border-gray-100"
+                  before={photo.before[768]}
+                  after={photo.after[768]}
+                  beforeSrcSet={srcSet(photo.before)}
+                  afterSrcSet={srcSet(photo.after)}
+                  sizes="(min-width: 768px) 720px, 100vw"
+                  width={1200}
+                  height={900}
+                  alt={photo.alt}
+                  className="aspect-[4/3]"
                 />
-              ))}
+                <figcaption className="b-small b-muted" style={{ padding: '12px 16px' }}>
+                  Naše zakázka: <Link to={`/nase-prace/${photo.slug}`} className="b-link">{photo.title}</Link>
+                  {photo.location ? ` – ${photo.location}` : ''}
+                </figcaption>
+              </Reveal>
+            )}
+          </article>
+
+          {/* Boční výzva – cena předem, prohlídka zdarma */}
+          <aside className="lg:sticky lg:top-28 self-start" aria-label="Nezávazná poptávka">
+            <div className="b-card">
+              <span className="b-eyebrow">Cena předem</span>
+              <h2 className="b-h3" style={{ marginTop: 14 }}>Chcete znát cenu <em>pro vaši zahradu?</em></h2>
+              <p className="b-muted" style={{ marginTop: 10 }}>
+                Napište nám, co potřebujete. Odpovíme do 24 hodin a cenu řekneme předem – zdarma a bez závazku.
+              </p>
+              <div style={{ display: 'grid', gap: 10, marginTop: 20 }} data-track-location="cta">
+                <Link className="b-btn b-btn-primary block" to={bookingHref}>Bezplatná prohlídka – vybrat termín <Arrow /></Link>
+                <a className="b-btn b-btn-ghost block" href={waHref} target="_blank" rel="noopener noreferrer">
+                  <MessageCircle size={18} aria-hidden="true" /> WhatsApp
+                </a>
+              </div>
             </div>
-          </Reveal>
-        )}
-
-        {photo && (
-          <Reveal as="figure" className="rounded-2xl overflow-hidden border border-gray-100 shadow-sm" data-testid="topic-photo">
-            <BeforeAfterSlider
-              before={photo.before[768]}
-              after={photo.after[768]}
-              beforeSrcSet={srcSet(photo.before)}
-              afterSrcSet={srcSet(photo.after)}
-              sizes="(min-width: 768px) 720px, 100vw"
-              width={1200}
-              height={900}
-              alt={photo.alt}
-              className="aspect-[4/3]"
-            />
-            <figcaption className="px-4 py-3 text-sm text-gray-600">
-              Naše zakázka: <Link to={`/nase-prace/${photo.slug}`} className="font-semibold text-[#2E8B3E] hover:underline">{photo.title}</Link>
-              {photo.location ? ` – ${photo.location}` : ''}
-            </figcaption>
-          </Reveal>
-        )}
-      </article>
-
-      {/* FAQ */}
-      <section className="py-12 bg-gray-50">
-        <div className="max-w-3xl mx-auto px-4">
-          <h2 className="text-2xl font-bold text-center text-gray-900 mb-8" style={{ fontFamily: 'Poppins, sans-serif' }}>
-            Časté dotazy
-          </h2>
-          <Accordion type="single" collapsible className="space-y-3">
-            {page.faq.map((item, i) => (
-              <AccordionItem key={item.question} value={`faq-${i}`} className="bg-white rounded-xl border border-gray-100 px-5">
-                <AccordionTrigger className="text-left font-semibold text-gray-900 text-sm py-4">{item.question}</AccordionTrigger>
-                <AccordionContent className="text-sm text-gray-600 pb-4">{item.answer}</AccordionContent>
-              </AccordionItem>
-            ))}
-          </Accordion>
+          </aside>
         </div>
       </section>
 
-      {/* Související stránky */}
-      <nav className="py-10 bg-white border-t border-gray-100" aria-label="Související služby">
-        <div className="max-w-4xl mx-auto px-4 flex flex-wrap justify-center gap-2.5">
-          {page.related.map((r) => (
-            <Link key={r.to} to={r.to}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-gray-200 text-sm text-gray-700 hover:border-[#3FA34D] hover:text-[#1B4332] hover:bg-[#F0FDF4] transition-all">
-              <Leaf className="w-3.5 h-3.5 text-[#3FA34D]" aria-hidden="true" />
-              {r.label}
-            </Link>
-          ))}
+      <FAQ
+        alt
+        headingId="topic-faq"
+        items={page.faq.map((f) => ({ q: f.question, a: f.answer }))}
+        title={<>{page.h1}: <em>časté dotazy.</em></>}
+        text="Nenašli jste odpověď? Napište nám na WhatsApp nebo pošlete nezávaznou poptávku."
+      />
+
+      <CutDivider />
+
+      {/* Související stránky – interní prolinkování */}
+      <nav className="b-sec" aria-labelledby="related-h">
+        <div className="b-wrap">
+          <SectionHead
+            id="related-h"
+            eyebrow="Související"
+            title={<>Mohlo by vás <em>zajímat.</em></>}
+            text="Služby rádi spojíme do jedné návštěvy – jedna prohlídka, jedna cena předem."
+          />
+          <div className="b-chips">
+            {page.related.map((r) => <Link key={r.to} className="b-chip on" to={r.to}>{r.label}</Link>)}
+            {moreServices.map((s) => <Link key={s.to} className="b-chip" to={s.to}>{s.name}</Link>)}
+            {!relatedTo.has('/sluzby') && <Link className="b-chip" to="/sluzby">Všechny služby</Link>}
+          </div>
+          <h3 className="b-h3" style={{ marginTop: 48, marginBottom: 18 }}>Kde působíme</h3>
+          <div className="b-chips">
+            {cities.map((c) => <Link key={c.to} className="b-chip" to={c.to}>Sekání trávy {c.name}</Link>)}
+          </div>
         </div>
       </nav>
 
-      {/* CTA */}
-      <section className="py-12 bg-[#1B4332]">
-        <div className="max-w-4xl mx-auto px-4 text-center">
-          <h2 className="text-2xl md:text-3xl font-bold text-white mb-3" style={{ fontFamily: 'Poppins, sans-serif' }}>
-            Chcete znát cenu pro vaši zahradu?
-          </h2>
-          <p className="text-white/80 mb-8 max-w-xl mx-auto">
-            Napište nám, co potřebujete. Odpovíme do 24 hodin a cenu řekneme předem – zdarma a bez závazku.
-          </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link to={bookingHref} data-track-location="cta">
-              <Button size="lg" className="w-full bg-[#3FA34D] hover:bg-[#2d7a38] text-white rounded-full px-8 h-14 font-bold">
-                Nezávazná poptávka
-                <ArrowRight className="w-5 h-5 ml-2" aria-hidden="true" />
-              </Button>
-            </Link>
-            <a href={waHref} target="_blank" rel="noopener noreferrer" data-track-location="cta">
-              <Button size="lg" variant="outline" className="w-full border-2 border-white/40 bg-transparent text-white hover:bg-white/10 rounded-full px-8 h-14 font-bold">
-                <MessageCircle className="w-5 h-5 mr-2" aria-hidden="true" />
-                WhatsApp
-              </Button>
-            </a>
-          </div>
-        </div>
-      </section>
+      <FinalCTA
+        q="Chcete znát cenu pro vaši zahradu?"
+        sub="Prohlídka a cenová nabídka zdarma · Odpověď do 24 hodin · Dvůr Králové nad Labem a okolí do 50 km"
+      />
     </div>
   );
 };

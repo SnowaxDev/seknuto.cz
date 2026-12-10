@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight, Building2, Quote, Star } from 'lucide-react';
+import { Building2, Quote } from 'lucide-react';
 import Reveal from './Reveal';
+import { Arrow, Star } from './brand/Arrow';
 import { PARTNERS, CLIENT_TYPES, partnersWithQuote } from '../config/partners';
 
 /**
@@ -12,19 +13,29 @@ import { PARTNERS, CLIENT_TYPES, partnersWithQuote } from '../config/partners';
  *
  * Pruh je v DOM dvakrát za sebou (druhá kopie aria-hidden), animace posouvá
  * o polovinu → plynulá smyčka. Při prefers-reduced-motion se nehýbe a zalomí.
+ *
+ * Brand „Čistý řez“: tmavé pozadí, loga na světlé destičce (aby byla čitelná
+ * i tmavá loga), reference jako tmavá karta se zelenými hvězdami.
  */
+const logoPlate = {
+  display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+  padding: '10px 18px', borderRadius: 10, background: 'var(--fg)',
+};
+
 const PartnerItem = ({ partner }) => {
   const content = partner.logo ? (
-    <img
-      src={partner.logo}
-      alt={partner.name}
-      width={partner.width || 140}
-      height={partner.height || 48}
-      loading="lazy"
-      className="h-10 md:h-12 w-auto object-contain grayscale opacity-70 group-hover:grayscale-0 group-hover:opacity-100 transition-all"
-    />
+    <span style={logoPlate} className="opacity-80 group-hover:opacity-100 transition-opacity">
+      <img
+        src={partner.logo}
+        alt={partner.name}
+        width={partner.width || 140}
+        height={partner.height || 48}
+        loading="lazy"
+        className="h-8 md:h-10 w-auto object-contain"
+      />
+    </span>
   ) : (
-    <span className="text-lg md:text-xl font-bold text-[#374151] group-hover:text-[#1B4332] transition-colors" style={{ fontFamily: 'Poppins, sans-serif' }}>
+    <span style={{ font: '800 clamp(18px,1.8vw,22px)/1 Montserrat, sans-serif', letterSpacing: '-.02em', color: 'var(--fg-2)' }} className="group-hover:text-[var(--fg)] transition-colors">
       {partner.name}
     </span>
   );
@@ -38,8 +49,11 @@ const PartnerItem = ({ partner }) => {
 };
 
 const ClientTypeItem = ({ label }) => (
-  <span className="inline-flex items-center gap-2.5 text-base md:text-lg font-semibold text-[#374151] whitespace-nowrap" style={{ fontFamily: 'Poppins, sans-serif' }}>
-    <span className="w-2 h-2 rounded-full bg-[#3FA34D]" aria-hidden="true" />
+  <span
+    className="inline-flex items-center gap-3 whitespace-nowrap"
+    style={{ font: '800 clamp(17px,1.7vw,21px)/1 Montserrat, sans-serif', letterSpacing: '-.02em', color: 'var(--fg-2)' }}
+  >
+    <span aria-hidden="true" style={{ color: 'var(--g)', fontWeight: 900 }}>/</span>
     {label}
   </span>
 );
@@ -57,16 +71,16 @@ const PartnersSection = () => {
     : CLIENT_TYPES.map((t) => <ClientTypeItem key={t} label={t} />);
 
   return (
-    <section className="py-16 md:py-20 bg-white overflow-hidden" data-testid="partners-section">
-      <div className="max-w-7xl mx-auto px-4 md:px-8">
-        <Reveal className="text-center mb-10">
-          <span className="inline-block text-xs font-semibold tracking-widest text-[#3FA34D] uppercase mb-3 bg-[#3FA34D]/10 px-4 py-1.5 rounded-full">
-            {hasPartners ? 'Spolupracují s námi' : 'Pro firmy a živnostníky'}
-          </span>
-          <h2 className="text-3xl md:text-4xl font-bold text-[#222222] mb-4" style={{ fontFamily: 'Poppins, sans-serif' }}>
-            {hasPartners ? 'Firmy a živnostníci, kteří nám věří' : 'Staráme se o zeleň i firmám'}
-          </h2>
-          <p className="text-[#4B5563] max-w-2xl mx-auto">
+    <section className="b-sec overflow-hidden" aria-labelledby="partners-h" data-testid="partners-section">
+      <div className="b-wrap">
+        <Reveal className="b-head">
+          <div>
+            <span className="b-eyebrow">{hasPartners ? 'Spolupracují s námi' : 'Pro firmy a živnostníky'}</span>
+            <h2 className="b-h2" id="partners-h" style={{ marginTop: 16 }}>
+              {hasPartners ? <>Firmy a živnostníci, <em>kteří nám věří</em></> : <>Staráme se o zeleň <em>i firmám</em></>}
+            </h2>
+          </div>
+          <p>
             Sekání, stříhání živých plotů, kácení i úklid areálů – jednorázově i dlouhodobě,
             s fakturou na IČO a jedním kontaktem pro všechno.
           </p>
@@ -75,7 +89,8 @@ const PartnersSection = () => {
 
       {/* Nekonečný pruh */}
       <div
-        className="marquee relative border-y border-gray-100 bg-[#F8FAFC] py-6 md:py-8"
+        className="marquee relative py-6 md:py-8"
+        style={{ background: 'var(--bg-2)', borderTop: '1px solid var(--line)', borderBottom: '1px solid var(--line)' }}
         data-testid="partners-marquee"
         aria-label={hasPartners ? 'Naši partneři' : 'Pro koho pracujeme'}
         role="region"
@@ -90,16 +105,16 @@ const PartnersSection = () => {
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 md:px-8">
+      <div className="b-wrap">
         {/* Prvních pár partnerů – staticky, dokud jich není dost na pruh */}
         {fewPartners && (
           <div className="mt-10 text-center" data-testid="partners-row">
-            <p className="text-xs font-semibold tracking-widest text-[#6B7280] uppercase mb-5">Už s námi spolupracují</p>
+            <p className="b-eyebrow" style={{ marginBottom: 20 }}>Už s námi spolupracují</p>
             <ul className="flex flex-wrap items-center justify-center gap-x-12 gap-y-6">
               {PARTNERS.map((p) => (
                 <li key={p.name}>
                   <PartnerItem partner={p} />
-                  {p.type && <span className="block mt-2 text-xs text-[#6B7280]">{p.type}</span>}
+                  {p.type && <span className="block mt-2 b-small">{p.type}</span>}
                 </li>
               ))}
             </ul>
@@ -111,21 +126,21 @@ const PartnersSection = () => {
           <div className="flex flex-wrap justify-center gap-6 mt-12" data-testid="partners-quotes">
             {quotes.map((p, idx) => (
               <Reveal key={p.name} delay={(idx % 3) * 100} variant="reveal-scale" className={quotes.length === 1 ? 'w-full max-w-2xl' : 'w-full md:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)]'}>
-                <figure className="h-full bg-white rounded-2xl border-2 border-gray-100 p-6 hover:border-[#2E8B3E]/30 transition-colors">
+                <figure className="b-card h-full" style={{ margin: 0 }}>
                   <div className="flex items-center justify-between mb-3">
-                    <Quote className="w-8 h-8 text-[#3FA34D]" aria-hidden="true" />
+                    <Quote className="w-8 h-8" style={{ color: 'var(--g)' }} aria-hidden="true" />
                     {p.rating && (
-                      <span className="flex items-center gap-0.5" aria-label={`Hodnocení ${p.rating} z 5`}>
+                      <span className="flex items-center gap-0.5" role="img" aria-label={`Hodnocení ${p.rating} z 5`} style={{ color: 'var(--g)' }}>
                         {[...Array(5)].map((_, i) => (
-                          <Star key={i} className={`w-4 h-4 ${i < p.rating ? 'fill-amber-400 text-amber-400' : 'text-amber-200'}`} aria-hidden="true" />
+                          <span key={i} className="inline-flex w-4 h-4 [&>svg]:w-full [&>svg]:h-full" style={{ opacity: i < p.rating ? 1 : 0.25 }}><Star /></span>
                         ))}
                       </span>
                     )}
                   </div>
-                  <blockquote className="text-[#374151] leading-relaxed mb-4 whitespace-pre-line">„{p.quote}“</blockquote>
+                  <blockquote className="whitespace-pre-line" style={{ margin: '0 0 16px', color: 'var(--fg-2)', lineHeight: 1.65 }}>„{p.quote}“</blockquote>
                   <figcaption className="text-sm">
-                    <span className="font-bold text-[#111827] block">{p.person}</span>
-                    <span className="text-[#6B7280]">{p.name}{p.type ? ` · ${p.type}` : ''}{p.date ? ` · ${p.date}` : ''}</span>
+                    <span className="block" style={{ font: '800 15px/1.3 Montserrat, sans-serif', color: 'var(--fg)' }}>{p.person}</span>
+                    <span className="b-small">{p.name}{p.type ? ` · ${p.type}` : ''}{p.date ? ` · ${p.date}` : ''}</span>
                   </figcaption>
                 </figure>
               </Reveal>
@@ -133,18 +148,13 @@ const PartnersSection = () => {
           </div>
         )}
 
-        <Reveal className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-3 text-center">
-          <span className="inline-flex items-center gap-2 text-sm text-[#4B5563]">
-            <Building2 className="w-4 h-4 text-[#3FA34D]" aria-hidden="true" />
+        <Reveal className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4 text-center">
+          <span className="inline-flex items-center gap-2 b-muted" style={{ fontSize: 15 }}>
+            <Building2 className="w-4 h-4" style={{ color: 'var(--g)' }} aria-hidden="true" />
             Máte firmu, provozovnu nebo spravujete dům?
           </span>
-          <Link
-            to="/udrzba-zelene-pro-firmy"
-            className="inline-flex items-center gap-2 rounded-full border-2 border-[#2E8B3E] text-[#2E8B3E] hover:bg-[#F0FDF4] font-bold px-6 h-11 transition-colors"
-            data-testid="partners-cta"
-          >
-            Domluvit spolupráci
-            <ArrowRight className="w-4 h-4" aria-hidden="true" />
+          <Link to="/udrzba-zelene-pro-firmy" className="b-btn b-btn-ghost sm" data-testid="partners-cta">
+            Domluvit spolupráci <Arrow />
           </Link>
         </Reveal>
       </div>

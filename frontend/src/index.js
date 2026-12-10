@@ -1,6 +1,7 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 import "@/index.css";
+import "@/styles/brand.css";
 import App, { preloadRoute } from "@/App";
 import { installChunkErrorHandlers } from "@/lib/chunkReload";
 

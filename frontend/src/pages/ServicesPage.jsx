@@ -1,22 +1,19 @@
-import { useState } from 'react';
-import { RATING_SHORT } from '../config/contact';
 import { Link } from 'react-router-dom';
-import { 
-  Scissors, TreeDeciduous, Sprout, Package, Leaf,
-  CheckCircle, ArrowRight, Truck, Sun, Snowflake, Flower2,
-  Star, Shield, Clock, Phone, Zap, ChevronDown, ChevronUp, Flame
-} from 'lucide-react';
-import { Button } from '../components/ui/button';
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '../components/ui/accordion';
+import { ArrowRight } from 'lucide-react';
+import { RATING_SHORT } from '../config/contact';
 import SEOHead, { SCHEMAS } from '../components/SEOHead';
 import Reveal from '../components/Reveal';
+import { PageHero, SectionHead, FAQ, FinalCTA, CutDivider, SlashList } from '../components/brand/Bits';
+import { BookLink } from '../components/brand/booking';
+import { Arrow } from '../components/brand/Arrow';
+import { CITIES } from '../components/brand/siteData';
 
 // Časté otázky – hotové odpovědi, které rádi citují i AI vyhledávače
 const SERVICES_FAQ = [
   { question: 'Jaké zahradnické služby nabízíte?', answer: 'Sekání trávy (pravidelné i jednorázové, s hnojením i bez), hrubé sekání přerostlé trávy, stříhání keřů, tújí a živých plotů, ořez a kácení stromů, pokládku travního koberce i výsev trávníku, realizace zahrad, vertikutaci, likvidaci zarostlých pozemků a odvoz bioodpadu.' },
   { question: 'Kde služby poskytujete?', answer: 'Ve Dvoře Králové nad Labem a okolí do 50 km – mimo jiné v Hradci Králové, Trutnově, Jaroměři, Náchodě, Vrchlabí, Hostinném, Hořicích a Jičíně. Za dojezd v této oblasti nic neúčtujeme.' },
-  { question: 'Kolik služby stojí?', answer: 'Cena záleží na rozsahu a stavu zahrady. Přesnou cenu řekneme předem po bezplatné nezávazné obhlídce, případně podle fotek poslaných přes WhatsApp. Žádné skryté poplatky.' },
-  { question: 'Jak rychle se ozvete?', answer: 'Na poptávku odpovídáme do 24 hodin. Termín obhlídky nebo práce pak domluvíme podle vašich možností.' },
+  { question: 'Kolik služby stojí?', answer: 'Cena záleží na rozsahu a stavu zahrady. Přesnou cenu řekneme předem po bezplatné nezávazné prohlídce, případně podle fotek poslaných přes WhatsApp. Žádné skryté poplatky.' },
+  { question: 'Jak rychle se ozvete?', answer: 'Na poptávku odpovídáme do 24 hodin. Termín prohlídky nebo práce pak domluvíme podle vašich možností.' },
   { question: 'Odvezete posekanou trávu a větve?', answer: 'Ano. Úklid posekané trávy je v ceně sekání, větve a další bioodpad odvezeme a ekologicky zlikvidujeme.' },
 ];
 
@@ -42,679 +39,383 @@ const SERVICE_DIRECTORY = [
   { to: '/zahradnik-dvur-kralove', label: 'Zahradník Dvůr Králové' },
 ];
 
-const ServicesPage = () => {
-  const [expandedService, setExpandedService] = useState(null);
+/* Základní služby – každá karta vede na svou podrobnou stránku */
+const basicServices = [
+  {
+    id: 'lawn_mowing',
+    page: '/pravidelne-sekani-travy',
+    title: 'Sekání trávy',
+    subtitle: 'Základní služba',
+    description: 'Profesionální sekání trávníků všech velikostí – pravidelná údržba i jednorázové služby.',
+    features: ['Sekání bez hnojení', 'Sekání s hnojením NPK', 'Přerostlá tráva / hrubé sekání', 'Mulčování'],
+    time: 'Dle rozsahu',
+  },
+  {
+    id: 'land_clearing',
+    page: '/likvidace-pozemku',
+    title: 'Likvidace a čištění pozemků',
+    subtitle: 'Zarostlé parcely',
+    description: 'Kompletní vyčištění zarostlých pozemků, parcel a zahrad – křoviny, nálety, přerostlá vegetace.',
+    features: ['Kácení křovin a náletů', 'Mulčování vysoké trávy', 'Odvoz a likvidace odpadu', 'Finální úklid pozemku'],
+    time: 'Dle rozsahu',
+  },
+  {
+    id: 'tree_shrub_care',
+    page: '/strihani-keru-kaceni-stromu',
+    title: 'Stříhání keřů a kácení stromů',
+    subtitle: 'Keře, túje, živé ploty, stromy',
+    description: 'Stříhání a tvarování keřů, tújí a živých plotů, ořez a profesionální kácení stromů včetně rizikového kácení a úklidu.',
+    features: ['Stříhání živých plotů a tújí', 'Tvarování okrasných keřů', 'Ořez a prořez stromů', 'Kácení stromů (i rizikové)', 'Štěpkování a odvoz větví'],
+    time: 'Dle rozsahu',
+  },
+  {
+    id: 'garden_realization',
+    page: '/realizace-zahrad',
+    title: 'Realizace zahrad',
+    subtitle: 'Návrh a založení nové zahrady',
+    description: 'Kompletní realizace zahrad na klíč – od návrhu přes terénní úpravy a založení trávníku až po výsadbu zeleně.',
+    features: ['Návrh zahrady na míru', 'Zakládání trávníků (semeno i koberec)', 'Výsadba stromů, keřů a záhonů', 'Terénní a sadové úpravy', 'Příprava závlahy a obrub'],
+    time: 'Dle projektu',
+  },
+  {
+    id: 'turf_laying',
+    page: '/pokladani-travniku',
+    title: 'Pokládání trávníku',
+    subtitle: 'Travní koberec i setý trávník',
+    description: 'Pokládka travního koberce i zakládání trávníku ze semene – od přípravy podloží po okamžitě zelenou zahradu.',
+    features: ['Příprava a srovnání podloží', 'Pokládka travního koberce', 'Založení trávníku ze semene', 'Zaválcování a první zálivka', 'Poradenství o péči a závlaze'],
+    time: 'Dle plochy',
+  },
+  {
+    id: 'garden_work',
+    page: '/udrzba-zahrady',
+    title: 'Zahradnické práce',
+    subtitle: 'Ruční práce',
+    description: 'Pletí, výsadba, údržba záhonů, odstranění kořenů, úprava terénu a další práce na zahradě.',
+    features: ['Pletí záhonů', 'Výsadba rostlin', 'Úprava terénu', 'Odvoz odpadu'],
+    time: 'Dle rozsahu',
+  },
+];
 
-  const basicServices = [
-    {
-      id: 'lawn_mowing',
-      page: '/pravidelne-sekani-travy',
-      icon: Scissors,
-      title: 'Sekání trávy',
-      subtitle: 'Základní služba',
-      price: 'Po obhlídce',
-      unit: '',
-      description: 'Profesionální sekání trávníků všech velikostí – pravidelná údržba i jednorázové služby.',
-      features: [
-        { label: 'Sekání bez hnojení', price: '✓' },
-        { label: 'Sekání s hnojením NPK', price: '✓' },
-        { label: 'Přerostlá tráva / hrubé sekání', price: '✓' },
-        { label: 'Mulčování', price: '✓' },
-      ],
-      time: 'Dle rozsahu',
-      color: 'bg-emerald-50 border-emerald-200',
-      iconBg: 'bg-emerald-100',
-      iconColor: 'text-emerald-600',
-    },
-    {
-      id: 'land_clearing',
-      page: '/likvidace-pozemku',
-      icon: Flame,
-      title: 'Likvidace a čištění pozemků',
-      subtitle: 'Zarostlé parcely',
-      price: 'Po obhlídce',
-      unit: '',
-      description: 'Kompletní vyčištění zarostlých pozemků, parcel a zahrad – křoviny, nálety, přerostlá vegetace.',
-      features: [
-        { label: 'Kácení křovin a náletů', price: '✓' },
-        { label: 'Mulčování vysoké trávy', price: '✓' },
-        { label: 'Odvoz a likvidace odpadu', price: '✓' },
-        { label: 'Finální úklid pozemku', price: '✓' },
-      ],
-      time: 'Dle rozsahu',
-      color: 'bg-orange-50 border-orange-200',
-      iconBg: 'bg-orange-100',
-      iconColor: 'text-orange-600',
-    },
-    {
-      id: 'tree_shrub_care',
-      page: '/strihani-keru-kaceni-stromu',
-      icon: TreeDeciduous,
-      title: 'Stříhání keřů a kácení stromů',
-      subtitle: 'Keře, túje, živé ploty, stromy',
-      price: 'Po obhlídce',
-      unit: '',
-      description: 'Stříhání a tvarování keřů, tújí a živých plotů, ořez a profesionální kácení stromů včetně rizikového kácení a úklidu.',
-      features: [
-        { label: 'Stříhání živých plotů a tújí', price: '✓' },
-        { label: 'Tvarování okrasných keřů', price: '✓' },
-        { label: 'Ořez a prořez stromů', price: '✓' },
-        { label: 'Kácení stromů (i rizikové)', price: '✓' },
-        { label: 'Štěpkování a odvoz větví', price: '✓' },
-      ],
-      time: 'Dle rozsahu',
-      color: 'bg-teal-50 border-teal-200',
-      iconBg: 'bg-teal-100',
-      iconColor: 'text-teal-600',
-    },
-    {
-      id: 'garden_realization',
-      page: '/realizace-zahrad',
-      icon: Sprout,
-      title: 'Realizace zahrad',
-      subtitle: 'Návrh a založení nové zahrady',
-      price: 'Po obhlídce',
-      unit: '',
-      description: 'Kompletní realizace zahrad na klíč – od návrhu přes terénní úpravy a založení trávníku až po výsadbu zeleně.',
-      features: [
-        { label: 'Návrh zahrady na míru', price: '✓' },
-        { label: 'Zakládání trávníků (semeno i koberec)', price: '✓' },
-        { label: 'Výsadba stromů, keřů a záhonů', price: '✓' },
-        { label: 'Terénní a sadové úpravy', price: '✓' },
-        { label: 'Příprava závlahy a obrub', price: '✓' },
-      ],
-      time: 'Dle projektu',
-      color: 'bg-lime-50 border-lime-200',
-      iconBg: 'bg-lime-100',
-      iconColor: 'text-lime-700',
-    },
-    {
-      id: 'turf_laying',
-      page: '/pokladani-travniku',
-      icon: Sprout,
-      title: 'Pokládání trávníku',
-      subtitle: 'Travní koberec i setý trávník',
-      price: 'Po obhlídce',
-      unit: '',
-      description: 'Pokládka travního koberce i zakládání trávníku ze semene – od přípravy podloží po okamžitě zelenou zahradu.',
-      features: [
-        { label: 'Příprava a srovnání podloží', price: '✓' },
-        { label: 'Pokládka travního koberce', price: '✓' },
-        { label: 'Založení trávníku ze semene', price: '✓' },
-        { label: 'Zaválcování a první zálivka', price: '✓' },
-        { label: 'Poradenství o péči a závlaze', price: '✓' },
-      ],
-      time: 'Dle plochy',
-      color: 'bg-green-50 border-green-200',
-      iconBg: 'bg-green-100',
-      iconColor: 'text-green-700',
-    },
-    {
-      id: 'garden_work',
-      page: '/udrzba-zahrady',
-      icon: TreeDeciduous,
-      title: 'Zahradnické práce',
-      subtitle: 'Ruční práce',
-      price: 'Po domluvě',
-      unit: '',
-      description: 'Pletí, výsadba, údržba záhonů, odstranění kořenů, úprava terénu a další práce na zahradě.',
-      features: [
-        { label: 'Pletí záhonů', price: '✓' },
-        { label: 'Výsadba rostlin', price: '✓' },
-        { label: 'Úprava terénu', price: '✓' },
-        { label: 'Odvoz odpadu', price: '✓' },
-      ],
-      time: 'Dle rozsahu',
-      color: 'bg-amber-50 border-amber-200',
-      iconBg: 'bg-amber-100',
-      iconColor: 'text-amber-600',
-    },
-  ];
+const seasonalPackages = [
+  {
+    id: 'spring_package',
+    title: 'Jarní balíček',
+    subtitle: 'Restart po zimě',
+    popular: true,
+    description: 'Kompletní jarní obnova trávníku po zimě.',
+    features: ['Vertikutace (provzdušnění)', 'První hnojení s dusíkem', 'První sekání a vyhrabání', 'Ošetření proti mechu'],
+    time: '3–5 hod',
+    season: 'březen–květen',
+  },
+  {
+    id: 'summer_package',
+    title: 'Letní balíček',
+    subtitle: 'Pravidelná údržba',
+    description: 'Pravidelné sekání 2× měsíčně s hnojením NPK.',
+    features: ['Sekání 2× měsíčně', 'Hnojení NPK', 'Mulčování na přání', 'Kontrola zdraví trávníku'],
+    time: 'Pravidelně',
+    season: 'červen–srpen',
+  },
+  {
+    id: 'autumn_package',
+    title: 'Podzimní balíček',
+    subtitle: 'Příprava na zimu',
+    description: 'Vertikutace, podzimní hnojení a kompletní úklid listí.',
+    features: ['Vertikutace a hnojení', 'Shrabání veškerého listí', 'Odvoz odpadu', 'Příprava na zimu'],
+    time: '3–5 hod',
+    season: 'září–listopad',
+  },
+  {
+    id: 'winter_snow',
+    title: 'Zimní balíček',
+    subtitle: 'Úklid sněhu',
+    description: 'Odklízení sněhu z chodníků, cest a ploch včetně solení.',
+    features: ['Ruční odklízení chodníků', 'Plošné odklízení sněhu', 'Solení / posyp dle potřeby', 'Paušál dle domluvy'],
+    time: 'Dle potřeby',
+    season: 'prosinec–únor',
+  },
+];
 
-  const seasonalPackages = [
-    {
-      id: 'spring_package',
-      icon: Flower2,
-      emoji: '🌸',
-      title: 'Jarní balíček',
-      subtitle: 'Restart po zimě',
-      price: 'Po obhlídce',
-      unit: '',
-      popular: true,
-      description: 'Kompletní jarní obnova trávníku po zimě.',
-      features: [
-        'Vertikutace (provzdušnění)',
-        'První hnojení s dusíkem',
-        'První sekání + vyhrabání',
-        'Ošetření proti mechu',
-      ],
-      savings: '',
-      time: '3-5 hod',
-      season: 'Březen - Květen',
-      color: 'from-pink-50 to-rose-50',
-      borderColor: 'border-pink-200',
-    },
-    {
-      id: 'summer_package',
-      icon: Sun,
-      emoji: '☀️',
-      title: 'Letní balíček',
-      subtitle: 'Pravidelná údržba',
-      price: 'Po obhlídce',
-      unit: '',
-      description: 'Pravidelné sekání 2× měsíčně s hnojením NPK.',
-      features: [
-        'Sekání 2× měsíčně',
-        'Hnojení NPK',
-        'Mulčování na přání',
-        'Kontrola zdraví trávníku',
-      ],
-      savings: '',
-      time: 'Pravidelně',
-      season: 'Červen - Srpen',
-      color: 'from-yellow-50 to-amber-50',
-      borderColor: 'border-yellow-200',
-    },
-    {
-      id: 'autumn_package',
-      icon: Leaf,
-      emoji: '🍂',
-      title: 'Podzimní balíček',
-      subtitle: 'Příprava na zimu',
-      price: 'Po obhlídce',
-      unit: '',
-      description: 'Vertikutace, podzimní hnojení a kompletní úklid listí.',
-      features: [
-        'Vertikutace + hnojení',
-        'Shrabání veškerého listí',
-        'Odvoz odpadu',
-        'Příprava na zimu',
-      ],
-      savings: '',
-      time: '3-5 hod',
-      season: 'Září - Listopad',
-      color: 'from-orange-50 to-amber-50',
-      borderColor: 'border-orange-200',
-    },
-    {
-      id: 'winter_snow',
-      icon: Snowflake,
-      emoji: '❄️',
-      title: 'Zimní balíček',
-      subtitle: 'Úklid sněhu',
-      price: 'Po obhlídce',
-      unit: '',
-      description: 'Odklízení sněhu z chodníků, cest a ploch včetně solení.',
-      features: [
-        'Ruční odklízení chodníků',
-        'Plošné odklízení sněhu',
-        'Solení/posyp dle potřeby',
-        'Paušál dle domluvy',
-      ],
-      savings: '',
-      time: 'Dle potřeby',
-      season: 'Prosinec - Únor',
-      color: 'from-sky-50 to-blue-50',
-      borderColor: 'border-sky-200',
-    },
-  ];
+const vipPackage = {
+  id: 'vip_annual',
+  title: 'VIP Celoroční servis',
+  subtitle: 'Kompletní péče bez starostí',
+  description: 'Všechny sezónní služby v jednom balíčku. Žádné starosti po celý rok.',
+  features: ['2× vertikutace (jaro a podzim)', '4× sezónní hnojení', '10× sekání a mulčování', 'Jarní a podzimní balíček', '2× odvoz odpadu', 'Zimní úklid sněhu zdarma'],
+  savings: 'Výhodný balíček',
+};
 
-  const vipPackage = {
-    id: 'vip_annual',
-    icon: Package,
-    title: 'VIP Celoroční servis',
-    subtitle: 'Kompletní péče bez starostí',
-    price: 'Individuální',
-    unit: 'kalkulace',
-    description: 'Všechny sezónní služby v jednom balíčku. Žádné starosti po celý rok.',
-    features: [
-      '2× vertikutace (jaro + podzim)',
-      '4× sezónní hnojení',
-      '10× sekání + mulčování',
-      'Jarní a podzimní balíček',
-      '2× odvoz odpadu',
-      'Zimní úklid sněhu ZDARMA',
-    ],
-    savings: 'Výhodný balíček',
-    minSize: '',
-  };
+// Rychlé srovnání: [služba, co obsahuje, odkaz na detail]
+const compareRows = [
+  ['Sekání trávy', 'Sekání, hnojení, mulčování', '/pravidelne-sekani-travy'],
+  ['Likvidace pozemků', 'Křoviny, nálety, vysoká tráva', '/likvidace-pozemku'],
+  ['Stříhání keřů a kácení', 'Keře, túje, živé ploty, stromy', '/strihani-keru-kaceni-stromu'],
+  ['Realizace zahrad', 'Návrh, trávníky, výsadba', '/realizace-zahrad'],
+  ['Pokládání trávníku', 'Travní koberec i setí', '/pokladani-travniku'],
+  ['Sezónní balíčky', 'Jaro, léto, podzim, zima', '#balicky'],
+  ['VIP Celoroční servis', 'Kompletní celoroční péče', '#vip'],
+];
 
-  return (
-    <div className="min-h-screen pt-16" data-testid="services-page">
-      <SEOHead
-        title="Zahradník Dvůr Králové – sekání, túje, kácení, úklid | SeknuTo.cz"
-        description="Všechny zahradnické služby na jednom místě: sekání trávy, stříhání tújí, kácení stromů, úklid zahrad a likvidace pozemků. Odpověď do 24 h, obhlídka zdarma."
-        canonical="https://seknuto.cz/sluzby"
-        keywords="zahradnické služby Dvůr Králové, sekání trávy, pokládání trávníku, pokládka travního koberce, travní koberec cena, založení trávníku, stříhání keřů, stříhání živých plotů, tvarování tújí, kácení stromů Dvůr Králové, ořez stromů, rizikové kácení, realizace zahrad, návrh zahrady, likvidace pozemků, vertikutace, údržba zahrad Trutnov"
-        schema={[
-          SCHEMAS.breadcrumb([
-            { name: 'Úvod', url: '/' },
-            { name: 'Služby', url: '/sluzby' },
-          ]),
-          SCHEMAS.faqPage(SERVICES_FAQ),
-          SCHEMAS.service({
-            name: 'Sekání trávy',
-            description: 'Profesionální sekání trávníků všech velikostí s možností hnojení a mulčování.',
-            url: '/pravidelne-sekani-travy',
-          }),
-          SCHEMAS.service({
-            name: 'Stříhání keřů a kácení stromů',
-            description: 'Stříhání a tvarování keřů, tújí a živých plotů, ořez a kácení stromů včetně rizikového kácení a odvozu větví.',
-            url: '/strihani-keru-kaceni-stromu',
-          }),
-          SCHEMAS.service({
-            name: 'Realizace zahrad',
-            description: 'Realizace zahrad na klíč – návrh, terénní úpravy, zakládání trávníků ze semene i travního koberce a výsadba zeleně.',
-            url: '/realizace-zahrad',
-          }),
-          SCHEMAS.service({
-            name: 'Pokládání trávníku',
-            description: 'Pokládka travního koberce i zakládání trávníku ze semene včetně přípravy podloží a poradenství o péči.',
-            url: '/pokladani-travniku',
-          }),
-        ]}
-      />
-      {/* Hero */}
-      <section className="py-10 bg-gradient-to-b from-[#F0FDF4] to-white">
-        <div className="max-w-6xl mx-auto px-4 text-center">
-          <Reveal>
-            <div className="inline-flex items-center gap-2 bg-white border border-[#3FA34D]/30 rounded-full px-4 py-1.5 mb-4">
-              <Sprout className="w-4 h-4 text-[#3FA34D]" />
-              <span className="text-sm font-medium text-[#3FA34D]">Profesionální zahradnické služby</span>
-            </div>
-            <h1 className="text-3xl md:text-4xl font-bold text-gray-900 mb-3" style={{ fontFamily: 'Poppins, sans-serif' }}>
-              Naše služby
-            </h1>
-            <p className="text-gray-600 max-w-xl mx-auto mb-6">
-              Od jednorázového sekání po celoroční péči. Všechny ceny jsou orientační – přesnou kalkulaci připravíme po obhlídce.
-            </p>
-          </Reveal>
+const thStyle = { textAlign: 'left', padding: '16px 20px', font: '600 12px/1.2 Poppins', letterSpacing: '.14em', textTransform: 'uppercase', color: 'var(--fg-3)' };
+const tdStyle = { padding: '16px 20px', borderTop: '1px solid var(--line)', verticalAlign: 'middle' };
+const cardCol = { display: 'flex', flexDirection: 'column', width: '100%' };
+const inlineArrow = { width: 16, height: 16, flex: 'none' };
 
-          {/* Trust badges */}
-          <div className="flex flex-wrap justify-center gap-6 text-sm text-gray-500">
-            <div className="flex items-center gap-2">
-              <Star className="w-4 h-4 text-yellow-500 fill-yellow-500" />
-              <span>{RATING_SHORT}</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <Shield className="w-4 h-4 text-[#3FA34D]" />
-              <span>Garance kvality</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <Clock className="w-4 h-4 text-[#3FA34D]" />
-              <span>Termín do 48h</span>
-            </div>
-          </div>
-        </div>
-      </section>
+const ServicesPage = () => (
+  <div data-testid="services-page">
+    <SEOHead
+      title="Zahradnické služby Dvůr Králové – sekání, kácení | SeknuTo.cz"
+      description="Zahradnické služby ve Dvoře Králové a okolí: sekání trávy, stříhání tújí, kácení stromů, úklid zahrad a likvidace pozemků. Prohlídka zdarma, cena předem."
+      canonical="https://seknuto.cz/sluzby"
+      keywords="zahradnické služby Dvůr Králové, sekání trávy, pokládání trávníku, pokládka travního koberce, travní koberec cena, založení trávníku, stříhání keřů, stříhání živých plotů, tvarování tújí, kácení stromů Dvůr Králové, ořez stromů, rizikové kácení, realizace zahrad, návrh zahrady, likvidace pozemků, vertikutace, údržba zahrad Trutnov"
+      schema={[
+        SCHEMAS.breadcrumb([
+          { name: 'Domů', url: '/' },
+          { name: 'Služby', url: '/sluzby' },
+        ]),
+        SCHEMAS.faqPage(SERVICES_FAQ),
+        SCHEMAS.service({
+          name: 'Sekání trávy',
+          description: 'Profesionální sekání trávníků všech velikostí s možností hnojení a mulčování.',
+          url: '/pravidelne-sekani-travy',
+        }),
+        SCHEMAS.service({
+          name: 'Stříhání keřů a kácení stromů',
+          description: 'Stříhání a tvarování keřů, tújí a živých plotů, ořez a kácení stromů včetně rizikového kácení a odvozu větví.',
+          url: '/strihani-keru-kaceni-stromu',
+        }),
+        SCHEMAS.service({
+          name: 'Realizace zahrad',
+          description: 'Realizace zahrad na klíč – návrh, terénní úpravy, zakládání trávníků ze semene i travního koberce a výsadba zeleně.',
+          url: '/realizace-zahrad',
+        }),
+        SCHEMAS.service({
+          name: 'Pokládání trávníku',
+          description: 'Pokládka travního koberce i zakládání trávníku ze semene včetně přípravy podloží a poradenství o péči.',
+          url: '/pokladani-travniku',
+        }),
+      ]}
+    />
 
-      {/* Basic Services */}
-      <section className="py-12 bg-white">
-        <div className="max-w-6xl mx-auto px-4">
-          <Reveal className="flex items-center gap-3 mb-8">
-            <div className="w-10 h-10 bg-gray-900 rounded-xl flex items-center justify-center">
-              <Scissors className="w-5 h-5 text-white" />
-            </div>
-            <div>
-              <h2 className="text-xl font-bold text-gray-900" style={{ fontFamily: 'Poppins, sans-serif' }}>
-                Základní služby
-              </h2>
-              <p className="text-sm text-gray-500">Jednorázové služby dle potřeby</p>
-            </div>
-          </Reveal>
+    <PageHero
+      crumbs={[{ name: 'Služby', to: '/sluzby' }]}
+      keyword="Zahradnické služby Dvůr Králové a okolí"
+      title={<>Co pro zahradu <em>uděláme.</em></>}
+      lead="Od jednorázového sekání po celoroční péči. Každou zakázku nejdřív osobně prohlédneme a cenu řekneme předem – po bezplatné prohlídce, bez skrytých poplatků."
+      facts={[['Zdarma', 'prohlídka i kalkulace'], ['50 km', 'dojezd od Dvora Králové'], ['Předem', 'cena bez skrytých poplatků']]}
+    >
+      <div className="b-chips" style={{ marginTop: 28 }} data-testid="services-trust">
+        <span className="b-chip">{RATING_SHORT}</span>
+        <span className="b-chip">Garance kvality</span>
+        <span className="b-chip">Termín do 48 h</span>
+      </div>
+    </PageHero>
 
-          <div className="grid md:grid-cols-3 gap-5">
-            {basicServices.map((service, idx) => (
-              <Reveal key={service.id} delay={(idx % 3) * 100} variant="reveal-scale">
-              <div
-                className={`rounded-2xl border-2 ${service.color} p-5 hover:shadow-lg transition-all cursor-pointer h-full`}
-                onClick={() => setExpandedService(expandedService === service.id ? null : service.id)}
-                data-testid={`service-${service.id}`}
+    {/* Základní služby */}
+    <section className="b-sec" aria-labelledby="sluzby-h">
+      <div className="b-wrap">
+        <SectionHead
+          id="sluzby-h"
+          eyebrow="Základní služby"
+          title={<>Šest služeb.<br /><em>Jeden tým.</em></>}
+          text="Jednorázově i pravidelně. Klikněte na službu a dozvíte se, jak postupujeme, co je v ceně a na co si dát pozor."
+        />
+        <div className="b-grid-3">
+          {basicServices.map((s, i) => (
+            <Reveal key={s.id} delay={(i % 3) * 80} variant="reveal-scale" className="flex">
+              <Link
+                to={s.page}
+                className="b-card b-cut-card"
+                data-testid={`service-${s.id}`}
+                data-cur="Detail"
+                style={cardCol}
               >
-                <div className="flex items-start justify-between mb-4">
-                  <div className="flex items-center gap-3">
-                    <div className={`w-11 h-11 ${service.iconBg} rounded-xl flex items-center justify-center`}>
-                      <service.icon className={`w-5 h-5 ${service.iconColor}`} />
-                    </div>
-                    <div>
-                      <h3 className="font-bold text-gray-900">
-                        {service.page ? (
-                          <Link to={service.page} onClick={(e) => e.stopPropagation()} className="hover:text-[#2E8B3E] hover:underline">
-                            {service.title}
-                          </Link>
-                        ) : service.title}
-                      </h3>
-                      <p className="text-xs text-gray-500">{service.subtitle}</p>
-                    </div>
-                  </div>
-                  {expandedService === service.id ? (
-                    <ChevronUp className="w-5 h-5 text-gray-400" />
-                  ) : (
-                    <ChevronDown className="w-5 h-5 text-gray-400" />
-                  )}
-                </div>
-
-                <div className="mb-3">
-                  <span className="text-2xl font-bold text-gray-900">{service.price}</span>
-                  <span className="text-gray-500 ml-1 text-sm">{service.unit}</span>
-                </div>
-
-                <p className="text-sm text-gray-600 mb-4">{service.description}</p>
-
-                {expandedService === service.id && (
-                  <div className="border-t border-gray-200 pt-4 mt-4 space-y-2 animate-fade-in">
-                    {service.features.map((feature, idx) => (
-                      <div key={idx} className="flex justify-between text-sm">
-                        <span className="text-gray-600">{feature.label}</span>
-                        <span className="font-semibold text-gray-900">{feature.price}</span>
-                      </div>
-                    ))}
-                    <div className="flex items-center justify-between pt-3 border-t border-gray-200 mt-3">
-                      <span className="text-xs text-gray-500">⏱️ {service.time}</span>
-                      <Link to="/rezervace">
-                        <Button size="sm" className="bg-gray-900 hover:bg-gray-800 text-white rounded-full px-4 h-8 text-xs">
-                          Poptat
-                        </Button>
-                      </Link>
-                    </div>
-                  </div>
-                )}
-
-                {expandedService !== service.id && (
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs text-gray-500">⏱️ {service.time}</span>
-                    <span className="text-xs text-[#3FA34D] font-medium">Klikněte pro detail →</span>
-                  </div>
-                )}
-              </div>
-              </Reveal>
-            ))}
-          </div>
+                <span className="b-bignum">{String(i + 1).padStart(2, '0')}</span>
+                <span className="b-small" style={{ marginTop: 22, letterSpacing: '.12em', textTransform: 'uppercase', color: 'inherit', opacity: 0.7 }}>{s.subtitle}</span>
+                <h3 className="b-h3" style={{ marginTop: 8 }}>{s.title}</h3>
+                <p className="b-muted" style={{ marginTop: 12, fontSize: 15 }}>{s.description}</p>
+                <SlashList ruled items={s.features} />
+                <span style={{ marginTop: 'auto', paddingTop: 22, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, font: '600 14px/1.2 Poppins' }}>
+                  <span>Cena po bezplatné prohlídce · {s.time.toLowerCase()}</span>
+                  <ArrowRight style={inlineArrow} aria-hidden="true" />
+                </span>
+              </Link>
+            </Reveal>
+          ))}
         </div>
-      </section>
+      </div>
+    </section>
 
-      {/* Rozcestník – každá služba má vlastní podrobnou stránku (interní prolinkování pro SEO i AI) */}
-      <nav className="py-10 bg-white border-t border-gray-100" aria-label="Podrobně o službách" data-testid="services-directory">
-        <div className="max-w-6xl mx-auto px-4">
-          <h2 className="text-xl font-bold text-gray-900 mb-2 text-center" style={{ fontFamily: 'Poppins, sans-serif' }}>
-            Podrobně o každé službě
-          </h2>
-          <p className="text-sm text-gray-600 text-center mb-6 max-w-2xl mx-auto">
-            Postup, co je v ceně, na co si dát pozor a odpovědi na časté otázky – vše na samostatných stránkách.
-          </p>
-          <ul className="grid sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
-            {SERVICE_DIRECTORY.map((l) => (
-              <li key={l.to}>
-                <Link to={l.to} className="flex items-center gap-2 px-4 py-3 rounded-xl border border-gray-200 text-sm text-gray-800 hover:border-[#3FA34D] hover:bg-[#F0FDF4] transition-all">
-                  <ArrowRight className="w-4 h-4 text-[#3FA34D] shrink-0" aria-hidden="true" />
-                  {l.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
+    {/* Rozcestník – každá služba má vlastní podrobnou stránku (interní prolinkování pro SEO i AI) */}
+    <nav className="b-sec tight" aria-labelledby="detail-h" data-testid="services-directory">
+      <div className="b-wrap">
+        <SectionHead
+          id="detail-h"
+          eyebrow="Rozcestník"
+          title={<>Podrobně o <em>každé službě.</em></>}
+          text="Postup, co je v ceně, na co si dát pozor a odpovědi na časté otázky – vše na samostatných stránkách."
+        />
+        <ul className="b-chips" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+          {SERVICE_DIRECTORY.map((l) => (
+            <li key={l.to}>
+              <Link to={l.to} className="b-chip">{l.label}</Link>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </nav>
+
+    <CutDivider />
+
+    {/* Sezónní balíčky */}
+    <section className="b-sec b-alt b-slant" id="balicky" aria-labelledby="balicky-h">
+      <div className="b-wrap">
+        <SectionHead
+          id="balicky-h"
+          eyebrow="Sezónní balíčky"
+          title={<>Celý rok.<br /><em>Bez starostí.</em></>}
+          text="Výhodné kombinace služeb podle ročního období. Rozsah doladíme na prohlídce – cenu znáte předem."
+        />
+        <div className="b-grid-4">
+          {seasonalPackages.map((pkg, i) => (
+            <Reveal key={pkg.id} delay={(i % 4) * 80} variant="reveal-scale" className="flex">
+              <article className="b-card hover" data-testid={`package-${pkg.id}`} style={cardCol}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}>
+                  <span className="b-tag">{pkg.season}</span>
+                  {pkg.popular && <span className="b-chip on" style={{ padding: '6px 12px', fontSize: 12 }}>Nejoblíbenější</span>}
+                </div>
+                <h3 className="b-h3" style={{ marginTop: 22 }}>{pkg.title}</h3>
+                <p className="b-small" style={{ marginTop: 6 }}>{pkg.subtitle} · {pkg.time.toLowerCase()}</p>
+                <p className="b-muted" style={{ marginTop: 14, fontSize: 15 }}>{pkg.description}</p>
+                <SlashList ruled items={pkg.features} />
+                <div style={{ marginTop: 'auto', paddingTop: 22 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', paddingTop: 18, borderTop: '1px solid var(--line)' }}>
+                    <span className="b-small">Cena po prohlídce</span>
+                    <BookLink className="b-btn b-btn-ghost sm">Poptat <Arrow /></BookLink>
+                  </div>
+                </div>
+              </article>
+            </Reveal>
+          ))}
         </div>
-      </nav>
 
-      {/* Seasonal Packages */}
-      <section className="py-12 bg-gray-50">
-        <div className="max-w-6xl mx-auto px-4">
-          <Reveal className="flex items-center justify-between mb-8">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-[#3FA34D] rounded-xl flex items-center justify-center">
-                <Sprout className="w-5 h-5 text-white" />
+        {/* VIP */}
+        <Reveal variant="reveal-scale" className="mt-5">
+          <article className="b-card" id="vip" data-testid={`package-${vipPackage.id}`} style={{ boxShadow: 'inset 0 0 0 1.5px var(--g)' }}>
+            <div className="b-split" style={{ alignItems: 'start' }}>
+              <div>
+                <span className="b-tag">{vipPackage.savings}</span>
+                <h3 className="b-h2" style={{ marginTop: 18 }}>VIP. <em>Celý rok.</em></h3>
+                <p className="b-small" style={{ marginTop: 10 }}>{vipPackage.title} – {vipPackage.subtitle.toLowerCase()}</p>
+                <p className="b-muted" style={{ marginTop: 16 }}>{vipPackage.description}</p>
+                <div className="b-ctas" style={{ marginTop: 26, alignItems: 'center' }}>
+                  <BookLink className="b-btn b-btn-primary magnet">Mám zájem o VIP <Arrow /></BookLink>
+                  <span className="b-small">Cena: individuální kalkulace po prohlídce</span>
+                </div>
               </div>
               <div>
-                <h2 className="text-xl font-bold text-gray-900" style={{ fontFamily: 'Poppins, sans-serif' }}>
-                  Sezónní balíčky
-                </h2>
-                <p className="text-sm text-gray-500">Výhodné kombinace služeb se slevou</p>
+                <h4 className="b-eyebrow" style={{ margin: 0 }}>{vipPackage.title} obsahuje</h4>
+                <div style={{ marginTop: 18 }}><SlashList ruled items={vipPackage.features} /></div>
               </div>
             </div>
-            <span className="hidden sm:inline-flex items-center gap-1 bg-[#3FA34D] text-white text-xs font-bold px-3 py-1.5 rounded-full">
-              <Zap className="w-3 h-3" />
-              VÝHODNÉ BALÍČKY
-            </span>
-          </Reveal>
+          </article>
+        </Reveal>
+      </div>
+    </section>
 
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
-            {seasonalPackages.map((pkg, idx) => (
-              <Reveal key={pkg.id} delay={(idx % 4) * 100} variant="reveal-scale">
-              <div
-                className={`relative bg-gradient-to-br ${pkg.color} rounded-2xl border-2 ${pkg.borderColor} p-5 hover:shadow-lg transition-all h-full`}
-                data-testid={`package-${pkg.id}`}
-              >
-                {pkg.popular && (
-                  <div className="absolute -top-2.5 left-4 bg-[#3FA34D] text-white text-[10px] font-bold px-2.5 py-1 rounded-full">
-                    NEJOBLÍBENĚJŠÍ
-                  </div>
-                )}
-                
-                <div className="text-3xl mb-3">{pkg.emoji}</div>
-                
-                <h3 className="font-bold text-gray-900 mb-1">{pkg.title}</h3>
-                <p className="text-xs text-gray-500 mb-3">{pkg.subtitle}</p>
-                
-                <div className="mb-3">
-                  <span className="text-xl font-bold text-gray-900">{pkg.price}</span>
-                  <span className="text-gray-500 ml-1 text-xs">{pkg.unit}</span>
-                  {pkg.savings && (
-                    <span className="ml-2 text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded-full font-medium">
-                      {pkg.savings}
-                    </span>
-                  )}
-                </div>
-
-                <ul className="space-y-1.5 mb-4">
-                  {pkg.features.map((feature, idx) => (
-                    <li key={idx} className="flex items-start gap-2 text-xs text-gray-600">
-                      <CheckCircle className="w-3.5 h-3.5 text-[#3FA34D] flex-shrink-0 mt-0.5" />
-                      {feature}
-                    </li>
-                  ))}
-                </ul>
-
-                <div className="flex items-center justify-between pt-3 border-t border-gray-200/50">
-                  <span className="text-[10px] text-gray-500">📅 {pkg.season}</span>
-                  <Link to="/rezervace">
-                    <Button size="sm" className="bg-white hover:bg-gray-50 text-gray-900 border border-gray-200 rounded-full px-3 h-7 text-xs shadow-sm">
-                      Poptat
-                    </Button>
-                  </Link>
-                </div>
-              </div>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* VIP Package */}
-      <section className="py-12 bg-white">
-        <div className="max-w-4xl mx-auto px-4">
-          <Reveal variant="reveal-scale">
-          <div className="bg-gradient-to-r from-amber-50 via-yellow-50 to-amber-50 rounded-3xl border-2 border-amber-200 p-6 md:p-8 relative overflow-hidden">
-            {/* Decorative */}
-            <div className="absolute top-0 right-0 w-32 h-32 bg-amber-200/30 rounded-full -translate-y-1/2 translate-x-1/2" />
-            <div className="absolute bottom-0 left-0 w-24 h-24 bg-amber-200/30 rounded-full translate-y-1/2 -translate-x-1/2" />
-            
-            <div className="relative">
-              <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-6">
-                <div className="flex-1">
-                  <div className="flex items-center gap-3 mb-4">
-                    <div className="w-14 h-14 bg-amber-400 rounded-2xl flex items-center justify-center shadow-lg">
-                      <Package className="w-7 h-7 text-white" />
-                    </div>
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <h3 className="text-xl font-bold text-gray-900" style={{ fontFamily: 'Poppins, sans-serif' }}>
-                          🌀 {vipPackage.title}
-                        </h3>
-                      </div>
-                      <p className="text-sm text-gray-500">{vipPackage.subtitle}</p>
-                    </div>
-                  </div>
-                  
-                  <p className="text-gray-600 mb-4">{vipPackage.description}</p>
-
-                  <div className="grid sm:grid-cols-2 gap-2 mb-4">
-                    {vipPackage.features.map((feature, idx) => (
-                      <div key={idx} className="flex items-center gap-2 text-sm text-gray-700">
-                        <CheckCircle className="w-4 h-4 text-amber-500" />
-                        {feature}
-                      </div>
-                    ))}
-                  </div>
-
-                  <p className="text-xs text-gray-500">* Vhodné pro zahrady {vipPackage.minSize}</p>
-                </div>
-
-                <div className="md:text-right md:min-w-[180px]">
-                  <div className="inline-block bg-amber-100 text-amber-800 text-xs font-bold px-3 py-1 rounded-full mb-3">
-                    {vipPackage.savings}
-                  </div>
-                  <div className="mb-4">
-                    <span className="text-3xl font-bold text-gray-900">{vipPackage.price}</span>
-                    <span className="text-gray-500 ml-1">{vipPackage.unit}</span>
-                  </div>
-                  <Link to="/rezervace">
-                    <Button className="bg-amber-500 hover:bg-amber-600 text-white rounded-full px-6 h-11 font-semibold shadow-lg">
-                      Mám zájem
-                      <ArrowRight className="w-4 h-4 ml-2" />
-                    </Button>
-                  </Link>
-                </div>
-              </div>
-            </div>
-          </div>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* Quick Compare Table */}
-      <section className="py-12 bg-gray-50">
-        <div className="max-w-4xl mx-auto px-4">
-          <Reveal>
-            <h2 className="text-xl font-bold text-center text-gray-900 mb-6" style={{ fontFamily: 'Poppins, sans-serif' }}>
-              Rychlé srovnání
-            </h2>
-          </Reveal>
-
-          <Reveal variant="reveal-scale">
-          <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-sm">
-            <table className="w-full text-sm">
-              <thead className="bg-gray-50">
+    {/* Rychlé srovnání */}
+    <section className="b-sec" aria-labelledby="srovnani-h">
+      <div className="b-wrap">
+        <SectionHead
+          id="srovnani-h"
+          eyebrow="Přehled"
+          title={<>Rychlé <em>srovnání.</em></>}
+          text="Všechny služby na jednom místě. Cena vždy po bezplatné prohlídce – podle velikosti a stavu zahrady."
+        />
+        <Reveal variant="reveal-cut">
+          <div className="b-card" style={{ padding: 0, overflowX: 'auto' }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 15, minWidth: 560 }}>
+              <thead>
                 <tr>
-                  <th className="text-left py-3 px-4 font-semibold text-gray-700">Služba</th>
-                  <th className="text-center py-3 px-4 font-semibold text-gray-700">Co obsahuje</th>
-                  <th className="text-right py-3 px-4"></th>
+                  <th scope="col" style={thStyle}>Služba</th>
+                  <th scope="col" style={thStyle}>Co obsahuje</th>
+                  <th scope="col" style={{ ...thStyle, textAlign: 'right' }}>Cena</th>
                 </tr>
               </thead>
               <tbody>
-                <tr className="border-t border-gray-100 hover:bg-gray-50">
-                  <td className="py-3 px-4 font-medium">✂️ Sekání trávy</td>
-                  <td className="py-3 px-4 text-center text-gray-500">Sekání, hnojení, mulčování</td>
-                  <td className="py-3 px-4 text-right">
-                    <Link to="/rezervace" className="text-[#3FA34D] font-medium hover:underline">Poptat →</Link>
-                  </td>
-                </tr>
-                <tr className="border-t border-gray-100 hover:bg-gray-50 bg-orange-50/50">
-                  <td className="py-3 px-4 font-medium">🔥 Likvidace pozemků</td>
-                  <td className="py-3 px-4 text-center text-gray-500">Křoviny, nálety, vysoká tráva</td>
-                  <td className="py-3 px-4 text-right">
-                    <Link to="/rezervace" className="text-[#3FA34D] font-medium hover:underline">Poptat →</Link>
-                  </td>
-                </tr>
-                <tr className="border-t border-gray-100 hover:bg-gray-50 bg-teal-50/50">
-                  <td className="py-3 px-4 font-medium">🌳 Stříhání keřů a kácení</td>
-                  <td className="py-3 px-4 text-center text-gray-500">Keře, túje, živé ploty, stromy</td>
-                  <td className="py-3 px-4 text-right">
-                    <Link to="/rezervace" className="text-[#3FA34D] font-medium hover:underline">Poptat →</Link>
-                  </td>
-                </tr>
-                <tr className="border-t border-gray-100 hover:bg-gray-50 bg-lime-50/50">
-                  <td className="py-3 px-4 font-medium">🌱 Realizace zahrad</td>
-                  <td className="py-3 px-4 text-center text-gray-500">Návrh, trávníky, výsadba</td>
-                  <td className="py-3 px-4 text-right">
-                    <Link to="/rezervace" className="text-[#3FA34D] font-medium hover:underline">Poptat →</Link>
-                  </td>
-                </tr>
-                <tr className="border-t border-gray-100 hover:bg-gray-50 bg-green-50/50">
-                  <td className="py-3 px-4 font-medium">🌿 Pokládání trávníku</td>
-                  <td className="py-3 px-4 text-center text-gray-500">Travní koberec i setí</td>
-                  <td className="py-3 px-4 text-right">
-                    <Link to="/rezervace" className="text-[#3FA34D] font-medium hover:underline">Poptat →</Link>
-                  </td>
-                </tr>
-                <tr className="border-t border-gray-100 hover:bg-gray-50 bg-pink-50/50">
-                  <td className="py-3 px-4 font-medium">🌸 Sezónní balíčky</td>
-                  <td className="py-3 px-4 text-center text-gray-500">Jaro, léto, podzim, zima</td>
-                  <td className="py-3 px-4 text-right">
-                    <Link to="/rezervace" className="text-[#3FA34D] font-medium hover:underline">Poptat →</Link>
-                  </td>
-                </tr>
-                <tr className="border-t border-gray-100 hover:bg-gray-50 bg-amber-50/50">
-                  <td className="py-3 px-4 font-medium">🌀 VIP Celoroční</td>
-                  <td className="py-3 px-4 text-center text-gray-500">Kompletní celoroční péče</td>
-                  <td className="py-3 px-4 text-right">
-                    <Link to="/rezervace" className="text-amber-600 font-medium hover:underline">Poptat →</Link>
-                  </td>
-                </tr>
+                {compareRows.map(([name, what, to]) => (
+                  <tr key={name}>
+                    <td style={{ ...tdStyle, font: '800 16px/1.25 Montserrat' }}>
+                      {to.startsWith('#')
+                        ? <a href={to} className="b-link">{name}</a>
+                        : <Link to={to} className="b-link">{name}</Link>}
+                    </td>
+                    <td style={{ ...tdStyle, color: 'var(--fg-2)' }}>{what}</td>
+                    <td style={{ ...tdStyle, textAlign: 'right', whiteSpace: 'nowrap' }}>
+                      <span style={{ color: 'var(--fg-3)', marginRight: 14 }}>po prohlídce</span>
+                      <BookLink className="b-link">Poptat</BookLink>
+                    </td>
+                  </tr>
+                ))}
               </tbody>
             </table>
           </div>
+        </Reveal>
+      </div>
+    </section>
+
+    <CutDivider />
+
+    {/* Jak se tvoří cena + lokality */}
+    <section className="b-sec b-alt b-slant" aria-labelledby="cena-h">
+      <div className="b-wrap">
+        <div className="b-split">
+          <Reveal variant="reveal-left">
+            <span className="b-eyebrow">Nevíte, co vybrat?</span>
+            <h2 className="b-h2" id="cena-h" style={{ marginTop: 16 }}>Cena po prohlídce.<br /><em>Vždy předem.</em></h2>
+            <p className="b-lead" style={{ marginTop: 22 }}>
+              Pošlete nezávaznou poptávku nebo zavolejte. Přijedeme, poradíme, co dává smysl, a připravíme kalkulaci na míru. Zdarma a nezávazně.
+            </p>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginTop: 30 }}>
+              <BookLink className="b-btn b-btn-primary magnet">Bezplatná prohlídka – vybrat termín <Arrow /></BookLink>
+              <Link to="/cenik" className="b-btn b-btn-ghost magnet">Jak se tvoří cena <Arrow /></Link>
+            </div>
           </Reveal>
-        </div>
-      </section>
-
-      {/* Časté otázky */}
-      <section className="py-12 md:py-16 bg-white" data-testid="services-faq">
-        <div className="max-w-3xl mx-auto px-4">
-          <h2 className="text-2xl md:text-3xl font-bold text-center text-gray-900 mb-8" style={{ fontFamily: 'Poppins, sans-serif' }}>
-            Časté otázky
-          </h2>
-          <Accordion type="single" collapsible className="space-y-3">
-            {SERVICES_FAQ.map((item, i) => (
-              <AccordionItem key={item.question} value={`faq-${i}`} className="bg-gray-50 rounded-xl border border-gray-100 px-5">
-                <AccordionTrigger className="text-left font-semibold text-gray-900 text-sm py-4">{item.question}</AccordionTrigger>
-                <AccordionContent className="text-sm text-gray-600 pb-4">{item.answer}</AccordionContent>
-              </AccordionItem>
-            ))}
-          </Accordion>
-        </div>
-      </section>
-
-      {/* CTA */}
-      <section className="py-12 bg-[#222]">
-        <div className="max-w-4xl mx-auto px-4">
-          <Reveal className="flex flex-col md:flex-row items-center justify-between gap-6">
-            <div className="text-center md:text-left">
-              <h2 className="text-2xl font-bold text-white mb-2" style={{ fontFamily: 'Poppins, sans-serif' }}>
-                Nevíte, co vybrat?
-              </h2>
-              <p className="text-gray-400 text-sm">
-                Pošlete nezávaznou poptávku nebo zavolejte. Poradíme a připravíme kalkulaci na míru.
+          <Reveal delay={120}>
+            <div className="b-card">
+              <h3 className="b-h3">Kde působíme</h3>
+              <p className="b-muted" style={{ marginTop: 10, fontSize: 15 }}>
+                Základnu máme ve Dvoře Králové nad Labem a jezdíme do 50 km – od Krkonoš po Hradec Králové. Za dojezd v této oblasti nic neúčtujeme.
               </p>
-            </div>
-            
-            <div className="flex flex-col sm:flex-row gap-3">
-              <Link to="/rezervace">
-                <Button className="bg-[#3FA34D] hover:bg-[#2d7a38] text-white rounded-full px-8 h-12 font-semibold">
-                  Nezávazná poptávka
-                  <ArrowRight className="w-5 h-5 ml-2" />
-                </Button>
-              </Link>
-              <a href="tel:+420730588372">
-                <Button variant="outline" className="border-2 border-white/30 text-white hover:bg-white/10 rounded-full px-6 h-12">
-                  <Phone className="w-4 h-4 mr-2" />
-                  730 588 372
-                </Button>
-              </a>
+              <div className="b-chips" style={{ marginTop: 20 }}>
+                {CITIES.map((c) => (
+                  <Link key={c.to} to={c.to} className="b-chip">Sekání trávy {c.name}</Link>
+                ))}
+              </div>
             </div>
           </Reveal>
         </div>
-      </section>
+      </div>
+    </section>
+
+    {/* Časté otázky */}
+    <div data-testid="services-faq">
+      <FAQ
+        items={SERVICES_FAQ.map((f) => ({ q: f.question, a: f.answer }))}
+        eyebrow="Časté otázky"
+        title={<>Na co se <em>ptáte.</em></>}
+        text="Nenašli jste odpověď? Zavolejte na 730 588 372 nebo napište na WhatsApp."
+        headingId="faq-sluzby"
+      />
     </div>
-  );
-};
+
+    <FinalCTA
+      q="Nevíte, co vybrat?"
+      title={<>Zavolejte.<br /><em>Poradíme.</em></>}
+      sub="Bezplatná prohlídka · Cena předem · Dvůr Králové nad Labem a okolí do 50 km"
+    />
+  </div>
+);
 
 export default ServicesPage;

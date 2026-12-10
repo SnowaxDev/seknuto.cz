@@ -1,11 +1,13 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import axios from 'axios';
-import { ArrowLeft, ArrowRight, X, ChevronLeft, ChevronRight, MapPin, Calendar, Ruler, Clock, CheckCircle2 } from 'lucide-react';
-import { Button } from '../components/ui/button';
+import { X, ChevronLeft, ChevronRight, MapPin, Calendar, Ruler, Clock, CheckCircle2 } from 'lucide-react';
 import SEOHead, { SCHEMAS } from '../components/SEOHead';
 import BeforeAfterSlider from '../components/BeforeAfterSlider';
 import Reveal from '../components/Reveal';
+import { PageHero, SectionHead, FinalCTA, CutDivider } from '../components/brand/Bits';
+import { Arrow } from '../components/brand/Arrow';
+import { SERVICES } from '../components/brand/siteData';
 import { normalizeProject, parseVideo } from '../data/galleryData';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
@@ -13,8 +15,25 @@ const API = `${BACKEND_URL}/api`;
 
 // Štítky a barvy podle typu fotky
 const PHOTO_LABEL = { before: 'PŘED', after: 'PO', extra: 'FOTO' };
-const PHOTO_BADGE = { before: 'bg-red-500', after: 'bg-[#3FA34D]', extra: 'bg-[#1B4332]' };
-const PHOTO_BADGE_SOFT = { before: 'bg-red-500/90', after: 'bg-[#3FA34D]/90', extra: 'bg-[#1B4332]/90' };
+const PHOTO_BADGE_BG = { before: 'rgba(10,16,11,.75)', after: 'var(--g)', extra: 'var(--bg-3)' };
+const badgeStyle = (type, small = false) => ({
+  position: 'absolute', zIndex: 2, pointerEvents: 'none', color: '#fff', borderRadius: 999,
+  font: `600 ${small ? 10 : 12}px/1 Poppins, sans-serif`, letterSpacing: '.08em',
+  padding: small ? '5px 8px' : '7px 12px', background: PHOTO_BADGE_BG[type] || PHOTO_BADGE_BG.extra,
+});
+
+// Náhled fotky – při chybě načtení zůstane pruhovaný placeholder
+const Thumb = ({ url, alt }) => {
+  const [bad, setBad] = useState(false);
+  if (bad) return <div className="b-ph absolute inset-0" style={{ fontSize: 12 }} aria-hidden="true">Fotka</div>;
+  return (
+    <img src={url} alt={alt} loading="lazy" decoding="async" onError={() => { if (!window.__PRERENDER__) setBad(true); }}
+      className="absolute inset-0 w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" />
+  );
+};
+
+const lbBtn = 'absolute p-2.5 rounded-full text-white transition-colors';
+const lbBtnStyle = { background: 'rgba(255,255,255,.1)' };
 
 // Jednoduchý lightbox na jednotlivé fotky
 const PhotoLightbox = ({ photos, index, onClose, onPrev, onNext }) => {
@@ -32,28 +51,29 @@ const PhotoLightbox = ({ photos, index, onClose, onPrev, onNext }) => {
   if (!photo) return null;
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4" onClick={onClose} data-testid="photo-lightbox">
+    <div role="dialog" aria-modal="true" aria-label="Fotka z realizace" className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ background: 'rgba(8,10,8,.96)' }} onClick={onClose} data-testid="photo-lightbox">
       <img
         src={photo.url}
         alt={photo.label}
-        className="max-w-full max-h-[85vh] object-contain rounded-lg"
+        className="max-w-full max-h-[85vh] object-contain"
+        style={{ borderRadius: 'var(--r)' }}
         onClick={e => e.stopPropagation()}
       />
-      <span className={`absolute top-4 left-4 text-xs font-bold px-3 py-1.5 rounded-full text-white ${PHOTO_BADGE[photo.type] || PHOTO_BADGE.extra}`}>
+      <span style={{ ...badgeStyle(photo.type), top: 16, left: 16 }}>
         {photo.label}
       </span>
-      <span className="absolute bottom-4 left-1/2 -translate-x-1/2 text-white/70 text-sm">
+      <span className="absolute bottom-4 left-1/2 -translate-x-1/2 b-num" style={{ color: 'var(--fg-2)', fontSize: 14 }}>
         {index + 1} / {photos.length}
       </span>
-      <button onClick={onClose} className="absolute top-4 right-4 bg-white/10 text-white p-2.5 rounded-full hover:bg-white/25">
+      <button type="button" aria-label="Zavřít" onClick={onClose} className={`${lbBtn} top-4 right-4`} style={lbBtnStyle}>
         <X className="w-5 h-5" />
       </button>
       {photos.length > 1 && (
         <>
-          <button onClick={e => { e.stopPropagation(); onPrev(); }} className="absolute left-3 top-1/2 -translate-y-1/2 bg-white/10 text-white p-2.5 rounded-full hover:bg-white/25">
+          <button type="button" aria-label="Předchozí fotka" onClick={e => { e.stopPropagation(); onPrev(); }} className={`${lbBtn} left-3 top-1/2 -translate-y-1/2`} style={lbBtnStyle}>
             <ChevronLeft className="w-5 h-5" />
           </button>
-          <button onClick={e => { e.stopPropagation(); onNext(); }} className="absolute right-3 top-1/2 -translate-y-1/2 bg-white/10 text-white p-2.5 rounded-full hover:bg-white/25">
+          <button type="button" aria-label="Další fotka" onClick={e => { e.stopPropagation(); onNext(); }} className={`${lbBtn} right-3 top-1/2 -translate-y-1/2`} style={lbBtnStyle}>
             <ChevronRight className="w-5 h-5" />
           </button>
         </>
@@ -89,8 +109,18 @@ export default function GalleryDetailPage() {
           if (!found) throw new Error('not found');
           if (!cancelled) setProject(normalizeProject(found));
         } catch {
-          // Žádné ukázkové/stock fotky – když realizace není, ukážeme „nenalezeno".
-          if (!cancelled) setNotFound(true);
+          try {
+            // 3) Backend spí / neodpovídá: statický snapshot z buildu (public/data/gallery.json)
+            //    – aspoň první dvojice fotek a popis, ať odkaz z Googlu nekončí „nenalezeno".
+            const res = await fetch('/data/gallery.json', { cache: 'no-cache' });
+            const snap = res.ok ? await res.json() : [];
+            const found = Array.isArray(snap) ? snap.find(p => p && (p.slug === slug || p.id === slug)) : null;
+            if (!found) throw new Error('not found');
+            if (!cancelled) setProject(normalizeProject(found));
+          } catch {
+            // Žádné ukázkové/stock fotky – když realizace není, ukážeme „nenalezeno".
+            if (!cancelled) setNotFound(true);
+          }
         }
       } finally {
         if (!cancelled) setLoading(false);
@@ -102,22 +132,29 @@ export default function GalleryDetailPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="w-8 h-8 border-4 border-[#3FA34D] border-t-transparent rounded-full animate-spin" />
+      <div className="b-sec" style={{ minHeight: '70vh', display: 'grid', placeItems: 'center' }} aria-busy="true">
+        <div className="w-8 h-8 border-4 border-t-transparent rounded-full animate-spin" style={{ borderColor: 'var(--g)', borderTopColor: 'transparent' }} />
+        <span className="sr-only">Načítání realizace</span>
       </div>
     );
   }
 
   if (notFound || !project) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center px-4 text-center">
-        <h1 className="text-2xl font-bold text-gray-900 mb-3">Projekt nenalezen</h1>
-        <p className="text-gray-500 mb-6">Tato realizace neexistuje nebo byla odstraněna.</p>
-        <Link to="/nase-prace">
-          <Button className="bg-[#3FA34D] hover:bg-[#2d7a38] text-white rounded-full px-6">
-            <ArrowLeft className="w-4 h-4 mr-2" /> Zpět na naše práce
-          </Button>
-        </Link>
+      <div data-testid="gallery-detail-page">
+        <SEOHead noindex title="Realizace nenalezena | SeknuTo.cz" description="Tato realizace neexistuje nebo byla odstraněna. Prohlédněte si další ukázky naší práce před a po – sekání trávy, keře i údržba zahrad v okolí Dvora Králové." canonical="https://seknuto.cz/nase-prace" />
+        <PageHero
+          crumbs={[{ name: 'Naše práce', to: '/nase-prace' }, { name: 'Nenalezeno' }]}
+          keyword="Naše práce"
+          title={<>Projekt <em>nenalezen.</em></>}
+          lead="Tato realizace neexistuje nebo byla odstraněna."
+          ctas={false}
+          grass={false}
+        >
+          <div className="b-ctas">
+            <Link to="/nase-prace" className="b-btn b-btn-primary"><Arrow left /> Zpět na naše práce</Link>
+          </div>
+        </PageHero>
       </div>
     );
   }
@@ -149,16 +186,28 @@ export default function GalleryDetailPage() {
   // Pro og:image a schema jen veřejné http URL (nahrané fotky jsou base64)
   const ogImage = [...afterImages, ...beforeImages].find(u => typeof u === 'string' && u.startsWith('http'));
 
+  const plainDesc = (project.description || '').replace(/\s+/g, ' ').trim();
+  const metaDesc = plainDesc.length >= 70
+    ? (plainDesc.length > 158 ? `${plainDesc.slice(0, 155).replace(/\s+\S*$/, '')}…` : plainDesc)
+    : `${project.title}${project.location ? ` – ${project.location}` : ''}. Fotky před a po z realizace SeknuTo.cz. Bezplatná prohlídka, cena předem, bez skrytých poplatků.`;
+  const related = Array.isArray(project.related) ? project.related.filter(r => r && (r.slug || r.id) && r.title) : [];
+  const meta = [
+    project.location && [MapPin, project.location, 'Místo'],
+    project.date && [Calendar, project.date, 'Termín'],
+    project.area && [Ruler, project.area, 'Plocha'],
+    project.duration && [Clock, project.duration, 'Doba práce'],
+  ].filter(Boolean);
+
   return (
-    <div className="min-h-screen" data-testid="gallery-detail-page">
+    <div data-testid="gallery-detail-page">
       <SEOHead
-        title={`${project.title} | Naše práce | SeknuTo.cz`}
-        description={project.description || `Realizace ${project.title} – fotky před a po. ${project.location}.`}
+        title={`${project.title} – před a po | SeknuTo.cz`}
+        description={metaDesc}
         canonical={`https://seknuto.cz/nase-prace/${project.slug}`}
         image={ogImage}
         schema={[
           SCHEMAS.breadcrumb([
-            { name: 'Úvod', url: '/' },
+            { name: 'Domů', url: '/' },
             { name: 'Naše práce', url: '/nase-prace' },
             { name: project.title, url: `/nase-prace/${project.slug}` },
           ]),
@@ -173,73 +222,65 @@ export default function GalleryDetailPage() {
         ]}
       />
 
-      {/* Hero */}
-      <section className="pt-28 pb-8 bg-gradient-to-br from-[#F0FDF4] via-white to-[#F8FAFC]">
-        <div className="max-w-5xl mx-auto px-4 md:px-8">
-          <Link to="/nase-prace" className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#3FA34D] hover:text-[#2d7a38] mb-5">
-            <ArrowLeft className="w-4 h-4" /> Zpět na naše práce
-          </Link>
-          <div className="flex flex-wrap items-center gap-3 mb-4">
-            <span className={`text-xs font-semibold px-3 py-1 rounded-full ${project.tagColor}`}>{project.tag}</span>
-            {project.location && (
-              <span className="flex items-center gap-1 text-sm text-gray-500"><MapPin className="w-4 h-4" /> {project.location}</span>
-            )}
-            {project.date && (
-              <span className="flex items-center gap-1 text-sm text-gray-500"><Calendar className="w-4 h-4" /> {project.date}</span>
-            )}
-            {project.area && (
-              <span className="flex items-center gap-1 text-sm text-gray-500"><Ruler className="w-4 h-4" /> {project.area}</span>
-            )}
-            {project.duration && (
-              <span className="flex items-center gap-1 text-sm text-gray-500"><Clock className="w-4 h-4" /> {project.duration}</span>
-            )}
+      <PageHero
+        crumbs={[{ name: 'Naše práce', to: '/nase-prace' }, { name: project.title }]}
+        keyword={`Realizace${project.tag ? ` – ${project.tag}` : ''}${project.location ? `, ${project.location}` : ''}`}
+        title={project.title}
+        lead={project.description || undefined}
+        ctas={false}
+        grass={false}
+      >
+        {project.tag && <span className="b-tag" style={{ marginTop: 22 }}>{project.tag}</span>}
+        {meta.length > 0 && (
+          <ul className="flex flex-wrap gap-x-6 gap-y-2" style={{ marginTop: 18, listStyle: 'none', padding: 0 }}>
+            {meta.map(([Icon, text, label], i) => (
+              <li key={i} className="flex items-center gap-1.5" style={{ color: 'var(--fg-2)', fontSize: 15 }}>
+                <Icon className="w-4 h-4" style={{ color: 'var(--g)' }} aria-hidden="true" />
+                <span className="sr-only">{label}: </span>{text}
+              </li>
+            ))}
+          </ul>
+        )}
+        {project.services.length > 0 && (
+          <div className="b-chips" style={{ marginTop: 22 }}>
+            {project.services.map((sv, i) => (
+              <span key={i} className="b-chip"><CheckCircle2 className="w-4 h-4" style={{ color: 'var(--g)' }} aria-hidden="true" /> {sv}</span>
+            ))}
           </div>
-          <h1 className="text-3xl md:text-4xl font-bold text-[#1B4332] mb-4" style={{ fontFamily: 'Poppins, sans-serif' }}>
-            {project.title}
-          </h1>
-          {project.description && (
-            <p className="text-[#4B5563] text-lg max-w-3xl">{project.description}</p>
-          )}
-          {project.services.length > 0 && (
-            <div className="mt-5 flex flex-wrap gap-2">
-              {project.services.map((s, i) => (
-                <span key={i} className="flex items-center gap-1.5 text-sm bg-white border border-gray-200 rounded-full px-3 py-1.5 text-gray-700 shadow-sm">
-                  <CheckCircle2 className="w-4 h-4 text-[#3FA34D]" /> {s}
-                </span>
-              ))}
-            </div>
-          )}
-        </div>
-      </section>
+        )}
+      </PageHero>
 
       {/* Hlavní porovnání */}
-      <section className="py-10 bg-gray-50">
-        <div className="max-w-5xl mx-auto px-4 md:px-8 space-y-10">
+      <section className="b-sec tight" aria-label="Porovnání před a po">
+        <div className="b-wrap">
           <Reveal variant="reveal-scale">
-            <div className="rounded-2xl overflow-hidden shadow-md border border-gray-100">
+            <div className="b-media">
               <BeforeAfterSlider
                 before={beforeImages[0]}
                 after={afterImages[0]}
                 alt={project.title}
                 className="aspect-[16/10]"
+                priority
               />
             </div>
-            <p className="text-center text-sm text-gray-400 mt-3">
+            <p className="b-small" style={{ textAlign: 'center', marginTop: 12 }}>
               Přejeďte čárou po fotce a porovnejte stav před a po
             </p>
           </Reveal>
+        </div>
+      </section>
 
-          {/* Videa a prohlídky */}
-          {project.videos.length > 0 && (
+      {/* Videa a prohlídky */}
+      {project.videos.length > 0 && (
+        <section className="b-sec tight" aria-labelledby="video-h">
+          <div className="b-wrap">
             <Reveal>
-              <h2 className="text-xl font-bold text-[#1B4332] mb-4" style={{ fontFamily: 'Poppins, sans-serif' }}>
-                Video z realizace
-              </h2>
-              <div className={`grid grid-cols-1 gap-6 ${project.videos.length > 1 ? 'sm:grid-cols-2' : ''}`}>
+              <SectionHead id="video-h" eyebrow="Video" title={<>Video <em>z realizace.</em></>} />
+              <div className={project.videos.length > 1 ? 'b-grid-2' : ''}>
                 {project.videos.map((url, i) => {
                   const video = parseVideo(url);
                   return (
-                    <div key={i} className="rounded-2xl overflow-hidden shadow-md border border-gray-100 bg-black aspect-video">
+                    <div key={i} className="b-media aspect-video" style={{ background: '#000' }}>
                       {video.type === 'file' ? (
                         <video src={video.src} controls preload="metadata" className="w-full h-full" />
                       ) : (
@@ -247,6 +288,7 @@ export default function GalleryDetailPage() {
                           src={video.src}
                           title={`Video ${i + 1} – ${project.title}`}
                           className="w-full h-full"
+                          style={{ border: 0 }}
                           loading="lazy"
                           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                           allowFullScreen
@@ -257,17 +299,19 @@ export default function GalleryDetailPage() {
                 })}
               </div>
             </Reveal>
-          )}
+          </div>
+        </section>
+      )}
 
-          {/* Další dvojice před/po */}
-          {pairCount > 1 && (
+      {/* Další dvojice před/po */}
+      {pairCount > 1 && (
+        <section className="b-sec tight" aria-labelledby="pairs-h">
+          <div className="b-wrap">
             <Reveal>
-              <h2 className="text-xl font-bold text-[#1B4332] mb-4" style={{ fontFamily: 'Poppins, sans-serif' }}>
-                Další porovnání
-              </h2>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+              <SectionHead id="pairs-h" eyebrow="Před a po" title={<>Další <em>porovnání.</em></>} />
+              <div className="b-grid-2">
                 {Array.from({ length: pairCount - 1 }, (_, i) => i + 1).map(i => (
-                  <div key={i} className="rounded-2xl overflow-hidden shadow-sm border border-gray-100">
+                  <div key={i} className="b-media">
                     <BeforeAfterSlider
                       before={beforeImages[i]}
                       after={afterImages[i]}
@@ -278,75 +322,109 @@ export default function GalleryDetailPage() {
                 ))}
               </div>
             </Reveal>
-          )}
+          </div>
+        </section>
+      )}
 
-          {/* Fotky navíc (bez dvojice) */}
-          {extraPhotos.length > 0 && (
+      {/* Fotky navíc (bez dvojice) */}
+      {extraPhotos.length > 0 && (
+        <section className="b-sec tight" aria-labelledby="extra-h">
+          <div className="b-wrap">
             <Reveal>
-              <h2 className="text-xl font-bold text-[#1B4332] mb-4" style={{ fontFamily: 'Poppins, sans-serif' }}>
-                Další fotky
-              </h2>
+              <SectionHead id="extra-h" eyebrow="Fotky" title={<>Další <em>fotky.</em></>} />
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
                 {extraPhotos.map((photo, i) => (
                   <button
                     key={i}
                     type="button"
                     onClick={() => openLightbox(photo.url)}
-                    className="relative aspect-[4/3] rounded-xl overflow-hidden border border-gray-100 shadow-sm group"
+                    className="b-media relative aspect-[4/3] group"
+                    aria-label={`Zvětšit fotku ${PHOTO_LABEL[photo.type]} ${i + 1}`}
                   >
-                    <img src={photo.url} alt={PHOTO_LABEL[photo.type]} loading="lazy"
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
-                    <span className={`absolute bottom-2 left-2 text-[10px] font-bold px-2 py-0.5 rounded-full text-white ${PHOTO_BADGE[photo.type]}`}>
-                      {PHOTO_LABEL[photo.type]}
-                    </span>
+                    <Thumb url={photo.url} alt={`${project.title} – ${PHOTO_LABEL[photo.type].toLowerCase()} ${i + 1}`} />
+                    <span style={{ ...badgeStyle(photo.type), bottom: 10, left: 10 }}>{PHOTO_LABEL[photo.type]}</span>
                   </button>
                 ))}
               </div>
             </Reveal>
-          )}
+          </div>
+        </section>
+      )}
 
-          {/* Všechny fotky */}
-          {allPhotos.length > 2 && (
+      {/* Všechny fotky */}
+      {allPhotos.length > 2 && (
+        <section className="b-sec tight" aria-labelledby="all-h">
+          <div className="b-wrap">
             <Reveal>
-              <h2 className="text-xl font-bold text-[#1B4332] mb-4" style={{ fontFamily: 'Poppins, sans-serif' }}>
-                Všechny fotky ({allPhotos.length})
-              </h2>
+              <SectionHead id="all-h" eyebrow="Galerie" title={<>Všechny fotky <em className="b-num">({allPhotos.length})</em></>} />
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 {allPhotos.map((photo, i) => (
                   <button
                     key={i}
                     type="button"
                     onClick={() => setLightboxIndex(i)}
-                    className="relative aspect-square rounded-lg overflow-hidden border border-gray-100 group"
+                    className="b-media relative aspect-square group"
+                    aria-label={`Zvětšit fotku ${i + 1} z ${allPhotos.length}`}
                   >
-                    <img src={photo.url} alt={photo.label} loading="lazy"
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
-                    <span className={`absolute bottom-1.5 left-1.5 text-[10px] font-bold px-1.5 py-0.5 rounded text-white ${PHOTO_BADGE_SOFT[photo.type]}`}>
-                      {photo.label}
-                    </span>
+                    <Thumb url={photo.url} alt={`${project.title} – ${photo.label.toLowerCase()} ${i + 1}`} />
+                    <span style={{ ...badgeStyle(photo.type, true), bottom: 8, left: 8 }}>{photo.label}</span>
                   </button>
                 ))}
               </div>
             </Reveal>
-          )}
+          </div>
+        </section>
+      )}
+
+      {/* Související realizace (pokud je backend posílá) */}
+      {related.length > 0 && (
+        <section className="b-sec b-alt" aria-labelledby="related-h">
+          <div className="b-wrap">
+            <SectionHead id="related-h" eyebrow="Další práce" title={<>Podobné <em>realizace.</em></>} />
+            <div className="b-grid-3">
+              {related.slice(0, 3).map(r => {
+                const img = (r.after_images && r.after_images[0]) || r.after_image;
+                return (
+                  <Link key={r.slug || r.id} to={`/nase-prace/${r.slug || r.id}`} className="b-card hover" style={{ padding: 0, overflow: 'hidden' }}>
+                    <div className="b-media aspect-[4/3]" style={{ borderRadius: 0 }}>
+                      {img ? <Thumb url={img} alt={r.title} /> : <div className="b-ph absolute inset-0" aria-hidden="true">SeknuTo</div>}
+                    </div>
+                    <div style={{ padding: '18px 20px 20px' }}>
+                      {(r.tag || r.category) && <span className="b-tag">{r.tag || r.category}</span>}
+                      <h3 className="b-h3" style={{ fontSize: 19, marginTop: 10 }}>{r.title}</h3>
+                    </div>
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+      )}
+
+      <section className="b-sec tight" aria-labelledby="detail-sluzby-h">
+        <div className="b-wrap">
+          <SectionHead
+            id="detail-sluzby-h"
+            eyebrow="Co děláme"
+            title={<>Chcete podobnou <em>proměnu?</em></>}
+            text="Přijedeme na bezplatnou prohlídku, navrhneme řešení a cenu řekneme předem – bez skrytých poplatků."
+          />
+          <div className="b-chips">
+            {SERVICES.map(sv => <Link key={sv.to} className="b-chip" to={sv.to}>{sv.name}</Link>)}
+          </div>
+          <div style={{ marginTop: 36 }}>
+            <Link to="/nase-prace" className="b-btn b-btn-ghost"><Arrow left /> Všechny naše práce</Link>
+          </div>
         </div>
       </section>
 
-      {/* CTA */}
-      <section className="py-16 bg-[#1B4332]">
-        <div className="max-w-3xl mx-auto px-4 text-center">
-          <h2 className="text-2xl md:text-3xl font-bold text-white mb-4" style={{ fontFamily: 'Poppins, sans-serif' }}>
-            Chcete takový výsledek i vy?
-          </h2>
-          <p className="text-[#A7C4B2] mb-6">Pošlete nezávaznou poptávku – přijedeme na bezplatnou obhlídku a navrhneme řešení.</p>
-          <Link to="/rezervace">
-            <Button className="bg-[#3FA34D] hover:bg-[#2d7a38] text-white rounded-full px-8 h-12 font-semibold">
-              Nezávazná poptávka
-              <ArrowRight className="w-4 h-4 ml-2" />
-            </Button>
-          </Link>
-        </div>
-      </section>
+      <CutDivider />
+
+      <FinalCTA
+        q="Chcete takový výsledek i vy?"
+        title={<>Vaše zahrada<br /><em>je další.</em></>}
+        sub="Bezplatná prohlídka · Cena předem, bez skrytých poplatků · Do 50 km od Dvora Králové nad Labem"
+      />
 
       {/* Lightbox */}
       {lightboxIndex !== null && (

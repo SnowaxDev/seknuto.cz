@@ -18,7 +18,7 @@ export const HOURS = [
 ];
 
 const hhmm = (t) => t.replace(/^0/, '');
-export const hoursText = (h) => (h.opens ? `${hhmm(h.opens)} – ${hhmm(h.closes)}` : 'Zavřeno');
+export const hoursText = (h) => (h.opens ? `${hhmm(h.opens)}–${hhmm(h.closes)}` : 'Zavřeno');
 
 // Krátké shrnutí, např. „Po–Pá 8:00–18:00 · So 9:00–15:00"
 export const hoursSummary = () => HOURS
@@ -37,16 +37,16 @@ export const openingHoursSchema = () => HOURS
 
 // Ceny: SeknuTo.cz záměrně NEZVEŘEJŇUJE žádné ceny „od" ani orientační částky.
 // Rozhodnutí majitele (10/2026): každá zakázka je jiná, cenu řekneme až po
-// bezplatné obhlídce (nebo z fotky přes WhatsApp) – předem a bez skrytých
+// bezplatné prohlídce (nebo z fotky přes WhatsApp) – předem a bez skrytých
 // poplatků. Na web proto nepatří žádná čísla v Kč za m², metr ani strom.
-export const PRICE_POLICY = 'Cena vždy po bezplatné obhlídce – předem, závazně a bez skrytých poplatků.';
+export const PRICE_POLICY = 'Cena vždy po bezplatné prohlídce – předem, závazně a bez skrytých poplatků.';
 
 // Počítadla na homepage. `value` se v HTML ukazuje přesně takhle (prerender),
 // animace od nuly je jen vizuální efekt.
 export const STATS = [
   // TODO(majitel): potvrdit, že „50+" odpovídá skutečnému počtu zákazníků
   { value: '50+', label: 'Spokojených zákazníků' },
-  { value: '0 Kč', label: 'Obhlídka a nacenění' },
+  { value: '0 Kč', label: 'Prohlídka a nacenění' },
   { value: '24h', label: 'Odpověď na poptávku' },
   { value: `${String(REVIEWS.rating).replace('.', ',')}★`, label: `Hodnocení na ${REVIEWS.label}` },
 ];

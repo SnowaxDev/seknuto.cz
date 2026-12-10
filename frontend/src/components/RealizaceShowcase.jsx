@@ -1,7 +1,6 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
 import BeforeAfterSlider from './BeforeAfterSlider';
-import Reveal from './Reveal';
+import { Arrow } from './brand/Arrow';
 import SHOWCASE from '../data/showcase.json';
 
 /**
@@ -14,6 +13,9 @@ import SHOWCASE from '../data/showcase.json';
  *
  * Když build žádné fotky nezíská, sekce se nezobrazí. Vymyšlené nebo stock
  * fotky tu nikdy nebudou – zákazník by poznal, že nejsou naše.
+ *
+ * Brand „Čistý řez“: tmavé karty, zelené akcenty (styly v brand.css + inline).
+ * V sekci nesmí být jiné <img> než fotky posuvníků (kontroluje e2e showcase.spec.js).
  */
 const srcSet = (variants) => Object.entries(variants)
   .map(([w, url]) => `${url} ${w}w`)
@@ -21,22 +23,28 @@ const srcSet = (variants) => Object.entries(variants)
 
 const SIZES = '(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw';
 
+const card = {
+  margin: 0, borderRadius: 'var(--r)', overflow: 'hidden', background: 'var(--bg-2)',
+  boxShadow: 'inset 0 0 0 1px var(--line)', display: 'flex', flexDirection: 'column',
+};
+
 const RealizaceShowcase = () => {
   if (!Array.isArray(SHOWCASE) || SHOWCASE.length === 0) return null;
 
   return (
-    <section className="py-12 md:py-16 bg-white" data-testid="showcase-section">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <Reveal className="text-center mb-8">
-          <h2 className="text-2xl md:text-3xl font-bold text-[#111827]" style={{ fontFamily: 'Poppins, sans-serif' }}>
-            Naše práce
-          </h2>
-          <p className="text-[#4B5563] mt-2">Posuňte čárou a porovnejte, jak to vypadalo před a po.</p>
-        </Reveal>
+    <section className="b-sec" id="nase-prace" aria-labelledby="showcase-h" data-testid="showcase-section">
+      <div className="b-wrap">
+        <div className="b-head">
+          <div>
+            <span className="b-eyebrow">Skutečné zakázky</span>
+            <h2 className="b-h2" id="showcase-h" style={{ marginTop: 16 }}>Naše práce.<br /><em>Před a po.</em></h2>
+          </div>
+          <p>Posuňte čárou a porovnejte, jak to vypadalo před a po. Stejné místo, stejný úhel – fotky přímo z našich zakázek.</p>
+        </div>
 
-        <div className={`grid gap-6 ${SHOWCASE.length >= 3 ? 'sm:grid-cols-2 lg:grid-cols-3' : 'sm:grid-cols-2'}`}>
+        <div className={`grid gap-5 ${SHOWCASE.length >= 3 ? 'sm:grid-cols-2 lg:grid-cols-3' : 'sm:grid-cols-2'}`}>
           {SHOWCASE.map((item, idx) => (
-            <figure key={item.slug} className="rounded-2xl overflow-hidden border border-gray-100 shadow-sm bg-white">
+            <figure key={item.slug} style={card}>
               <BeforeAfterSlider
                 before={item.before[768]}
                 after={item.after[768]}
@@ -50,27 +58,22 @@ const RealizaceShowcase = () => {
                 eager={idx === 0}
                 className="aspect-[4/3]"
               />
-              <figcaption className="px-4 py-3">
+              <figcaption style={{ padding: '16px 20px 18px' }}>
                 <Link
                   to={`/nase-prace/${item.slug}`}
-                  className="font-semibold text-[#111827] hover:text-[#2E8B3E] transition-colors"
+                  style={{ font: '800 18px/1.25 Montserrat, sans-serif', letterSpacing: '-.02em', color: 'var(--fg)' }}
                 >
                   {item.title}
                 </Link>
-                {item.location && <p className="text-sm text-gray-500">{item.location}</p>}
+                {item.location && <p className="b-small b-muted" style={{ margin: '4px 0 0' }}>{item.location}</p>}
               </figcaption>
             </figure>
           ))}
         </div>
 
-        <div className="text-center mt-8">
-          <Link
-            to="/nase-prace"
-            className="inline-flex items-center gap-2 rounded-full border-2 border-[#2E8B3E] text-[#2E8B3E] hover:bg-[#F0FDF4] font-semibold px-6 h-11 transition-colors"
-            data-testid="showcase-more"
-          >
-            Další realizace
-            <ArrowRight className="w-4 h-4" aria-hidden="true" />
+        <div className="b-ctas" style={{ marginTop: 30 }}>
+          <Link to="/nase-prace" className="b-btn b-btn-ghost" data-testid="showcase-more">
+            Další realizace <Arrow />
           </Link>
         </div>
       </div>

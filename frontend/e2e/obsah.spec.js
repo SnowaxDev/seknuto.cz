@@ -59,7 +59,7 @@ test('pracovní doba je v patičce i na /kontakt stejná', async ({ page }) => {
   await page.goto('/kontakt');
   const footer = await page.locator('footer').innerText();
   const main = await page.locator('main').innerText();
-  for (const t of ['8:00 – 18:00', '9:00 – 15:00']) {
+  for (const t of ['8:00–18:00', '9:00–15:00']) {
     expect(footer).toContain(t);
     expect(main).toContain(t);
   }
@@ -89,7 +89,7 @@ for (const date of ['2026-06-15T10:00:00', '2026-11-15T10:00:00', '2027-02-15T10
     await expect(page.getByTestId('hero-section')).toHaveAttribute('data-season', season);
 
     const firstService = await page.$$eval('[data-testid^="service-card-"]', (cards) => cards
-      .map((c) => ({ r: c.getBoundingClientRect(), t: c.querySelector('h3')?.textContent?.trim() || '' }))
+      .map((c) => ({ r: c.getBoundingClientRect(), t: (c.querySelector('h3')?.textContent || '').replace(/\u00a0/g, ' ').trim() }))
       .sort((a, b) => (a.r.top - b.r.top) || (a.r.left - b.r.left))[0].t);
     expect(firstService).toBe(want.first);
   });

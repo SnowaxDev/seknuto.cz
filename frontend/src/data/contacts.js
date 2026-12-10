@@ -30,7 +30,7 @@ export const CONTACT_PERSONS = [
     phone: '+420 730 588 372',
     phoneDisplay: '730 588 372',
     email: 'info@seknuto.cz',
-    note: 'Obhlídky, kalkulace a objednávky zahradnických služeb.',
+    note: 'Prohlídky, kalkulace a objednávky zahradnických služeb.',
   },
   {
     id: 'krystof',

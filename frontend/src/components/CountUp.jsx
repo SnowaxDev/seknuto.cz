@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Star } from './brand/Arrow';
 
 const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
 
@@ -8,6 +9,10 @@ const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
  * Respektuje prefers-reduced-motion (zobrazí rovnou cílovou hodnotu).
  *
  * Použití: <CountUp value="98%" /> nebo <CountUp value={50} suffix="+" />
+ *
+ * Brand „Čistý řez“: písma webu (Montserrat/Poppins) nemají glyf hvězdičky,
+ * proto se znak „★“ vykreslí jako SVG hvězda v barvě brandu (--g). Čtečkám
+ * zůstává celý text hodnoty (aria-label).
  */
 const CountUp = ({ value, suffix = '', duration = 1600, className = '', ...rest }) => {
   const text = `${value}${suffix}`;
@@ -67,9 +72,33 @@ const CountUp = ({ value, suffix = '', duration = 1600, className = '', ...rest 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [text, duration]);
 
+  const STAR = '\u2605';
+  const hasStar = String(display).includes(STAR);
+  if (!hasStar) {
+    return (
+      <span ref={ref} className={className} {...rest}>
+        {display}
+      </span>
+    );
+  }
   return (
     <span ref={ref} className={className} {...rest}>
-      {display}
+      <span className="sr-only">{text.replace(STAR, ' z 5')}</span>
+      <span aria-hidden="true">
+        {String(display).split(STAR).map((part, i, arr) => (
+          <span key={i}>
+            {part}
+            {i < arr.length - 1 && (
+              <span
+                className="inline-flex [&>svg]:w-full [&>svg]:h-full"
+                style={{ width: '.72em', height: '.72em', marginLeft: '.08em', verticalAlign: '.02em', color: 'var(--g)' }}
+              >
+                <Star />
+              </span>
+            )}
+          </span>
+        ))}
+      </span>
     </span>
   );
 };

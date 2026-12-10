@@ -1,7 +1,8 @@
 import { useEffect } from 'react';
-import { Link, useLocation } from 'react-router-dom';
-import { ClipboardList, MessageCircle } from 'lucide-react';
+import { useLocation } from 'react-router-dom';
+import { CalendarCheck, MessageCircle } from 'lucide-react';
 import { WHATSAPP_HREF } from '../config/contact';
+import { BookLink } from './brand/booking';
 
 /**
  * Mobilní lišta přilepená dole.
@@ -9,7 +10,8 @@ import { WHATSAPP_HREF } from '../config/contact';
  * Záměrně tu NENÍ tlačítko „Zavolat". Telefon není kanál, který bychom
  * zvládali spolehlivě obsluhovat – zmeškaný hovor vypadá navenek hůř než
  * žádné tlačítko a v reklamě by se za něj platilo zbytečně. Zákazníka proto
- * posíláme tam, kde poptávka neuteče: nezávazná poptávka nebo WhatsApp.
+ * posíláme tam, kde poptávka neuteče: bezplatná prohlídka (sdílené okno
+ * výběru termínu, odkaz vede na /rezervace) nebo WhatsApp.
  * Telefonní číslo zůstává v hlavičce, patičce i na kontaktech pro ty, kdo
  * opravdu chtějí volat.
  *
@@ -30,29 +32,40 @@ const StickyContactBar = () => {
 
   if (hidden) return null;
 
+  // Barvy přebíjí inline styl – základ (.sticky-contact-bar v index.css) je světlý
+  const bar = {
+    background: 'rgba(18, 21, 18, 0.94)',
+    borderTop: '1px solid var(--line)',
+    boxShadow: '0 -10px 30px -12px rgba(0, 0, 0, 0.6)',
+    gap: 8,
+  };
+  const btn = { minHeight: 48, padding: '0 14px', fontSize: 15, gap: 8 };
+
   return (
     <div
       className="sticky-contact-bar md:hidden"
+      style={bar}
       data-track-location="sticky_bar"
       data-testid="sticky-contact-bar"
     >
-      <Link
-        to="/rezervace"
-        className="flex-1 flex items-center justify-center gap-2 bg-[#2E8B3E] text-white font-semibold rounded-xl min-h-[48px] px-4 active:bg-[#256F32]"
+      <BookLink
+        className="b-btn b-btn-primary sm"
+        style={{ ...btn, flex: '1 1 auto', minWidth: 0 }}
         data-testid="sticky-booking"
       >
-        <ClipboardList className="w-5 h-5" aria-hidden="true" />
-        Nezávazná poptávka
-      </Link>
+        <CalendarCheck aria-hidden="true" />
+        <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>Prohlídka zdarma</span>
+      </BookLink>
       <a
         href={WHATSAPP_HREF}
         target="_blank"
         rel="noopener noreferrer"
-        className="flex items-center justify-center gap-2 bg-[#25D366] text-[#0b3d1f] font-semibold rounded-xl min-h-[48px] px-4 shrink-0"
+        className="b-btn b-btn-ghost sm"
+        style={{ ...btn, flex: 'none' }}
         aria-label="Napsat na WhatsApp"
         data-testid="sticky-whatsapp"
       >
-        <MessageCircle className="w-5 h-5" aria-hidden="true" />
+        <MessageCircle aria-hidden="true" />
         WhatsApp
       </a>
     </div>

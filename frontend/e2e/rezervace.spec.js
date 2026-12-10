@@ -421,6 +421,7 @@ test.describe('Homepage', () => {
     const cta = page.getByTestId('hero-cta-rezervace');
     await expect(cta).toBeInViewport();
     await cta.click();
-    await expect(page).toHaveURL(/\/rezervace/);
+    // Hlavní CTA otevře okno „Bezplatná prohlídka“ (bez přechodu na /rezervace)
+    await expect(page.getByRole('dialog', { name: /termín/i })).toBeVisible();
   });
 });

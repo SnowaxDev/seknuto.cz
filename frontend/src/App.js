@@ -1,14 +1,17 @@
 import "@/App.css";
 import { Suspense, lazy, useEffect } from "react";
-import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
+import { BrowserRouter, HashRouter, Routes, Route, useLocation } from "react-router-dom";
 import { HelmetProvider } from "react-helmet-async";
 import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/react";
 
 // Layout Components
-import Header from "./components/Header";
-import Footer from "./components/Footer";
-import WhatsAppButton from "./components/WhatsAppButton";
+// Layout – brand „Čistý řez“
+import SiteHeader from "./components/brand/SiteHeader";
+import SiteFooter from "./components/brand/SiteFooter";
+import WaFloat from "./components/brand/WaFloat";
+import { BookingProvider } from "./components/brand/booking";
+import { CustomCursor, CzechTypo, RouteCut } from "./components/brand/Effects";
 import GoogleAnalytics from "./components/GoogleAnalytics";
 import ErrorBoundary from "./components/ErrorBoundary";
 import StickyContactBar from "./components/StickyContactBar";
@@ -27,7 +30,6 @@ import HomePage from "./pages/HomePage";
 const VoucherPage = lazyWithPreload(() => import("./pages/VoucherPage"));
 // Až po startu: popup i toasty nejsou potřeba pro první vykreslení a jen by
 // zvětšovaly hlavní balíček (sonner, formulářové prvky)
-const EmailPopup = lazy(() => import("./components/EmailPopup"));
 const Toaster = lazy(() => import("./components/ui/sonner").then((m) => ({ default: m.Toaster })));
 const ServicesPage = lazyWithPreload(() => import("./pages/ServicesPage"));
 const PricingPage = lazyWithPreload(() => import("./pages/PricingPage"));
@@ -124,21 +126,37 @@ const PageFade = ({ children }) => {
   );
 };
 
-// Na /rezervace schováváme patičku i e-mailový popup – formulář se má vejít
-// na jednu obrazovku a cokoli pod ním by vynutilo scroll.
-const SiteChrome = () => {
+// Náhled (artefakt) běží bez serveru → HashRouter; produkce BrowserRouter
+const Router = process.env.REACT_APP_PREVIEW === "1" ? HashRouter : BrowserRouter;
+
+// Veřejný web: tmavý brand, sdílené okno „Bezplatná prohlídka“, kurzor, typografie
+const PublicLayout = ({ children }) => {
+  // Na /rezervace bez patičky – formulář se má vejít na jednu obrazovku
   const { pathname } = useLocation();
-  if (pathname.startsWith('/rezervace')) return null;
+  const isBooking = pathname.startsWith("/rezervace");
+  useEffect(() => {
+    document.body.classList.add("site-theme");
+    return () => document.body.classList.remove("site-theme");
+  }, []);
   return (
-    <>
-      <Footer />
-      <Suspense fallback={null}><EmailPopup /></Suspense>
-    </>
+    <div className="site">
+      <BookingProvider>
+        <SiteHeader />
+        <main id="obsah">{children}</main>
+        {!isBooking && <SiteFooter />}
+        {!isBooking && <WaFloat />}
+        <StickyContactBar />
+        <div className="b-legacy"><CookieConsent /></div>
+        <RouteCut />
+        <CustomCursor />
+        <CzechTypo />
+      </BookingProvider>
+    </div>
   );
 };
 
 const PageLoader = () => (
-  <div className="min-h-screen flex items-center justify-center">
+  <div className="min-h-screen flex items-center justify-center" style={{ background: "#121512" }}>
     <div className="w-8 h-8 border-4 border-[#3FA34D] border-t-transparent rounded-full animate-spin" />
   </div>
 );
@@ -151,7 +169,7 @@ function App() {
   return (
     <HelmetProvider>
     <div className="App">
-      <BrowserRouter>
+      <Router>
         <GoogleAnalytics />
         <Analytics />
         <SpeedInsights />
@@ -164,9 +182,7 @@ function App() {
 
           {/* Public site */}
           <Route path="/*" element={
-            <>
-              <Header />
-              <main>
+            <PublicLayout>
                 <PageFade>
                 {/* Vlastní Suspense: při stahování kódu podstránky zůstane hlavička i patička */}
                 <Suspense fallback={<PageLoader />}>
@@ -197,18 +213,13 @@ function App() {
                 </Routes>
                 </Suspense>
                 </PageFade>
-              </main>
-              <SiteChrome />
-              <WhatsAppButton />
-              <StickyContactBar />
-              <CookieConsent />
-            </>
+            </PublicLayout>
           } />
         </Routes>
         <Suspense fallback={null}><Toaster position="top-center" richColors /></Suspense>
         </Suspense>
         </ErrorBoundary>
-      </BrowserRouter>
+      </Router>
     </div>
     </HelmetProvider>
   );

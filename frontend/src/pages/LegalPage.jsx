@@ -1,5 +1,7 @@
-import { Link } from 'react-router-dom';
-import SEOHead from '../components/SEOHead';
+import { useEffect } from 'react';
+import { Link, useLocation } from 'react-router-dom';
+import SEOHead, { SCHEMAS } from '../components/SEOHead';
+import { PageHero } from '../components/brand/Bits';
 import { EMAIL, PHONE_DISPLAY, TEL_HREF, MAILTO_HREF } from '../config/contact';
 import { openConsentSettings } from '../lib/consent';
 
@@ -23,31 +25,53 @@ const OPERATOR = {
 
 const UPDATED = '1. 10. 2026';
 
+// scroll-margin: kotvy (#cookies) nesmí zajet pod pevnou hlavičku (76 px)
 const Section = ({ id, title, children }) => (
-  <section id={id} className="scroll-mt-24">
-    <h2 className="text-xl font-bold text-[#1B4332] mt-10 mb-3">{title}</h2>
-    <div className="space-y-3 text-gray-700 leading-relaxed">{children}</div>
+  <section id={id} style={{ scrollMarginTop: 110 }}>
+    <h2>{title}</h2>
+    {children}
   </section>
 );
 
 const Operator = () => (
   <p>
     <strong>{OPERATOR.name}</strong> ({OPERATOR.brand}), {OPERATOR.address}, IČO {OPERATOR.ico}.
-    Kontakt: <a href={MAILTO_HREF} className="text-[#2E8B3E] underline">{EMAIL}</a>,
-    tel. <a href={TEL_HREF} className="text-[#2E8B3E] underline">{PHONE_DISPLAY}</a>.
+    Kontakt: <a href={MAILTO_HREF}>{EMAIL}</a>,
+    tel. <a href={TEL_HREF}>{PHONE_DISPLAY}</a>.
   </p>
 );
 
-const Layout = ({ title, lead, children }) => (
-  <div className="min-h-screen bg-white">
-    <article className="max-w-3xl mx-auto px-4 md:px-8 pt-28 pb-16">
-      <h1 className="text-3xl md:text-4xl font-bold text-gray-900">{title}</h1>
-      <p className="text-gray-600 mt-3">{lead}</p>
-      <p className="text-sm text-gray-500 mt-1">Platné od {UPDATED}</p>
-      {children}
-    </article>
-  </div>
-);
+// Po načtení stránky s kotvou (/gdpr#cookies z cookie lišty) dojet na sekci.
+// ScrollToTop v App.js při změně cesty skočí nahoru, proto až po vykreslení.
+const useHashScroll = () => {
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (!hash) return undefined;
+    const t = window.setTimeout(() => {
+      let el = null;
+      try { el = document.querySelector(decodeURIComponent(hash)); } catch { el = null; }
+      if (el) el.scrollIntoView({ block: 'start' });
+    }, 80);
+    return () => window.clearTimeout(t);
+  }, [hash]);
+};
+
+const Layout = ({ testId, keyword, title, lead, children }) => {
+  useHashScroll();
+  return (
+    <div data-testid={testId}>
+      <PageHero crumbs={[{ name: keyword }]} keyword={keyword} title={title} lead={lead} ctas={false} grass={false} />
+      <section className="b-sec" style={{ paddingTop: 24 }}>
+        <div className="b-wrap">
+          <article className="b-prose">
+            <p className="b-small b-muted"><em>Platné od {UPDATED}</em></p>
+            {children}
+          </article>
+        </div>
+      </section>
+    </div>
+  );
+};
 
 // ─── Ochrana osobních údajů ─────────────────────────────────────────────────
 
@@ -56,11 +80,14 @@ export function GdprPage() {
     <>
       <SEOHead
         title="Ochrana osobních údajů a cookies | SeknuTo.cz"
-        description="Jak SeknuTo.cz zpracovává osobní údaje z poptávek, kontaktního formuláře a newsletteru, jaké používá cookies a jaká máte práva podle GDPR."
+        description="Jak SeknuTo.cz zpracovává osobní údaje z poptávek, kontaktního formuláře a newsletteru, jaké používá cookies a jaká máte práva podle GDPR a jak je uplatnit."
         canonical="https://seknuto.cz/gdpr"
+        schema={[SCHEMAS.breadcrumb([{ name: 'Domů', url: '/' }, { name: 'Ochrana osobních údajů', url: '/gdpr' }])]}
       />
       <Layout
-        title="Ochrana osobních údajů"
+        testId="legal-gdpr"
+        keyword="Ochrana osobních údajů"
+        title={<>a cookies – <em>přehledně.</em></>}
         lead="Srozumitelně: jaké údaje od vás máme, proč, jak dlouho a co s nimi můžete udělat."
       >
         <Section id="spravce" title="Kdo údaje zpracovává">
@@ -71,7 +98,7 @@ export function GdprPage() {
         <Section id="udaje" title="Jaké údaje a proč">
           <p><strong>Poptávka a kontaktní formulář.</strong> Jméno, telefon, e-mail, obec nebo adresu
             pozemku, popis požadované práce, poznámku, preferovaný způsob kontaktu a termín. Potřebujeme
-            je, abychom vám mohli odpovědět, domluvit obhlídku a připravit nabídku. Právním důvodem je
+            je, abychom vám mohli odpovědět, domluvit prohlídku a připravit nabídku. Právním důvodem je
             jednání o smlouvě a její plnění (čl. 6 odst. 1 písm. b) GDPR).</p>
           <p><strong>Realizace zakázky.</strong> Údaje o provedené práci a ceně vedeme kvůli plnění
             smlouvy a zákonným povinnostem, např. účetním (čl. 6 odst. 1 písm. b) a c) GDPR).</p>
@@ -87,7 +114,7 @@ export function GdprPage() {
 
         <Section id="prijemci" title="Komu údaje předáváme">
           <p>Údaje neprodáváme. Pracují s nimi jen poskytovatelé služeb, které pro provoz webu a vyřizování zakázek používáme:</p>
-          <ul className="list-disc pl-5 space-y-1">
+          <ul>
             <li><strong>Vercel Inc.</strong> – provoz webu, anonymní měření návštěvnosti a rychlosti bez cookies</li>
             <li><strong>Render Services, Inc.</strong> – provoz serveru, který přijímá poptávky</li>
             <li><strong>Databáze MongoDB</strong> – uložení poptávek a zpráv</li>
@@ -103,7 +130,7 @@ export function GdprPage() {
         </Section>
 
         <Section id="doba" title="Jak dlouho údaje uchováváme">
-          <ul className="list-disc pl-5 space-y-1">
+          <ul>
             <li>Poptávky, ze kterých nevznikla zakázka: 12 měsíců od posledního kontaktu.</li>
             <li>Údaje o realizovaných zakázkách: po dobu, kterou vyžadují účetní a daňové předpisy.</li>
             <li>E-mail k odběru novinek: do odhlášení.</li>
@@ -115,7 +142,7 @@ export function GdprPage() {
             ohledně cookies nebo rozepsanou poptávku, abyste o ni nepřišli. Anonymní měření návštěvnosti
             od Vercelu cookies nepoužívá.</p>
           <p>Se souhlasem používáme:</p>
-          <ul className="list-disc pl-5 space-y-1">
+          <ul>
             <li><strong>Analytické cookies</strong> (Google Analytics) – kolik lidí web navštíví, odkud
               přišli a co je zajímá.</li>
             <li><strong>Marketingové cookies</strong> (Google Ads) – vyhodnocení, která reklama přivedla
@@ -129,7 +156,7 @@ export function GdprPage() {
             <button
               type="button"
               onClick={openConsentSettings}
-              className="text-[#2E8B3E] font-semibold underline underline-offset-2"
+              className="b-btn b-btn-ghost sm"
             >
               Změnit nastavení cookies
             </button>
@@ -140,7 +167,7 @@ export function GdprPage() {
           <p>Máte právo na přístup ke svým údajům, jejich opravu, výmaz, omezení zpracování,
             přenositelnost a vznést námitku. Souhlas můžete kdykoli odvolat – nemá to vliv na
             zpracování před odvoláním. Stačí napsat na{' '}
-            <a href={MAILTO_HREF} className="text-[#2E8B3E] underline">{EMAIL}</a>.</p>
+            <a href={MAILTO_HREF}>{EMAIL}</a>.</p>
           <p>Pokud máte za to, že s údaji zacházíme špatně, můžete podat stížnost u Úřadu pro ochranu
             osobních údajů (Pplk. Sochora 27, 170 00 Praha 7, www.uoou.cz).</p>
         </Section>
@@ -156,26 +183,29 @@ export function TermsPage() {
     <>
       <SEOHead
         title="Obchodní podmínky | SeknuTo.cz"
-        description="Obchodní podmínky SeknuTo.cz: jak probíhá poptávka a bezplatná obhlídka, jak se sjednává cena, platba po dokončení práce, reklamace a řešení sporů."
+        description="Obchodní podmínky SeknuTo.cz: jak probíhá poptávka a bezplatná prohlídka, jak se sjednává cena, platba po dokončení práce, reklamace a řešení sporů."
         canonical="https://seknuto.cz/obchodni-podminky"
+        schema={[SCHEMAS.breadcrumb([{ name: 'Domů', url: '/' }, { name: 'Obchodní podmínky', url: '/obchodni-podminky' }])]}
       />
       <Layout
-        title="Obchodní podmínky"
+        testId="legal-terms"
+        keyword="Obchodní podmínky"
+        title={<>SeknuTo.cz – <em>férově.</em></>}
         lead="Jak u nás objednávka probíhá od poptávky po zaplacení."
       >
         <Section id="poskytovatel" title="Poskytovatel služeb">
           <Operator />
         </Section>
 
-        <Section id="objednavka" title="Poptávka a obhlídka">
+        <Section id="objednavka" title="Poptávka a prohlídka">
           <p>Poptávka přes web, WhatsApp, telefon nebo e-mail je nezávazná a zdarma. Na jejím základě
-            domluvíme bezplatnou obhlídku, na které upřesníme rozsah práce a sdělíme cenu.</p>
+            domluvíme bezplatnou prohlídku, na které upřesníme rozsah práce a sdělíme cenu.</p>
           <p>Smlouva vzniká ve chvíli, kdy cenu a termín oboustranně potvrdíme (ústně, e-mailem nebo
             zprávou).</p>
         </Section>
 
         <Section id="cena" title="Cena a platba">
-          <p>Cenu vždy znáte předem – stanovíme ji po obhlídce podle rozsahu a náročnosti práce. Bez
+          <p>Cenu vždy znáte předem – stanovíme ji po prohlídce podle rozsahu a náročnosti práce. Bez
             vašeho souhlasu ji neměníme.</p>
           <p>Platí se až po dokončení a kontrole práce, v hotovosti nebo bankovním převodem.</p>
         </Section>
@@ -195,7 +225,7 @@ export function TermsPage() {
 
         <Section id="reklamace" title="Reklamace">
           <p>Pokud s prací nejste spokojeni, ozvěte se nám co nejdříve na{' '}
-            <a href={MAILTO_HREF} className="text-[#2E8B3E] underline">{EMAIL}</a> nebo
+            <a href={MAILTO_HREF}>{EMAIL}</a> nebo
             tel. {PHONE_DISPLAY}. Reklamaci vyřídíme bez zbytečného odkladu, nejpozději do 30 dnů.</p>
         </Section>
 
@@ -203,7 +233,7 @@ export function TermsPage() {
           <p>Spory se spotřebiteli lze řešit mimosoudně. Příslušným subjektem je Česká obchodní
             inspekce (www.coi.cz).</p>
           <p>Zpracování osobních údajů popisuje stránka{' '}
-            <Link to="/gdpr" className="text-[#2E8B3E] underline">Ochrana osobních údajů</Link>.</p>
+            <Link to="/gdpr">Ochrana osobních údajů</Link>.</p>
         </Section>
       </Layout>
     </>

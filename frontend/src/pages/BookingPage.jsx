@@ -1,13 +1,14 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import axios from 'axios';
-import SEOHead from '../components/SEOHead';
+import SEOHead, { SCHEMAS } from '../components/SEOHead';
+import { PageHero } from '../components/brand/Bits';
 import { 
   ChevronLeft, ChevronRight, Check,
   Scissors, Sprout, Leaf, TreeDeciduous, Package, HelpCircle,
   User, Phone, Mail, MapPin, Loader2, Tag, CheckCircle, XCircle,
   Sun, Snowflake, Flower2, Truck, ChevronDown, ChevronUp, Banknote, Gift,
-  ClipboardList, Building2, Home, Shovel, Flame
+  ClipboardList, Building2, Home, Shovel, Flame, MessageCircle
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
@@ -98,6 +99,23 @@ const useSiteHeaderHeight = () => {
     return () => { ro.disconnect(); window.removeEventListener('resize', apply); };
   }, []);
 };
+
+// Kompaktní PageHero jen pro /rezervace (brand.css počítá s velkým hero pod
+// průhlednou hlavičkou; tady už shell hlavičku odsazuje sám).
+const BK_HERO_CSS = `
+.bk-page .b-phero{flex:none;padding:12px 0 8px}
+.bk-page .b-phero::before{inset:-40% -10% -20% 50%}
+.bk-page .b-phero .b-crumbs{margin:0}
+.bk-page .b-phero .b-h1{margin:6px 0 4px;max-width:none;font-size:clamp(20px,2.6vw,30px);line-height:1.1}
+.bk-page .b-phero .b-h1 .kw{margin-bottom:4px}
+.bk-page .b-phero .b-lead{margin:0;font-size:14px;line-height:1.45;max-width:70ch}
+.bk-page .b-phero .b-wrap{max-width:calc(48rem + 2rem)}
+@media (max-height:900px){.bk-page .b-phero .b-lead{display:none}}
+@media (max-height:760px){.bk-page .b-phero .b-crumbs{display:none}.bk-page .b-phero{padding:8px 0 4px}}
+@media (max-height:680px){.bk-page .b-phero .b-h1{font-size:17px;margin:2px 0}.bk-page .b-phero .b-h1 .kw{font-size:11px;margin-bottom:2px}}
+@media (max-width:640px) and (max-height:700px){.bk-page [data-testid=step-1-custom-content] textarea{min-height:44px;height:44px}}
+@media (max-width:640px){.bk-page .b-phero{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}}
+`;
 
 const BookingPage = () => {
   useSiteHeaderHeight();
@@ -270,26 +288,26 @@ const BookingPage = () => {
     return base;
   };
 
-  // Basic services – bez cen, vše po obhlídce
+  // Basic services – bez cen, vše po prohlídce
   const basicServices = [
-    { id: 'lawn_mowing', icon: Scissors, title: 'Sekání trávy (bez hnojení)', price: 'Po obhlídce', unit: 'project', info: '✓ Úklid posečené trávy v ceně' },
-    { id: 'lawn_with_fertilizer', icon: Sprout, title: 'Sekání trávy (s hnojením)', price: 'Po obhlídce', unit: 'project', info: '✓ Úklid posečené trávy v ceně' },
-    { id: 'overgrown', icon: Leaf, title: 'Přerostlá tráva / hrubé sekání', price: 'Po obhlídce', unit: 'project', info: '✓ Úklid posečené trávy v ceně' },
-    { id: 'land_clearing', icon: Flame, title: 'Likvidace a čištění pozemků', price: 'Po obhlídce', unit: 'project', info: 'Zarostlé parcely, křoviny, náletové dřeviny' },
-    { id: 'tree_shrub_care', icon: TreeDeciduous, title: 'Stříhání keřů a kácení stromů', price: 'Po obhlídce', unit: 'project', info: 'Keře, túje, živé ploty, ořez a kácení stromů' },
-    { id: 'garden_realization', icon: Sprout, title: 'Realizace zahrad', price: 'Po obhlídce', unit: 'project', info: 'Návrh, založení trávníku, výsadba, terénní úpravy' },
-    { id: 'turf_laying', icon: Sprout, title: 'Pokládání trávníku', price: 'Po obhlídce', unit: 'project', info: 'Travní koberec i setí, příprava podloží' },
+    { id: 'lawn_mowing', icon: Scissors, title: 'Sekání trávy (bez hnojení)', price: 'Po prohlídce', unit: 'project', info: '✓ Úklid posečené trávy v ceně' },
+    { id: 'lawn_with_fertilizer', icon: Sprout, title: 'Sekání trávy (s hnojením)', price: 'Po prohlídce', unit: 'project', info: '✓ Úklid posečené trávy v ceně' },
+    { id: 'overgrown', icon: Leaf, title: 'Přerostlá tráva / hrubé sekání', price: 'Po prohlídce', unit: 'project', info: '✓ Úklid posečené trávy v ceně' },
+    { id: 'land_clearing', icon: Flame, title: 'Likvidace a čištění pozemků', price: 'Po prohlídce', unit: 'project', info: 'Zarostlé parcely, křoviny, náletové dřeviny' },
+    { id: 'tree_shrub_care', icon: TreeDeciduous, title: 'Stříhání keřů a kácení stromů', price: 'Po prohlídce', unit: 'project', info: 'Keře, túje, živé ploty, ořez a kácení stromů' },
+    { id: 'garden_realization', icon: Sprout, title: 'Realizace zahrad', price: 'Po prohlídce', unit: 'project', info: 'Návrh, založení trávníku, výsadba, terénní úpravy' },
+    { id: 'turf_laying', icon: Sprout, title: 'Pokládání trávníku', price: 'Po prohlídce', unit: 'project', info: 'Travní koberec i setí, příprava podloží' },
     { id: 'garden_work', icon: TreeDeciduous, title: 'Zahradnické práce', price: 'Po domluvě', unit: 'project', info: 'Pletí, výsadba, úpravy terénu' },
     { id: 'debris_hourly', icon: Truck, title: 'Odvoz odpadu', price: 'Po domluvě', unit: 'project', info: 'Nakládka a ekologická likvidace' },
   ];
 
   // Packages – bez cen
   const packages = [
-    { id: 'spring_package', icon: Flower2, title: '🌸 Jarní balíček', price: 'Po obhlídce', color: 'border-pink-300 bg-pink-50', unit: 'project' },
-    { id: 'summer_package', icon: Sun, title: '☀️ Letní balíček', price: 'Po obhlídce', color: 'border-yellow-300 bg-yellow-50', unit: 'project' },
-    { id: 'autumn_package', icon: Leaf, title: '🍂 Podzimní balíček', price: 'Po obhlídce', color: 'border-orange-300 bg-orange-50', unit: 'project' },
-    { id: 'winter_snow', icon: Snowflake, title: '❄️ Zimní balíček', price: 'Po obhlídce', color: 'border-blue-300 bg-blue-50', unit: 'project' },
-    { id: 'vip_annual', icon: Package, title: '🌀 VIP Celoroční', price: 'Individuální', color: 'border-green-400 bg-green-50', popular: true, unit: 'project' },
+    { id: 'spring_package', icon: Flower2, title: 'Jarní balíček', price: 'Po prohlídce', color: 'border-gray-200 bg-gray-50', unit: 'project' },
+    { id: 'summer_package', icon: Sun, title: 'Letní balíček', price: 'Po prohlídce', color: 'border-gray-200 bg-gray-50', unit: 'project' },
+    { id: 'autumn_package', icon: Leaf, title: 'Podzimní balíček', price: 'Po prohlídce', color: 'border-gray-200 bg-gray-50', unit: 'project' },
+    { id: 'winter_snow', icon: Snowflake, title: 'Zimní balíček', price: 'Po prohlídce', color: 'border-gray-200 bg-gray-50', unit: 'project' },
+    { id: 'vip_annual', icon: Package, title: 'VIP Celoroční', price: 'Individuální', color: 'border-[#3FA34D]/30 bg-[#F0FDF4]', popular: true, unit: 'project' },
   ];
 
   const additionalServices = [
@@ -383,7 +401,7 @@ const BookingPage = () => {
           toast.error('Vyberte alespoň jeden typ práce');
           return false;
         }
-        return true; // m² je jen orientační údaj pro obhlídku
+        return true; // m² je jen orientační údaj pro prohlídku
       case 2:
         {
           const errs = {};
@@ -539,19 +557,30 @@ const BookingPage = () => {
   );
 
   return (
-    <div className="booking-shell flex flex-col bg-gray-50 overflow-hidden" data-testid="booking-page">
+    <div className="booking-shell bk-page flex flex-col overflow-hidden" data-testid="booking-page">
       <SEOHead
         title="Nezávazná poptávka – sekání trávy a zahrada | SeknuTo.cz"
-        description="Pošlete nezávaznou poptávku na sekání trávy nebo zahradnické práce. Ozveme se do 24 hodin, obhlídka i nacenění zdarma. Dvůr Králové a okolí 50 km."
+        description="Pošlete nezávaznou poptávku na sekání trávy nebo zahradnické práce. Ozveme se do 24 hodin, prohlídka i nacenění zdarma. Dvůr Králové a okolí 50 km."
         canonical="https://seknuto.cz/rezervace"
-        keywords="poptávka sekání trávy, objednat zahradníka, bezplatná obhlídka zahrady, poptávka likvidace pozemku, zahradník Dvůr Králové"
+        keywords="poptávka sekání trávy, objednat zahradníka, bezplatná prohlídka zahrady, poptávka likvidace pozemku, zahradník Dvůr Králové"
+        schema={[SCHEMAS.breadcrumb([{ name: 'Domů', url: '/' }, { name: 'Nezávazná poptávka', url: '/rezervace' }])]}
       />
+      {/* Kompaktní hero: stránka se musí vejít na obrazovku (shell má výšku
+          100svh − hlavička), proto bez trávy, s menším H1 a perex jen na
+          vyšších displejích. Styl jen pro tuto stránku. */}
+      <style>{BK_HERO_CSS}</style>
+      <PageHero
+        crumbs={[{ name: 'Nezávazná poptávka' }]}
+        keyword="Nezávazná poptávka"
+        title={<>na sekání trávy a péči o zahradu – <em>zdarma.</em></>}
+        lead="Vyberte službu a nechte nám kontakt. Ozveme se do 24 hodin, prohlídka i nacenění jsou zdarma a cenu znáte předem – Dvůr Králové a okolí do 50 km."
+        ctas={false}
+        grass={false}
+      />
+      <div className="b-legacy flex-1 min-h-0 flex flex-col">
       {/* Compact Header */}
-      <div className="booking-header bg-white border-b border-gray-200 px-4 shrink-0">
+      <div className="booking-header border-b border-gray-200 px-4 shrink-0">
         <div className="max-w-3xl mx-auto">
-          <h1 className="booking-title text-base sm:text-lg font-bold text-center text-gray-900" style={{ fontFamily: 'Poppins, sans-serif' }}>
-            Nezávazná poptávka
-          </h1>
           {currentStep < 3 && <div className="mt-1 mb-2 booking-trust"><TrustStrip /></div>}
 
           {/* Progress Steps - Compact */}
@@ -565,7 +594,7 @@ const BookingPage = () => {
                         ? 'bg-[#3FA34D] text-white' 
                         : currentStep === step.num 
                           ? 'bg-[#3FA34D] text-white ring-4 ring-[#3FA34D]/20' 
-                          : 'bg-gray-200 text-gray-500'
+                          : 'bg-gray-100 text-gray-500'
                     }`}
                     data-testid={`step-indicator-${step.num}`}
                   >
@@ -577,7 +606,7 @@ const BookingPage = () => {
                 </div>
                 {idx < steps.length - 1 && (
                   <div className={`w-6 sm:w-12 h-0.5 mx-1 ${
-                    currentStep > step.num ? 'bg-[#3FA34D]' : 'bg-gray-200'
+                    currentStep > step.num ? 'bg-[#3FA34D]' : 'bg-gray-100'
                   }`} />
                 )}
               </div>
@@ -653,7 +682,7 @@ const BookingPage = () => {
                         className={`flex items-center gap-3 p-3 rounded-xl border-2 cursor-pointer transition-all relative ${
                           formData.service === pkg.id 
                             ? 'border-[#3FA34D] bg-[#F0FDF4]' 
-                            : `${pkg.color} hover:shadow-md`
+                            : `${pkg.color} hover:border-[#3FA34D]/50`
                         }`}
                         data-testid={`service-option-${pkg.id}`}
                       >
@@ -731,8 +760,8 @@ const BookingPage = () => {
                   onToggle={() => setExpandedSection(expandedSection === 'custom' ? null : 'custom')}
                   badge="ZAKÁZKA"
                 >
-                  <div className="mb-3 p-3 bg-amber-50 border border-amber-200 rounded-lg">
-                    <p className="text-xs text-amber-800">
+                  <div className="mb-3 p-3 bg-[#F0FDF4] border border-[#3FA34D]/20 rounded-lg">
+                    <p className="text-xs text-gray-700">
                       Pro komplexní zahradní úpravy, realizace a větší projekty. Cena bude stanovena po konzultaci.
                     </p>
                   </div>
@@ -777,7 +806,7 @@ const BookingPage = () => {
                         {getServiceName(formData.service)}
                       </p>
                       {isCustomOrder(formData.service) && (
-                        <p className="text-[10px] text-amber-600">Cena po konzultaci</p>
+                        <p className="text-[10px] text-[#3FA34D]">Cena po konzultaci</p>
                       )}
                     </div>
                     <CheckCircle className="w-4 h-4 text-[#3FA34D] shrink-0" />
@@ -835,7 +864,7 @@ const BookingPage = () => {
                       data-testid="customer-type-company"
                     >
                       <Building2 className={`w-4 h-4 ${customOrderCustomerType === 'company' ? 'text-[#3FA34D]' : 'text-gray-500'}`} />
-                      <span className={`text-sm font-medium ${customOrderCustomerType === 'company' ? 'text-[#3FA34D]' : 'text-gray-700'}`}>
+                      <span className={`text-[13px] sm:text-sm font-medium whitespace-nowrap ${customOrderCustomerType === 'company' ? 'text-[#3FA34D]' : 'text-gray-700'}`}>
                         Firma / Organizace
                       </span>
                     </button>
@@ -924,7 +953,7 @@ const BookingPage = () => {
                     data-testid="input-property-size"
                   />
                   <p className="text-xs text-gray-500 mt-1">
-                    Nemusíte znát přesně – stačí odhad. Pomůže nám to připravit se na obhlídku.
+                    Nemusíte znát přesně – stačí odhad. Pomůže nám to připravit se na prohlídku.
                   </p>
                 </div>
 
@@ -999,7 +1028,7 @@ const BookingPage = () => {
                       />
                     </div>
                       {fieldErrors.customer_name && (
-                        <p className="text-xs text-red-600 mt-1" role="alert">{fieldErrors.customer_name}</p>
+                        <p className="text-xs text-[#ff8a8d] mt-1" role="alert">{fieldErrors.customer_name}</p>
                       )}
                   </div>
                   <div>
@@ -1022,7 +1051,7 @@ const BookingPage = () => {
                       />
                     </div>
                       {fieldErrors.customer_phone && (
-                        <p className="text-xs text-red-600 mt-1" role="alert">{fieldErrors.customer_phone}</p>
+                        <p className="text-xs text-[#ff8a8d] mt-1" role="alert">{fieldErrors.customer_phone}</p>
                       )}
                   </div>
                 </div>
@@ -1046,7 +1075,7 @@ const BookingPage = () => {
                     />
                   </div>
                       {fieldErrors.customer_email && (
-                        <p className="text-xs text-red-600 mt-1" role="alert">{fieldErrors.customer_email}</p>
+                        <p className="text-xs text-[#ff8a8d] mt-1" role="alert">{fieldErrors.customer_email}</p>
                       )}
                 </div>
                 <div>
@@ -1064,7 +1093,7 @@ const BookingPage = () => {
                     />
                   </div>
                       {fieldErrors.property_address && (
-                        <p className="text-xs text-red-600 mt-1" role="alert">{fieldErrors.property_address}</p>
+                        <p className="text-xs text-[#ff8a8d] mt-1" role="alert">{fieldErrors.property_address}</p>
                       )}
                 </div>
                 </div>
@@ -1108,7 +1137,7 @@ const BookingPage = () => {
                           data-testid="input-ico"
                         />
                         {fieldErrors.ico && (
-                          <p className="text-xs text-red-600 mt-1" role="alert">{fieldErrors.ico}</p>
+                          <p className="text-xs text-[#ff8a8d] mt-1" role="alert">{fieldErrors.ico}</p>
                         )}
                       </div>
                     </div>
@@ -1137,13 +1166,13 @@ const BookingPage = () => {
 
                 {/* Active Voucher Badge */}
                 {activeVoucher && !isCustomOrder(formData.service) && (
-                  <div className="p-3 bg-gradient-to-r from-[#1B4332] to-[#2D6A4F] rounded-xl flex items-center gap-3" data-testid="active-voucher-badge">
+                  <div className="p-3 bg-[#F0FDF4] border border-[#3FA34D]/30 rounded-xl flex items-center gap-3" data-testid="active-voucher-badge">
                     <Gift className="w-5 h-5 text-[#52B788]" />
                     <div>
-                      <p className="text-white text-sm font-semibold">Poukaz aktivní: {activeVoucher.code}</p>
+                      <p className="text-gray-900 text-sm font-semibold">Poukaz aktivní: {activeVoucher.code}</p>
                       <p className="text-[#52B788] text-xs">{activeVoucher.display_discount} sleva</p>
                     </div>
-                    <CheckCircle className="w-5 h-5 text-green-400 ml-auto" />
+                    <CheckCircle className="w-5 h-5 text-[#3FA34D] ml-auto" />
                   </div>
                 )}
 
@@ -1156,9 +1185,9 @@ const BookingPage = () => {
                   </button>
                 )}
                 {!activeVoucher && !isCustomOrder(formData.service) && showCoupon && (
-                <div className="p-2.5 bg-amber-50 rounded-lg border border-amber-200">
+                <div className="p-2.5 bg-[#F0FDF4] rounded-lg border border-[#3FA34D]/20">
                   <Label className="text-xs font-semibold flex items-center gap-2">
-                    <Tag className="w-3.5 h-3.5 text-amber-600" />
+                    <Tag className="w-3.5 h-3.5 text-[#3FA34D]" />
                     Slevový kupón
                   </Label>
                   <div className="flex gap-2 mt-2">
@@ -1173,7 +1202,7 @@ const BookingPage = () => {
                       type="button"
                       onClick={() => validateCoupon(couponCode)}
                       disabled={isValidatingCoupon || !couponCode}
-                      className="h-10 px-4 bg-amber-500 hover:bg-amber-600"
+                      className="h-10 px-4 bg-[#3FA34D] hover:bg-[#2d7a38] text-white"
                       data-testid="btn-validate-coupon"
                     >
                       {isValidatingCoupon ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Ověřit'}
@@ -1185,7 +1214,7 @@ const BookingPage = () => {
                     </p>
                   )}
                   {couponValid === false && (
-                    <p className="text-xs text-red-500 mt-2 flex items-center gap-1">
+                    <p className="text-xs text-[#ff8a8d] mt-2 flex items-center gap-1">
                       <XCircle className="w-3 h-3" /> Neplatný kupón
                     </p>
                   )}
@@ -1216,9 +1245,9 @@ const BookingPage = () => {
                   <Label className="text-xs font-semibold mb-1 block">Jak se vám máme ozvat?</Label>
                   <div className="grid grid-cols-3 gap-2" role="group" aria-label="Preferovaný způsob kontaktu">
                     {[
-                      { id: 'phone', label: 'Telefon', icon: '📞' },
-                      { id: 'whatsapp', label: 'WhatsApp', icon: '💬' },
-                      { id: 'email', label: 'E-mail', icon: '✉️' },
+                      { id: 'phone', label: 'Telefon', icon: Phone },
+                      { id: 'whatsapp', label: 'WhatsApp', icon: MessageCircle },
+                      { id: 'email', label: 'E-mail', icon: Mail },
                     ].map((ch) => {
                       const active = formData.preferred_channel === ch.id;
                       const disabled = ch.id === 'email' && !formData.customer_email.trim();
@@ -1232,12 +1261,12 @@ const BookingPage = () => {
                           onClick={() => updateFormData('preferred_channel', ch.id)}
                           className={`px-2 py-1.5 rounded-lg border-2 text-center text-xs font-medium transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#3FA34D] ${
                             active ? 'border-[#3FA34D] bg-[#3FA34D] text-white'
-                            : disabled ? 'border-gray-100 text-gray-300 cursor-not-allowed'
+                            : disabled ? 'border-gray-100 text-gray-500 opacity-50 cursor-not-allowed'
                             : 'border-gray-200 hover:border-[#3FA34D]/50 bg-white text-gray-700'
                           }`}
                           data-testid={`channel-${ch.id}`}
                         >
-                          <span aria-hidden="true">{ch.icon}</span> {ch.label}
+                          <ch.icon className="inline w-3.5 h-3.5 -mt-0.5 mr-0.5" aria-hidden="true" /> {ch.label}
                         </button>
                       );
                     })}
@@ -1255,23 +1284,23 @@ const BookingPage = () => {
                   </span>
                 </label>
                 {fieldErrors.gdpr_consent && (
-                  <p className="text-xs text-red-600 -mt-2" role="alert">{fieldErrors.gdpr_consent}</p>
+                  <p className="text-xs text-[#ff8a8d] -mt-2" role="alert">{fieldErrors.gdpr_consent}</p>
                 )}
 
                 {/* Když odeslání selže, nenecháme zákazníka viset – nabídneme rychlejší cestu */}
                 {submitFailed && (
-                  <div className="p-4 rounded-xl border-2 border-red-200 bg-red-50" role="alert" data-testid="submit-error">
-                    <p className="text-sm font-semibold text-red-800">Poptávku se nepodařilo odeslat</p>
-                    <p className="text-xs text-red-700 mt-1">
+                  <div className="p-4 rounded-xl border-2 border-[#e5484d]/40 bg-[#e5484d]/10" role="alert" data-testid="submit-error">
+                    <p className="text-sm font-semibold text-[#ff8a8d]">Poptávku se nepodařilo odeslat</p>
+                    <p className="text-xs text-gray-700 mt-1">
                       Zkuste to prosím znovu, nebo nám napište rovnou – vyřídíme to hned.
                     </p>
                     <div className="flex gap-2 mt-3" data-track-location="rezervace">
                       <a href={WHATSAPP_HREF} target="_blank" rel="noopener noreferrer"
-                        className="flex-1 text-center text-sm font-semibold bg-[#25D366] text-[#0b3d1f] rounded-lg py-2.5">
+                        className="flex-1 text-center text-sm font-semibold bg-[#3FA34D] text-white rounded-lg py-2.5">
                         Napsat na WhatsApp
                       </a>
                       <a href={TEL_HREF}
-                        className="flex-1 text-center text-sm font-semibold bg-[#3FA34D] text-white rounded-lg py-2.5">
+                        className="flex-1 text-center text-sm font-semibold border-2 border-[#3FA34D] text-[#3FA34D] rounded-lg py-2">
                         Zavolat {PHONE_DISPLAY}
                       </a>
                     </div>
@@ -1286,7 +1315,7 @@ const BookingPage = () => {
                     {!isCustomOrder(formData.service) && formData.property_size > 0 ? ` · ~${formData.property_size} m²` : ''}
                   </span>
                   <span className="font-bold text-[#1B4332] shrink-0">
-                    {isCustomOrder(formData.service) ? 'Cena dle dohody' : 'Cena po obhlídce'}
+                    {isCustomOrder(formData.service) ? 'Cena dle dohody' : 'Cena po prohlídce'}
                   </span>
                 </div>
 
@@ -1313,7 +1342,7 @@ const BookingPage = () => {
                 </p>
               )}
               <p className="text-sm text-gray-600 mt-3 max-w-sm">
-                Ozveme se do 24 hodin, obvykle dřív. Domluvíme bezplatnou obhlídku a cenu vám
+                Ozveme se do 24 hodin, obvykle dřív. Domluvíme bezplatnou prohlídku a cenu vám
                 řekneme předem.
               </p>
 
@@ -1335,7 +1364,7 @@ const BookingPage = () => {
                 target="_blank"
                 rel="noopener noreferrer"
                 data-track-location="rezervace"
-                className="mt-4 w-full max-w-sm inline-flex items-center justify-center gap-2 rounded-full bg-[#25D366] text-[#0b3d1f] font-semibold h-11"
+                className="mt-4 w-full max-w-sm inline-flex items-center justify-center gap-2 rounded-full bg-[#3FA34D] text-white font-semibold h-11"
                 data-testid="thanks-whatsapp"
               >
                 Chcete to rychleji? Napište na WhatsApp
@@ -1425,6 +1454,7 @@ const BookingPage = () => {
             </div>
           )}
         </div>
+      </div>
       </div>
     </div>
   );
