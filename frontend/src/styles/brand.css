@@ -48,7 +48,7 @@
 .b-lead{font-size:18px;color:var(--fg-2);max-width:620px}
 .b-muted{color:var(--fg-2)}
 .b-small{font-size:14px;color:var(--fg-3)}
-.b-num{font-family:Montserrat,sans-serif;font-weight:800;font-variant-numeric:lining-nums tabular-nums;letter-spacing:-.02em}
+.b-num{font-family:Montserrat,sans-serif;font-weight:800;font-variant-numeric:lining-nums proportional-nums;letter-spacing:-.02em}
 .b-prose{max-width:760px;color:var(--fg-2);font-size:17px}
 .b-prose h2{font-weight:800;font-size:clamp(26px,2.8vw,36px);line-height:1.1;color:var(--fg);margin:2.2em 0 .6em}
 .b-prose h3{font-weight:800;font-size:clamp(20px,2vw,24px);color:var(--fg);margin:1.8em 0 .5em}
@@ -170,7 +170,7 @@ a.b-chip:hover,button.b-chip:hover{box-shadow:inset 0 0 0 1.5px var(--g);color:v
 
 /* ---------- fakta / statistiky ---------- */
 .b-facts{display:flex;flex-wrap:wrap;gap:18px clamp(24px,4vw,56px)}
-.b-fact b{display:block;font:800 clamp(22px,2.2vw,30px)/1.05 Montserrat;letter-spacing:-.02em;font-variant-numeric:lining-nums tabular-nums;color:var(--fg)}
+.b-fact b{display:block;font:800 clamp(22px,2.2vw,30px)/1.05 Montserrat;letter-spacing:-.02em;font-variant-numeric:lining-nums proportional-nums;color:var(--fg)}
 .b-fact span{font-size:13px;color:var(--fg-3)}
 
 /* ---------- FAQ ---------- */
@@ -218,7 +218,7 @@ a.b-chip:hover,button.b-chip:hover{box-shadow:inset 0 0 0 1.5px var(--g);color:v
 .b-final .h em{color:var(--g);font-style:italic}
 .b-final .b-wrap{position:relative;z-index:3}
 .b-final .sub{margin:22px 0 0;color:var(--fg-3);font-size:15px}
-.b-phone{display:inline-flex;align-items:center;gap:18px;padding:12px 34px 12px 12px;border-radius:999px;background:var(--fg);color:var(--bg);font:900 clamp(26px,3.6vw,48px)/1 Montserrat;letter-spacing:-.03em;font-variant-numeric:lining-nums tabular-nums;transition:transform .4s var(--ease-out),box-shadow .4s;white-space:nowrap}
+.b-phone{display:inline-flex;align-items:center;gap:18px;padding:12px 34px 12px 12px;border-radius:999px;background:var(--fg);color:var(--bg);font:900 clamp(26px,3.6vw,48px)/1 Montserrat;letter-spacing:-.03em;font-variant-numeric:lining-nums proportional-nums;transition:transform .4s var(--ease-out),box-shadow .4s;white-space:nowrap}
 .b-phone:hover{transform:scale(1.03) rotate(-1deg);box-shadow:0 20px 60px -10px rgba(63,163,77,.6)}
 .b-phone .ic{width:clamp(52px,6vw,76px);height:clamp(52px,6vw,76px);border-radius:50%;background:var(--g);display:grid;place-items:center;color:#fff}
 .b-phone .ic svg{width:44%;height:44%}
@@ -267,7 +267,7 @@ a.b-chip:hover,button.b-chip:hover{box-shadow:inset 0 0 0 1.5px var(--g);color:v
 .b-ftr ul{list-style:none;margin:0;padding:0;display:grid;gap:9px}
 .b-ftr a:hover{color:var(--g-lt)}
 .b-ftr address{font-style:normal;display:grid;gap:8px}
-.b-ftr .tel{font:900 26px/1 Montserrat;letter-spacing:-.03em;color:var(--fg);font-variant-numeric:lining-nums tabular-nums}
+.b-ftr .tel{font:900 26px/1 Montserrat;letter-spacing:-.03em;color:var(--fg);font-variant-numeric:lining-nums proportional-nums}
 .b-ftr .legal{margin-top:46px;padding-top:22px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;font-size:13px;color:var(--fg-3)}
 @media (max-width:960px){.b-ftr-grid{grid-template-columns:1fr 1fr}}
 @media (max-width:560px){.b-ftr-grid{grid-template-columns:minmax(0,1fr)}}
@@ -307,7 +307,7 @@ html.b-has-cur .site, html.b-has-cur .site *{cursor:none!important}
 .b-mow .b-h2{max-width:11ch;font-size:clamp(40px,6.4vw,96px)}
 .b-mow .b-h2 em{color:var(--g-lt)}
 .b-mow-bottom{display:flex;justify-content:space-between;align-items:flex-end;gap:24px}
-.b-meter b{display:block;font:900 clamp(56px,9vw,128px)/.85 Montserrat;letter-spacing:-.05em;font-variant-numeric:lining-nums tabular-nums}
+.b-meter b{display:block;font:900 clamp(56px,9vw,128px)/.85 Montserrat;letter-spacing:-.05em;font-variant-numeric:lining-nums proportional-nums}
 .b-meter span{font:500 14px/1.4 Poppins;color:rgba(243,246,241,.7)}
 .b-mow-done{max-width:390px;font-size:17px;color:rgba(243,246,241,.86);opacity:0;transform:translateY(12px);transition:opacity .6s,transform .6s var(--ease-out);margin:0}
 .b-mow-done.on{opacity:1;transform:none}
