@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import axios from 'axios';
 import SEOHead from '../components/SEOHead';
@@ -26,9 +26,11 @@ import { toast } from 'sonner';
 import {
   trackFormStart, trackFormStep, trackLead, trackFormError, resetFormTracking,
 } from '../lib/analytics';
-import { TEL_HREF, PHONE_DISPLAY, WHATSAPP_HREF, whatsappHref } from '../config/contact';
+import { whatsappHref } from '../config/contact';
 import { TrustStrip } from '../components/BookingReassurance';
-import { isValidCzPhone, isValidEmail, formatCzPhone, serviceFromParam } from '../lib/validation';
+import { validateContact, emailOrNull, formatCzPhone, serviceFromParam } from '../lib/validation';
+import { LEAD_TIMEOUT_MS, newClientRequestId, classifySubmitError } from '../lib/leadSubmit';
+import { SubmitErrorPanel, SlowHint, useSlowHint } from '../components/LeadSubmitStatus';
 import { getLeadAttribution } from '../lib/attribution';
 
 
@@ -41,7 +43,9 @@ const DRAFT_KEY = 'seknuto_booking_draft';
 // Výchozí stav formuláře – jedno místo pro první načtení i „Nová poptávka"
 const INITIAL_FORM = {
   service: '',
-  property_size: 100,
+  // Plochu nepředvyplňujeme – výchozích 100 m² zkreslovalo odhad ceny,
+  // zákazník je nepřepsal a my pak jeli na obhlídku s mylnou představou.
+  property_size: 0,
   condition: 'normal',
   additional_services: [],
   preferred_date: null,
@@ -108,7 +112,15 @@ const BookingPage = () => {
   const [fieldErrors, setFieldErrors] = useState({});
   // Krok 1 má dva pohledy: seznam služeb → detaily vybrané služby
   const [step1View, setStep1View] = useState('list');
-  const [submitFailed, setSubmitFailed] = useState(false);
+  // null = bez chyby, jinak druh chyby z classifySubmitError (timeout/network/…)
+  const [submitError, setSubmitError] = useState(null);
+  const slowSubmit = useSlowHint(isSubmitting);
+  // Jedno ID na jedno vyplnění formuláře – při „Zkusit znovu" se nemění,
+  // backend podle něj zahodí duplicitu, kdyby první pokus přece jen dorazil.
+  const clientRequestIdRef = useRef(null);
+  if (!clientRequestIdRef.current) clientRequestIdRef.current = newClientRequestId();
+  // Pojistka proti dvojkliku – stav isSubmitting se propíše až po renderu
+  const submittingRef = useRef(false);
   const [showCoupon, setShowCoupon] = useState(false);
   const [showNote, setShowNote] = useState(false);
   const [bookingId, setBookingId] = useState(null);
@@ -206,18 +218,14 @@ const BookingPage = () => {
     calculatePrice();
   }, [formData.service, formData.property_size, formData.condition, formData.additional_services]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Auto-adjust property_size default based on service type
-  useEffect(() => {
-    if (formData.service) {
-      // Set a reasonable default if not yet set
-      if (formData.property_size === 0 || formData.property_size < 50) {
-        setFormData(prev => ({ ...prev, property_size: 100 }));
-      }
-    }
-  }, [formData.service]); // eslint-disable-line react-hooks/exhaustive-deps
-
   const calculatePrice = async () => {
-    if (!formData.service || formData.property_size <= 0) return;
+    if (!formData.service) return;
+    // Bez zadané plochy žádný odhad – staré číslo by jen mátlo
+    if (!(formData.property_size > 0)) {
+      setFormData(prev => (prev.estimated_price ? { ...prev, estimated_price: 0 } : prev));
+      setTierInfo(null);
+      return;
+    }
     
     try {
       const response = await axios.post(`${API}/pricing/calculate`, {
@@ -388,12 +396,15 @@ const BookingPage = () => {
         {
           const errs = {};
           if (!formData.customer_name.trim()) errs.customer_name = 'Vyplňte prosím jméno';
-          if (!formData.customer_phone.trim()) errs.customer_phone = 'Vyplňte prosím telefon';
-          else if (!isValidCzPhone(formData.customer_phone)) errs.customer_phone = 'Telefon nevypadá správně – zkuste formát 730 588 372';
+          // Stačí telefon, nebo e-mail; při volbě telefon/WhatsApp e-mail nechceme
+          const contactErrs = validateContact({
+            phone: formData.customer_phone,
+            email: formData.customer_email,
+            channel: formData.preferred_channel,
+          });
+          if (contactErrs.phone) errs.customer_phone = contactErrs.phone;
           if (!formData.property_address.trim()) errs.property_address = 'Napište alespoň obec';
-          // E-mail posíláme potvrzení poptávky, proto je povinný
-          if (!formData.customer_email.trim()) errs.customer_email = 'Vyplňte prosím e-mail';
-          else if (!isValidEmail(formData.customer_email)) errs.customer_email = 'E-mail nevypadá správně';
+          if (contactErrs.email) errs.customer_email = contactErrs.email;
           if (formData.ico.trim() && !normalizeIco(formData.ico)) errs.ico = 'IČO není platné – zkontrolujte číslice';
           if (!formData.gdpr_consent) errs.gdpr_consent = 'Bez souhlasu bohužel nemůžeme poptávku zpracovat';
           setFieldErrors(errs);
@@ -411,9 +422,12 @@ const BookingPage = () => {
   };
 
   const handleSubmit = async () => {
+    if (submittingRef.current) return;
     if (!validateStep(2)) return;
-    
+
+    submittingRef.current = true;
     setIsSubmitting(true);
+    setSubmitError(null);
     try {
       // For custom orders, build notes from the custom order form
       let notesValue = formData.notes;
@@ -428,6 +442,10 @@ const BookingPage = () => {
 
       const payload = {
         ...formData,
+        // E-mail je nepovinný – prázdný posíláme jako null
+        customer_email: emailOrNull(formData.customer_email),
+        // Stejné ID i při opakovaném odeslání → backend nezaloží duplicitu
+        client_request_id: clientRequestIdRef.current,
         // Původ poptávky pro offline konverze (gclid, utm_*, GA client_id)
         attribution: getLeadAttribution(),
         deadline: formData.deadline || null,
@@ -440,7 +458,8 @@ const BookingPage = () => {
         alternative_date: formData.alternative_date ? formData.alternative_date.toISOString().split('T')[0] : null,
       };
       
-      const response = await axios.post(`${API}/bookings`, payload);
+      // Delší timeout než globálních 15 s – backend na Renderu se může probouzet
+      const response = await axios.post(`${API}/bookings`, payload, { timeout: LEAD_TIMEOUT_MS });
       setBookingId(response.data.id);
       
       // Clear localStorage
@@ -455,10 +474,18 @@ const BookingPage = () => {
       toast.success('Poptávka odeslána!');
     } catch (error) {
       console.error('Booking failed:', error);
-      trackFormError('submit_failed');
-      setSubmitFailed(true);
-      toast.error('Odeslání se nezdařilo. Zkuste to prosím znovu.');
+      const kind = classifySubmitError(error);
+      trackFormError(`submit_${kind}`);
+      setSubmitError(kind);
+      toast.error('Poptávku se nepodařilo odeslat – níže najdete, jak pokračovat.');
+      // Na mobilu je panel s chybou mimo obrazovku – posuneme k němu
+      if (typeof window !== 'undefined') {
+        window.requestAnimationFrame(() => {
+          document.querySelector('[data-testid="submit-error"]')?.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
+        });
+      }
     } finally {
+      submittingRef.current = false;
       setIsSubmitting(false);
     }
   };
@@ -1003,7 +1030,9 @@ const BookingPage = () => {
                       )}
                   </div>
                   <div>
-                    <Label className="text-xs font-semibold">Telefon *</Label>
+                    <Label className="text-xs font-semibold">
+                      Telefon{formData.preferred_channel === 'email' ? <span className="font-normal text-gray-400"> (nepovinné)</span> : ' *'}
+                    </Label>
                     <div className="relative mt-1">
                       <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                       <Input
@@ -1029,7 +1058,9 @@ const BookingPage = () => {
 
                 <div className="grid sm:grid-cols-2 gap-x-3 gap-y-2">
                 <div>
-                  <Label className="text-xs font-semibold">E-mail *</Label>
+                  <Label className="text-xs font-semibold">
+                    E-mail{formData.preferred_channel === 'email' ? ' *' : <span className="font-normal text-gray-400"> (nepovinné)</span>}
+                  </Label>
                   <div className="relative mt-1">
                     <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                     <Input
@@ -1258,24 +1289,17 @@ const BookingPage = () => {
                   <p className="text-xs text-red-600 -mt-2" role="alert">{fieldErrors.gdpr_consent}</p>
                 )}
 
-                {/* Když odeslání selže, nenecháme zákazníka viset – nabídneme rychlejší cestu */}
-                {submitFailed && (
-                  <div className="p-4 rounded-xl border-2 border-red-200 bg-red-50" role="alert" data-testid="submit-error">
-                    <p className="text-sm font-semibold text-red-800">Poptávku se nepodařilo odeslat</p>
-                    <p className="text-xs text-red-700 mt-1">
-                      Zkuste to prosím znovu, nebo nám napište rovnou – vyřídíme to hned.
-                    </p>
-                    <div className="flex gap-2 mt-3" data-track-location="rezervace">
-                      <a href={WHATSAPP_HREF} target="_blank" rel="noopener noreferrer"
-                        className="flex-1 text-center text-sm font-semibold bg-[#25D366] text-[#0b3d1f] rounded-lg py-2.5">
-                        Napsat na WhatsApp
-                      </a>
-                      <a href={TEL_HREF}
-                        className="flex-1 text-center text-sm font-semibold bg-[#3FA34D] text-white rounded-lg py-2.5">
-                        Zavolat {PHONE_DISPLAY}
-                      </a>
-                    </div>
-                  </div>
+                {/* Když odeslání selže, nenecháme zákazníka viset – „Zkusit znovu"
+                    pošle stejné client_request_id, vedle toho přímý kontakt */}
+                {submitError && (
+                  <SubmitErrorPanel
+                    kind={submitError}
+                    title="Poptávku se nepodařilo odeslat"
+                    onRetry={handleSubmit}
+                    retrying={isSubmitting}
+                    trackLocation="rezervace"
+                    whatsappText={`Dobrý den, nepodařilo se mi odeslat poptávku z webu (${getServiceName(formData.service)}). Lokalita: ${formData.property_address || ''}`}
+                  />
                 )}
 
                 {/* Order Summary */}
@@ -1359,7 +1383,9 @@ const BookingPage = () => {
                     setCouponCode('');
                     setCouponValid(null);
                     setFieldErrors({});
-                    setSubmitFailed(false);
+                    setSubmitError(null);
+                    // Nová poptávka = nové ID, jinak by ji backend vzal jako duplicitu
+                    clientRequestIdRef.current = newClientRequestId();
                     // Nová poptávka = nový trychtýř, ať form_start dorazí znovu
                     resetFormTracking();
                     setCouponDiscount(0);
@@ -1377,8 +1403,9 @@ const BookingPage = () => {
           )}
 
           {/* Navigation Buttons - Fixed at bottom */}
+          {currentStep === 2 && <SlowHint show={slowSubmit} className="px-4 pt-2 bg-gray-50 border-t border-gray-100 mt-auto" />}
           {currentStep < 3 && (
-            <div className="flex justify-between p-4 bg-gray-50 border-t border-gray-100 mt-auto">
+            <div className={`flex justify-between p-4 bg-gray-50 ${slowSubmit && currentStep === 2 ? '' : 'border-t border-gray-100 mt-auto'}`}>
               {currentStep > 1 ? (
                 <Button
                   onClick={handleBack}
@@ -1412,7 +1439,7 @@ const BookingPage = () => {
                   {isSubmitting ? (
                     <>
                       <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                      Odesílám...
+                      Odesíláme…
                     </>
                   ) : (
                     <>

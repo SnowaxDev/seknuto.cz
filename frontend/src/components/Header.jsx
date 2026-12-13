@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Menu, X, Phone } from 'lucide-react';
 import { Button } from './ui/button';
+import { TEL_HREF, PHONE_DISPLAY } from '../config/contact';
 
 const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -50,12 +51,12 @@ const Header = () => {
           {/* Desktop CTA */}
           <div className="hidden md:flex items-center gap-4">
             <a
-              href="tel:+420730588372"
+              href={TEL_HREF}
               className="flex items-center gap-2 text-sm font-medium text-[#4B5563] hover:text-[#3FA34D] transition-colors"
               data-testid="header-phone"
             >
               <Phone className="w-4 h-4" />
-              730 588 372
+              {PHONE_DISPLAY}
             </a>
             <Link to="/rezervace">
               <Button 
@@ -67,15 +68,26 @@ const Header = () => {
             </Link>
           </div>
 
-          {/* Mobile Menu Button */}
-          <button
-            onClick={() => setIsMenuOpen(!isMenuOpen)}
-            className="md:hidden p-2 text-[#222222]"
-            data-testid="mobile-menu-button"
-            aria-label={isMenuOpen ? 'Zavřít menu' : 'Otevřít menu'}
-          >
-            {isMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-          </button>
+          {/* Mobil: Zavolat jedním ťuknutím (dřív schované v menu) + hamburger.
+              Klik měří globální listener jako click_phone, location „header". */}
+          <div className="md:hidden flex items-center gap-1">
+            <a
+              href={TEL_HREF}
+              className="flex items-center justify-center w-11 h-11 rounded-full bg-[#3FA34D] text-white active:bg-[#2d7a38]"
+              aria-label={`Zavolat ${PHONE_DISPLAY}`}
+              data-testid="header-mobile-call"
+            >
+              <Phone className="w-5 h-5" aria-hidden="true" />
+            </a>
+            <button
+              onClick={() => setIsMenuOpen(!isMenuOpen)}
+              className="p-2 text-[#222222]"
+              data-testid="mobile-menu-button"
+              aria-label={isMenuOpen ? 'Zavřít menu' : 'Otevřít menu'}
+            >
+              {isMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+            </button>
+          </div>
         </div>
 
         {/* Mobile Navigation */}
@@ -97,12 +109,12 @@ const Header = () => {
               ))}
               <div className="pt-4 border-t border-gray-100 flex flex-col gap-3">
                 <a
-                  href="tel:+420730588372"
+                  href={TEL_HREF}
                   className="flex items-center gap-2 text-base font-medium text-[#3FA34D]"
                   data-testid="mobile-phone"
                 >
                   <Phone className="w-5 h-5" />
-                  730 588 372
+                  {PHONE_DISPLAY}
                 </a>
                 <Link to="/rezervace" onClick={() => setIsMenuOpen(false)}>
                   <Button 

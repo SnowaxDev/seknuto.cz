@@ -308,7 +308,7 @@ test.describe('Kontaktní odkazy a sticky lišta', () => {
     await mockApi(page);
   });
 
-  test('lišta míří na poptávku a WhatsApp, nikoli na volání', async ({ page }, testInfo) => {
+  test('lišta míří na poptávku, volání a WhatsApp', async ({ page }, testInfo) => {
     await page.goto('/');
     const bar = page.getByTestId('sticky-contact-bar');
     const isMobile = testInfo.project.name.startsWith('mobile');
@@ -325,8 +325,10 @@ test.describe('Kontaktní odkazy a sticky lišta', () => {
     expect(wa).toContain('wa.me/420730588372');
     expect(decodeURIComponent(wa)).toContain('Dobrý den, mám zájem o zahradní práce');
 
-    // Telefon nechceme propagovat – v liště nesmí být žádný tel: odkaz
-    expect(await bar.locator('a[href^="tel:"]').count()).toBe(0);
+    // Zavolat jedním ťuknutím – na mobilu nesmí být telefon schovaný v menu
+    await expect(page.getByTestId('sticky-call')).toHaveAttribute('href', 'tel:+420730588372');
+    const callBox = await page.getByTestId('sticky-call').boundingBox();
+    expect(callBox.height).toBeGreaterThanOrEqual(48);
 
     const box = await page.getByTestId('sticky-booking').boundingBox();
     expect(box.height).toBeGreaterThanOrEqual(48);
