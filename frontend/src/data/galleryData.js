@@ -57,6 +57,45 @@ export const TAG_COLORS = {
 export const toHttps = (url) => (typeof url === 'string' && /^http:\/\/(?!localhost[:/]|127\.0\.0\.1[:/])/i.test(url)
   ? `https://${url.slice(7)}` : url);
 
+// Opravy překlepů v textech realizací z administrace (audit D P2-11). Správně
+// je opravit je přímo v administraci – pak už tu nic nenajdou a nic nemění.
+const TEXT_FIXES = [
+  [/Pokladní pásového trávníku/g, 'Pokládka travního koberce'],
+  [/Zakladní/g, 'Základní'],
+  [/zakladní/g, 'základní'],
+  // Jednotný pravopis „túje“ jako ve zbytku webu (tujový → tújový, tuje → túje)
+  [/(^|[^\p{L}])([Tt])uj/gu, '$1$2új'],
+];
+export const fixText = (v) => (typeof v === 'string'
+  ? TEXT_FIXES.reduce((acc, [re, to]) => acc.replace(re, to), v)
+  : v);
+
+// Odrážky z administrace („- Ořez jabloně“) – v HTML je seznam, pomlčka navíc
+const cleanService = (v) => fixText(String(v || '')).replace(/^\s*[-–•]\s*/, '').trim();
+
+// Titulek realizace s obcí, pokud ji název ještě neobsahuje. Dvě realizace
+// „Úklid a sekání zanedbaného pozemku“ (Jaroměř, Kohoutov) tak mají každá
+// vlastní title i H1.
+export const projectHeading = (p) => {
+  const title = String((p && p.title) || '').trim();
+  const location = String((p && p.location) || '').trim();
+  if (!location) return title;
+  const town = location.split(/\s+[–-]\s+/)[0].replace(/\s+n\.\s*L\.?$/, '').trim();
+  return title.toLowerCase().includes(town.toLowerCase()) ? title : `${title} – ${location}`;
+};
+
+// Meta description (max. ~160 znaků) – vždy vlastní pro každou realizaci
+export const projectDescription = (p) => {
+  const head = projectHeading(p);
+  const desc = String((p && p.description) || '').replace(/\s+/g, ' ').trim();
+  const services = ((p && p.services) || []).map(cleanService).filter(Boolean);
+  const body = desc || services.join(', ') || `${(p && p.category) || 'Zahradní práce'} – fotky před a po`;
+  const text = `Realizace SeknuTo.cz: ${head}${/[.!?…]$/.test(head) ? '' : '.'} ${body}`;
+  if (text.length <= 160) return text;
+  const cut = text.slice(0, 157);
+  return `${cut.slice(0, cut.lastIndexOf(' ') > 120 ? cut.lastIndexOf(' ') : 157)}…`;
+};
+
 // Doplní tagColor, slug a pole fotek (starší projekty mají jen before_image/after_image)
 export const normalizeProject = (p) => {
   const before_images = ((p.before_images && p.before_images.length > 0) ? p.before_images : [p.before_image || p.before].filter(Boolean)).map(toHttps);
@@ -64,12 +103,15 @@ export const normalizeProject = (p) => {
   const extra_images = (p.extra_images || []).map(toHttps);
   return {
     ...p,
+    title: fixText(p.title),
+    description: fixText(p.description),
+    location: typeof p.location === 'string' ? fixText(p.location).trim() : p.location,
     slug: p.slug || p.id,
     tagColor: p.tagColor || TAG_COLORS[p.tag] || TAG_COLORS[p.category] || 'bg-gray-100 text-gray-700',
     before_images,
     after_images,
     extra_images,
-    services: p.services || [],
+    services: (p.services || []).map(cleanService).filter(Boolean),
     area: p.area || '',
     duration: p.duration || '',
     videos: p.videos || [],

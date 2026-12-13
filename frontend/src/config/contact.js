@@ -26,11 +26,18 @@ export const whatsappHref = (text = WHATSAPP_DEFAULT_TEXT) =>
 
 export const WHATSAPP_HREF = whatsappHref();
 
-// Sociální důkaz – drženo v configu, ať se dá po nových recenzích snadno přepsat
-// Stav na Firmy.cz k 9. 11. 2026: „4,8 Fantastické“, 16 hodnocení.
+// Sociální důkaz – drženo v configu, ať se dá po nových recenzích snadno přepsat.
+// Zdroj: profil SeknuTo.cz na Firmy.cz (url níže), stav k 12. 12. 2026:
+// „Hodnocení 4,5 Výborné“, 17 hodnocení (ověřeno při SEO auditu 12. 12. 2026;
+// dřív tu bylo 4,8 / 16 ze 9. 11. 2026). Při každé změně na Firmy.cz přepsat
+// číslo i datum – web, llms.txt a AI odpovědi musí tvrdit totéž co Firmy.cz.
+// POZOR: hodnocení se ukazuje jen jako text s odkazem na Firmy.cz. Do JSON-LD
+// nepatří žádný aggregateRating/Review – recenze z cizího katalogu označené
+// jako vlastní jsou „self-serving review markup“, který Google penalizuje.
 export const REVIEWS = {
-  rating: 4.8,
-  count: 16,
+  rating: 4.5,
+  count: 17,
+  asOf: '12. 12. 2026',
   url: 'https://www.firmy.cz/detail/13988364-seknuto-cz-dvur-kralove-nad-labem.html',
   label: 'Firmy.cz',
 };

@@ -91,14 +91,6 @@
       "dest": "/index.html"
     },
     {
-      "src": "^/nase-prace/.*$",
-      "dest": "/index.html"
-    },
-    {
-      "src": "^/blog/.*$",
-      "dest": "/index.html"
-    },
-    {
       "src": "^/.*$",
       "status": 404,
       "dest": "/404.html"

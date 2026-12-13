@@ -1,9 +1,16 @@
 import { Helmet } from 'react-helmet-async';
-import { krystofSchemaPerson } from '../data/contacts';
 import { openingHoursSchema } from '../config/business';
 
 const SITE_NAME = 'SeknuTo.cz';
 const SITE_URL = 'https://seknuto.cz';
+// Homepage s lomítkem na konci – stejně jako v sitemap.xml a jako finální URL
+// po přesměrování (audit B S6). Podstránky lomítko nemají.
+const HOME_URL = `${SITE_URL}/`;
+// Jediná entita firmy v JSON-LD. Dřív byly na každé stránce dvě nepropojené
+// (Organization #organization z index.html + LocalBusiness #business) a Service
+// odkazoval na tu bez lokálních údajů (audit B V3).
+export const BUSINESS_ID = `${SITE_URL}/#business`;
+const BUSINESS_REF = { '@id': BUSINESS_ID, name: 'SeknuTo.cz' };
 const SITE_PHONE = '+420730588372';
 const DEFAULT_IMAGE = `${SITE_URL}/og-image.jpg`;
 
@@ -11,7 +18,7 @@ const DEFAULT_SEO = {
   title: 'Sekání trávy Dvůr Králové | Zahradnické služby | SeknuTo.cz',
   description: 'Profesionální sekání trávy, likvidace zarostlých pozemků a údržba zahrad ve Dvoře Králové nad Labem a okolí. Bezplatná obhlídka a kalkulace na míru. 730 588 372',
   keywords: 'sekání trávy Dvůr Králové, zahradnické služby, likvidace pozemků, čištění zarostlých parcel, údržba zahrad, vertikutace trávníku, hnojení trávníku, sekání trávy Trutnov, sekání trávy Vrchlabí, zahradník Dvůr Králové',
-  canonical: SITE_URL,
+  canonical: HOME_URL,
   image: DEFAULT_IMAGE,
 };
 
@@ -30,9 +37,11 @@ export default function SEOHead({
   image = DEFAULT_SEO.image,
   schema = null,
   noindex = false,
+  type = 'website',
 }) {
   const fullTitle = title.includes(SITE_NAME) ? title : `${title} | ${SITE_NAME}`;
   image = absoluteImage(image);
+  const schemas = withBusinessEntity(schema, { noindex });
 
   return (
     <Helmet>
@@ -43,7 +52,7 @@ export default function SEOHead({
       <link rel="canonical" href={canonical} />
       {noindex && <meta name="robots" content="noindex, nofollow" />}
 
-      <meta property="og:type" content="website" />
+      <meta property="og:type" content={type} />
       <meta property="og:site_name" content={SITE_NAME} />
       <meta property="og:title" content={fullTitle} />
       <meta property="og:description" content={description} />
@@ -60,15 +69,11 @@ export default function SEOHead({
 
       <meta name="format-detection" content="telephone=yes" />
 
-      {schema && (
-        Array.isArray(schema)
-          ? schema.map((s, i) => (
-              <script key={i} type="application/ld+json">
-                {JSON.stringify(s)}
-              </script>
-            ))
-          : <script type="application/ld+json">{JSON.stringify(schema)}</script>
-      )}
+      {schemas.map((s, i) => (
+        <script key={i} type="application/ld+json">
+          {JSON.stringify(s)}
+        </script>
+      ))}
     </Helmet>
   );
 }
@@ -104,18 +109,37 @@ const SERVICES = [
   ['Odvoz bioodpadu', 'Naložení, odvoz a ekologická likvidace trávy, listí a větví', '/odvoz-bioodpadu'],
 ];
 
+// Entita firmy jde na každou indexovanou stránku právě jednou. Stránka, která
+// ji předá sama (homepage, /kontakt, města s doplněným městem), má přednost;
+// jinak se doplní výchozí. Na noindex stránkách (404) není potřeba.
+export function withBusinessEntity(schema, { noindex = false } = {}) {
+  const list = (Array.isArray(schema) ? schema : [schema]).filter(Boolean);
+  if (noindex || list.some((s) => s && s['@id'] === BUSINESS_ID)) return list;
+  return [SCHEMAS.localBusiness, ...list];
+}
+
 export const SCHEMAS = {
   localBusiness: {
     '@context': 'https://schema.org',
-    '@type': ['LocalBusiness', 'LawnCareService'],
-    '@id': `${SITE_URL}/#business`,
+    // HomeAndConstructionBusiness je podtyp LocalBusiness (zahradní a stavební
+    // služby pro domácnosti). „LawnCareService" ve schema.org neexistuje.
+    '@type': ['LocalBusiness', 'HomeAndConstructionBusiness'],
+    '@id': BUSINESS_ID,
     name: SITE_NAME,
     image: `${SITE_URL}/og-image.jpg`,
+    logo: `${SITE_URL}/logo512.png`,
     description: 'Profesionální sekání trávy, likvidace pozemků a zahradnické služby ve Dvoře Králové nad Labem. Bezplatná obhlídka, cena vždy předem.',
-    url: SITE_URL,
+    url: HOME_URL,
     telephone: SITE_PHONE,
     email: 'info@seknuto.cz',
-    employee: [krystofSchemaPerson()],
+    contactPoint: {
+      '@type': 'ContactPoint',
+      telephone: SITE_PHONE,
+      email: 'info@seknuto.cz',
+      contactType: 'customer service',
+      areaServed: 'CZ',
+      availableLanguage: 'cs',
+    },
     // Volný text je pro Google i AI užitečnější než samotné „Kč“
     priceRange: 'Cena po bezplatné obhlídce, předem a bez skrytých poplatků',
     address: {
@@ -158,6 +182,7 @@ export const SCHEMAS = {
       'https://www.facebook.com/seknuto.cz',
       'https://www.instagram.com/seknuto.cz',
       'https://www.firmy.cz/detail/13988364-seknuto-cz-dvur-kralove-nad-labem.html',
+      'https://mapy.com/cs/?source=firm&id=13988364',
     ],
   },
 
@@ -189,9 +214,8 @@ export const SCHEMAS = {
     name,
     description,
     ...(url && { url: `${SITE_URL}${url}` }),
-    // Odkaz na Organization z index.html – druhý LocalBusiness by vedle
-    // hlavního bloku vypadal jako jiná firma (audit bod 14)
-    provider: { '@type': 'Organization', '@id': `${SITE_URL}/#organization`, name: SITE_NAME },
+    // Odkaz na jedinou entitu firmy (stejné @id na všech stránkách)
+    provider: BUSINESS_REF,
     // Konkrétní město stránky na prvním místě, pak celá obsluhovaná oblast
     areaServed: areaServed && !SERVED_CITIES.includes(areaServed)
       ? [{ '@type': 'City', name: areaServed }, ...servedArea()]
@@ -211,40 +235,72 @@ export const SCHEMAS = {
     url: `${SITE_URL}/blog/${slug}`,
     datePublished,
     dateModified: dateModified || datePublished,
-    author: { '@type': 'Organization', name: SITE_NAME, url: SITE_URL },
-    publisher: {
-      '@type': 'Organization',
-      name: SITE_NAME,
-      logo: { '@type': 'ImageObject', url: `${SITE_URL}/logo.png` },
-    },
+    author: BUSINESS_REF,
+    publisher: BUSINESS_REF,
     mainEntityOfPage: { '@type': 'WebPage', '@id': `${SITE_URL}/blog/${slug}` },
   }),
 
-  // Detail realizace v galerii – fotky + případná videa (jen veřejné http URL, ne base64)
-  galleryProject: ({ title, description, slug, images = [], videos = [], uploadDate }) => {
-    const httpImages = images.filter((u) => typeof u === 'string' && u.startsWith('http'));
+  // Detail realizace v galerii: konkrétní zakázka (CreativeWork) s fotkami
+  // (ImageObject s popiskem), místem a službou, kterou firma odvedla.
+  // Jen veřejné http URL fotek, nikdy base64.
+  galleryProject: ({
+    title, description, slug, images = [], videos = [], uploadDate,
+    location = '', category = '', geo = null,
+  }) => {
+    const httpImages = images
+      .map((img) => (typeof img === 'string' ? { url: img } : img))
+      .filter((img) => img && typeof img.url === 'string' && img.url.startsWith('http'));
     const httpVideos = videos.filter((u) => typeof u === 'string' && u.startsWith('http'));
+    const url = `${SITE_URL}/nase-prace/${slug}`;
+    const place = location ? {
+      '@type': 'Place',
+      name: location,
+      ...(geo && typeof geo.lat === 'number' && typeof geo.lng === 'number' && {
+        geo: { '@type': 'GeoCoordinates', latitude: geo.lat, longitude: geo.lng },
+      }),
+    } : null;
     return {
       '@context': 'https://schema.org',
-      '@type': 'ImageGallery',
+      '@type': 'CreativeWork',
+      '@id': `${url}#realizace`,
       name: title,
+      headline: title,
       description: description || title,
-      url: `${SITE_URL}/nase-prace/${slug}`,
-      ...(httpImages.length > 0 && { image: httpImages }),
+      url,
+      inLanguage: 'cs-CZ',
+      ...(uploadDate && { dateCreated: uploadDate }),
+      ...(place && { locationCreated: place, contentLocation: place }),
+      creator: BUSINESS_REF,
+      publisher: BUSINESS_REF,
+      ...(category && {
+        about: {
+          '@type': 'Service',
+          name: category,
+          serviceType: category,
+          provider: BUSINESS_REF,
+          ...(location && { areaServed: { '@type': 'Place', name: location } }),
+        },
+      }),
+      ...(httpImages.length > 0 && {
+        image: httpImages.map((img) => ({
+          '@type': 'ImageObject',
+          contentUrl: img.url,
+          url: img.url,
+          ...(img.caption && { caption: img.caption }),
+        })),
+      }),
       ...(httpVideos.length > 0 && {
         video: httpVideos.map((v) => ({
           '@type': 'VideoObject',
           name: title,
           description: description || title,
           contentUrl: v,
-          thumbnailUrl: httpImages[0] || DEFAULT_IMAGE,
+          thumbnailUrl: httpImages[0] ? httpImages[0].url : DEFAULT_IMAGE,
           uploadDate: uploadDate || new Date().toISOString().slice(0, 10),
         })),
       }),
-      publisher: { '@type': 'Organization', name: SITE_NAME, url: SITE_URL },
     };
   },
-
 
   // Stránka města: stejná firma (stejné @id), ne „SeknuTo.cz – Trutnov" jako
   // další podnik na téže adrese. Město jen doplníme do obsluhované oblasti.

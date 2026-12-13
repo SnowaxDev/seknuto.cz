@@ -6,10 +6,42 @@ import { Button } from '../components/ui/button';
 import SEOHead, { SCHEMAS } from '../components/SEOHead';
 import BeforeAfterSlider from '../components/BeforeAfterSlider';
 import Reveal from '../components/Reveal';
-import { normalizeProject, parseVideo } from '../data/galleryData';
+import { normalizeProject, parseVideo, projectHeading, projectDescription } from '../data/galleryData';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
+
+// Kategorie realizace → stránka služby (kontextový interní odkaz z detailu)
+const SERVICE_LINKS = {
+  'Kácení stromů': { to: '/kaceni-stromu', label: 'Kácení stromů' },
+  'Stříhání keřů a stromů': { to: '/strihani-keru-kaceni-stromu', label: 'Stříhání keřů, tújí a živých plotů' },
+  'Sekání': { to: '/pravidelne-sekani-travy', label: 'Sekání trávy' },
+  'Hrubé sekání': { to: '/sekani-prerostle-travy', label: 'Sekání přerostlé trávy' },
+  'Zahradní práce': { to: '/likvidace-pozemku', label: 'Čištění zarostlých pozemků' },
+  'Pokládání trávníku': { to: '/pokladani-travniku', label: 'Pokládka travního koberce' },
+  'Realizace zahrad': { to: '/realizace-zahrad', label: 'Realizace zahrad' },
+};
+
+// Statický snapshot z buildu (scripts/fetch-content.js): detail realizace,
+// případně položka ze seznamu. Prerender z něj vykreslí stránku pro roboty
+// (API je při prerenderu blokované) a návštěvník ji vidí hned.
+async function loadSnapshot(slug) {
+  try {
+    const r = await fetch(`/data/gallery/${encodeURIComponent(slug)}.json`, { cache: 'no-cache' });
+    if (r.ok) {
+      const data = await r.json();
+      if (data && data.title) return data;
+    }
+  } catch { /* zkusíme seznam */ }
+  try {
+    const r = await fetch('/data/gallery.json', { cache: 'no-cache' });
+    if (!r.ok) return null;
+    const list = await r.json();
+    return (Array.isArray(list) && list.find((p) => p && (p.slug === slug || p.id === slug))) || null;
+  } catch {
+    return null;
+  }
+}
 
 // Štítky a barvy podle typu fotky
 const PHOTO_LABEL = { before: 'PŘED', after: 'PO', extra: 'FOTO' };
@@ -35,7 +67,7 @@ const PhotoLightbox = ({ photos, index, onClose, onPrev, onNext }) => {
     <div className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4" onClick={onClose} data-testid="photo-lightbox">
       <img
         src={photo.url}
-        alt={photo.label}
+        alt={photo.alt || photo.label}
         className="max-w-full max-h-[85vh] object-contain rounded-lg"
         onClick={e => e.stopPropagation()}
       />
@@ -71,15 +103,35 @@ export default function GalleryDetailPage() {
 
   useEffect(() => {
     let cancelled = false;
+    let haveApi = false;
+    let haveSnapshot = false;
+    setLoading(true);
+    setNotFound(false);
+    setProject(null);
+
+    const snapshot = loadSnapshot(slug).then((data) => {
+      if (cancelled || haveApi || !data) return;
+      haveSnapshot = true;
+      setProject(normalizeProject(data));
+      setLoading(false);
+    });
+
+    // Při prerenderu je /api/ zablokované – stačí snapshot
+    if (window.__PRERENDER__) {
+      snapshot.finally(() => {
+        if (cancelled || haveSnapshot) return;
+        setNotFound(true);
+        setLoading(false);
+      });
+      return () => { cancelled = true; };
+    }
+
     const load = async () => {
-      setLoading(true);
-      setNotFound(false);
-      setProject(null);
       try {
         // 1) Detail endpoint (slug nebo id)
         const r = await axios.get(`${API}/gallery/projects/${slug}`);
         if (!r.data || typeof r.data !== 'object' || Array.isArray(r.data) || !r.data.title) throw new Error('invalid response');
-        if (!cancelled) setProject(normalizeProject(r.data));
+        if (!cancelled) { haveApi = true; setProject(normalizeProject(r.data)); }
       } catch {
         try {
           // 2) Fallback: najdi projekt v seznamu (funguje i se starším backendem)
@@ -87,10 +139,11 @@ export default function GalleryDetailPage() {
           if (!Array.isArray(r.data)) throw new Error('invalid response');
           const found = r.data.find(p => p.slug === slug || p.id === slug);
           if (!found) throw new Error('not found');
-          if (!cancelled) setProject(normalizeProject(found));
+          if (!cancelled) { haveApi = true; setProject(normalizeProject(found)); }
         } catch {
           // Žádné ukázkové/stock fotky – když realizace není, ukážeme „nenalezeno".
-          if (!cancelled) setNotFound(true);
+          await snapshot;
+          if (!cancelled && !haveSnapshot) setNotFound(true);
         }
       } finally {
         if (!cancelled) setLoading(false);
@@ -102,7 +155,7 @@ export default function GalleryDetailPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center" aria-busy="true" aria-label="Načítání realizace">
         <div className="w-8 h-8 border-4 border-[#3FA34D] border-t-transparent rounded-full animate-spin" />
       </div>
     );
@@ -111,6 +164,13 @@ export default function GalleryDetailPage() {
   if (notFound || !project) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center px-4 text-center">
+        <SEOHead
+          title="Realizace nenalezena | SeknuTo.cz"
+          description="Tato realizace na SeknuTo.cz neexistuje nebo byla odstraněna. Prohlédněte si ostatní naše práce."
+          canonical="https://seknuto.cz/nase-prace"
+          keywords=""
+          noindex
+        />
         <h1 className="text-2xl font-bold text-gray-900 mb-3">Projekt nenalezen</h1>
         <p className="text-gray-500 mb-6">Tato realizace neexistuje nebo byla odstraněna.</p>
         <Link to="/nase-prace">
@@ -122,6 +182,9 @@ export default function GalleryDetailPage() {
     );
   }
 
+  const heading = projectHeading(project);
+  const metaDescription = projectDescription(project);
+  const serviceLink = SERVICE_LINKS[project.category] || SERVICE_LINKS[project.tag] || null;
   const beforeImages = project.before_images;
   const afterImages = project.after_images;
   const extraImages = project.extra_images;
@@ -136,10 +199,11 @@ export default function GalleryDetailPage() {
 
   // Všechny fotky pro lightbox (PŘED, PO, pak další)
   const allPhotos = [
-    ...beforeImages.map(url => ({ url, type: 'before', label: 'PŘED' })),
-    ...afterImages.map(url => ({ url, type: 'after', label: 'PO' })),
-    ...extraImages.map(url => ({ url, type: 'extra', label: 'FOTO' })),
+    ...beforeImages.map((url, i) => ({ url, type: 'before', label: 'PŘED', alt: `${heading} – stav před prací${beforeImages.length > 1 ? ` (${i + 1})` : ''}` })),
+    ...afterImages.map((url, i) => ({ url, type: 'after', label: 'PO', alt: `${heading} – výsledek po práci${afterImages.length > 1 ? ` (${i + 1})` : ''}` })),
+    ...extraImages.map((url, i) => ({ url, type: 'extra', label: 'FOTO', alt: `${heading} – fotka z realizace ${i + 1}` })),
   ];
+  const altFor = (url) => (allPhotos.find((ph) => ph.url === url) || {}).alt || heading;
 
   const openLightbox = (url) => {
     const idx = allPhotos.findIndex(p => p.url === url);
@@ -152,23 +216,27 @@ export default function GalleryDetailPage() {
   return (
     <div className="min-h-screen" data-testid="gallery-detail-page">
       <SEOHead
-        title={`${project.title} | Naše práce | SeknuTo.cz`}
-        description={project.description || `Realizace ${project.title} – fotky před a po. ${project.location}.`}
+        title={`${heading} | Realizace SeknuTo.cz`}
+        description={metaDescription}
         canonical={`https://seknuto.cz/nase-prace/${project.slug}`}
         image={ogImage}
+        keywords={[project.category, project.location, 'realizace', 'fotky před a po', 'SeknuTo.cz'].filter(Boolean).join(', ')}
         schema={[
           SCHEMAS.breadcrumb([
             { name: 'Úvod', url: '/' },
             { name: 'Naše práce', url: '/nase-prace' },
-            { name: project.title, url: `/nase-prace/${project.slug}` },
+            { name: heading, url: `/nase-prace/${project.slug}` },
           ]),
           SCHEMAS.galleryProject({
-            title: project.title,
-            description: project.description,
+            title: heading,
+            description: project.description || metaDescription,
             slug: project.slug,
-            images: [...afterImages, ...beforeImages, ...extraImages],
+            images: allPhotos.map((ph) => ({ url: ph.url, caption: ph.alt })),
             videos: project.videos,
             uploadDate: project.created_at?.slice(0, 10),
+            location: project.location,
+            category: project.category,
+            geo: project.geo,
           }),
         ]}
       />
@@ -195,11 +263,19 @@ export default function GalleryDetailPage() {
             )}
           </div>
           <h1 className="text-3xl md:text-4xl font-bold text-[#1B4332] mb-4" style={{ fontFamily: 'Poppins, sans-serif' }}>
-            {project.title}
+            {heading}
           </h1>
           {project.description && (
             <p className="text-[#4B5563] text-lg max-w-3xl">{project.description}</p>
           )}
+          {/* Fakta o zakázce jako text – pro roboty bez JS i pro AI odpovědi */}
+          <dl className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-1 text-sm text-[#4B5563] max-w-3xl" data-testid="project-facts">
+            {project.category && (<div><dt className="inline font-semibold text-[#1B4332]">Služba: </dt><dd className="inline">{project.category}</dd></div>)}
+            {project.location && (<div><dt className="inline font-semibold text-[#1B4332]">Místo: </dt><dd className="inline">{project.location}</dd></div>)}
+            {project.date && (<div><dt className="inline font-semibold text-[#1B4332]">Termín: </dt><dd className="inline">{project.date}</dd></div>)}
+            {project.area && (<div><dt className="inline font-semibold text-[#1B4332]">Rozsah: </dt><dd className="inline">{project.area}</dd></div>)}
+            {project.duration && (<div><dt className="inline font-semibold text-[#1B4332]">Doba práce: </dt><dd className="inline">{project.duration}</dd></div>)}
+          </dl>
           {project.services.length > 0 && (
             <div className="mt-5 flex flex-wrap gap-2">
               {project.services.map((s, i) => (
@@ -220,7 +296,7 @@ export default function GalleryDetailPage() {
               <BeforeAfterSlider
                 before={beforeImages[0]}
                 after={afterImages[0]}
-                alt={project.title}
+                alt={heading}
                 className="aspect-[16/10]"
               />
             </div>
@@ -271,7 +347,7 @@ export default function GalleryDetailPage() {
                     <BeforeAfterSlider
                       before={beforeImages[i]}
                       after={afterImages[i]}
-                      alt={`${project.title} – porovnání ${i + 1}`}
+                      alt={`${heading} – porovnání ${i + 1}`}
                       className="aspect-[4/3]"
                     />
                   </div>
@@ -294,7 +370,7 @@ export default function GalleryDetailPage() {
                     onClick={() => openLightbox(photo.url)}
                     className="relative aspect-[4/3] rounded-xl overflow-hidden border border-gray-100 shadow-sm group"
                   >
-                    <img src={photo.url} alt={PHOTO_LABEL[photo.type]} loading="lazy"
+                    <img src={photo.url} alt={altFor(photo.url)} loading="lazy"
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
                     <span className={`absolute bottom-2 left-2 text-[10px] font-bold px-2 py-0.5 rounded-full text-white ${PHOTO_BADGE[photo.type]}`}>
                       {PHOTO_LABEL[photo.type]}
@@ -319,7 +395,7 @@ export default function GalleryDetailPage() {
                     onClick={() => setLightboxIndex(i)}
                     className="relative aspect-square rounded-lg overflow-hidden border border-gray-100 group"
                   >
-                    <img src={photo.url} alt={photo.label} loading="lazy"
+                    <img src={photo.url} alt={photo.alt} loading="lazy"
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
                     <span className={`absolute bottom-1.5 left-1.5 text-[10px] font-bold px-1.5 py-0.5 rounded text-white ${PHOTO_BADGE_SOFT[photo.type]}`}>
                       {photo.label}
@@ -329,6 +405,27 @@ export default function GalleryDetailPage() {
               </div>
             </Reveal>
           )}
+        </div>
+      </section>
+
+      {/* Související služba a další realizace – kontextové interní odkazy */}
+      <section className="py-10 bg-white">
+        <div className="max-w-3xl mx-auto px-4 text-[#374151] leading-relaxed">
+          <h2 className="text-xl font-bold text-[#1B4332] mb-3" style={{ fontFamily: 'Poppins, sans-serif' }}>
+            O této realizaci
+          </h2>
+          <p className="mb-3">
+            {heading} je jedna z prací týmu SeknuTo.cz ze Dvora Králové nad Labem, který jezdí do okruhu 50 km
+            (Hradec Králové, Trutnov, Jaroměř, Vrchlabí, Náchod a okolní obce). Fotky před a po jsou z této zakázky,
+            nejsou to ilustrační obrázky.
+          </p>
+          <p>
+            {serviceLink && (
+              <>Více o službě: <Link to={serviceLink.to} className="font-semibold text-[#2E8B3E] hover:underline">{serviceLink.label}</Link>. </>
+            )}
+            Další zakázky najdete v přehledu{' '}
+            <Link to="/nase-prace" className="font-semibold text-[#2E8B3E] hover:underline">naše práce – realizace před a po</Link>.
+          </p>
         </div>
       </section>
 

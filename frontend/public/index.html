@@ -16,7 +16,7 @@
         <meta property="og:site_name" content="SeknuTo.cz" />
         <meta property="og:title" content="SeknuTo.cz – Sekání trávy Dvůr Králové | Bezplatná prohlídka" />
         <meta property="og:description" content="Profesionální sekání trávy a zahradnické služby ve Dvoře Králové nad Labem. Bezplatná prohlídka a kalkulace. 730 588 372" />
-        <meta property="og:url" content="https://seknuto.cz" />
+        <meta property="og:url" content="https://seknuto.cz/" />
         <meta property="og:image" content="https://seknuto.cz/og-image.jpg" />
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />
@@ -72,63 +72,19 @@
             @font-face { font-family: 'Poppins Fallback'; src: local('Arial'); size-adjust: 112.5%; ascent-override: 93%; descent-override: 31%; line-gap-override: 8.9%; }
         </style>
 
-        <!-- LocalBusiness tu schválně není: přidává ho jen homepage, /kontakt a
-             stránky měst (SEOHead). Statický blok by se na nich zdvojil. -->
-        <script type="application/ld+json">
-        {
-          "@context": "https://schema.org",
-          "@type": "Organization",
-          "@id": "https://seknuto.cz/#organization",
-          "name": "SeknuTo.cz",
-          "url": "https://seknuto.cz",
-          "logo": "https://seknuto.cz/logo512.png",
-          "image": "https://seknuto.cz/og-image.jpg",
-          "telephone": "+420730588372",
-          "email": "info@seknuto.cz",
-          "areaServed": "Dvůr Králové nad Labem a okolí do 50 km",
-          "description": "Zahradnická firma ze Dvora Králové nad Labem: sekání trávy, stříhání tújí a keřů, kácení stromů, likvidace a čištění pozemků, úklid zahrad, travní koberec a realizace zahrad. Cena po bezplatné obhlídce.",
-          "slogan": "Trávník bez starostí",
-          "founder": { "@type": "Person", "name": "Dušan Macháček" },
-          "identifier": { "@type": "PropertyValue", "propertyID": "IČO", "value": "24889229" },
-          "address": {
-            "@type": "PostalAddress",
-            "streetAddress": "Fibichova 1294",
-            "addressLocality": "Dvůr Králové nad Labem",
-            "postalCode": "544 01",
-            "addressRegion": "Královéhradecký kraj",
-            "addressCountry": "CZ"
-          },
-          "employee": [
-            {
-              "@type": "Person",
-              "name": "Kryštof Borovský",
-              "jobTitle": "HR manager",
-              "email": "krystof.borovsky@seknuto.cz"
-            }
-          ],
-          "contactPoint": {
-            "@type": "ContactPoint",
-            "telephone": "+420730588372",
-            "contactType": "customer service",
-            "areaServed": "CZ",
-            "availableLanguage": "cs"
-          },
-          "sameAs": [
-            "https://www.facebook.com/seknuto.cz",
-            "https://www.instagram.com/seknuto.cz",
-            "https://www.firmy.cz/detail/13988364-seknuto-cz-dvur-kralove-nad-labem.html"
-          ]
-        }
-        </script>
+        <!-- Entitu firmy (LocalBusiness #business) sem schválně nedáváme: na každou
+             stránku ji právě jednou doplní SEOHead (s @id https://seknuto.cz/#business).
+             Statický blok by se s ní zdvojil; dřív tu byla druhá, nepropojená
+             entita firmy jiného typu (audit B V3). -->
         <script type="application/ld+json">
         {
           "@context": "https://schema.org",
           "@type": "WebSite",
           "@id": "https://seknuto.cz/#website",
-          "url": "https://seknuto.cz",
+          "url": "https://seknuto.cz/",
           "name": "SeknuTo.cz",
           "inLanguage": "cs-CZ",
-          "publisher": { "@id": "https://seknuto.cz/#organization" }
+          "publisher": { "@id": "https://seknuto.cz/#business" }
         }
         </script>
     </head>

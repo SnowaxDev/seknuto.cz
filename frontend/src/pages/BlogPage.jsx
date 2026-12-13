@@ -6,6 +6,7 @@ import { Button } from '../components/ui/button';
 import SEOHead, { SCHEMAS } from '../components/SEOHead';
 import Reveal from '../components/Reveal';
 import DOMPurify from 'dompurify';
+import { cleanBlogContent } from '../data/blogContent';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
@@ -251,6 +252,13 @@ export function BlogDetailPage() {
 
   if (notFound) return (
     <div className="min-h-screen flex items-center justify-center flex-col gap-4 pt-16">
+      <SEOHead
+        title="Článek nenalezen | SeknuTo.cz"
+        description="Tento článek na blogu SeknuTo.cz neexistuje nebo byl odstraněn. Další rady najdete na blogu."
+        canonical="https://seknuto.cz/blog"
+        keywords=""
+        noindex
+      />
       <h1 className="text-2xl font-bold text-gray-900">Článek nenalezen</h1>
       <Link to="/blog"><Button className="bg-[#3FA34D] hover:bg-[#2d7a38] rounded-full">Zpět na blog</Button></Link>
     </div>
@@ -259,6 +267,7 @@ export function BlogDetailPage() {
   return (
     <div className="min-h-screen" data-testid="blog-detail-page">
       <SEOHead
+        type="article"
         title={post.title}
         description={post.excerpt || post.content?.replace(/<[^>]+>/g, '').substring(0, 155) || `${post.title} – zahradní tip od SeknuTo.cz`}
         canonical={`https://seknuto.cz/blog/${post.slug}`}
@@ -326,7 +335,7 @@ export function BlogDetailPage() {
             [&_h3]:font-semibold [&_h3]:text-xl [&_h3]:text-[#2D6A4F] [&_h3]:mt-6 [&_h3]:mb-3
             [&_p]:mb-4 [&_ul]:my-4 [&_ul]:pl-6 [&_li]:mb-2 [&_li]:list-disc
             [&_strong]:text-[#1B4332] [&_a]:text-[#3FA34D] [&_a]:underline"
-          dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(post.content) }}
+          dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(cleanBlogContent(post.content)) }}
           data-testid="blog-content"
         />
 

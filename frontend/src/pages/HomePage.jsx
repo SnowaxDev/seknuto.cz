@@ -70,7 +70,7 @@ const HERO = IS_WINTER ? {
   badge: 'Mladý tým s chutí do práce',
   h1: 'Perfektní sekání ',
   h1Accent: 'vašeho trávníku',
-  intro: 'Sekání, údržba zahrad, likvidace zarostlých pozemků – rychle a za férové ceny. Spoléhejte na mladý, energický tým z Dvora Králové nad Labem.',
+  intro: 'Sekání, údržba zahrad, likvidace zarostlých pozemků – rychle a za férové ceny. Spoléhejte na mladý, energický tým ze Dvora Králové nad Labem.',
   cardTitle: 'Pěkně udržovaný trávník',
   cardText: 'Profesionální sekání a péče',
   title: 'Sekání trávy a zahradnické služby Dvůr Králové | SeknuTo.cz',
@@ -486,7 +486,7 @@ const HomePage = () => {
               </p>
               <div className="flex items-center gap-1 mt-2" aria-hidden="true">
                 {[...Array(5)].map((_, i) => (
-                  <Star key={i} className={`w-5 h-5 ${i < Math.round(REVIEWS.rating) ? 'fill-amber-400 text-amber-400' : 'text-amber-300'}`} />
+                  <Star key={i} className={`w-5 h-5 ${i < Math.floor(REVIEWS.rating) ? 'fill-amber-400 text-amber-400' : 'text-amber-300'}`} />
                 ))}
               </div>
               <p className="text-[#4B5563] text-sm mt-2">{REVIEWS.count} hodnocení na {REVIEWS.label}</p>
