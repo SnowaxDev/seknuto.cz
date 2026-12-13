@@ -125,7 +125,7 @@ const CITY_DATA = {
     gen: 'Hostinného',
     distanceKm: 18,
     intro: [
-      'Hostinné máme z Dvora Králové blízko, takže sem jezdíme pohodlně i na menší zakázky. Sekáme zahrady u rodinných domů, předzahrádky i větší travnaté plochy a sady v okolí Labe.',
+      'Hostinné máme ze Dvora Králové blízko, takže sem jezdíme pohodlně i na menší zakázky. Sekáme zahrady u rodinných domů, předzahrádky i větší travnaté plochy a sady v okolí Labe.',
       'Mnoho zákazníků v Hostinném a okolních obcích chce zahradu jednou za čas kompletně uklidit – posekat, prostříhat keře a odvézt odpad. To zvládneme najednou při jedné návštěvě, cenu domluvíme předem po obhlídce.',
     ],
     districts: ['Chotěvice', 'Prosečné', 'Rudník', 'Dolní Olešnice', 'Klášterská Lhota', 'Bílá Třemešná', 'Dolní Kalná', 'Kunčice nad Labem'],
@@ -362,7 +362,7 @@ const LocalLandingPage = ({ citySlug: propSlug }) => {
             Bezplatná prohlídka, cena vždy předem.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link to="/rezervace">
+            <Link to="/rezervace?sluzba=sekani">
               <Button size="lg" className="bg-[#3FA34D] hover:bg-[#2d7a38] text-white rounded-full px-8 h-14 text-base font-bold shadow-lg">
                 Objednat bezplatnou prohlídku
                 <ArrowRight className="w-5 h-5 ml-2" />
@@ -523,7 +523,7 @@ const LocalLandingPage = ({ citySlug: propSlug }) => {
             Pošlete nezávaznou poptávku. Přijedeme, prohlédneme a sdělíme přesnou cenu. Zdarma.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link to="/rezervace">
+            <Link to="/rezervace?sluzba=sekani">
               <Button size="lg" className="bg-[#3FA34D] hover:bg-[#2d7a38] text-white rounded-full px-8 h-14 font-bold">
                 Objednat online
                 <ArrowRight className="w-5 h-5 ml-2" />

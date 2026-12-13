@@ -312,7 +312,7 @@ export const TOPIC_PAGES = {
     quickForm: { service: 'tree_shrub_care', heading: 'Kácení v Trutnově – rychlá poptávka' },
     metaTitle: 'Kácení stromů Trutnov – i rizikové | SeknuTo.cz',
     // „cena předem“ bez „písemně“ – cenu neposíláme vždy písemně (majitel 11/2026)
-    metaDescription: 'Kácení a rizikové kácení stromů v Trutnově a okolí. Štěpkování a odvoz dřeva, obhlídka zdarma, cena předem. Místní parta z Dvora Králové.',
+    metaDescription: 'Kácení a rizikové kácení stromů v Trutnově a okolí. Štěpkování a odvoz dřeva, obhlídka zdarma, cena předem. Místní parta ze Dvora Králové.',
     keywords: 'kácení stromů Trutnov, rizikové kácení Trutnov, pokácení stromu Trutnov, kácení smrků Trutnov, kácení stromů Úpice, kácení stromů Hostinné',
     badge: 'Trutnov a podhůří Krkonoš · rizikové kácení',
     h1: 'Kácení stromů Trutnov',

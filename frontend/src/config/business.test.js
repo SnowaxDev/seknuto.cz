@@ -47,8 +47,21 @@ describe('ceník', () => {
 
 describe('tvrzení na webu', () => {
   test('hodnocení je vždy se zdrojem', () => {
-    expect(RATING_SHORT).toBe('4,8/5 na Firmy.cz');
-    expect(RATING_LONG).toBe('4,8/5 z 16 hodnocení na Firmy.cz');
+    expect(RATING_SHORT).toBe('4,5/5 na Firmy.cz');
+    expect(RATING_LONG).toBe('4,5/5 z 17 hodnocení na Firmy.cz');
+  });
+
+  test('llms.txt uvádí stejné hodnocení jako web (Firmy.cz)', () => {
+    const llms = fs.readFileSync(path.join(__dirname, '..', '..', 'public', 'llms.txt'), 'utf8');
+    expect(llms).toContain(RATING_LONG);
+    expect(llms).not.toMatch(/4,8\s*\/\s*5/);
+  });
+
+  test('žádný vlastní aggregateRating v JSON-LD (self-serving review markup)', () => {
+    const root = path.join(__dirname, '..', '..');
+    ['public/index.html', 'src/components/SEOHead.jsx'].forEach((f) => {
+      expect(fs.readFileSync(path.join(root, f), 'utf8')).not.toMatch(/aggregateRating|"Review"|'Review'/);
+    });
   });
 
   test('počítadla neobsahují nedoložené „98 % úspěšnost" ani „5★"', () => {

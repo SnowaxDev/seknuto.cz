@@ -13,6 +13,8 @@
 const fs = require('fs');
 const path = require('path');
 
+const { safeSlug } = require('./routes');
+
 const BACKEND = (process.env.REACT_APP_BACKEND_URL || '').replace(/\/$/, '');
 const OUT_DIR = path.join(__dirname, '..', 'public', 'data');
 // Backend se může probouzet i desítky sekund
@@ -245,7 +247,6 @@ async function buildTopicPhotos(projects) {
 // robot bez JS dostal index.html s titulkem homepage. Uložíme každý článek
 // zvlášť; prerender z nich udělá samostatné stránky s vlastním title a H1.
 const BLOG_DIR = path.join(OUT_DIR, 'blog');
-const safeSlug = (slug) => String(slug || '').replace(/[^a-z0-9-]/gi, '');
 
 // Starší obálky článků jsou v databázi uložené jako base64 (~300 kB). V HTML
 // z prerenderu se opakovaly 4× (img, og:image, twitter:image, JSON-LD) a článek
@@ -281,6 +282,38 @@ async function fetchBlogPosts(list) {
   console.log(`[fetch-content] ✓ články: ${ok}/${list.length}`);
 }
 
+// ─── Detaily realizací (audit B K1) ─────────────────────────────────────────
+// /nase-prace/{slug} je v sitemapě, ale bez prerenderu dostal robot HTML
+// homepage. Uložíme detail každé realizace (všechny fotky, služby, rozsah);
+// prerender z něj vykreslí samostatnou stránku s vlastním title, H1 a textem.
+// Klíč souboru = slug, nebo id u realizací bez slugu – stejně jako v odkazech.
+const GALLERY_DIR = path.join(OUT_DIR, 'gallery');
+
+async function fetchGalleryDetails(list) {
+  fs.rmSync(GALLERY_DIR, { recursive: true, force: true });
+  fs.mkdirSync(GALLERY_DIR, { recursive: true });
+  let ok = 0;
+  for (const item of list) {
+    const key = safeSlug(item && (item.slug || item.id));
+    if (!key) continue;
+    let detail = null;
+    try {
+      const data = await fetchJson(`${BACKEND}/api/gallery/projects/${encodeURIComponent(item.slug || item.id)}`);
+      if (data && typeof data === 'object' && !Array.isArray(data) && data.title) detail = data;
+    } catch (e) {
+      console.warn(`[fetch-content] realizace „${key}" – detail nestažen (${e.message}), použiji data ze seznamu.`);
+    }
+    // Ze seznamu vezmeme fotky, když je detail nemá (starší backend), a počty
+    const merged = stripInlineImages({ ...item, ...(detail || {}) });
+    ['before_images', 'after_images'].forEach((k) => {
+      if (!merged[k] || !merged[k].length) merged[k] = item[k] || [];
+    });
+    fs.writeFileSync(path.join(GALLERY_DIR, `${key}.json`), `${JSON.stringify(merged)}\n`);
+    ok += 1;
+  }
+  console.log(`[fetch-content] ✓ detaily realizací: ${ok}/${list.length}`);
+}
+
 async function main() {
   fs.mkdirSync(OUT_DIR, { recursive: true });
   if (!BACKEND) {
@@ -297,6 +330,11 @@ async function main() {
       fs.writeFileSync(out, `${JSON.stringify(data)}\n`);
       console.log(`[fetch-content] ✓ ${src.file}: ${data.length} položek`);
       if (src.file === 'gallery.json') {
+        try {
+          await fetchGalleryDetails(data);
+        } catch (e) {
+          console.warn(`[fetch-content] VAROVÁNÍ: detaily realizací se nepodařilo uložit (${e.message}).`);
+        }
         try {
           await buildShowcase(data);
         } catch (e) {

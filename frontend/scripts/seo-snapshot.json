@@ -2,7 +2,7 @@
   "/": {
     "title": "Kácení stromů a údržba zahrad Dvůr Králové | SeknuTo.cz",
     "description": "Kácení stromů i rizikové po částech, stříhání tújí, likvidace zarostlých pozemků a odvoz dřeva ve Dvoře Králové a okolí do 50 km. Obhlídka zdarma.",
-    "canonical": "https://seknuto.cz",
+    "canonical": "https://seknuto.cz/",
     "h1": "Kácení stromů a likvidace zarostlých pozemků",
     "intro": "Kácení stromů klasicky i rizikově po částech u domu a plotu, stříhání tújí a živých plotů, likvidace zarostlých pozemků a odvoz větví i dřeva. Mimo vegetační období je na to nejlepší čas – stromy jsou bez listí a zahrada odpočívá."
   },
@@ -29,10 +29,10 @@
   },
   "/o-nas": {
     "title": "O nás | SeknuTo.cz – Zahradnické služby Dvůr Králové",
-    "description": "Jsme lokální tým zahradníků z Dvůru Králové nad Labem. Poskytujeme profesionální sekání trávy a zahradnické služby s důrazem na spolehlivost a férové ceny.",
+    "description": "Jsme lokální tým zahradníků ze Dvora Králové nad Labem. Poskytujeme profesionální sekání trávy a zahradnické služby s důrazem na spolehlivost a férové ceny.",
     "canonical": "https://seknuto.cz/o-nas",
     "h1": "O nás",
-    "intro": "Jsme parta kluků z Dvora Králové, co mají rádi práci venku a baví je dělat zahrady krásné."
+    "intro": "Jsme parta kluků ze Dvora Králové, co mají rádi práci venku a baví je dělat zahrady krásné."
   },
   "/kontakt": {
     "title": "Kontakt | SeknuTo.cz – Sekání trávy Dvůr Králové",
@@ -138,6 +138,27 @@
     "canonical": "https://seknuto.cz/kaceni-stromu-hradec-kralove",
     "h1": "Kácení stromů Hradec Králové",
     "intro": "Do Hradce Králové jezdíme kácet stromy, které na zahradě překážejí, stíní nebo začínají být nebezpečné. Bříza nad střechou, smrk u plotu sousedů nebo suchý ořešák nad garáží – i v husté zástavbě je umíme bezpečně snést po kusech a po sobě uklidit."
+  },
+  "/kaceni-stromu-trutnov": {
+    "title": "Kácení stromů Trutnov – i rizikové | SeknuTo.cz",
+    "description": "Kácení a rizikové kácení stromů v Trutnově a okolí. Štěpkování a odvoz dřeva, obhlídka zdarma, cena předem. Místní parta ze Dvora Králové.",
+    "canonical": "https://seknuto.cz/kaceni-stromu-trutnov",
+    "h1": "Kácení stromů Trutnov",
+    "intro": "Do Trutnova to máme ze Dvora Králové kolem dvaceti kilometrů, takže sem jezdíme pravidelně. Kácíme suché smrky, přerostlé břízy nad střechou, nahnilé ovocné stromy i stromy, které musí ustoupit stavbě. Kde strom nejde položit vcelku, snášíme ho bezpečně po částech – a po práci po sobě uklidíme."
+  },
+  "/likvidace-naletu": {
+    "title": "Likvidace náletů a křovin Dvůr Králové | SeknuTo.cz",
+    "description": "Likvidace náletových dřevin, mulčování a vyřezání křovin, klučení pařezů a odvoz biomasy. Dvůr Králové, Trutnov, Hradec Králové do 50 km. Obhlídka zdarma.",
+    "canonical": "https://seknuto.cz/likvidace-naletu",
+    "h1": "Likvidace náletů a křovin",
+    "intro": "Bříza, osika, javor, akát, trnka nebo ostružiní – stačí pár let bez sekání a z louky nebo zahrady je houština. Nálety a křoviny vyřežeme, zmulčujeme nebo naštěpkujeme, na přání vyklučíme pařezy a biomasu odvezeme. Pozemek předáme průchozí a připravený k dalšímu použití."
+  },
+  "/sekani-travy-dvur-kralove": {
+    "title": "Sekání trávy Dvůr Králové nad Labem | SeknuTo.cz",
+    "description": "Sekání trávy ve Dvoře Králové nad Labem: jednorázové i pravidelné sekání, přerostlá tráva, úklid a odvoz posečené trávy. Místní firma, obhlídka zdarma.",
+    "canonical": "https://seknuto.cz/sekani-travy-dvur-kralove",
+    "h1": "Sekání trávy Dvůr Králové nad Labem",
+    "intro": "Ve Dvoře Králové jsme doma – sídlíme tu, takže na vaši zahradu to máme pár minut. Posekáme trávník u rodinného domu, předzahrádku, zahradu u chalupy i zanedbaný pozemek. Posečenou trávu uklidíme a odvezeme, vy se o nic nestaráte."
   },
   "/cisteni-zahrady": {
     "title": "Čištění a úklid zahrady Dvůr Králové | SeknuTo.cz",
@@ -299,5 +320,215 @@
     "canonical": "https://seknuto.cz/blog",
     "h1": "Tipy pro vaši zahradu",
     "intro": "Rady od profesionálů – jak pečovat o trávník, zahradu a zeleň po celý rok."
+  },
+  "/blog/udrzba-zelene-firemniho-arealu": {
+    "title": "Údržba zeleně firemního areálu: na co myslet a jak vybrat firmu | SeknuTo.cz",
+    "description": "Zarostlý areál nedělá dobrý dojem na zákazníky ani zaměstnance. Jak udržovat zeleň kolem firmy, co zahrnout do zadání a podle čeho vybrat dodavatele.",
+    "canonical": "https://seknuto.cz/blog/udrzba-zelene-firemniho-arealu",
+    "h1": "Údržba zeleně firemního areálu: na co myslet a jak vybrat firmu",
+    "intro": "Zeleň kolem provozovny je první, co zákazník, dodavatel nebo nový zaměstnanec uvidí. Zarostlé okraje, nálety u plotu a plevel v dlažbě působí zanedbaně – a navíc se s každým rokem hůř a dráž odstraňují."
+  },
+  "/blog/priprava-travniku-na-zimu": {
+    "title": "Jak připravit trávník na zimu: poslední seč, listí a hnojení | SeknuTo.cz",
+    "description": "Na jaře se odvděčí jen trávník, který jste správně připravili na zimu. Kdy naposledy sekat, proč hrabat listí, kdy hnojit a co dělat s mechem.",
+    "canonical": "https://seknuto.cz/blog/priprava-travniku-na-zimu",
+    "h1": "Jak připravit trávník na zimu: poslední seč, listí a hnojení",
+    "intro": "Jaký bude trávník na jaře, se rozhoduje na podzim. Pár jednoduchých kroků v říjnu a listopadu ušetří spoustu práce s holými místy, plísní a mechem."
+  },
+  "/blog/kaceni-stromu-povoleni-kdy-kacet": {
+    "title": "Kácení stromů na zahradě: kdy kácet a kdy potřebujete povolení | SeknuTo.cz",
+    "description": "Potřebujete ke kácení stromu na zahradě povolení? Kdy je nejlepší doba na kácení a jak poznat strom, který je nebezpečný. Přehledně a bez paragrafů navíc.",
+    "canonical": "https://seknuto.cz/blog/kaceni-stromu-povoleni-kdy-kacet",
+    "h1": "Kácení stromů na zahradě: kdy kácet a kdy potřebujete povolení",
+    "intro": "Strom u domu stíní, padají z něj suché větve nebo kořeny zvedají dlažbu? Než sáhnete po pile, vyplatí se vědět, kdy kácet a jestli k tomu potřebujete souhlas úřadu."
+  },
+  "/blog/zmlazeni-prerostlych-tuji": {
+    "title": "Přerostlé túje: jak je zmladit a zmenšit, aby zespodu nebyly holé | SeknuTo.cz",
+    "description": "Túje vyrostly přes plot a zespodu holí? Poradíme, jak přerostlý tújový plot postupně zmenšit a zahustit, kdy řezat a kdy už je lepší vysadit nový.",
+    "canonical": "https://seknuto.cz/blog/zmlazeni-prerostlych-tuji",
+    "h1": "Přerostlé túje: jak je zmladit a zmenšit, aby zespodu nebyly holé",
+    "intro": "Tújový plot (někdy psáno i tůjový) je oblíbený, protože rychle roste a celý rok drží zelenou barvu. Právě rychlý růst je ale i jeho slabina: stačí pár let bez pravidelného stříhání a z úhledné stěny je dvoumetrová hradba, která zespodu holí a do zahrady stíní."
+  },
+  "/blog/prerostla-trava-jak-sekat-postup-zachrana": {
+    "title": "Přerostlá tráva? Nesekejte ji najednou – takhle ji zachráníte | SeknuTo.cz",
+    "description": "Vrátili jste se z dovolené a tráva vám sahá po kolena? Přerostlou trávu lze zachránit – ale musíte vědět jak. Jedna chyba a trávník zhnědne na celé léto.",
+    "canonical": "https://seknuto.cz/blog/prerostla-trava-jak-sekat-postup-zachrana",
+    "h1": "Přerostlá tráva? Nesekejte ji najednou – takhle ji zachráníte",
+    "intro": "Vrátili jste se z dovolené a tráva vám sahá po kolena. Nebo jste celý červen nestíhali a zahrada se vymkla kontrole. Znáte to. Přerostlá tráva není konec světa – ale jeden špatný tah sekačkou z ní udělá hnědou poušť na celé léto. Tady je jak na to správně. ✂️"
+  },
+  "/blog/travnik-po-zime-oziveni-jaro-postup": {
+    "title": "Trávník po zimě vypadá hrozně? Takhle ho vrátíte do života | SeknuTo.cz",
+    "description": "Žlutá tráva, plešiny, mech a přerostlé trsy – trávník po zimě vypadá někdy jako po válce. Přečtěte si, co přesně dělat na jaře krok za krokem, abyste měli do května zelený a hustý trávník.",
+    "canonical": "https://seknuto.cz/blog/travnik-po-zime-oziveni-jaro-postup",
+    "h1": "Trávník po zimě vypadá hrozně? Takhle ho vrátíte do života",
+    "intro": "Otevřete dveře zahrady po zimě a… není to pohled pro slabé nervy. Žlutá tráva, plešiny po sněhu, mech v rozích a místy přerostlé trsy. Dobrá zpráva: trávník po zimě lze zachránit – a zvládnout to jde i za jeden víkend, pokud víte jak. 🌱"
+  },
+  "/blog/proc-roste-mech-v-travniku": {
+    "title": "Proč roste mech v trávníku? | SeknuTo.cz",
+    "description": "Mech v trávníku není jen estetický problém – je to signál. Přečtěte si, proč roste a jak ho jednou provždy odstranit.",
+    "canonical": "https://seknuto.cz/blog/proc-roste-mech-v-travniku",
+    "h1": "Proč roste mech v trávníku?",
+    "intro": "Mech v trávníku trápí každý rok tisíce majitelů zahrad po celém Královéhradeckém kraji. Ať už máte zahradu ve Dvoře Králové nad Labem, Trutnově, Vrchlabí nebo okolí – odstranění mechu z trávníku vyžaduje víc než jen postřik z hobby marketu. Tady je vše, co skutečně funguje."
+  },
+  "/blog/jak-spravne-sekat-travu": {
+    "title": "Jak správně sekat trávu | SeknuTo.cz",
+    "description": "Jak správně sekat trávu – kompletní průvodce pro váš trávník",
+    "canonical": "https://seknuto.cz/blog/jak-spravne-sekat-travu",
+    "h1": "Jak správně sekat trávu",
+    "intro": "Sekání trávy vypadá jednoduše – ale špatná technika dokáže trávník zničit během jedné sezóny. Tady jsou jen věci, které skutečně potřebujete vědět. 🌿"
+  },
+  "/nase-prace/rizikove-zkraceni-smrku-se-zachovanim-stromu-hradec-kralove": {
+    "title": "Rizikové zkrácení smrku se zachováním stromu – Hradec Králové | Realizace SeknuTo.cz",
+    "description": "Realizace SeknuTo.cz: Rizikové zkrácení smrku se zachováním stromu – Hradec Králové. Vzrostlý smrk v hustě zastavěné zahradě byl už příliš vysoký a hrozil…",
+    "canonical": "https://seknuto.cz/nase-prace/rizikove-zkraceni-smrku-se-zachovanim-stromu-hradec-kralove",
+    "h1": "Rizikové zkrácení smrku se zachováním stromu – Hradec Králové",
+    "intro": "Vzrostlý smrk v hustě zastavěné zahradě byl už příliš vysoký a hrozil budovám kolem. Majitelka si ho ale chtěla nechat, a tak jsme ho místo pokácení postupně zkrátili ze špičky lezeckou technikou. Větve jsme spouštěli kontrolovaně mezi střechy, plot a zahradu, takže nic nepoškodily. Strom zůstal zachovaný a bezpečný. P"
+  },
+  "/nase-prace/prerostly-tujovy-plot-cisty-tvar": {
+    "title": "Přerostlý tújový plot → čistý tvar – Dvůr Králové n. L. – Vorlech | Realizace SeknuTo.cz",
+    "description": "Realizace SeknuTo.cz: Přerostlý tújový plot → čistý tvar – Dvůr Králové n. L. – Vorlech. Vzrostlý živý plot z tújí a smrků kolem celé zahrady byl přerostlý…",
+    "canonical": "https://seknuto.cz/nase-prace/prerostly-tujovy-plot-cisty-tvar",
+    "h1": "Přerostlý tújový plot → čistý tvar – Dvůr Králové n. L. – Vorlech",
+    "intro": "Vzrostlý živý plot z tújí a smrků kolem celé zahrady byl přerostlý do šířky i výšky a zužoval průchod do zadní části zahrady. Plot jsme sestříhali do rovných boků a jednotné výšky, uvolnili průchod a zahrada se tím výrazně otevřela. Ostříhané větve jsme uklidili a odvezli, zákazník měl hotovo bez starostí."
+  },
+  "/nase-prace/strih-vysokeho-tujoveho-plotu": {
+    "title": "Střih vysokého tújového plotu – Lipnice | Realizace SeknuTo.cz",
+    "description": "Realizace SeknuTo.cz: Střih vysokého tújového plotu – Lipnice. Zákazník potřeboval upravit vzrostlý tújový plot, který obepíná celý pozemek. Plot jsme…",
+    "canonical": "https://seknuto.cz/nase-prace/strih-vysokeho-tujoveho-plotu",
+    "h1": "Střih vysokého tújového plotu – Lipnice",
+    "intro": "Zákazník potřeboval upravit vzrostlý tújový plot, který obepíná celý pozemek. Plot jsme zastřihli z boků i shora do rovné, jednotné linie, aby zase působil upraveně a zůstal hustý."
+  },
+  "/nase-prace/zarostly-zivy-plot-upraveny-a-tvarovany-plot": {
+    "title": "Zarostlý živý plot → upravený a tvarovaný plot – Žireč | Realizace SeknuTo.cz",
+    "description": "Realizace SeknuTo.cz: Zarostlý živý plot → upravený a tvarovaný plot – Žireč. Přerostlý živý plot podél zahrady jsme zastřihli a vytvarovali do rovného,…",
+    "canonical": "https://seknuto.cz/nase-prace/zarostly-zivy-plot-upraveny-a-tvarovany-plot",
+    "h1": "Zarostlý živý plot → upravený a tvarovaný plot – Žireč",
+    "intro": "Přerostlý živý plot podél zahrady jsme zastřihli a vytvarovali do rovného, kompaktního tvaru. Plot je nyní zdravý, hustý a upravený po celé délce."
+  },
+  "/nase-prace/promena-prerostleho-pozemku-sekani-mulcovani-a-vycisteni": {
+    "title": "Proměna přerostlého pozemku – sekání, mulčování a vyčištění – Dvůr Králové nad Labem | Realizace SeknuTo.cz",
+    "description": "Realizace SeknuTo.cz: Proměna přerostlého pozemku – sekání, mulčování a vyčištění – Dvůr Králové nad Labem. Na této zakázce jsme provedli kompletní obnovu…",
+    "canonical": "https://seknuto.cz/nase-prace/promena-prerostleho-pozemku-sekani-mulcovani-a-vycisteni",
+    "h1": "Proměna přerostlého pozemku – sekání, mulčování a vyčištění – Dvůr Králové nad Labem",
+    "intro": "Na této zakázce jsme provedli kompletní obnovu silně přerostlého pozemku. Součástí realizace bylo posečení vysoké trávy, mulčování celé plochy a důkladné vyčištění pozemku. Výsledkem je čistý a upravený pozemek připravený pro další využití i pravidelnou údržbu."
+  },
+  "/nase-prace/prerostly-pozemek-kompletne-zmulcovany-pozemek": {
+    "title": "Přerostlý pozemek → kompletně zmulčovaný pozemek – Vítězna | Realizace SeknuTo.cz",
+    "description": "Realizace SeknuTo.cz: Přerostlý pozemek → kompletně zmulčovaný pozemek – Vítězna. Silně přerostlý pozemek jsme kompletně posekali a zmulčovali. Veškerá…",
+    "canonical": "https://seknuto.cz/nase-prace/prerostly-pozemek-kompletne-zmulcovany-pozemek",
+    "h1": "Přerostlý pozemek → kompletně zmulčovaný pozemek – Vítězna",
+    "intro": "Silně přerostlý pozemek jsme kompletně posekali a zmulčovali. Veškerá vegetace byla rovnoměrně rozmulčována po celé ploše, čímž vznikl čistý a udržovaný pozemek připravený na pravidelnou údržbu."
+  },
+  "/nase-prace/expresni-obnova-prerostleho-pozemku-2-000-m2": {
+    "title": "Expresní obnova přerostlého pozemku 2 000 m² – Trutnov | Realizace SeknuTo.cz",
+    "description": "Realizace SeknuTo.cz: Expresní obnova přerostlého pozemku 2 000 m² – Trutnov. Kompletní obnova silně přerostlého pozemku o rozloze přibližně 2 000 m².…",
+    "canonical": "https://seknuto.cz/nase-prace/expresni-obnova-prerostleho-pozemku-2-000-m2",
+    "h1": "Expresní obnova přerostlého pozemku 2 000 m² – Trutnov",
+    "intro": "Kompletní obnova silně přerostlého pozemku o rozloze přibližně 2 000 m². Součástí realizace bylo expresní posečení vysokého porostu, odstranění náletových dřevin a celkové vyčištění plochy. Zakázka byla dokončena během jednoho dne."
+  },
+  "/nase-prace/fb25a820-1814-4c18-aad6-f34f81d60b12": {
+    "title": "Střih listnatého živého plotu – Dvůr Králové n. L. | Realizace SeknuTo.cz",
+    "description": "Realizace SeknuTo.cz: Střih listnatého živého plotu – Dvůr Králové n. L. Střih a čištění zanedbaného listnatého živého plotu. Rovná linie, odstranění náletů…",
+    "canonical": "https://seknuto.cz/nase-prace/fb25a820-1814-4c18-aad6-f34f81d60b12",
+    "h1": "Střih listnatého živého plotu – Dvůr Králové n. L.",
+    "intro": "Střih a čištění zanedbaného listnatého živého plotu. Rovná linie, odstranění náletů a vyčištění okolí — plot opět plní funkci i esteticky vypadá skvěle."
+  },
+  "/nase-prace/5d10a9cd-9c0a-43b2-aeee-dec5552eaa8a": {
+    "title": "Střih a tvarování jehličnatého keře – Dvůr Králové n. L. | Realizace SeknuTo.cz",
+    "description": "Realizace SeknuTo.cz: Střih a tvarování jehličnatého keře – Dvůr Králové n. L. Precizní tvarování přerostlého jehličnatého keře do kompaktního kulatého…",
+    "canonical": "https://seknuto.cz/nase-prace/5d10a9cd-9c0a-43b2-aeee-dec5552eaa8a",
+    "h1": "Střih a tvarování jehličnatého keře – Dvůr Králové n. L.",
+    "intro": "Precizní tvarování přerostlého jehličnatého keře do kompaktního kulatého tvaru. Keř je nyní čistý, symetrický a ladí s okolní zahradou."
+  },
+  "/nase-prace/94bdbd8d-7c09-4e21-81f8-e8ce46f92c81": {
+    "title": "Odstranění břečťanu a čištění svahu – Kašov | Realizace SeknuTo.cz",
+    "description": "Realizace SeknuTo.cz: Odstranění břečťanu a čištění svahu – Kašov. Kompletní odstranění přerostlého břečťanu ze svahu a živého plotu. Vyčištění průchodu a…",
+    "canonical": "https://seknuto.cz/nase-prace/94bdbd8d-7c09-4e21-81f8-e8ce46f92c81",
+    "h1": "Odstranění břečťanu a čištění svahu – Kašov",
+    "intro": "Kompletní odstranění přerostlého břečťanu ze svahu a živého plotu. Vyčištění průchodu a okolí, pozemek opět přehledný a bez invazivního porostu."
+  },
+  "/nase-prace/7c3a5cae-28f7-47e4-9375-2a7bdc1c24de": {
+    "title": "Kácení sakury – Kašov | Realizace SeknuTo.cz",
+    "description": "Realizace SeknuTo.cz: Kácení sakury – Kašov. Zákazník požadoval odstranění odumírající sakury. Strom byl bezpečně skácen, pařez upraven a okolí záhonu…",
+    "canonical": "https://seknuto.cz/nase-prace/7c3a5cae-28f7-47e4-9375-2a7bdc1c24de",
+    "h1": "Kácení sakury – Kašov",
+    "intro": "Kácení sakury – Kašov je jedna z prací týmu SeknuTo.cz ze Dvora Králové nad Labem, který jezdí do okruhu 50 km (Hradec Králové, Trutnov, Jaroměř, Vrchlabí, Náchod a okolní obce). Fotky před a po jsou z této zakázky, nejsou to ilustrační obrázky."
+  },
+  "/nase-prace/cfab1312-1b26-414d-8401-79a1763ce8cd": {
+    "title": "Střih a vyčištění tújové stěny – Kohoutov | Realizace SeknuTo.cz",
+    "description": "Realizace SeknuTo.cz: Střih a vyčištění tújové stěny – Kohoutov. Provedli jsme střih a tvarování tújí včetně odstranění přerostlých a suchých částí.…",
+    "canonical": "https://seknuto.cz/nase-prace/cfab1312-1b26-414d-8401-79a1763ce8cd",
+    "h1": "Střih a vyčištění tújové stěny – Kohoutov",
+    "intro": "Provedli jsme střih a tvarování tújí včetně odstranění přerostlých a suchých částí. Součástí prací byl také úklid okolí a odvoz vzniklého bioodpadu. Výsledkem je čistý a upravený živý plot připravený na další sezónu."
+  },
+  "/nase-prace/3bc3c07f-18e1-419f-9209-420223caf674": {
+    "title": "Odstranění starých keřů a výsadba nových tújí – Heřmanice | Realizace SeknuTo.cz",
+    "description": "Realizace SeknuTo.cz: Odstranění starých keřů a výsadba nových tújí – Heřmanice. V rámci této realizace jsme odstranili původní přerostlé a nevzhledné keře…",
+    "canonical": "https://seknuto.cz/nase-prace/3bc3c07f-18e1-419f-9209-420223caf674",
+    "h1": "Odstranění starých keřů a výsadba nových tújí – Heřmanice",
+    "intro": "V rámci této realizace jsme odstranili původní přerostlé a nevzhledné keře před domem a připravili prostor pro novou výsadbu. Následně jsme vysadili nové okrasné túje, které postupně vytvoří elegantní zelenou stěnu a zajistí více soukromí i modernější vzhled zahrady.  Součástí prací byl také úklid veškerého bioodpadu a"
+  },
+  "/nase-prace/89202b44-ace3-4266-9683-3d7d0cb91494": {
+    "title": "Hrubé sekání stavební parcely – Mostek | Realizace SeknuTo.cz",
+    "description": "Realizace SeknuTo.cz: Hrubé sekání stavební parcely – Mostek. Hrubé sekání stavební parcely. Tráva a plevel dosahoval výšky přes půl metru. Provedeno…",
+    "canonical": "https://seknuto.cz/nase-prace/89202b44-ace3-4266-9683-3d7d0cb91494",
+    "h1": "Hrubé sekání stavební parcely – Mostek",
+    "intro": "Hrubé sekání stavební parcely. Tráva a plevel dosahoval výšky přes půl metru. Provedeno kompletní sekání a mulčování posečeného materiálu"
+  },
+  "/nase-prace/07dda0d5-0762-43ba-a2a0-7fb97d33b138": {
+    "title": "Hrubé sekání přerostlé zahrady – Trutnov | Realizace SeknuTo.cz",
+    "description": "Realizace SeknuTo.cz: Hrubé sekání přerostlé zahrady – Trutnov. Hrubé sekání dlouhodobě zanedbané zahrady. Tráva a plevel dosahoval výšky přes půl metru.…",
+    "canonical": "https://seknuto.cz/nase-prace/07dda0d5-0762-43ba-a2a0-7fb97d33b138",
+    "h1": "Hrubé sekání přerostlé zahrady – Trutnov",
+    "intro": "Hrubé sekání dlouhodobě zanedbané zahrady. Tráva a plevel dosahoval výšky přes půl metru. Provedeno kompletní sekání a sběr posečeného materiálu — zahrada připravena k pravidelné údržbě."
+  },
+  "/nase-prace/e8bd856f-82ca-4b6e-8de5-2b1507c4cfa7": {
+    "title": "Úklid a sekání zanedbaného pozemku – Jaroměř | Realizace SeknuTo.cz",
+    "description": "Realizace SeknuTo.cz: Úklid a sekání zanedbaného pozemku – Jaroměř. Kompletní úklid dlouhodobě zanedbané zahrady — sekání přerostlé trávy, prořezání…",
+    "canonical": "https://seknuto.cz/nase-prace/e8bd856f-82ca-4b6e-8de5-2b1507c4cfa7",
+    "h1": "Úklid a sekání zanedbaného pozemku – Jaroměř",
+    "intro": "Kompletní úklid dlouhodobě zanedbané zahrady — sekání přerostlé trávy, prořezání jehličnanů a okrasných keřů, odvoz bioodpadu. Pozemek byl nepřístupný a zarůstal plevelem. Po zásahu upraven a připraven k dalšímu využití."
+  },
+  "/nase-prace/db63e2be-febc-45c4-b59e-4df2092f71c3": {
+    "title": "Pokládka travního koberce – Dvůr Králové n. L. | Realizace SeknuTo.cz",
+    "description": "Realizace SeknuTo.cz: Pokládka travního koberce – Dvůr Králové n. L. Zákazník si po celkové rekonstrukci domu přál, aby přední zahrada vypadala…",
+    "canonical": "https://seknuto.cz/nase-prace/db63e2be-febc-45c4-b59e-4df2092f71c3",
+    "h1": "Pokládka travního koberce – Dvůr Králové n. L.",
+    "intro": "Zákazník si po celkové rekonstrukci domu přál, aby přední zahrada vypadala reprezentativně a dokončila celkový vzhled nemovitosti. Položili jsme pásový trávník přesně ořezaný dle hran dlažby — výsledek mluví za sebe."
+  },
+  "/nase-prace/8d37c1d5-4fc9-41de-9da0-273ad21714f4": {
+    "title": "Hrubý střih zanedbané tújové zdi — start sezóny – Nemojov | Realizace SeknuTo.cz",
+    "description": "Realizace SeknuTo.cz: Hrubý střih zanedbané tújové zdi — start sezóny – Nemojov. Hrubý střih dlouhodobě nepečované tújové živé zdi. Odstraněny suché a…",
+    "canonical": "https://seknuto.cz/nase-prace/8d37c1d5-4fc9-41de-9da0-273ad21714f4",
+    "h1": "Hrubý střih zanedbané tújové zdi — start sezóny – Nemojov",
+    "intro": "Hrubý střih dlouhodobě nepečované tújové živé zdi. Odstraněny suché a přerostlé větve, celý plot zkrácen a vyrovnán. Základ pro pravidelnou péči v nadcházející sezóně."
+  },
+  "/nase-prace/16131be1-9288-45b4-b016-77cbf54e3662": {
+    "title": "Střih a tvarování túje – Nemojov | Realizace SeknuTo.cz",
+    "description": "Realizace SeknuTo.cz: Střih a tvarování túje – Nemojov. Kompletní střih přerostlé túje — zkrácení do výšky i šířky, tvarování a vyčištění okolí. Výsledek je…",
+    "canonical": "https://seknuto.cz/nase-prace/16131be1-9288-45b4-b016-77cbf54e3662",
+    "h1": "Střih a tvarování túje – Nemojov",
+    "intro": "Kompletní střih přerostlé túje — zkrácení do výšky i šířky, tvarování a vyčištění okolí. Výsledek je kompaktní, čistý tvar připravený na celou sezónu."
+  },
+  "/nase-prace/ead0678f-8b6c-4079-b220-1c8560fb0d29": {
+    "title": "Pravidelné sekání zahrady – Kohoutov | Realizace SeknuTo.cz",
+    "description": "Realizace SeknuTo.cz: Pravidelné sekání zahrady – Kohoutov. Pravidelná údržba zahrady v rámci měsíčního balíčku. Tráva sečena do čista, pozemek uklizen a…",
+    "canonical": "https://seknuto.cz/nase-prace/ead0678f-8b6c-4079-b220-1c8560fb0d29",
+    "h1": "Pravidelné sekání zahrady – Kohoutov",
+    "intro": "Pravidelná údržba zahrady v rámci měsíčního balíčku. Tráva sečena do čista, pozemek uklizen a připraven na další termín."
+  },
+  "/nase-prace/2ab14071-d46b-469d-9a76-8f97a831794b": {
+    "title": "Úklid a sekání zanedbaného pozemku – Kohoutov | Realizace SeknuTo.cz",
+    "description": "Realizace SeknuTo.cz: Úklid a sekání zanedbaného pozemku – Kohoutov. Základní úklid a sekání dlouhodobě zanedbané dolní části pozemku. Tráva a náletová…",
+    "canonical": "https://seknuto.cz/nase-prace/2ab14071-d46b-469d-9a76-8f97a831794b",
+    "h1": "Úklid a sekání zanedbaného pozemku – Kohoutov",
+    "intro": "Základní úklid a sekání dlouhodobě zanedbané dolní části pozemku. Tráva a náletová vegetace sečena křovinořezem, následně sekačkou a vše posbíráno, pro co nejčistší výsledek. Pozemek připraven k pravidelnému servisu."
+  },
+  "/nase-prace/23244d9a-f905-4a6c-904f-b75aefb16dd7": {
+    "title": "Základní likvidace a úklid pozemků | Realizace SeknuTo.cz",
+    "description": "Realizace SeknuTo.cz: Základní likvidace a úklid pozemků. Klient si objednal základní úklid zahrady se zaměřením na náročnější práce: hrubé čištění terénu,…",
+    "canonical": "https://seknuto.cz/nase-prace/23244d9a-f905-4a6c-904f-b75aefb16dd7",
+    "h1": "Základní likvidace a úklid pozemků",
+    "intro": "Klient si objednal základní úklid zahrady se zaměřením na náročnější práce: hrubé čištění terénu, zkracování a kácení stromů a následné shrnutí bioodpadu pro vlastní potřebu."
   }
 }

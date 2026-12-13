@@ -1,0 +1,65 @@
+[
+ {
+  "id": "d2e38eec-60fe-4e68-945f-0fab4f315bac",
+  "slug": "rizikove-zkraceni-smrku-se-zachovanim-stromu-hradec-kralove",
+  "title": "Rizikové zkrácení smrku se zachováním stromu – Hradec Králové",
+  "category": "Kácení stromů",
+  "location": "Hradec Králové",
+  "description": "Vzrostlý smrk v hustě zastavěné zahradě byl už příliš vysoký a hrozil budovám kolem. Majitelka si ho ale chtěla nechat, a tak jsme ho místo pokácení postupně zkrátili ze špičky lezeckou technikou. Větve jsme spouštěli kontrolovaně mezi střechy, plot a zahradu, takže nic nepoškodily. Strom zůstal zachovaný a bezpečný. Po práci jsme ořezali i jabloň, celou zahradu uklidili a bioodpad odvezli.",
+  "services": [
+   "- Rizikové zkrácení smrku o třetinu výšky",
+   "- Postupný řez ze špičky lezeckou technikou",
+   "- Kontrolované spouštění větví mezi budovami",
+   "- Ořez jabloně",
+   "- Úklid zahrady",
+   "- Odvoz bioodpadu"
+  ]
+ },
+ {
+  "id": "7c3a5cae-28f7-47e4-9375-2a7bdc1c24de",
+  "slug": null,
+  "title": "Kácení sakury",
+  "category": "Stříhání keřů a stromů",
+  "location": "Kašov",
+  "description": "",
+  "services": [
+   "Zákazník požadoval odstranění odumírající sakury. Strom byl bezpečně skácen, pařez upraven a okolí záhonu vyčištěno. Zahrada působí vzdušněji a je připravena na novou výsadbu."
+  ]
+ },
+ {
+  "id": "e8bd856f-82ca-4b6e-8de5-2b1507c4cfa7",
+  "slug": null,
+  "title": "Úklid a sekání zanedbaného pozemku",
+  "category": "Hrubé sekání",
+  "location": "Jaroměř",
+  "description": "Kompletní úklid dlouhodobě zanedbané zahrady — sekání přerostlé trávy, prořezání jehličnanů a okrasných keřů, odvoz bioodpadu. Pozemek byl nepřístupný a zarůstal plevelem. Po zásahu upraven a připraven k dalšímu využití.",
+  "services": null
+ },
+ {
+  "id": "db63e2be-febc-45c4-b59e-4df2092f71c3",
+  "slug": null,
+  "title": "Pokladní pásového trávníku",
+  "category": "Jiné",
+  "location": "Dvůr Králové n. L.",
+  "description": "Zákazník si po celkové rekonstrukci domu přál, aby přední zahrada vypadala reprezentativně a dokončila celkový vzhled nemovitosti. Položili jsme pásový trávník přesně ořezaný dle hran dlažby — výsledek mluví za sebe.",
+  "services": null
+ },
+ {
+  "id": "2ab14071-d46b-469d-9a76-8f97a831794b",
+  "slug": null,
+  "title": "Úklid a sekání zanedbaného pozemku",
+  "category": "Hrubé sekání",
+  "location": "Kohoutov",
+  "description": "Základní úklid a sekání dlouhodobě zanedbané dolní části pozemku. Tráva a náletová vegetace sečena křovinořezem, následně sekačkou a vše posbíráno, pro co nejčistší výsledek. Pozemek připraven k pravidelnému servisu.",
+  "services": null
+ },
+ {
+  "id": "23244d9a-f905-4a6c-904f-b75aefb16dd7",
+  "slug": null,
+  "title": "Zakladní likvidace a úklid pozemků",
+  "category": "Zahradní práce",
+  "location": "",
+  "description": "Klient si objednal základní úklid zahrady se zaměřením na náročnější práce: hrubé čištění terénu, zkracování a kácení stromů a následné shrnutí bioodpadu pro vlastní potřebu.",
+  "services": null
+ }
+]

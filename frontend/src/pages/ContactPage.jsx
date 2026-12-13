@@ -1,11 +1,14 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { formatCzPhone } from '../lib/validation';
+import { formatCzPhone, validateContact, emailOrNull } from '../lib/validation';
+import { LEAD_TIMEOUT_MS, newClientRequestId, classifySubmitError } from '../lib/leadSubmit';
+import { SubmitErrorPanel, SlowHint, useSlowHint } from '../components/LeadSubmitStatus';
+import { TEL_HREF, PHONE_DISPLAY, whatsappHref } from '../config/contact';
 import { HOURS, hoursText, hoursSummary } from '../config/business';
 import { trackFormStart, trackLead, trackFormError } from '../lib/analytics';
 import { getLeadAttribution } from '../lib/attribution';
 import axios from 'axios';
-import { Phone, Mail, MapPin, MessageCircle, Clock, Send, Loader2 } from 'lucide-react';
+import { Phone, Mail, MapPin, MessageCircle, Clock, Send, Loader2, Check } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Card, CardContent } from '../components/ui/card';
 import SEOHead, { SCHEMAS } from '../components/SEOHead';
@@ -14,7 +17,6 @@ import ContactPersons from '../components/ContactPersons';
 import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
 import { Textarea } from '../components/ui/textarea';
-import { toast } from 'sonner';
 import { normalizeIco, VAT_NOTE } from '../lib/ico';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
@@ -37,59 +39,108 @@ const CITY_LINKS = [
   { to: '/sekani-travy-smirice', label: 'Smiřice' },
 ];
 
+const EMPTY_FORM = { name: '', email: '', phone: '', message: '', ico: '', company: '' };
+
 const ContactPage = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    phone: '',
-    message: '',
-    ico: '',
-    company: '',
-  });
+  const [formData, setFormData] = useState({ ...EMPTY_FORM });
+  const [fieldErrors, setFieldErrors] = useState({});
+  // null = bez chyby, jinak druh chyby z classifySubmitError
+  const [submitError, setSubmitError] = useState(null);
+  // Po odeslání ukážeme poděkování přímo místo formuláře (dřív jen toast,
+  // který na mobilu snadno přehlédnete a nevíte, jestli zpráva odešla)
+  const [sent, setSent] = useState(null);
+  const slowSubmit = useSlowHint(isSubmitting);
+  // Jedno ID na jedno vyplnění – „Zkusit znovu" posílá stejné, backend
+  // podle něj zahodí duplicitu
+  const clientRequestIdRef = useRef(null);
+  if (!clientRequestIdRef.current) clientRequestIdRef.current = newClientRequestId();
+  const submittingRef = useRef(false);
+
+  const updateField = (field, value) => {
+    setFormData(prev => ({ ...prev, [field]: value }));
+    // Kontakt: stačí telefon, nebo e-mail – oprava jednoho schová chybu u obou
+    const linked = field === 'phone' || field === 'email' ? ['phone', 'email'] : [field];
+    setFieldErrors(prev => {
+      if (!linked.some(f => prev[f])) return prev;
+      const next = { ...prev };
+      linked.forEach(f => { delete next[f]; });
+      return next;
+    });
+  };
+
+  const focusField = (field) => {
+    if (typeof document === 'undefined') return;
+    window.requestAnimationFrame(() => {
+      const el = document.getElementById(`contact-${field}`);
+      if (el) { el.focus?.(); el.scrollIntoView?.({ block: 'center', behavior: 'smooth' }); }
+    });
+  };
 
   const handleSubmit = async (e) => {
-    e.preventDefault();
-    
-    if (!formData.name || !formData.email || !formData.message) {
-      trackFormError('validation', 'kontakt');
-      toast.error('Vyplňte prosím všechna povinná pole');
+    e?.preventDefault?.();
+    if (submittingRef.current) return;
+
+    const errs = {};
+    if (!formData.name.trim()) errs.name = 'Vyplňte prosím jméno';
+    Object.assign(errs, validateContact({ phone: formData.phone, email: formData.email }));
+    if (!formData.message.trim()) errs.message = 'Napište nám prosím, s čím můžeme pomoci';
+    if (formData.ico.trim() && !normalizeIco(formData.ico)) errs.ico = 'IČO není platné – zkontrolujte číslice';
+
+    setFieldErrors(errs);
+    const order = ['name', 'phone', 'email', 'company', 'ico', 'message'];
+    const firstError = order.find(f => errs[f]);
+    if (firstError) {
+      trackFormError(firstError === 'ico' ? 'ico' : 'validation', 'kontakt');
+      focusField(firstError);
       return;
     }
 
-    if (formData.ico.trim() && !normalizeIco(formData.ico)) {
-      trackFormError('ico', 'kontakt');
-      toast.error('IČO není platné – zkontrolujte číslice');
-      return;
-    }
-
+    submittingRef.current = true;
     setIsSubmitting(true);
+    setSubmitError(null);
     try {
       await axios.post(`${API}/contact`, {
         ...formData,
+        email: emailOrNull(formData.email),
         ico: formData.ico.trim() ? normalizeIco(formData.ico) : null,
         company: formData.company.trim() || null,
         attribution: getLeadAttribution(),
-      });
+        client_request_id: clientRequestIdRef.current,
+      }, { timeout: LEAD_TIMEOUT_MS });
       // Konverze až po 2xx – dřív se z /kontakt v kódu neměřilo vůbec nic
       trackLead({ formId: 'kontakt', serviceType: 'dotaz', preferredChannel: formData.phone ? 'phone' : 'email' });
-      toast.success('Zpráva byla úspěšně odeslána! Brzy se vám ozveme.');
-      setFormData({ name: '', email: '', phone: '', message: '', ico: '', company: '' });
+      setSent({ byPhone: !!formData.phone.trim() });
+      setFormData({ ...EMPTY_FORM });
+      setFieldErrors({});
     } catch (error) {
       console.error('Contact form failed:', error);
-      trackFormError('submit_failed', 'kontakt');
-      toast.error('Při odesílání došlo k chybě. Zkuste to prosím znovu.');
+      const kind = classifySubmitError(error);
+      trackFormError(`submit_${kind}`, 'kontakt');
+      setSubmitError(kind);
     } finally {
+      submittingRef.current = false;
       setIsSubmitting(false);
     }
   };
+
+  const startNewMessage = () => {
+    setSent(null);
+    setSubmitError(null);
+    // Další zpráva je nová zpráva – potřebuje nové ID, jinak by ji backend zahodil
+    clientRequestIdRef.current = newClientRequestId();
+  };
+
+  const errorText = (field) => (fieldErrors[field] ? (
+    <p id={`contact-${field}-error`} className="text-xs text-red-600 mt-1" role="alert">{fieldErrors[field]}</p>
+  ) : null);
 
   const contactInfo = [
     {
       icon: Phone,
       title: 'Telefon',
-      value: '+420 730 588 372',
-      link: 'tel:+420730588372',
+      value: `+420 ${PHONE_DISPLAY}`,
+      link: TEL_HREF,
       description: hoursSummary(),
     },
     {
@@ -247,71 +298,122 @@ const ContactPage = () => {
               
               <Card className="rounded-xl border-gray-100 shadow-lg">
                 <CardContent className="p-6 md:p-8">
-                  <form onSubmit={handleSubmit} className="space-y-5" onFocus={() => trackFormStart('kontakt')}>
+                  {sent ? (
+                    /* Poděkování přímo na místě formuláře – zákazník ví, že zpráva dorazila a co bude dál */
+                    <div className="text-center py-4" role="status" aria-live="polite" data-testid="contact-success">
+                      <div className="w-14 h-14 bg-[#3FA34D] rounded-full flex items-center justify-center mx-auto mb-4">
+                        <Check className="w-7 h-7 text-white" aria-hidden="true" />
+                      </div>
+                      <h3 className="text-xl font-bold text-[#222222]" style={{ fontFamily: 'Poppins, sans-serif' }}>
+                        Děkujeme, zpráva dorazila!
+                      </h3>
+                      <p className="text-[#4B5563] mt-3">
+                        <strong>Ozveme se do 24 hodin</strong>, obvykle dřív –{' '}
+                        {sent.byPhone ? 'zavoláme nebo napíšeme na číslo, které jste uvedli.' : 'odpovíme na e-mail, který jste uvedli.'}
+                      </p>
+                      <p className="text-sm text-[#4B5563] mt-2">
+                        Pokud jde o konkrétní zakázku, domluvíme bezplatnou obhlídku a cenu řekneme předem.
+                      </p>
+                      <div className="flex flex-col sm:flex-row gap-2 justify-center mt-5" data-track-location="kontakt_success">
+                        <a
+                          href={whatsappHref('Dobrý den, posílám doplnění ke zprávě z webu: ')}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center justify-center gap-2 rounded-full bg-[#25D366] text-[#0b3d1f] font-semibold h-11 px-5"
+                          data-testid="contact-success-whatsapp"
+                        >
+                          <MessageCircle className="w-4 h-4" aria-hidden="true" />
+                          Poslat fotky na WhatsApp
+                        </a>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          onClick={startNewMessage}
+                          className="border-2 border-[#3FA34D] text-[#3FA34D] rounded-full h-11 px-5"
+                          data-testid="contact-new-message"
+                        >
+                          Napsat další zprávu
+                        </Button>
+                      </div>
+                    </div>
+                  ) : (
+                  <form onSubmit={handleSubmit} noValidate className="space-y-5" onFocus={() => trackFormStart('kontakt')} data-testid="contact-form">
                     {/* Name */}
                     <div>
-                      <Label htmlFor="name" className="text-sm font-medium text-[#222222]">
+                      <Label htmlFor="contact-name" className="text-sm font-medium text-[#222222]">
                         Jméno *
                       </Label>
                       <Input
-                        id="name"
+                        id="contact-name"
                         value={formData.name}
-                        onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
+                        onChange={(e) => updateField('name', e.target.value)}
                         className="mt-2 h-12"
                         placeholder="Vaše jméno"
-                        required
+                        autoComplete="name"
+                        aria-invalid={!!fieldErrors.name}
+                        aria-describedby={fieldErrors.name ? 'contact-name-error' : undefined}
                         data-testid="contact-input-name"
                       />
+                      {errorText('name')}
                     </div>
 
-                    {/* Email */}
+                    {/* Telefon nebo e-mail – stačí jedno z nich */}
+                    <p className="text-xs text-[#4B5563] -mb-2" data-testid="contact-either-hint">
+                      Stačí telefon, nebo e-mail – podle toho, jak se vám máme ozvat.
+                    </p>
                     <div>
-                      <Label htmlFor="email" className="text-sm font-medium text-[#222222]">
-                        Email *
+                      <Label htmlFor="contact-phone" className="text-sm font-medium text-[#222222]">
+                        Telefon <span className="font-normal text-[#9CA3AF]">(nepovinné, když vyplníte e-mail)</span>
                       </Label>
                       <Input
-                        id="email"
-                        type="email"
-                        value={formData.email}
-                        onChange={(e) => setFormData(prev => ({ ...prev, email: e.target.value }))}
-                        className="mt-2 h-12"
-                        placeholder="vas@email.cz"
-                        required
-                        data-testid="contact-input-email"
-                      />
-                    </div>
-
-                    {/* Phone */}
-                    <div>
-                      <Label htmlFor="phone" className="text-sm font-medium text-[#222222]">
-                        Telefon (volitelné)
-                      </Label>
-                      <Input
-                        id="phone"
+                        id="contact-phone"
                         type="tel"
                         inputMode="tel"
                         autoComplete="tel"
                         value={formData.phone}
                         /* Stejné formátování jako v poptávce – zákazník píše číslice,
                            mezery doplníme za něj. */
-                        onChange={(e) => setFormData(prev => ({ ...prev, phone: formatCzPhone(e.target.value) }))}
+                        onChange={(e) => updateField('phone', formatCzPhone(e.target.value))}
                         className="mt-2 h-12"
-                        placeholder="730 588 372"
+                        placeholder="Vaše telefonní číslo"
+                        aria-invalid={!!fieldErrors.phone}
+                        aria-describedby={fieldErrors.phone ? 'contact-phone-error' : undefined}
                         data-testid="contact-input-phone"
                       />
+                      {errorText('phone')}
+                    </div>
+
+                    <div>
+                      <Label htmlFor="contact-email" className="text-sm font-medium text-[#222222]">
+                        E-mail <span className="font-normal text-[#9CA3AF]">(nepovinné)</span>
+                      </Label>
+                      <Input
+                        id="contact-email"
+                        type="email"
+                        inputMode="email"
+                        autoComplete="email"
+                        value={formData.email}
+                        onChange={(e) => updateField('email', e.target.value)}
+                        className="mt-2 h-12"
+                        placeholder="vas@email.cz"
+                        aria-invalid={!!fieldErrors.email}
+                        aria-describedby={fieldErrors.email ? 'contact-email-error' : undefined}
+                        data-testid="contact-input-email"
+                      />
+                      {errorText('email')}
                     </div>
 
 
                     {/* Firma (nepovinné) */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div>
-                        <Label htmlFor="company" className="text-sm font-medium text-[#222222]">
+                        <Label htmlFor="contact-company" className="text-sm font-medium text-[#222222]">
                           Název firmy (volitelné)
                         </Label>
                         <Input
-                          id="company"
+                          id="contact-company"
                           value={formData.company}
-                          onChange={(e) => setFormData(prev => ({ ...prev, company: e.target.value }))}
+                          onChange={(e) => updateField('company', e.target.value)}
                           className="mt-2 h-12"
                           maxLength={200}
                           autoComplete="organization"
@@ -319,37 +421,55 @@ const ContactPage = () => {
                         />
                       </div>
                       <div>
-                        <Label htmlFor="ico" className="text-sm font-medium text-[#222222]">
+                        <Label htmlFor="contact-ico" className="text-sm font-medium text-[#222222]">
                           IČO (volitelné)
                         </Label>
                         <Input
-                          id="ico"
+                          id="contact-ico"
                           inputMode="numeric"
                           value={formData.ico}
-                          onChange={(e) => setFormData(prev => ({ ...prev, ico: e.target.value }))}
+                          onChange={(e) => updateField('ico', e.target.value)}
                           className="mt-2 h-12"
                           maxLength={12}
+                          aria-invalid={!!fieldErrors.ico}
+                          aria-describedby={fieldErrors.ico ? 'contact-ico-error' : undefined}
                           data-testid="contact-input-ico"
                         />
+                        {errorText('ico')}
                       </div>
                     </div>
                     <p className="text-xs text-gray-500 -mt-2">{VAT_NOTE}</p>
 
                     {/* Message */}
                     <div>
-                      <Label htmlFor="message" className="text-sm font-medium text-[#222222]">
+                      <Label htmlFor="contact-message" className="text-sm font-medium text-[#222222]">
                         Zpráva *
                       </Label>
                       <Textarea
-                        id="message"
+                        id="contact-message"
                         value={formData.message}
-                        onChange={(e) => setFormData(prev => ({ ...prev, message: e.target.value }))}
+                        onChange={(e) => updateField('message', e.target.value)}
                         className="mt-2 min-h-[150px]"
                         placeholder="Jak vám můžeme pomoci?"
-                        required
+                        aria-invalid={!!fieldErrors.message}
+                        aria-describedby={fieldErrors.message ? 'contact-message-error' : undefined}
                         data-testid="contact-input-message"
                       />
+                      {errorText('message')}
                     </div>
+
+                    {/* Chyba odeslání – „Zkusit znovu" posílá stejné client_request_id */}
+                    {submitError && (
+                      <SubmitErrorPanel
+                        kind={submitError}
+                        title="Zprávu se nepodařilo odeslat"
+                        onRetry={handleSubmit}
+                        retrying={isSubmitting}
+                        trackLocation="kontakt"
+                        whatsappText="Dobrý den, nepodařilo se mi odeslat zprávu z webu: "
+                        testId="contact-submit-error"
+                      />
+                    )}
 
                     {/* Submit */}
                     <Button
@@ -361,7 +481,7 @@ const ContactPage = () => {
                       {isSubmitting ? (
                         <>
                           <Loader2 className="w-5 h-5 mr-2 animate-spin" />
-                          Odesílám...
+                          Odesíláme…
                         </>
                       ) : (
                         <>
@@ -370,7 +490,9 @@ const ContactPage = () => {
                         </>
                       )}
                     </Button>
+                    <SlowHint show={slowSubmit} className="justify-center -mt-2" />
                   </form>
+                  )}
                 </CardContent>
               </Card>
             </Reveal>

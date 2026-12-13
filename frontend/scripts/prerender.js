@@ -34,7 +34,7 @@ const path = require('path');
 
 const BUILD_DIR = path.join(__dirname, '..', 'build');
 const SNAPSHOT_PATH = path.join(__dirname, 'seo-snapshot.json');
-const PORT = 45678;
+const PORT = Number(process.env.PRERENDER_PORT || 45678);
 const ALLOW_FALLBACK = process.env.PRERENDER_ALLOW_FALLBACK === '1';
 const MAX_ATTEMPTS = 3;
 
@@ -50,9 +50,9 @@ function failOrFallback(routes, reason) {
   process.exit(1);
 }
 
-// Veřejné routy (statické stránky + články blogu se snapshotem) – viz routes.js.
-// /admin a detaily realizací se dál renderují klientsky proti API.
-const { allRoutes, blogRoutes, safeSlug } = require('./routes');
+// Veřejné routy (statické stránky + články blogu + detaily realizací ze
+// snapshotu) – viz routes.js. /admin a /poukaz se renderují klientsky.
+const { allRoutes, blogRoutes, galleryRoutes, safeSlug } = require('./routes');
 const ROUTES = allRoutes(BUILD_DIR);
 
 const MIME = {
@@ -275,7 +275,11 @@ function appendBlogToSitemap() {
 }
 
 // Realizace (/nase-prace/{slug}) přibývají v administraci – do build/sitemap.xml
-// je doplníme ze snapshotu galerie, ať je vyhledávač najde i bez procházení /nase-prace.
+// je doplníme ze snapshotu galerie, ať je vyhledávač najde i bez procházení
+// /nase-prace. Jen ty, které mají prerenderovanou stránku: dřív byly v sitemapě
+// i URL, které robotům vracely homepage (audit B K1).
+const isPrerendered = (route) => fs.existsSync(path.join(BUILD_DIR, route, 'index.html'));
+
 function appendGalleryToSitemap() {
   const file = path.join(BUILD_DIR, 'sitemap.xml');
   if (!fs.existsSync(file)) return;
@@ -284,23 +288,63 @@ function appendGalleryToSitemap() {
   try {
     list = JSON.parse(fs.readFileSync(path.join(BUILD_DIR, 'data', 'gallery.json'), 'utf8'));
   } catch (e) { /* bez snapshotu nic nepřidáme */ }
-  if (!Array.isArray(list)) return;
-  const entries = list
-    .map((p) => ({ slug: safeSlug(p && (p.slug || p.id)), date: String((p && (p.updated_at || p.created_at)) || '').slice(0, 10) }))
-    .filter(({ slug }) => slug && !slug.startsWith('sample-'))
-    .filter(({ slug }) => !xml.includes(`<loc>https://seknuto.cz/nase-prace/${slug}</loc>`))
-    .map(({ slug, date }) => [
-      '  <url>',
-      `    <loc>https://seknuto.cz/nase-prace/${slug}</loc>`,
-      /^\d{4}-\d{2}-\d{2}$/.test(date) ? `    <lastmod>${date}</lastmod>` : '',
-      '    <changefreq>monthly</changefreq>',
-      '    <priority>0.50</priority>',
-      '  </url>',
-    ].filter(Boolean).join('\n'));
+  const byKey = new Map((Array.isArray(list) ? list : [])
+    .map((p) => [safeSlug(p && (p.slug || p.id)), p]));
+  const entries = galleryRoutes(BUILD_DIR)
+    .filter(isPrerendered)
+    .filter((route) => !xml.includes(`<loc>https://seknuto.cz${route}</loc>`))
+    .map((route) => {
+      const p = byKey.get(route.slice('/nase-prace/'.length)) || {};
+      const date = String(p.updated_at || p.created_at || '').slice(0, 10);
+      return [
+        '  <url>',
+        `    <loc>https://seknuto.cz${route}</loc>`,
+        /^\d{4}-\d{2}-\d{2}$/.test(date) ? `    <lastmod>${date}</lastmod>` : '',
+        '    <changefreq>monthly</changefreq>',
+        '    <priority>0.50</priority>',
+        '  </url>',
+      ].filter(Boolean).join('\n');
+    });
   if (!entries.length) return;
   xml = xml.replace('</urlset>', `${entries.join('\n\n')}\n\n</urlset>`);
   fs.writeFileSync(file, xml, 'utf8');
   console.log(`[prerender] sitemap.xml: +${entries.length} realizací`);
+}
+
+// llms-full.txt: llms.txt + shrnutí každé prerenderované stránky (H1, URL,
+// popis, úvodní odstavec). AI asistent tak dostane obsah všech služeb, měst,
+// článků a realizací v jednom textovém souboru bez renderování JavaScriptu.
+function writeLlmsFull(snapshot) {
+  const base = path.join(BUILD_DIR, 'llms.txt');
+  if (!fs.existsSync(base)) return;
+  const clean = (v) => String(v || '').replace(/\s+/g, ' ').trim();
+  const section = (title, routes) => {
+    const items = routes
+      .filter((r) => snapshot[r])
+      .map((r) => {
+        const m = snapshot[r];
+        const url = `https://seknuto.cz${r === '/' ? '/' : r}`;
+        const lines = [`### ${clean(m.h1 || m.title)}`, `URL: ${url}`];
+        if (m.description) lines.push(clean(m.description));
+        if (m.intro && clean(m.intro) !== clean(m.description)) lines.push(clean(m.intro));
+        return lines.join('\n');
+      });
+    return items.length ? [`## ${title}`, ...items].join('\n\n') : '';
+  };
+  const routes = Object.keys(snapshot);
+  const isBlog = (r) => r.startsWith('/blog/');
+  const isGallery = (r) => r.startsWith('/nase-prace/');
+  const isLegal = (r) => ['/gdpr', '/obchodni-podminky', '/rezervace'].includes(r);
+  const parts = [
+    fs.readFileSync(base, 'utf8').trim(),
+    '---',
+    '# Obsah stránek SeknuTo.cz (shrnutí, generováno při buildu)',
+    section('Služby, města a další stránky', routes.filter((r) => !isBlog(r) && !isGallery(r) && !isLegal(r))),
+    section('Články na blogu', routes.filter(isBlog)),
+    section('Realizace – fotky před a po z konkrétních zakázek', routes.filter(isGallery)),
+  ].filter(Boolean);
+  fs.writeFileSync(path.join(BUILD_DIR, 'llms-full.txt'), `${parts.join('\n\n')}\n`, 'utf8');
+  console.log(`[prerender] llms-full.txt: ${routes.length} stránek`);
 }
 
 async function run() {
@@ -470,6 +514,7 @@ async function run() {
 
     appendBlogToSitemap();
     appendGalleryToSitemap();
+    writeLlmsFull(snapshot);
     console.log(`[prerender] Hotovo: ${ok}/${ROUTES.length} stránek.`);
     if (ok < ROUTES.length) {
       console.warn(`[prerender] VAROVÁNÍ: ${ROUTES.length - ok} stránek nemá plný prerender: ${failed.join(', ')}`);

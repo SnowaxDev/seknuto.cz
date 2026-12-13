@@ -255,7 +255,7 @@ const SERVICE_DATA = {
     ],
     faq: [
       { question: 'Co je vertikutace a proč ji trávník potřebuje?', answer: 'Vertikutace je prořezání drnu a vyhrabání mechu a travní plsti, která se v trávníku hromadí a dusí ho. Po vertikutaci se ke kořenům lépe dostane voda, vzduch i živiny a trávník zhoustne.' },
-      { question: 'Kdy je nejlepší dobu na vertikutaci?', answer: 'Nejčastěji na jaře (duben–květen) a na podzim (září). Ideálně 1–2× ročně podle stavu trávníku. Termín rádi doporučíme při obhlídce.' },
+      { question: 'Kdy je nejlepší doba na vertikutaci?', answer: 'Nejčastěji na jaře (duben–květen) a na podzim (září). Ideálně 1–2× ročně podle stavu trávníku. Termín rádi doporučíme při obhlídce.' },
       { question: 'Přihnojíte a dosejete i řídká místa?', answer: 'Ano. Po vertikutaci trávník přihnojíme a prořídlá či holá místa dosejeme kvalitní travní směsí, aby byl trávník znovu souvislý a hustý.' },
       { question: 'Kolik vertikutace stojí?', answer: 'Cena vychází z výměry trávníku a jeho stavu a z rozsahu (vertikutace, hnojení, dosev). Přesnou cenu dostanete při bezplatné nezávazné obhlídce.' },
     ],
@@ -336,6 +336,16 @@ const SERVICE_DATA = {
   },
 };
 
+// Předvýběr služby v poptávce (/rezervace?sluzba=…, viz lib/validation.js).
+// Stránky bez odpovídající služby v kalkulačce posílají na obecný výběr.
+const BOOKING_SLUZBA = {
+  'strihani-keru-kaceni-stromu': 'kaceni',
+  'pokladani-travniku': 'travni-koberec',
+  'likvidace-pozemku': 'pozemek',
+  'sekani-prerostle-travy': 'prerostla',
+  'udrzba-zahrady': 'pravidelna-udrzba',
+};
+
 const ServiceLandingPage = ({ serviceSlug: propSlug }) => {
   const params = useParams();
   const slug = propSlug || params.serviceSlug;
@@ -382,7 +392,7 @@ const ServiceLandingPage = ({ serviceSlug: propSlug }) => {
             {data.hero}
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link to="/rezervace">
+            <Link to={BOOKING_SLUZBA[slug] ? `/rezervace?sluzba=${BOOKING_SLUZBA[slug]}` : '/rezervace'}>
               <Button size="lg" className="bg-[#3FA34D] hover:bg-[#2d7a38] text-white rounded-full px-8 h-14 text-base font-bold shadow-lg">
                 Objednat bezplatnou obhlídku
                 <ArrowRight className="w-5 h-5 ml-2" />
@@ -547,7 +557,7 @@ const ServiceLandingPage = ({ serviceSlug: propSlug }) => {
             Pošlete nezávaznou poptávku. Přijedeme, prohlédneme a sdělíme přesnou cenu. Zdarma.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link to="/rezervace">
+            <Link to={BOOKING_SLUZBA[slug] ? `/rezervace?sluzba=${BOOKING_SLUZBA[slug]}` : '/rezervace'}>
               <Button size="lg" className="bg-[#3FA34D] hover:bg-[#2d7a38] text-white rounded-full px-8 h-14 font-bold">
                 Objednat online
                 <ArrowRight className="w-5 h-5 ml-2" />

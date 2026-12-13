@@ -1,6 +1,6 @@
 # SeknuTo.cz
 
-> SeknuTo.cz je místní zahradnická firma ze Dvora Králové nad Labem (Královéhradecký kraj, Česká republika), která pracuje v okruhu do 50 km včetně Hradce Králové, Trutnova, Vrchlabí, Jaroměře, Náchoda, Hostinného, Hořic a Jičína. Dělá sekání trávy (pravidelné i přerostlé), stříhání tújí, keřů a živých plotů, kácení stromů včetně rizikového kácení, likvidaci a čištění zarostlých pozemků, jarní a podzimní úklid zahrad, vertikutaci, pokládku travního koberce, realizace zahrad na klíč a odvoz bioodpadu. Ceny nezveřejňuje paušálně: cenu vždy řekne předem po bezplatné nezávazné obhlídce (nebo z fotek přes WhatsApp), bez skrytých poplatků a bez příplatku za dojezd v okruhu 50 km. Odpověď na poptávku do 24 hodin. Hodnocení 4,8/5 z 16 hodnocení na Firmy.cz. Telefon a WhatsApp: 730 588 372.
+> SeknuTo.cz je místní zahradnická firma ze Dvora Králové nad Labem (Královéhradecký kraj, Česká republika), která pracuje v okruhu do 50 km včetně Hradce Králové, Trutnova, Vrchlabí, Jaroměře, Náchoda, Hostinného, Hořic a Jičína. Dělá kácení stromů včetně rizikového kácení (po částech u domů a vedení), štěpkování větví na místě, čištění zarostlých pozemků, likvidaci náletových dřevin a křovin, sekání trávy (pravidelné i přerostlé), stříhání tújí, keřů a živých plotů, jarní a podzimní úklid zahrad, vertikutaci, pokládku travního koberce, realizace zahrad na klíč a odvoz bioodpadu. Ceny nezveřejňuje paušálně: cenu vždy řekne předem po bezplatné nezávazné obhlídce (nebo z fotek přes WhatsApp), bez skrytých poplatků a bez příplatku za dojezd v okruhu 50 km. Odpověď na poptávku do 24 hodin. Hodnocení 4,5/5 z 17 hodnocení na Firmy.cz (stav k 12. 12. 2026). Telefon a WhatsApp: 730 588 372.
 
 Web: [SeknuTo.cz – úvodní stránka](https://seknuto.cz/)
 
@@ -10,23 +10,32 @@ Web: [SeknuTo.cz – úvodní stránka](https://seknuto.cz/)
 - Sídlo: Fibichova 1294, 544 01 Dvůr Králové nad Labem
 - Telefon / WhatsApp: 730 588 372 (+420730588372)
 - E-mail: info@seknuto.cz
-- Další kontaktní osoba: Kryštof Borovský (HR manager), e-mail krystof.borovsky@seknuto.cz
 - Provozní doba: Po–Pá 8:00–18:00, So 9:00–15:00, Ne zavřeno
 - Oblast: Dvůr Králové nad Labem a okolí do 50 km
 - Ceny: individuálně po bezplatné obhlídce, předem a bez skrytých poplatků; platba až po dokončení práce (hotově nebo převodem)
-- Hodnocení: 4,8/5 z 16 hodnocení na [Firmy.cz](https://www.firmy.cz/detail/13988364-seknuto-cz-dvur-kralove-nad-labem.html)
+- Hodnocení: 4,5/5 z 17 hodnocení na Firmy.cz (stav k 12. 12. 2026) – [recenze na Firmy.cz](https://www.firmy.cz/detail/13988364-seknuto-cz-dvur-kralove-nad-labem.html)
 - Sesterská firma pro vysokotlaké čištění fasád, dlažby a teras: Smyjemeto.cz
+
+## Hlavní služby v kostce
+- Kácení stromů včetně rizikového kácení: kácení celých stromů i postupně po částech (i lezeckou technikou) tam, kde strom nejde položit vcelku (u domů, plotů, střech a vedení), úprava pařezů podle domluvy, odvoz dřeva, pomoc s povolením ke kácení.
+- Štěpkování: větve po kácení, prořezu nebo čištění pozemku na přání naštěpkujeme přímo na místě, nebo je odvezeme; kmen nařežeme na špalky nebo odvezeme.
+- Čištění zarostlých pozemků: vyčištění zanedbaných zahrad, parcel a stavebních pozemků od vysoké trávy, buřeně, ostružiní a křovin, mulčování a odvoz biomasy.
+- Likvidace náletových dřevin: odstranění náletových stromků a křovin z pozemků a zahrad, štěpkování na místě a odvoz.
+- Sekání trávy, stříhání tújí a živých plotů, úklid zahrad, vertikutace, pokládka travního koberce, realizace zahrad a odvoz bioodpadu.
 
 ## Služby
 - [Přehled všech služeb](https://seknuto.cz/sluzby): všechny služby, sezónní balíčky a časté otázky.
 - [Pravidelné sekání trávy](https://seknuto.cz/pravidelne-sekani-travy): sekání trávníků celou sezónu v domluveném intervalu (obvykle 1× za 7–14 dní), vyžínání okrajů, odvoz trávy nebo mulčování, hnojení.
 - [Sekání trávy – cena](https://seknuto.cz/sekani-travy-cena): co ovlivňuje cenu sekání (plocha, výška trávy, terén, překážky, odvoz, frekvence) a jak ji rychle zjistit.
+- [Sekání trávy Dvůr Králové nad Labem](https://seknuto.cz/sekani-travy-dvur-kralove): pravidelné i jednorázové sekání trávy ve Dvoře Králové a místních částech.
 - [Sekání přerostlé trávy](https://seknuto.cz/sekani-prerostle-travy): hrubé sekání zanedbaných a přerostlých zahrad křovinořezem a mulčovačem, odvoz trávy.
-- [Stříhání keřů a kácení stromů](https://seknuto.cz/strihani-keru-kaceni-stromu): stříhání a tvarování keřů, tújí a živých plotů, ořez a prořez stromů, štěpkování a odvoz větví.
+- [Stříhání keřů a živých plotů](https://seknuto.cz/strihani-keru-kaceni-stromu): stříhání a tvarování keřů, tújí a živých plotů, ořez a prořez stromů, štěpkování a odvoz větví.
 - [Stříhání tújí – cena](https://seknuto.cz/strihani-tuji-cena): na čem závisí cena stříhání tújí a živých plotů, kdy túje stříhat.
+- [Kácení stromů Dvůr Králové](https://seknuto.cz/kaceni-stromu): kácení stromů včetně rizikového kácení po částech u budov a vedení, štěpkování, odvoz dřeva, poradenství k povolení ke kácení.
 - [Kácení stromů Hradec Králové](https://seknuto.cz/kaceni-stromu-hradec-kralove): kácení stromů v Hradci Králové a okolí, rizikové kácení po částech v husté zástavbě, povolení od magistrátu.
-- [Kácení stromů](https://seknuto.cz/kaceni-stromu): kácení stromů na zahradách i u domů, rizikové kácení po částech u budov a vedení, štěpkování, odvoz dřeva, poradenství k povolení ke kácení.
-- [Likvidace zarostlých pozemků](https://seknuto.cz/likvidace-pozemku): vyčištění pozemků od křovin, náletů a vysoké trávy, mulčování, odvoz a úklid.
+- [Kácení stromů Trutnov](https://seknuto.cz/kaceni-stromu-trutnov): kácení a rizikové kácení stromů v Trutnově a podhůří Krkonoš, štěpkování a odvoz dřeva.
+- [Likvidace zarostlých pozemků](https://seknuto.cz/likvidace-pozemku): čištění zarostlých pozemků od křovin, náletů a vysoké trávy, mulčování, odvoz a úklid.
+- [Likvidace náletů a křovin](https://seknuto.cz/likvidace-naletu): likvidace náletových dřevin a křovin na zahradách i pozemcích, štěpkování na místě, odvoz.
 - [Čištění a úklid zahrady](https://seknuto.cz/cisteni-zahrady): jarní a podzimní úklid zahrady, hrabání a odvoz listí, čištění záhonů, odplevelení, odstranění náletů.
 - [Vertikutace trávníku](https://seknuto.cz/vertikutace-travniku): vertikutace, provzdušnění, hnojení a obnova trávníku.
 - [Pokládání trávníku](https://seknuto.cz/pokladani-travniku): pokládka travního koberce (rolovaný trávník) i zakládání trávníku ze semene, příprava a srovnání podloží.
@@ -42,6 +51,11 @@ Web: [SeknuTo.cz – úvodní stránka](https://seknuto.cz/)
 
 ## Oblast působení
 Dvůr Králové nad Labem (včetně Žirče, Verdku, Lipnice a Zálesí) a okolí do 50 km – Hradec Králové, Trutnov, Vrchlabí, Jaroměř, Náchod, Hostinné, Hořice, Jičín, Česká Skalice, Nová Paka, Úpice, Hronov, Smiřice, Kuks, Bílá Třemešná, Dubenec, Choustníkovo Hradiště a další obce. Dojezd v této oblasti se neúčtuje.
+- [Zahradník Dvůr Králové nad Labem](https://seknuto.cz/zahradnik-dvur-kralove)
+- [Sekání trávy Dvůr Králové nad Labem](https://seknuto.cz/sekani-travy-dvur-kralove)
+- [Kácení stromů Hradec Králové](https://seknuto.cz/kaceni-stromu-hradec-kralove)
+- [Kácení stromů Trutnov](https://seknuto.cz/kaceni-stromu-trutnov)
+- [Travní koberec Hradec Králové](https://seknuto.cz/travni-koberec-hradec-kralove)
 - [Sekání trávy Hradec Králové](https://seknuto.cz/sekani-travy-hradec-kralove)
 - [Sekání trávy Trutnov](https://seknuto.cz/sekani-travy-trutnov)
 - [Sekání trávy Vrchlabí](https://seknuto.cz/sekani-travy-vrchlabi)
@@ -59,7 +73,7 @@ Dvůr Králové nad Labem (včetně Žirče, Verdku, Lipnice a Zálesí) a okol�
 ## Časté otázky
 - Kdo seká trávu ve Dvoře Králové nad Labem? SeknuTo.cz – místní firma ze Dvora Králové, pravidelné i jednorázové sekání, přerostlá tráva, odvoz trávy. Obhlídka zdarma, tel. 730 588 372.
 - Kdo stříhá túje a kácí stromy v okolí Dvora Králové, Trutnova a Jaroměře? SeknuTo.cz – stříhání tújí a živých plotů, ořez stromů a kácení včetně rizikového kácení po částech, se štěpkováním a odvozem.
-- Kdo vyčistí zarostlý pozemek nebo zahradu? SeknuTo.cz – likvidace zarostlých pozemků (křoviny, nálety, vysoká tráva) a jarní či podzimní úklid zahrad, vše s odvozem odpadu.
+- Kdo vyčistí zarostlý pozemek nebo zahradu? SeknuTo.cz – čištění zarostlých pozemků (křoviny, vysoká tráva), likvidace náletových dřevin se štěpkováním na místě a jarní či podzimní úklid zahrad, vše s odvozem odpadu.
 - Kolik stojí sekání trávy nebo kácení stromu u SeknuTo.cz? Ceny se nezveřejňují paušálně; přesnou cenu firma řekne předem a zdarma po obhlídce nebo z fotek přes WhatsApp, bez skrytých poplatků.
 - Účtuje si SeknuTo.cz dojezd? Ne, v okruhu 50 km od Dvora Králové nad Labem se dojezd neúčtuje.
 - Jak rychle odpoví? Na poptávku do 24 hodin; poptávku lze poslat formulářem na webu, přes WhatsApp nebo telefonem.
@@ -75,6 +89,7 @@ Dvůr Králové nad Labem (včetně Žirče, Verdku, Lipnice a Zálesí) a okol�
 - [Jak to funguje a ceník](https://seknuto.cz/cenik)
 - [Naše práce – realizace před a po](https://seknuto.cz/nase-prace)
 - [Blog – rady pro zahradu](https://seknuto.cz/blog)
+- [Hodnocení zákazníků na Firmy.cz](https://www.firmy.cz/detail/13988364-seknuto-cz-dvur-kralove-nad-labem.html)
 - [O nás](https://seknuto.cz/o-nas)
 - [Kontakt](https://seknuto.cz/kontakt)
 - [Nezávazná poptávka](https://seknuto.cz/rezervace)

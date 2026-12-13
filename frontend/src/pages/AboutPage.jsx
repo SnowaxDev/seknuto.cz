@@ -21,7 +21,7 @@ const AboutPage = () => {
     {
       icon: MapPin,
       title: 'Lokálnost',
-      description: 'Jsme z Dvora Králové a známe místní podmínky. Podporujeme lokální komunitu.',
+      description: 'Jsme ze Dvora Králové a známe místní podmínky. Podporujeme lokální komunitu.',
     },
     {
       icon: Leaf,
@@ -34,7 +34,7 @@ const AboutPage = () => {
     <div className="min-h-screen pt-20" data-testid="about-page">
       <SEOHead
         title="O nás | SeknuTo.cz – Zahradnické služby Dvůr Králové"
-        description="Jsme lokální tým zahradníků z Dvůru Králové nad Labem. Poskytujeme profesionální sekání trávy a zahradnické služby s důrazem na spolehlivost a férové ceny."
+        description="Jsme lokální tým zahradníků ze Dvora Králové nad Labem. Poskytujeme profesionální sekání trávy a zahradnické služby s důrazem na spolehlivost a férové ceny."
         canonical="https://seknuto.cz/o-nas"
         keywords="zahradník Dvůr Králové, zahradnická firma Královéhradecký kraj, lokální zahradnické služby"
         schema={SCHEMAS.breadcrumb([{ name: 'Úvod', url: '/' }, { name: 'O nás', url: '/o-nas' }])}
@@ -48,7 +48,7 @@ const AboutPage = () => {
                 O nás
               </h1>
               <p className="text-lg text-[#4B5563] mb-6 leading-relaxed">
-                Jsme parta kluků z Dvora Králové, co mají rádi práci venku a baví je dělat zahrady krásné.
+                Jsme parta kluků ze Dvora Králové, co mají rádi práci venku a baví je dělat zahrady krásné.
               </p>
               <p className="text-[#4B5563] mb-8 leading-relaxed">
                 Založili jsme SeknuTo.cz, protože jsme věděli, že můžeme pomoci lidem ušetřit čas a mít 
@@ -103,7 +103,7 @@ const AboutPage = () => {
               Pořídili jsme profesionální techniku, sjednotili postupy a vytvořili SeknuTo.cz.
             </p>
             <p>
-              Dnes obsluhujeme desítky spokojených zákazníků v Dvoře Králové a okolí. A pořád nás to baví 
+              Dnes obsluhujeme desítky spokojených zákazníků ve Dvoře Králové a okolí. A pořád nás to baví 
               stejně jako na začátku. Možná i víc.
             </p>
           </Reveal>
@@ -168,7 +168,7 @@ const AboutPage = () => {
                 <p className="text-sm text-[#4B5563]">Dosah služeb</p>
               </div>
               <div>
-                <p className="text-3xl font-bold text-[#3FA34D]" style={{ fontFamily: 'Poppins, sans-serif' }}>100%</p>
+                <p className="text-3xl font-bold text-[#3FA34D]" style={{ fontFamily: 'Poppins, sans-serif' }}>100 %</p>
                 <p className="text-sm text-[#4B5563]">Nasazení</p>
               </div>
             </div>

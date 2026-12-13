@@ -28,6 +28,10 @@ def _match_value(val, cond):
                 return False
             elif op == "$lte" and not (val is not None and val <= arg):
                 return False
+            elif op == "$lt" and not (val is not None and val < arg):
+                return False
+            elif op == "$gt" and not (val is not None and val > arg):
+                return False
             elif op == "$exists" and (val is not None) != arg:
                 return False
             elif op == "$ne" and val == arg:
@@ -121,6 +125,8 @@ class Collection:
             if matches(d, flt):
                 for k, v in ops.get("$set", {}).items():
                     d[k] = v
+                for k, v in ops.get("$inc", {}).items():
+                    d[k] = (d.get(k) or 0) + v
                 for k in ops.get("$unset", {}):
                     d.pop(k, None)
                 for k, v in ops.get("$push", {}).items():

@@ -4,7 +4,7 @@ from fastapi.staticfiles import StaticFiles
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
-from pymongo.errors import OperationFailure
+from pymongo.errors import OperationFailure, DuplicateKeyError
 from pymongo import ReturnDocument
 from slowapi import Limiter, _rate_limit_exceeded_handler
 from slowapi.util import get_remote_address
@@ -18,7 +18,7 @@ import random
 import string
 from io import BytesIO
 from pathlib import Path
-from pydantic import BaseModel, Field, EmailStr, field_validator
+from pydantic import BaseModel, Field, EmailStr, field_validator, model_validator
 from typing import List, Optional, Dict
 import uuid
 from datetime import datetime, timezone, timedelta
@@ -264,8 +264,8 @@ async def add_booking_to_google_calendar(booking):
             'description': f"""📍 Adresa: {booking.property_address}
 📏 Plocha: {booking.property_size} m²
 💰 Cena: ~{booking.estimated_price} Kč
-📞 Telefon: {booking.customer_phone}
-📧 Email: {booking.customer_email}
+📞 Telefon: {booking.customer_phone or '-'}
+📧 Email: {booking.customer_email or '-'}
 📝 Poznámka: {booking.notes or 'Žádná'}
 
 Služba: {service_name}
@@ -333,6 +333,30 @@ def _clean_company(v):
     return v[:200] or None
 
 
+# ─── kontaktní údaje poptávky ────────────────────────────────────────────────
+# E-mail je nepovinný (část zákazníků ho nechce/nemá), ale aspoň telefon NEBO
+# e-mail být musí. Telefon přijímá i pevné linky a zahraniční čísla.
+_PHONE_CHARS = re.compile(r"^[0-9 +\-()./]*$")
+CONTACT_REQUIRED_MSG = "Vyplňte prosím telefon nebo e-mail, abychom se vám mohli ozvat."
+PHONE_INVALID_MSG = "Neplatné telefonní číslo – zadejte 9 až 20 číslic (lze i +, mezery, pomlčky a závorky)."
+
+
+def _clean_phone(v):
+    v = (v or "").strip()
+    if not v:
+        return ""
+    digits = re.sub(r"\D", "", v)
+    if not _PHONE_CHARS.fullmatch(v) or not 9 <= len(digits) <= 20:
+        raise ValueError(PHONE_INVALID_MSG)
+    return v
+
+
+def _empty_to_none(v):
+    if isinstance(v, str) and not v.strip():
+        return None
+    return v.strip() if isinstance(v, str) else v
+
+
 class LeadAttribution(BaseModel):
     """Odkud poptávka přišla – kvůli offline konverzím v GA4 / Google Ads.
 
@@ -389,8 +413,8 @@ class BookingCreate(BaseModel):
     preferred_channel: str = "phone"
     alternative_date: Optional[str] = None
     customer_name: str
-    customer_phone: str
-    customer_email: EmailStr
+    customer_phone: Optional[str] = ""
+    customer_email: Optional[EmailStr] = None
     property_address: str
     notes: Optional[str] = ""
     estimated_price: int = 0
@@ -400,6 +424,29 @@ class BookingCreate(BaseModel):
     attribution: Optional[LeadAttribution] = None
     ico: Optional[str] = None       # firemní zákazník (nepovinné); seknuto-ops doplní údaje z ARES
     company: Optional[str] = None
+    # Idempotence: frontend posílá náhodné ID; opakované odeslání nevytvoří duplikát
+    client_request_id: Optional[str] = Field(default=None, max_length=64)
+
+    @field_validator('customer_email', mode='before')
+    @classmethod
+    def validate_email_optional(cls, v):
+        return _empty_to_none(v)
+
+    @field_validator('customer_phone', mode='before')
+    @classmethod
+    def validate_phone(cls, v):
+        return _clean_phone(v)
+
+    @field_validator('client_request_id', mode='before')
+    @classmethod
+    def validate_request_id(cls, v):
+        return _empty_to_none(v)
+
+    @model_validator(mode='after')
+    def require_contact(self):
+        if not self.customer_phone and not self.customer_email:
+            raise ValueError(CONTACT_REQUIRED_MSG)
+        return self
 
     @field_validator('ico')
     @classmethod
@@ -443,8 +490,8 @@ class Booking(BaseModel):
     preferred_time: str
     alternative_date: Optional[str] = None
     customer_name: str
-    customer_phone: str
-    customer_email: str
+    customer_phone: Optional[str] = ""
+    customer_email: Optional[str] = None
     deadline: Optional[str] = None
     preferred_channel: str = "phone"
     property_address: str
@@ -453,8 +500,10 @@ class Booking(BaseModel):
     final_price: Optional[int] = None
     discount_applied: int = 0
     coupon_code: Optional[str] = None
+    coupon_discount_percent: Optional[int] = None  # sleva z kupónu, pokud byl platný
     ico: Optional[str] = None
     company: Optional[str] = None
+    client_request_id: Optional[str] = None
     status: str = "pending"
     attribution: Optional[LeadAttribution] = None
     created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
@@ -467,12 +516,34 @@ class PriceCalculation(BaseModel):
 
 class ContactForm(BaseModel):
     name: str
-    email: EmailStr
+    email: Optional[EmailStr] = None
     phone: Optional[str] = ""
     message: str
     attribution: Optional[LeadAttribution] = None
     ico: Optional[str] = None
     company: Optional[str] = None
+    client_request_id: Optional[str] = Field(default=None, max_length=64)
+
+    @field_validator('email', mode='before')
+    @classmethod
+    def validate_email_optional(cls, v):
+        return _empty_to_none(v)
+
+    @field_validator('phone', mode='before')
+    @classmethod
+    def validate_phone(cls, v):
+        return _clean_phone(v)
+
+    @field_validator('client_request_id', mode='before')
+    @classmethod
+    def validate_request_id(cls, v):
+        return _empty_to_none(v)
+
+    @model_validator(mode='after')
+    def require_contact(self):
+        if not self.phone and not self.email:
+            raise ValueError(CONTACT_REQUIRED_MSG)
+        return self
 
     @field_validator('ico')
     @classmethod
@@ -785,13 +856,235 @@ async def google_auth_disconnect(request: Request):
     logger.info("Google Calendar disconnected")
     return {"message": "Google Calendar disconnected"}
 
+# ─── KUPÓNY ──────────────────────────────────────────────────────────────────
+# Dva druhy kupónů v kolekci `coupons`:
+#  • newsletterový (vázaný na e-mail) – jednorázový, po objednávce `used: True`
+#  • admin/kampaňový – vícenásobný, jen se zvyšuje `uses_count`; volitelný
+#    `max_uses` omezuje počet použití. `used` se u nich ignoruje.
+# Chybějící `active` (staré newsletterové kupóny) = aktivní.
+
+def _coupon_single_use(c: dict) -> bool:
+    if "single_use" in c:
+        return bool(c["single_use"])
+    return bool(c.get("email"))
+
+
+def _coupon_problem(c: Optional[dict]) -> Optional[str]:
+    """Vrátí českou chybovou hlášku, nebo None, když je kupón použitelný."""
+    if not c:
+        return "Neplatný slevový kód"
+    if c.get("active") is False:
+        return "Tento kupón již není platný"
+    if _coupon_single_use(c):
+        if c.get("used"):
+            return "Tento kupón již byl použit"
+    else:
+        max_uses = c.get("max_uses")
+        if max_uses and (c.get("uses_count") or 0) >= max_uses:
+            return "Tento kupón již byl vyčerpán"
+    return None
+
+
+async def _redeem_coupon(code: str, booking_id: str) -> Optional[dict]:
+    """Uplatní kupón k objednávce. Vrátí dokument kupónu, pokud se slevu
+    podařilo uplatnit, jinak None (objednávka se tím nikdy neshodí)."""
+    c = await db.coupons.find_one({"code": code}, {"_id": 0})
+    problem = _coupon_problem(c)
+    if problem:
+        logger.info(f"Coupon {code} not applied to booking {booking_id}: {problem}")
+        return None
+    now = datetime.now(timezone.utc).isoformat()
+    flt = {"code": code, "active": {"$ne": False}}
+    if _coupon_single_use(c):
+        # podmíněný update = atomické „použij jen jednou“
+        flt["used"] = {"$ne": True}
+        ops = {"$set": {"used": True, "used_at": now, "used_booking_id": booking_id},
+               "$inc": {"uses_count": 1}}
+    else:
+        max_uses = c.get("max_uses")
+        if max_uses:
+            flt["$or"] = [{"uses_count": {"$exists": False}}, {"uses_count": {"$lt": max_uses}}]
+        ops = {"$set": {"last_used_at": now}, "$inc": {"uses_count": 1}}
+    res = await db.coupons.update_one(flt, ops)
+    if not res.matched_count:
+        logger.info(f"Coupon {code} lost a race for booking {booking_id}")
+        return None
+    logger.info(f"Coupon {code} applied to booking {booking_id}")
+    return c
+
+
+# ─── UPOZORNĚNÍ MAJITELE + E-MAILY NA POZADÍ ─────────────────────────────────
+# Vše běží přes BackgroundTasks až po odeslání odpovědi – zákazník nečeká na
+# Resend/ntfy/Google a chyba upozornění nikdy neshodí uloženou poptávku.
+
+OWNER_EMAIL_BACKOFF = (1, 3, 0)  # pauza po 1. a 2. neúspěšném pokusu (s)
+
+
+def check_notification_config():
+    if not ADMIN_EMAIL:
+        logger.error("ADMIN_EMAIL není nastaven – majitel NEDOSTANE e-mail o nových "
+                     "objednávkách a zprávách! Nastavte env proměnnou ADMIN_EMAIL.")
+    if not RESEND_API_KEY or not resend:
+        logger.error("RESEND_API_KEY chybí (nebo knihovna resend) – e-maily se neodesílají.")
+    if not os.environ.get("NTFY_TOPIC"):
+        logger.warning("NTFY_TOPIC není nastaven – push upozornění na nové poptávky jsou vypnutá.")
+
+
+async def _send_owner_email(subject: str, html: str) -> bool:
+    """E-mail majiteli – až 3 pokusy s krátkou pauzou."""
+    if not (resend and RESEND_API_KEY and ADMIN_EMAIL):
+        logger.error(f"Owner e-mail '{subject}' NOT sent: missing ADMIN_EMAIL/RESEND_API_KEY")
+        return False
+    params = {"from": SENDER_EMAIL, "to": [ADMIN_EMAIL], "subject": subject, "html": html}
+    attempts = len(OWNER_EMAIL_BACKOFF)
+    for i in range(attempts):
+        try:
+            await asyncio.to_thread(resend.Emails.send, params)
+            logger.info(f"Owner notification sent to {ADMIN_EMAIL} (attempt {i + 1})")
+            return True
+        except Exception as e:
+            logger.warning(f"Owner notification attempt {i + 1}/{attempts} failed: {e}")
+            if i < attempts - 1 and OWNER_EMAIL_BACKOFF[i]:
+                await asyncio.sleep(OWNER_EMAIL_BACKOFF[i])
+    logger.error(f"Owner notification '{subject}' FAILED after {attempts} attempts")
+    return False
+
+
+async def _send_ntfy(message: str, title: str = "SeknuTo.cz - nova poptavka") -> bool:
+    """Push na mobil přes ntfy.sh. Bez NTFY_TOPIC se tiše přeskočí."""
+    topic = os.environ.get("NTFY_TOPIC", "").strip()
+    if not topic:
+        return False
+    base = (os.environ.get("NTFY_URL", "").strip() or "https://ntfy.sh").rstrip("/")
+    try:
+        async with httpx.AsyncClient(timeout=10) as http:
+            resp = await http.post(f"{base}/{topic}", content=message.encode("utf-8"),
+                                   headers={"Title": title, "Priority": "high", "Tags": "seedling"})
+        if getattr(resp, "status_code", 200) >= 400:
+            logger.error(f"ntfy push failed: HTTP {resp.status_code}")
+            return False
+        return True
+    except Exception as e:
+        logger.error(f"ntfy push failed: {e}")
+        return False
+
+
+def _town_from_address(address: Optional[str]) -> str:
+    parts = [p.strip() for p in (address or "").split(",") if p.strip()]
+    if not parts:
+        return ""
+    return re.sub(r"^\d{3}\s?\d{2}\s*", "", parts[-1]).strip() or parts[-1]
+
+
+async def _send_customer_email(to: str, subject: str, html: str):
+    try:
+        await asyncio.to_thread(resend.Emails.send, {"from": SENDER_EMAIL, "to": [to],
+                                                     "subject": subject, "html": html})
+        logger.info(f"Customer e-mail '{subject}' sent to {to}")
+    except Exception as e:
+        logger.error(f"Customer e-mail '{subject}' to {to} failed: {e}")
+
+
+async def _notify_new_booking(booking: Booking):
+    """Na pozadí: CRM kontakt v Resendu, potvrzení zákazníkovi, upozornění
+    majitele (e-mail + push) a Google Kalendář. Každý krok samostatně."""
+    service = SERVICE_NAMES_CZ.get(booking.service, booking.service)
+    try:
+        await _send_ntfy("\n".join(x for x in [
+            f"Nová objednávka: {service}",
+            f"Jméno: {booking.customer_name}",
+            f"Telefon: {booking.customer_phone or '-'}",
+            f"Obec: {_town_from_address(booking.property_address) or '-'}",
+        ] if x))
+    except Exception as e:
+        logger.error(f"ntfy (booking) failed: {e}")
+
+    try:
+        await _send_owner_email(f"🆕 Nová rezervace - {booking.customer_name}", get_admin_email_html(booking))
+    except Exception as e:
+        logger.error(f"Owner e-mail (booking) failed: {e}")
+
+    if resend and RESEND_API_KEY and booking.customer_email:
+        names = (booking.customer_name or "").split()
+        try:
+            await asyncio.to_thread(resend.Contacts.create, {
+                "email": booking.customer_email,
+                "first_name": names[0] if names else "",
+                "last_name": " ".join(names[1:]),
+                "unsubscribed": False,
+            })
+        except Exception as e:
+            logger.warning(f"Could not add contact to Resend (may already exist): {e}")
+        await _send_customer_email(booking.customer_email, "✓ Potvrzení rezervace - SeknuTo.cz",
+                                   get_customer_email_html(booking))
+
+    try:
+        event_id = await add_booking_to_google_calendar(booking)
+        if event_id:
+            logger.info(f"Booking added to Google Calendar: {event_id}")
+    except Exception as e:
+        logger.error(f"Failed to add to Google Calendar: {e}")
+
+
+async def _notify_new_contact(doc: dict):
+    try:
+        await _send_ntfy("\n".join([
+            "Nová zpráva z webu",
+            f"Jméno: {doc.get('name')}",
+            f"Telefon: {doc.get('phone') or '-'}",
+            f"E-mail: {doc.get('email') or '-'}",
+        ]), title="SeknuTo.cz - nova zprava")
+    except Exception as e:
+        logger.error(f"ntfy (contact) failed: {e}")
+
+    try:
+        await _send_owner_email(
+            f"Nová zpráva od {doc.get('name')} - SeknuTo.cz",
+            emails.admin_contact(doc.get("name"), doc.get("email") or "", doc.get("phone") or "",
+                                 doc.get("message"), company=doc.get("company"), ico=doc.get("ico")))
+    except Exception as e:
+        logger.error(f"Owner e-mail (contact) failed: {e}")
+
+    if resend and RESEND_API_KEY and doc.get("email"):
+        await _send_customer_email(doc["email"], "Přijali jsme vaši zprávu – SeknuTo.cz",
+                                   get_contact_ack_email_html(doc.get("name")))
+
+
+def _strip_mongo(doc: dict) -> dict:
+    doc = dict(doc)
+    doc.pop("_id", None)
+    return doc
+
+
 @api_router.post("/bookings", response_model=Booking)
 @limiter.limit("5/minute;30/hour")
-async def create_booking(request: Request, booking_data: BookingCreate):
+async def create_booking(request: Request, booking_data: BookingCreate, background_tasks: BackgroundTasks):
+    # Idempotence: stejné client_request_id = stejná objednávka, žádné nové e-maily
+    rid = booking_data.client_request_id
+    if rid:
+        existing = await db.bookings.find_one({"client_request_id": rid}, {"_id": 0})
+        if existing:
+            logger.info(f"Duplicate booking submit ignored (client_request_id={rid})")
+            return Booking(**_strip_mongo(existing))
+
     booking = Booking(**booking_data.model_dump())
+    code = (booking_data.coupon_code or "").strip().upper()
+    booking.coupon_code = code or None
+    if code:
+        applied = await _redeem_coupon(code, booking.id)
+        if applied:
+            booking.coupon_discount_percent = applied.get("discount_percent", 5)
+
     doc = booking.model_dump()
-    
-    await db.bookings.insert_one(doc)
+    if not rid:
+        doc.pop("client_request_id", None)  # unikátní index je jen pro řetězce
+    try:
+        await db.bookings.insert_one(doc)
+    except DuplicateKeyError:
+        existing = await db.bookings.find_one({"client_request_id": rid}, {"_id": 0})
+        if existing:
+            return Booking(**_strip_mongo(existing))
+        raise
     logger.info(f"New booking created: {booking.id} for {booking.customer_name}")
 
     # Auto-capture the customer into the CRM (best-effort, must never block a booking)
@@ -802,63 +1095,7 @@ async def create_booking(request: Request, booking_data: BookingCreate):
     except Exception as e:
         logger.warning(f"Client auto-capture (booking) failed: {e}")
 
-    # Mark coupon as used if provided
-    if booking_data.coupon_code:
-        await db.coupons.update_one(
-            {"code": booking_data.coupon_code.upper()},
-            {"$set": {"used": True, "active": False}, "$inc": {"uses_count": 1}}
-        )
-        logger.info(f"Coupon {booking_data.coupon_code} marked as used for booking {booking.id}")
-    
-    # Add booking email to Resend Contacts (independent of email sending)
-    if resend and RESEND_API_KEY:
-        try:
-            contact_params = {
-                "email": booking.customer_email,
-                "first_name": booking.customer_name.split()[0] if booking.customer_name else "",
-                "last_name": " ".join(booking.customer_name.split()[1:]) if len(booking.customer_name.split()) > 1 else "",
-                "unsubscribed": False
-            }
-            await asyncio.to_thread(resend.Contacts.create, contact_params)
-            logger.info(f"Contact added to Resend: {booking.customer_email}")
-        except Exception as contact_error:
-            logger.warning(f"Could not add contact to Resend (may already exist): {str(contact_error)}")
-        
-        # Send customer confirmation email
-        try:
-            customer_params = {
-                "from": SENDER_EMAIL,
-                "to": [booking.customer_email],
-                "subject": "✓ Potvrzení rezervace - SeknuTo.cz",
-                "html": get_customer_email_html(booking)
-            }
-            await asyncio.to_thread(resend.Emails.send, customer_params)
-            logger.info(f"Customer confirmation email sent to {booking.customer_email}")
-        except Exception as e:
-            logger.error(f"Failed to send customer email: {str(e)}")
-        
-        # Send admin notification email (separate try block)
-        if ADMIN_EMAIL:
-            try:
-                admin_params = {
-                    "from": SENDER_EMAIL,
-                    "to": [ADMIN_EMAIL],
-                    "subject": f"🆕 Nová rezervace - {booking.customer_name}",
-                    "html": get_admin_email_html(booking)
-                }
-                await asyncio.to_thread(resend.Emails.send, admin_params)
-                logger.info(f"Admin notification email sent to {ADMIN_EMAIL}")
-            except Exception as e:
-                logger.error(f"Failed to send admin email: {str(e)}")
-    
-    # Add to Google Calendar (async, don't block response)
-    try:
-        event_id = await add_booking_to_google_calendar(booking)
-        if event_id:
-            logger.info(f"Booking added to Google Calendar: {event_id}")
-    except Exception as e:
-        logger.error(f"Failed to add to Google Calendar: {str(e)}")
-    
+    background_tasks.add_task(_notify_new_booking, booking)
     return booking
 
 # Bookings are read only through /api/admin/bookings (verify_admin). There is
@@ -926,7 +1163,15 @@ async def get_availability():
 
 @api_router.post("/contact")
 @limiter.limit("5/minute;30/hour")
-async def submit_contact_form(request: Request, form: ContactForm):
+async def submit_contact_form(request: Request, form: ContactForm, background_tasks: BackgroundTasks):
+    ok_message = "Děkujeme za zprávu! Brzy se vám ozveme."
+    rid = form.client_request_id
+    if rid:
+        existing = await db.contact_messages.find_one({"client_request_id": rid}, {"_id": 0})
+        if existing:
+            logger.info(f"Duplicate contact submit ignored (client_request_id={rid})")
+            return {"message": ok_message, "id": existing["id"]}
+
     doc = {
         "id": str(uuid.uuid4()),
         "name": form.name,
@@ -939,8 +1184,17 @@ async def submit_contact_form(request: Request, form: ContactForm):
         "created_at": datetime.now(timezone.utc).isoformat(),
         "status": "new"
     }
-    
-    await db.contact_messages.insert_one(doc)
+    if rid:
+        doc["client_request_id"] = rid
+
+    try:
+        await db.contact_messages.insert_one(doc)
+    except DuplicateKeyError:
+        existing = await db.contact_messages.find_one({"client_request_id": rid}, {"_id": 0})
+        if existing:
+            return {"message": ok_message, "id": existing["id"]}
+        raise
+    doc.pop("_id", None)
     logger.info(f"Contact form submitted by {form.name}")
 
     # Auto-capture the sender into the CRM (best-effort)
@@ -949,35 +1203,9 @@ async def submit_contact_form(request: Request, form: ContactForm):
                              ico=form.ico, company=form.company)
     except Exception as e:
         logger.warning(f"Client auto-capture (contact) failed: {e}")
-    
-    # Send admin notification
-    if resend and RESEND_API_KEY and ADMIN_EMAIL:
-        try:
-            params = {
-                "from": SENDER_EMAIL,
-                "to": [ADMIN_EMAIL],
-                "subject": f"Nová zpráva od {form.name} - SeknuTo.cz",
-                "html": emails.admin_contact(form.name, form.email, form.phone or "", form.message,
-                                             company=form.company, ico=form.ico),
-            }
-            await asyncio.to_thread(resend.Emails.send, params)
-        except Exception as e:
-            logger.error(f"Failed to send contact notification: {str(e)}")
-    
-    # Auto-reply to customer
-    if resend and RESEND_API_KEY:
-        try:
-            await asyncio.to_thread(resend.Emails.send, {
-                "from": SENDER_EMAIL,
-                "to": [form.email],
-                "subject": "Přijali jsme vaši zprávu – SeknuTo.cz",
-                "html": get_contact_ack_email_html(form.name),
-            })
-            logger.info(f"Contact auto-reply sent to {form.email}")
-        except Exception as e:
-            logger.error(f"Contact auto-reply failed (non-critical): {str(e)}")
-    
-    return {"message": "Děkujeme za zprávu! Brzy se vám ozveme.", "id": doc["id"]}
+
+    background_tasks.add_task(_notify_new_contact, doc)
+    return {"message": ok_message, "id": doc["id"]}
 
 @api_router.post("/subscribe")
 @limiter.limit("5/minute;20/hour")
@@ -1013,6 +1241,9 @@ async def subscribe_email(request: Request, data: EmailSubscription, background_
             "discount_percent": 5,
             "email": data.email,
             "used": False,
+            "active": True,
+            "single_use": True,
+            "uses_count": 0,
             "created_at": datetime.now(timezone.utc).isoformat()
         })
         logger.info(f"New subscriber: {data.email}, coupon: {coupon_code}")
@@ -1092,10 +1323,10 @@ async def validate_coupon(request: Request, data: CouponValidation):
     
     if not coupon:
         raise HTTPException(status_code=404, detail="Neplatný slevový kód")
-    
-    # Check if coupon is used (used=True) or deactivated (active=False)
-    if coupon.get("used") or not coupon.get("active"):
-        raise HTTPException(status_code=400, detail="Tento kupón již byl použit")
+
+    problem = _coupon_problem(coupon)
+    if problem:
+        raise HTTPException(status_code=400, detail=problem)
     
     return {
         "valid": True,
@@ -1112,7 +1343,7 @@ async def create_voucher(voucher_data: VoucherCreate, request: Request):
     # Check if code already exists
     existing = await db.vouchers.find_one({"code": voucher_data.code.upper()}) if voucher_data.code else None
     if existing:
-        raise HTTPException(status_code=400, detail="Voucher code already exists")
+        raise HTTPException(status_code=400, detail="Kód poukazu již existuje")
     
     voucher = Voucher(
         code=(voucher_data.code.upper() if voucher_data.code else generate_coupon_code()),
@@ -1154,6 +1385,17 @@ async def list_vouchers(request: Request):
     vouchers = await db.vouchers.find({}, {"_id": 0}).to_list(1000)
     return vouchers
 
+VOUCHER_MSG = {
+    "inactive": "Poukaz není aktivní",
+    "expired": "Platnost poukazu vypršela",
+    "exhausted": "Poukaz už byl vyčerpán",
+}
+
+
+def _voucher_status_msg(status: str) -> str:
+    return VOUCHER_MSG.get(status, "Tento poukaz už není platný")
+
+
 @api_router.get("/vouchers/{code}")
 @limiter.limit("30/minute")
 async def get_voucher(request: Request, code: str):
@@ -1161,7 +1403,7 @@ async def get_voucher(request: Request, code: str):
     voucher = await db.vouchers.find_one({"code": code.upper()}, {"_id": 0})
     
     if not voucher:
-        raise HTTPException(status_code=404, detail="Voucher not found")
+        raise HTTPException(status_code=404, detail="Poukaz nenalezen")
     
     # Check if valid
     now = datetime.now(timezone.utc)
@@ -1173,17 +1415,17 @@ async def get_voucher(request: Request, code: str):
     
     if voucher['status'] != 'active':
         is_valid = False
-        validation_error = f"Voucher is {voucher['status']}"
+        validation_error = _voucher_status_msg(voucher['status'])
     elif now < valid_from:
         is_valid = False
-        validation_error = "Voucher not yet valid"
+        validation_error = "Poukaz zatím není platný"
     elif now > valid_until:
         is_valid = False
-        validation_error = "Voucher expired"
+        validation_error = VOUCHER_MSG["expired"]
         await db.vouchers.update_one({"id": voucher['id']}, {"$set": {"status": "expired"}})
     elif voucher.get('uses_count', 0) >= voucher.get('max_uses', 1):
         is_valid = False
-        validation_error = "Voucher exhausted"
+        validation_error = VOUCHER_MSG["exhausted"]
         await db.vouchers.update_one({"id": voucher['id']}, {"$set": {"status": "exhausted"}})
     
     # Format discount display
@@ -1214,18 +1456,18 @@ async def claim_voucher(request: Request, code: str):
     voucher = await db.vouchers.find_one({"code": code.upper()}, {"_id": 0})
     
     if not voucher:
-        raise HTTPException(status_code=404, detail="Voucher not found")
+        raise HTTPException(status_code=404, detail="Poukaz nenalezen")
     
     # Validate
     now = datetime.now(timezone.utc)
     valid_until = datetime.fromisoformat(voucher['valid_until'].replace('Z', '+00:00'))
     
     if voucher['status'] != 'active':
-        raise HTTPException(status_code=400, detail=f"Voucher is {voucher['status']}")
+        raise HTTPException(status_code=400, detail=_voucher_status_msg(voucher['status']))
     if now > valid_until:
-        raise HTTPException(status_code=400, detail="Voucher expired")
+        raise HTTPException(status_code=400, detail=VOUCHER_MSG["expired"])
     if voucher.get('uses_count', 0) >= voucher.get('max_uses', 1):
-        raise HTTPException(status_code=400, detail="Voucher exhausted")
+        raise HTTPException(status_code=400, detail=VOUCHER_MSG["exhausted"])
     
     logger.info(f"Voucher claimed: {code}")
     
@@ -1257,8 +1499,8 @@ async def redeem_voucher(request: Request, code: str, booking_id: str, discount_
         # Check if voucher exists at all for a better error message
         existing = await db.vouchers.find_one({"code": code.upper()})
         if not existing:
-            raise HTTPException(status_code=404, detail="Voucher not found")
-        raise HTTPException(status_code=400, detail="Voucher nelze uplatnit – již byl použit, expiroval nebo je neaktivní")
+            raise HTTPException(status_code=404, detail="Poukaz nenalezen")
+        raise HTTPException(status_code=400, detail="Poukaz nelze uplatnit – již byl použit, expiroval nebo je neaktivní")
 
     # After increment, check if now exhausted
     # find_one_and_update returns doc BEFORE update when return_document not AFTER
@@ -1314,7 +1556,7 @@ async def delete_voucher(code: str, request: Request):
     )
     
     if result.modified_count == 0:
-        raise HTTPException(status_code=404, detail="Voucher not found")
+        raise HTTPException(status_code=404, detail="Poukaz nenalezen")
     
     return {"message": "Voucher deactivated"}
 
@@ -2882,6 +3124,7 @@ class CouponCreate(BaseModel):
     code: Optional[str] = None  # auto-generated if empty
     discount_percent: int
     description: Optional[str] = ""
+    max_uses: Optional[int] = None  # None = neomezeně (kampaňový kód)
 
 @api_router.post("/admin/coupons")
 async def admin_create_coupon(data: CouponCreate, request: Request):
@@ -2896,6 +3139,8 @@ async def admin_create_coupon(data: CouponCreate, request: Request):
         "discount_percent": data.discount_percent,
         "description": data.description or f"Sleva {data.discount_percent}%",
         "uses_count": 0,
+        "max_uses": data.max_uses if data.max_uses and data.max_uses > 0 else None,
+        "single_use": False,
         "created_at": datetime.now(timezone.utc).isoformat(),
         "active": True,
     }
@@ -2913,8 +3158,13 @@ async def admin_get_coupons(request: Request):
 async def admin_update_coupon(code: str, request: Request):
     await verify_admin(request)
     body = await request.json()
-    allowed = {"discount_percent", "description", "active"}
+    allowed = {"discount_percent", "description", "active", "max_uses"}
     update = {k: v for k, v in body.items() if k in allowed}
+    if "max_uses" in update:
+        try:
+            update["max_uses"] = int(update["max_uses"]) if update["max_uses"] not in (None, "", 0) else None
+        except (TypeError, ValueError):
+            raise HTTPException(status_code=400, detail="Počet použití musí být číslo")
     if "discount_percent" in update:
         try:
             update["discount_percent"] = int(update["discount_percent"])
@@ -3111,6 +3361,13 @@ async def startup_db_client():
         await db.vouchers.create_index("code", unique=True, sparse=True)
         await db.vouchers.create_index("status")
         await db.coupons.create_index("code", unique=True, sparse=True)
+        # Idempotence odeslání formulářů (jen dokumenty, které ID mají)
+        await db.bookings.create_index(
+            "client_request_id", unique=True,
+            partialFilterExpression={"client_request_id": {"$type": "string"}})
+        await db.contact_messages.create_index(
+            "client_request_id", unique=True,
+            partialFilterExpression={"client_request_id": {"$type": "string"}})
         await db.admin_sessions.create_index("token", unique=True)
         await db.admin_sessions.create_index(
             "created_at",
@@ -3138,6 +3395,10 @@ async def startup_db_client():
         logger.info("Gallery indexes created successfully")
     except Exception as e:
         logger.warning(f"Gallery index creation warning (may already exist): {str(e)}")
+
+@app.on_event("startup")
+async def notification_config_check():
+    check_notification_config()
 
 @app.on_event("startup")
 async def seed_blog():

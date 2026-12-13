@@ -115,7 +115,7 @@ const EmailPopup = () => {
                   <Sparkles className="w-8 h-8 text-[#3FA34D]" />
                 </div>
                 <h3 className="text-xl font-bold text-white mb-1" style={{ fontFamily: 'Poppins, sans-serif' }}>
-                  Sleva 5% pro vás!
+                  Sleva 5 % pro vás!
                 </h3>
                 <p className="text-white/80 text-sm">
                   Na první objednávku
