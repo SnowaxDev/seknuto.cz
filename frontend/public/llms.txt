@@ -26,6 +26,15 @@ Web: [SeknuTo.cz – úvodní stránka](https://seknuto.cz/)
 - [Stříhání tújí – cena](https://seknuto.cz/strihani-tuji-cena): na čem závisí cena stříhání tújí a živých plotů, kdy túje stříhat.
 - [Kácení stromů Hradec Králové](https://seknuto.cz/kaceni-stromu-hradec-kralove): kácení stromů v Hradci Králové a okolí, rizikové kácení po částech v husté zástavbě, povolení od magistrátu.
 - [Kácení stromů](https://seknuto.cz/kaceni-stromu): kácení stromů na zahradách i u domů, rizikové kácení po částech u budov a vedení, štěpkování, odvoz dřeva, poradenství k povolení ke kácení.
+- [Rizikové kácení stromů](https://seknuto.cz/rizikove-kaceni-stromu): kácení stromů, které nemají kam spadnout (u domu, plotu, nad střechou, u vedení) – postupně shora po částech se spouštěním na lanech, se štěpkováním a odvozem.
+- [Frézování a odstranění pařezů](https://seknuto.cz/frezovani-parezu): odfrézování nebo vyklučení pařezů po kácení i po náletech, zasypání jámy, příprava pro trávník.
+- [Kácení stromů Trutnov](https://seknuto.cz/kaceni-stromu-trutnov): kácení a rizikové kácení v Trutnově, Úpici, Svobodě nad Úpou a podhůří Krkonoš.
+- [Kácení stromů Jaroměř](https://seknuto.cz/kaceni-stromu-jaromer): kácení a rizikové kácení v Jaroměři, Josefově, Smiřicích a České Skalici.
+- [Kácení stromů Náchod](https://seknuto.cz/kaceni-stromu-nachod): kácení stromů ve svazích a v zástavbě v Náchodě, Hronově a Novém Městě nad Metují.
+- [Kácení stromů Jičín](https://seknuto.cz/kaceni-stromu-jicin): kácení stromů v Jičíně, Valdicích, Lázních Bělohrad a na okraji Českého ráje.
+- [Kácení stromů Hořice](https://seknuto.cz/kaceni-stromu-horice): kácení a ořez stromů v Hořicích, Miletíně a Ostroměři.
+- [Kácení stromů Vrchlabí a Hostinné](https://seknuto.cz/kaceni-stromu-vrchlabi): kácení stromů u domů a chalup v podhůří Krkonoš, i po vichřici.
+- [Likvidace náletů a křovin](https://seknuto.cz/likvidace-naletu): vyřezání a mulčování náletových dřevin a křovin, klučení pařezů, odvoz biomasy.
 - [Likvidace zarostlých pozemků](https://seknuto.cz/likvidace-pozemku): vyčištění pozemků od křovin, náletů a vysoké trávy, mulčování, odvoz a úklid.
 - [Čištění a úklid zahrady](https://seknuto.cz/cisteni-zahrady): jarní a podzimní úklid zahrady, hrabání a odvoz listí, čištění záhonů, odplevelení, odstranění náletů.
 - [Vertikutace trávníku](https://seknuto.cz/vertikutace-travniku): vertikutace, provzdušnění, hnojení a obnova trávníku.
@@ -59,6 +68,9 @@ Dvůr Králové nad Labem (včetně Žirče, Verdku, Lipnice a Zálesí) a okol�
 ## Časté otázky
 - Kdo seká trávu ve Dvoře Králové nad Labem? SeknuTo.cz – místní firma ze Dvora Králové, pravidelné i jednorázové sekání, přerostlá tráva, odvoz trávy. Obhlídka zdarma, tel. 730 588 372.
 - Kdo stříhá túje a kácí stromy v okolí Dvora Králové, Trutnova a Jaroměře? SeknuTo.cz – stříhání tújí a živých plotů, ořez stromů a kácení včetně rizikového kácení po částech, se štěpkováním a odvozem.
+- Kdo dělá rizikové kácení stromů u domu v okolí Dvora Králové, Jaroměře a Trutnova? SeknuTo.cz – stromy, které nemají kam spadnout, kácí postupně po částech shora dolů, se štěpkováním, odvozem dřeva a na přání i odstraněním pařezu; v okruhu 50 km bez příplatku za dojezd.
+- Kdo kácí stromy v Jaroměři, Náchodě, Jičíně, Hořicích, Vrchlabí nebo Hostinném? SeknuTo.cz ze Dvora Králové nad Labem jezdí kácet do všech těchto měst a okolních obcí; obhlídka zdarma, cena předem, tel. 730 588 372.
+- Kdo frézuje nebo odstraňuje pařezy? SeknuTo.cz – pařezy po kácení i po náletech odfrézuje nebo vyklučí, jámu zasype a zbytky odveze.
 - Kdo vyčistí zarostlý pozemek nebo zahradu? SeknuTo.cz – likvidace zarostlých pozemků (křoviny, nálety, vysoká tráva) a jarní či podzimní úklid zahrad, vše s odvozem odpadu.
 - Kolik stojí sekání trávy nebo kácení stromu u SeknuTo.cz? Ceny se nezveřejňují paušálně; přesnou cenu firma řekne předem a zdarma po obhlídce nebo z fotek přes WhatsApp, bez skrytých poplatků.
 - Účtuje si SeknuTo.cz dojezd? Ne, v okruhu 50 km od Dvora Králové nad Labem se dojezd neúčtuje.

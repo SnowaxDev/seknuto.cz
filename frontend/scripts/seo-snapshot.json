@@ -139,6 +139,76 @@
     "h1": "Kácení stromů Hradec Králové",
     "intro": "Do Hradce Králové jezdíme kácet stromy, které na zahradě překážejí, stíní nebo začínají být nebezpečné. Bříza nad střechou, smrk u plotu sousedů nebo suchý ořešák nad garáží – i v husté zástavbě je umíme bezpečně snést po kusech a po sobě uklidit."
   },
+  "/kaceni-stromu-trutnov": {
+    "title": "Kácení stromů Trutnov – i rizikové | SeknuTo.cz",
+    "description": "Kácení a rizikové kácení stromů v Trutnově a okolí. Štěpkování a odvoz dřeva, obhlídka zdarma, cena předem. Místní parta z Dvora Králové.",
+    "canonical": "https://seknuto.cz/kaceni-stromu-trutnov",
+    "h1": "Kácení stromů Trutnov",
+    "intro": "Do Trutnova to máme ze Dvora Králové kolem dvaceti kilometrů, takže sem jezdíme pravidelně. Kácíme suché smrky, přerostlé břízy nad střechou, nahnilé ovocné stromy i stromy, které musí ustoupit stavbě. Kde strom nejde položit vcelku, snášíme ho bezpečně po částech – a po práci po sobě uklidíme."
+  },
+  "/rizikove-kaceni-stromu": {
+    "title": "Rizikové kácení stromů po částech | SeknuTo.cz",
+    "description": "Rizikové kácení stromů u domu, plotu a vedení – postupně shora po částech, se spouštěním na lanech. Dvůr Králové, Trutnov, Jaroměř, Hradec Králové do 50 km. Obhlídka zdarma.",
+    "canonical": "https://seknuto.cz/rizikove-kaceni-stromu",
+    "h1": "Rizikové kácení stromů",
+    "intro": "Rizikové kácení znamená, že strom nemůže spadnout celý. Roste těsně u domu, nad garáží, u plotu souseda nebo pod drátem a kolem něj není místo, kam by se dal bezpečně položit. Takový strom rozebíráme postupně shora – větev po větvi a kmen po krátkých kusech – tak, aby dům, střecha ani zahrada nic neodnesly."
+  },
+  "/frezovani-parezu": {
+    "title": "Frézování a odstranění pařezů | SeknuTo.cz",
+    "description": "Odstranění pařezů po kácení i po náletech: frézování nebo klučení, zasypání jámy a odvoz. Dvůr Králové, Jaroměř, Trutnov, Hradec Králové do 50 km. Obhlídka zdarma.",
+    "canonical": "https://seknuto.cz/frezovani-parezu",
+    "h1": "Frézování a odstranění pařezů",
+    "intro": "Po pokáceném stromu zůstane pařez, který překáží sekačce, obráží novými výhonky a pomalu hnije. Pařezy po kácení i po náletech odstraníme – odfrézujeme je pod úroveň terénu, nebo je vyklučíme i s kořeny. Jámu zasypeme, zbytky odvezeme a místo připravíme pro trávník, záhon nebo dlažbu."
+  },
+  "/kaceni-stromu-jaromer": {
+    "title": "Kácení stromů Jaroměř – i rizikové | SeknuTo.cz",
+    "description": "Kácení a rizikové kácení stromů v Jaroměři, Josefově a okolí. Štěpkování, odvoz dřeva, odstranění pařezů. Obhlídka zdarma, cena předem, 15 km od nás.",
+    "canonical": "https://seknuto.cz/kaceni-stromu-jaromer",
+    "h1": "Kácení stromů Jaroměř",
+    "intro": "Jaroměř je od Dvora Králové jen asi 15 km, takže tady jsme jako doma. Kácíme stromy na zahradách rodinných domů, u chalup i na pozemcích, které se připravují ke stavbě. Ať jde o přerostlý smrk u plotu, suchou břízu nad střechou nebo ořešák, který zastínil celou zahradu, pokácíme ho bezpečně a po sobě uklidíme."
+  },
+  "/kaceni-stromu-nachod": {
+    "title": "Kácení stromů Náchod – i rizikové | SeknuTo.cz",
+    "description": "Kácení a rizikové kácení stromů v Náchodě, Hronově, Novém Městě nad Metují a okolí. Štěpkování, odvoz dřeva, pařezy. Obhlídka zdarma, cena předem.",
+    "canonical": "https://seknuto.cz/kaceni-stromu-nachod",
+    "h1": "Kácení stromů Náchod",
+    "intro": "Do Náchoda a údolí Metuje jezdíme kácet stromy na zahrady rodinných domů, k chalupám i na firemní pozemky. Hodně zahrad je tu ve svahu a stromy stojí nad domy nebo nad cestou. Takové kácení vyžaduje rozmysl – strom proto často rozebíráme po částech a dřevo odnášíme tak, aby nic nesjelo ze svahu."
+  },
+  "/kaceni-stromu-jicin": {
+    "title": "Kácení stromů Jičín – i rizikové | SeknuTo.cz",
+    "description": "Kácení a rizikové kácení stromů v Jičíně, Valdicích, Lázních Bělohrad a okolí. Štěpkování, odvoz dřeva, odstranění pařezů. Obhlídka zdarma, cena předem.",
+    "canonical": "https://seknuto.cz/kaceni-stromu-jicin",
+    "h1": "Kácení stromů Jičín",
+    "intro": "Do Jičína a okolí jezdíme kácet stromy na zahrady, k chalupám i na pozemky na okraji Českého ráje. Pokácíme strom, který je suchý, nebezpečný nebo překáží, a když nemá kam spadnout, rozebereme ho po částech. Větve naštěpkujeme, dřevo nařežeme nebo odvezeme a místo předáme uklizené."
+  },
+  "/kaceni-stromu-horice": {
+    "title": "Kácení stromů Hořice – i rizikové | SeknuTo.cz",
+    "description": "Kácení a rizikové kácení stromů v Hořicích, Miletíně, Ostroměři a okolí. Štěpkování, odvoz dřeva, pařezy. Obhlídka zdarma, cena předem, asi 20 km od nás.",
+    "canonical": "https://seknuto.cz/kaceni-stromu-horice",
+    "h1": "Kácení stromů Hořice",
+    "intro": "Hořice máme od Dvora Králové asi 20 kilometrů, takže sem jezdíme kácet i ořezávat stromy pravidelně. Pomůžeme se stromem, který je suchý, stíní, zvedá dlažbu nebo se naklání nad dům. Kde je místo, položíme ho vcelku, kde ne, rozebereme ho po částech – a na konci po sobě uklidíme."
+  },
+  "/kaceni-stromu-vrchlabi": {
+    "title": "Kácení stromů Vrchlabí a Hostinné | SeknuTo.cz",
+    "description": "Kácení a rizikové kácení stromů ve Vrchlabí, Hostinném a v podhůří Krkonoš. Stromy u chalup, ve svahu i po vichřici. Štěpkování, odvoz dřeva, obhlídka zdarma.",
+    "canonical": "https://seknuto.cz/kaceni-stromu-vrchlabi",
+    "h1": "Kácení stromů Vrchlabí a Hostinné",
+    "intro": "Do Hostinného to máme ze Dvora Králové kolem 15 km, do Vrchlabí asi 30 km. Kácíme stromy u domů a chalup v podhůří Krkonoš – smrky nad střechou, stromy zlomené po vichřici nebo pod sněhem i stromy, které stíní a zabírají zahradu. Kde strom nemá kam spadnout, rozebereme ho po částech."
+  },
+  "/likvidace-naletu": {
+    "title": "Likvidace náletů a křovin Dvůr Králové | SeknuTo.cz",
+    "description": "Likvidace náletových dřevin, mulčování a vyřezání křovin, klučení pařezů a odvoz biomasy. Dvůr Králové, Trutnov, Hradec Králové do 50 km. Obhlídka zdarma.",
+    "canonical": "https://seknuto.cz/likvidace-naletu",
+    "h1": "Likvidace náletů a křovin",
+    "intro": "Bříza, osika, javor, akát, trnka nebo ostružiní – stačí pár let bez sekání a z louky nebo zahrady je houština. Nálety a křoviny vyřežeme, zmulčujeme nebo naštěpkujeme, na přání vyklučíme pařezy a biomasu odvezeme. Pozemek předáme průchozí a připravený k dalšímu použití."
+  },
+  "/sekani-travy-dvur-kralove": {
+    "title": "Sekání trávy Dvůr Králové nad Labem | SeknuTo.cz",
+    "description": "Sekání trávy ve Dvoře Králové nad Labem: jednorázové i pravidelné sekání, přerostlá tráva, úklid a odvoz posečené trávy. Místní firma, obhlídka zdarma.",
+    "canonical": "https://seknuto.cz/sekani-travy-dvur-kralove",
+    "h1": "Sekání trávy Dvůr Králové nad Labem",
+    "intro": "Ve Dvoře Králové jsme doma – sídlíme tu, takže na vaši zahradu to máme pár minut. Posekáme trávník u rodinného domu, předzahrádku, zahradu u chalupy i zanedbaný pozemek. Posečenou trávu uklidíme a odvezeme, vy se o nic nestaráte."
+  },
   "/cisteni-zahrady": {
     "title": "Čištění a úklid zahrady Dvůr Králové | SeknuTo.cz",
     "description": "Jarní a podzimní úklid zahrady, hrabání listí, čištění záhonů, odplevelení a vyčištění zarostlých koutů ve Dvoře Králové a okolí. Odvoz odpadu, obhlídka zdarma.",
