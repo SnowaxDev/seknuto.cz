@@ -95,7 +95,7 @@ const SHOWCASE_DIR = path.join(__dirname, '..', 'public', 'realizace');
 // Do src/, ne do public/: homepage ho naimportuje při buildu, takže sekce je
 // v HTML hned od prvního vykreslení – bez načítání, prázdného místa a CLS.
 const SHOWCASE_FILE = path.join(__dirname, '..', 'src', 'data', 'showcase.json');
-const SHOWCASE_WIDTHS = [480, 768, 1200];
+const SHOWCASE_WIDTHS = [320, 480, 768, 1200];
 const SHOWCASE_MAX = 3;
 // Pořadí podle zadání: túje / živý plot, zarostlý pozemek, přerostlá tráva
 const SHOWCASE_PREFERENCES = [

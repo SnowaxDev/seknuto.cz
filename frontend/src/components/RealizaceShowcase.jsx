@@ -19,7 +19,8 @@ const srcSet = (variants) => Object.entries(variants)
   .map(([w, url]) => `${url} ${w}w`)
   .join(', ');
 
-const SIZES = '(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw';
+// Skutečná šířka karty: 3 sloupce v max-w-7xl (~395 px), 2 sloupce, mobil
+const SIZES = '(min-width: 1280px) 395px, (min-width: 1024px) 31vw, (min-width: 640px) 48vw, calc(100vw - 32px)';
 
 const RealizaceShowcase = () => {
   if (!Array.isArray(SHOWCASE) || SHOWCASE.length === 0) return null;

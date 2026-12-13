@@ -12,7 +12,7 @@ const Footer = () => {
           {/* Brand */}
           <div className="lg:col-span-1">
             <Link to="/" className="flex items-center gap-2 mb-4" data-testid="footer-logo">
-              <img src="/logo.png" alt="SeknuTo.cz – zahradnické služby" width="40" height="40" className="w-10 h-10" />
+              <img src="/logo.webp" alt="SeknuTo.cz – zahradnické služby" width="40" height="40" className="w-10 h-10" />
               <span className="font-bold text-xl" style={{ fontFamily: 'Poppins, sans-serif' }}>
                 SeknuTo<span className="text-[#3FA34D]">.cz</span>
               </span>

@@ -115,7 +115,7 @@ const PartnersSection = () => {
                   <div className="flex items-center justify-between mb-3">
                     <Quote className="w-8 h-8 text-[#3FA34D]" aria-hidden="true" />
                     {p.rating && (
-                      <span className="flex items-center gap-0.5" aria-label={`Hodnocení ${p.rating} z 5`}>
+                      <span className="flex items-center gap-0.5" role="img" aria-label={`Hodnocení ${p.rating} z 5`}>
                         {[...Array(5)].map((_, i) => (
                           <Star key={i} className={`w-4 h-4 ${i < p.rating ? 'fill-amber-400 text-amber-400' : 'text-amber-200'}`} aria-hidden="true" />
                         ))}

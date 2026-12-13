@@ -25,7 +25,7 @@ const Header = () => {
         <div className="flex items-center justify-between h-16 md:h-20">
           {/* Logo */}
           <Link to="/" className="flex items-center gap-2" data-testid="header-logo">
-            <img src="/logo.png" alt="SeknuTo.cz – zahradnické služby" width="40" height="40" className="w-10 h-10" />
+            <img src="/logo.webp" alt="SeknuTo.cz – zahradnické služby" width="40" height="40" className="w-10 h-10" />
             <span className="font-bold text-xl text-[#222222]" style={{ fontFamily: 'Poppins, sans-serif' }}>
               SeknuTo<span className="text-[#3FA34D]">.cz</span>
             </span>
