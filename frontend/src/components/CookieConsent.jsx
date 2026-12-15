@@ -66,11 +66,11 @@ const CookieConsent = () => {
   const row = { display: 'flex', alignItems: 'flex-start', gap: 8, fontSize: 12, lineHeight: 1.45, color: 'var(--fg-2)', cursor: 'pointer' };
   const check = { marginTop: 2, accentColor: 'var(--g)', flex: 'none' };
   const strong = { color: 'var(--fg)', fontWeight: 600 };
-  const btn = { flex: '1 1 7rem', minHeight: 44, padding: '0 14px', fontSize: 14 };
+  const btn = { minHeight: 44, padding: '0 14px', fontSize: 14 };
 
   return (
     <div
-      className="cookie-consent"
+      className={`cookie-consent${showSettings ? ' is-settings' : ''}`}
       style={panel}
       role="dialog"
       aria-live="polite"
@@ -79,8 +79,8 @@ const CookieConsent = () => {
     >
       <div style={{ maxWidth: '48rem', margin: '0 auto' }}>
         <p style={{ margin: 0, fontSize: 13, lineHeight: 1.45, color: 'var(--fg-2)' }}>
-          Cookies používáme k měření návštěvnosti a vyhodnocení reklamy. Bez souhlasu se
-          nic takového neukládá.{' '}
+          Cookies používáme k měření návštěvnosti a vyhodnocení reklamy, jen s vaším
+          souhlasem.{' '}
           <Link to="/gdpr#cookies" className="b-link" style={{ fontWeight: 500 }}>Více informací</Link>
         </p>
 
@@ -113,7 +113,7 @@ const CookieConsent = () => {
           </div>
         )}
 
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>
+        <div className="cc-actions">
           <button
             type="button"
             onClick={() => decide({ analytics: true, marketing: true })}
@@ -146,7 +146,7 @@ const CookieConsent = () => {
             <button
               type="button"
               onClick={() => setShowSettings(true)}
-              className="b-btn sm"
+              className="b-btn sm cc-link"
               style={{ ...btn, background: 'transparent', color: 'var(--fg-2)', textDecoration: 'underline', textUnderlineOffset: 3 }}
               data-testid="consent-settings"
             >
