@@ -102,7 +102,7 @@ export function GdprPage() {
       <Layout
         testId="legal-gdpr"
         keyword="Ochrana osobních údajů"
-        title={<>a cookies – <em>přehledně.</em></>}
+        title={<>Údaje a cookies – <em>přehledně.</em></>}
         lead="Srozumitelně: jaké údaje od vás máme, proč, jak dlouho a co s nimi můžete udělat."
       >
         <Section id="spravce" title="Kdo údaje zpracovává">

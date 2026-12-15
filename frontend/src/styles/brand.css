@@ -121,7 +121,7 @@ a.b-chip:hover,button.b-chip:hover{box-shadow:inset 0 0 0 1.5px var(--g);color:v
 @media (max-width:1024px){.b-grid-4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:960px){.b-grid-3{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:720px){.b-grid-2,.b-grid-4{grid-template-columns:minmax(0,1fr)}}
-.b-split{display:grid;grid-template-columns:1fr 1fr;gap:clamp(32px,6vw,90px);align-items:center}
+.b-split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,6vw,90px);align-items:center}
 @media (max-width:900px){.b-split{grid-template-columns:minmax(0,1fr)}}
 .b-media{position:relative;border-radius:var(--r);overflow:hidden;background:var(--bg-3)}
 .b-media img{width:100%;height:100%;object-fit:cover;display:block}
@@ -528,3 +528,5 @@ body.site-theme{
   .cookie-consent.is-settings .cc-actions>button{flex:1 1 7rem}
 }
 @media (max-width:340px){.cc-actions{flex-wrap:wrap}.cc-actions>button{flex:1 1 7rem}}
+/* Desktop: plovoucí WhatsApp bublina vpravo dole nesmí na konci stránky zakrýt odkazy v patičce. */
+@media (min-width:768px){.b-ftr .legal{padding-right:84px}}

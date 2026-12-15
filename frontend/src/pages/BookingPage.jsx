@@ -557,7 +557,7 @@ const BookingPage = () => {
       <PageHero
         crumbs={[{ name: 'Nezávazná poptávka' }]}
         keyword="Nezávazná poptávka"
-        title={<>na sekání trávy a péči o zahradu – <em>zdarma.</em></>}
+        title={<>Sekání trávy a péče o zahradu – <em>zdarma.</em></>}
         lead="Vyberte službu a nechte nám kontakt. Ozveme se do 24 hodin, prohlídka i nacenění jsou zdarma a cenu znáte předem – Dvůr Králové a okolí do 50 km."
         ctas={false}
         grass={false}
@@ -585,7 +585,7 @@ const BookingPage = () => {
                   >
                     {currentStep > step.num ? <Check className="w-4 h-4" /> : step.num}
                   </div>
-                  <span className={`text-[10px] mt-1 hidden sm:block ${
+                  <span className={`text-xs mt-1 hidden sm:block ${
                     currentStep >= step.num ? 'text-[#3FA34D] font-medium' : 'text-gray-400'
                   }`}>{step.title}</span>
                 </div>

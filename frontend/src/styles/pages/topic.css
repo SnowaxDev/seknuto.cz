@@ -17,6 +17,11 @@
 
 /* Boční výzva je pod článkem – tlačítka přes celou šířku karty. */
 .topic-page .topic-aside .b-btn { display: flex; width: 100%; }
+/* V úzkém bočním sloupci (desktop) se dlouhý popisek tlačítka zalomí, místo aby se usekl. */
+.topic-page .topic-aside .b-btn {
+  white-space: normal; text-align: center; justify-content: center;
+  line-height: 1.25; height: auto; min-height: 48px; padding: 12px 18px;
+}
 
 /* Štítky souvisejících stránek a měst – dotykový cíl aspoň 44 px. */
 .topic-page .b-chips a.b-chip { min-height: 44px; }
