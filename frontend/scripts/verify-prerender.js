@@ -20,6 +20,8 @@ const MIN_TEXT = Number(process.env.PRERENDER_MIN_TEXT || 1500);
 // bez patičky – má H1 a popisky polí, ale 1 500 znaků mít nemůže a mít nemá.
 // I tak nižší práh spolehlivě chytí to podstatné: prázdný #root.
 const BLOG_MIN_TEXT = 800;
+// Detail realizace: fotky + krátký popis, text je přirozeně kratší (hlídáme prázdný #root).
+const GALLERY_MIN_TEXT = 400;
 const MAX_HTML = 500 * 1024;
 const MIN_OVERRIDES = {
   '/rezervace': 400,
@@ -30,7 +32,7 @@ const MIN_OVERRIDES = {
   '/blog': 1000,
 };
 
-// Stejné routy jako prerender (statické výslovně + články blogu ze snapshotu),
+// Stejné routy jako prerender (statické výslovně + články blogu a realizace ze snapshotu),
 // aby kontrola odhalila i stránku, která se vůbec nevygenerovala.
 const { allRoutes } = require('./routes');
 const ROUTES = allRoutes(BUILD_DIR);
@@ -74,7 +76,7 @@ function check(route) {
   const h1 = /<h1[\s>]/i.test(inner);
   if (!text) return { route, ok: false, reason: '#root je prázdný', length: 0 };
   // Krátký článek blogu je v pořádku – hlídáme hlavně prázdný #root.
-  const min = MIN_OVERRIDES[route] ?? (route.startsWith('/blog/') ? BLOG_MIN_TEXT : MIN_TEXT);
+  const min = MIN_OVERRIDES[route] ?? (route.startsWith('/blog/') ? BLOG_MIN_TEXT : route.startsWith('/nase-prace/') ? GALLERY_MIN_TEXT : MIN_TEXT);
   if (text.length < min) return { route, ok: false, reason: `jen ${text.length} znaků textu (min. ${min})`, length: text.length };
   if (!h1) return { route, ok: false, reason: 'v #root chybí H1', length: text.length };
   const titles = html.match(/<title[^>]*>[\s\S]*?<\/title>/gi) || [];

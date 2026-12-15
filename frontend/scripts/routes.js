@@ -83,8 +83,27 @@ function blogRoutes(buildDir) {
     .map((slug) => `/blog/${slug}`);
 }
 
-function allRoutes(buildDir) {
-  return [...STATIC_ROUTES, ...blogRoutes(buildDir)];
+// Detaily realizací (/nase-prace/{slug}). Jsou v sitemap.xml, takže musí mít
+// vlastní HTML – jinak Vercel na jejich adrese vrátí homepage (cizí title
+// i canonical) a Google je bere jako duplikát úvodní stránky. Stránka si data
+// při prerenderu vezme ze stejného snapshotu (build/data/gallery.json).
+function galleryRoutes(buildDir) {
+  let list = [];
+  try {
+    list = JSON.parse(fs.readFileSync(path.join(buildDir, 'data', 'gallery.json'), 'utf8'));
+  } catch (e) {
+    return [];
+  }
+  if (!Array.isArray(list)) return [];
+  return [...new Set(list
+    .filter((p) => p && p.title)
+    .map((p) => safeSlug(p.slug || p.id))
+    .filter((slug) => slug && !slug.startsWith('sample-')))]
+    .map((slug) => `/nase-prace/${slug}`);
 }
 
-module.exports = { STATIC_ROUTES, blogRoutes, allRoutes, safeSlug };
+function allRoutes(buildDir) {
+  return [...STATIC_ROUTES, ...blogRoutes(buildDir), ...galleryRoutes(buildDir)];
+}
+
+module.exports = { STATIC_ROUTES, blogRoutes, galleryRoutes, allRoutes, safeSlug };

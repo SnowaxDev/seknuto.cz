@@ -164,7 +164,7 @@ const inlineArrow = { width: 16, height: 16, flex: 'none' };
 const ServicesPage = () => (
   <div data-testid="services-page">
     <SEOHead
-      title="Zahradnické služby Dvůr Králové – sekání, kácení | SeknuTo.cz"
+      title="Zahradnické služby Dvůr Králové a okolí | SeknuTo.cz"
       description="Zahradnické služby ve Dvoře Králové a okolí: sekání trávy, stříhání tújí, kácení stromů, úklid zahrad a likvidace pozemků. Prohlídka zdarma, cena předem."
       canonical="https://seknuto.cz/sluzby"
       keywords="zahradnické služby Dvůr Králové, sekání trávy, pokládání trávníku, pokládka travního koberce, travní koberec cena, založení trávníku, stříhání keřů, stříhání živých plotů, tvarování tújí, kácení stromů Dvůr Králové, ořez stromů, rizikové kácení, realizace zahrad, návrh zahrady, likvidace pozemků, vertikutace, údržba zahrad Trutnov"

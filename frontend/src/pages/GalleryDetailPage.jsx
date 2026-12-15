@@ -216,6 +216,13 @@ export default function GalleryDetailPage() {
   const metaDesc = plainDesc.length >= 70
     ? (plainDesc.length > 158 ? `${plainDesc.slice(0, 155).replace(/\s+\S*$/, '')}…` : plainDesc)
     : `${project.title}${project.location ? ` – ${project.location}` : ''}. Fotky před a po z realizace SeknuTo.cz. Bezplatná prohlídka, cena předem, bez skrytých poplatků.`;
+  // Místo v titulku: odliší dvě zakázky se stejným názvem (např. dva „Úklidy zanedbaného
+  // pozemku") – stejný <title> by Google bral jako duplicitu. Bereme jen poslední
+  // část lokality („Dvůr Králové n. L. – Vorlech" → „Vorlech"), ať je titulek krátký.
+  const place = (project.location || '').split(/\s+[–-]\s+/).pop().trim();
+  const seoTitle = place && !project.title.includes(place)
+    ? `${project.title} – ${place} | SeknuTo.cz`
+    : `${project.title} – před a po | SeknuTo.cz`;
   const related = Array.isArray(project.related) ? project.related.filter(r => r && (r.slug || r.id) && r.title) : [];
   const meta = [
     project.location && [MapPin, project.location, 'Místo'],
@@ -227,7 +234,7 @@ export default function GalleryDetailPage() {
   return (
     <div data-testid="gallery-detail-page">
       <SEOHead
-        title={`${project.title} – před a po | SeknuTo.cz`}
+        title={seoTitle}
         description={metaDesc}
         canonical={`https://seknuto.cz/nase-prace/${project.slug}`}
         image={ogImage}

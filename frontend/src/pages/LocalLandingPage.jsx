@@ -19,7 +19,7 @@ const CITY_DATA = {
     // Hradec je největší trh v dosahu – stránka má vlastní obsah, ne jen
     // šablonu se jménem města (audit bod 17)
     title: 'Sekání trávy a zahradník Hradec Králové | SeknuTo.cz',
-    description: 'Sekání trávy v Hradci Králové a okolí: pravidelná údržba zahrad, jednorázové i přerostlé sekání, úklid trávy v ceně. Prohlídka a nacenění zdarma, odpověď do 24 hodin.',
+    description: 'Sekání trávy v Hradci Králové a okolí: pravidelná údržba zahrad, jednorázové i přerostlé sekání, úklid trávy v ceně. Prohlídka a nacenění zdarma, odpověď do 24 h.',
     intro: [
       'V Hradci Králové sekáme zahrady rodinných domů, předzahrádky, zahrady u novostaveb i větší travnaté plochy. Můžete si objednat jednorázové posečení, například před prodejem domu nebo po dovolené, nebo pravidelnou údržbu, kdy k vám jezdíme podle domluvy zhruba každé dva až tři týdny a vy se o trávník nemusíte starat celou sezónu.',
       'Posečenou trávu vždy uklidíme a odvezeme, případně ji necháme na kompostu. U zanedbaných pozemků si poradíme i s přerostlou trávou a náletem – nejdřív hrubé sekání křovinořezem, pak čistý střih sekačkou.',
@@ -142,7 +142,7 @@ const CITY_DATA = {
     loc: 'v Hořicích',
     gen: 'Hořic',
     distanceKm: 20,
-    title: 'Sekání trávy a zahradník Hořice – zahrady i sady | SeknuTo.cz',
+    title: 'Sekání trávy a zahradník Hořice | SeknuTo.cz',
     description: 'Sekání trávy v Hořicích a okolí: zahrady rodinných domů, sady a větší louky, stříhání tújí a úklid. Prohlídka a nacenění zdarma, odpověď do 24 hodin.',
     intro: [
       'Hořice a okolí Podkrkonoší jsou krajem ovocných sadů, zahrad u rodinných domů a menších luk. Sekáme tu běžné trávníky sekačkou i vyšší porosty v sadech a na loukách křovinořezem a mulčovačem – tak, aby se mezi stromy dalo projít a tráva nedusila mladé výsadby.',

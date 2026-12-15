@@ -359,7 +359,7 @@ export function BlogDetailPage() {
 
       <PageHero
         crumbs={[{ name: 'Blog', to: '/blog' }, { name: post.title }]}
-        keyword={post.category || 'Zahradní blog'}
+        eyebrow={post.category || 'Zahradní blog'}
         title={post.title}
         ctas={false}
         grass={false}

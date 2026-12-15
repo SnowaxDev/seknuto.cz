@@ -54,7 +54,7 @@ const benefits = [
 
 const faqItems = [
   { question: 'Proč nezveřejňujete ceník?', answer: 'Každá zahrada je jiná. Cena závisí na velikosti, stavu a přístupnosti. Chceme vám dát přesnou cenu – ne orientační číslo, které pak nesedí.' },
-  { question: 'Je prohlídka opravdu zdarma?', answer: 'Ano, 100% zdarma a bez závazku. Přijedeme, podíváme se a nacenujeme. Pokud se nedohodneme, nic neplatíte.' },
+  { question: 'Je prohlídka opravdu zdarma?', answer: 'Ano, 100% zdarma a bez závazku. Přijedeme na prohlídku (obhlídku) na místě, podíváme se a nacenujeme. Pokud se nedohodneme, nic neplatíte.' },
   { question: 'Jak rychle dostanu cenu?', answer: 'Cenu dostanete přímo při prohlídce – na místě, bez čekání.' },
 ];
 
@@ -105,7 +105,7 @@ const inlineArrow = { width: 16, height: 16, flex: 'none' };
 const PricingPage = () => (
   <div data-testid="pricing-page">
     <SEOHead
-      title="Ceník zahradnických prací Dvůr Králové – cena předem | SeknuTo.cz"
+      title="Ceník zahradnických prací Dvůr Králové | SeknuTo.cz"
       description="Jak se počítá cena kácení stromů, stříhání tújí, likvidace pozemku a sekání trávy. Cenu řekneme předem po prohlídce zdarma, z fotky na WhatsApp do 24 h."
       canonical="https://seknuto.cz/cenik"
       keywords="cena sekání trávy, cena pokládky travního koberce, travní koberec cena za m2, cena stříhání keřů, cena kácení stromu, cena realizace zahrady, kalkulace zahradník, bezplatná prohlídka zahrady, zahradnické služby Dvůr Králové"

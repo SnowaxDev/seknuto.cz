@@ -10,7 +10,7 @@
  */
 export const TOPIC_PAGES = {
   'travni-koberec-hradec-kralove': {
-    metaTitle: 'Travní koberce Hradec Králové – pokládka na klíč | SeknuTo.cz',
+    metaTitle: 'Travní koberce Hradec Králové – pokládka | SeknuTo.cz',
     metaDescription: 'Travní koberce v Hradci Králové a okolí na klíč: dodání z farmy, příprava podloží, pokládka do 24 h od sloupnutí, zálivka a první seč. Prohlídka zdarma.',
     badge: 'Hradec Králové · pokládka na klíč',
     h1: 'Travní koberce Hradec Králové',
@@ -665,7 +665,7 @@ export const TOPIC_PAGES = {
     ],
     faq: [
       { question: 'Kolik stojí sekání trávy za m²?', answer: 'Paušální cenu za m² neuvádíme, protože záleží na stavu trávy, terénu, překážkách a odvozu. Přesnou cenu řekneme předem a zdarma – z fotek přes WhatsApp nebo po bezplatné prohlídce.' },
-      { question: 'Je prohlídka opravdu zdarma?', answer: 'Ano, prohlídka i nacenění jsou zdarma a nezávazné. Pokud se nedohodneme, nic neplatíte.' },
+      { question: 'Je prohlídka opravdu zdarma?', answer: 'Ano, prohlídka (obhlídka) na místě i nacenění jsou zdarma a nezávazné. Pokud se nedohodneme, nic neplatíte.' },
       { question: 'Je sekání přerostlé trávy dražší?', answer: 'Většinou ano, protože vysoká tráva a buřeň se sečou pomaleji, často křovinořezem nebo mulčovačem, a je víc odpadu. Na stránce o sekání přerostlé trávy najdete podrobnosti.' },
       { question: 'Odvezete posečenou trávu?', answer: 'Ano, trávu můžeme sebrat a odvézt, nebo ji zmulčovat přímo na trávník, kde poslouží jako přirozené hnojivo. Domluvíme se předem.' },
       { question: 'Kdy se platí?', answer: 'Až po dokončení práce, hotově nebo převodem na účet. Cenu znáte předem a nic se k ní nepřipočítává.' },
@@ -748,7 +748,7 @@ export const TOPIC_PAGES = {
   },
 
   'zahradnik-dvur-kralove': {
-    metaTitle: 'Zahradník Dvůr Králové nad Labem – vše pro zahradu | SeknuTo.cz',
+    metaTitle: 'Zahradník Dvůr Králové nad Labem | SeknuTo.cz',
     metaDescription: 'Zahradník ve Dvoře Králové nad Labem: sekání trávy, stříhání tújí, kácení stromů, úklid zahrady, likvidace pozemků a realizace zahrad. Prohlídka zdarma.',
     badge: 'Místní zahradnická firma · Dvůr Králové nad Labem',
     h1: 'Zahradník Dvůr Králové nad Labem',
