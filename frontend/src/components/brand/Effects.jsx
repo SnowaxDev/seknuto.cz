@@ -4,23 +4,25 @@ import { prefersReducedMotion } from './useInView';
 
 /* Vlastní kurzor + magnetická tlačítka (jen jemný ukazatel, ne dotyk) */
 export function CustomCursor() {
-  const cur = useRef(null), dot = useRef(null), txt = useRef(null);
+  // Systémový kurzor zůstává (vlastní šipka přes CSS, bez zpoždění). Nad prvky s data-cur
+  // se u kurzoru ukáže štítek („Detail“, „Volat“) – jede přesně s myší, nic se nedotahuje.
+  const tag = useRef(null);
   useEffect(() => {
-    if (prefersReducedMotion() || !window.matchMedia('(pointer:fine)').matches) return undefined;
+    if (!window.matchMedia('(pointer:fine)').matches) return undefined;
     const html = document.documentElement; html.classList.add('b-has-cur');
-    const C = { x: -100, y: -100, rx: -100, ry: -100 };
-    let raf = 0, last = performance.now();
-    const move = (e) => { C.x = e.clientX; C.y = e.clientY; };
-    const down = () => cur.current && cur.current.classList.add('down');
-    const up = () => cur.current && cur.current.classList.remove('down');
+    const reduce = prefersReducedMotion();
+    let raf = 0, x = -100, y = -100;
+    const paint = () => { raf = 0; if (tag.current) tag.current.style.transform = `translate3d(${x}px,${y}px,0)`; };
+    const move = (e) => { x = e.clientX; y = e.clientY; if (!raf) raf = requestAnimationFrame(paint); };
     const over = (e) => {
-      const t = e.target instanceof Element ? e.target : null; if (!t || !cur.current) return;
-      const d = t.closest('[data-cur]'), l = t.closest('a,button,label,summary,.b-chip');
-      cur.current.classList.toggle('big', !!d); cur.current.classList.toggle('hov', !d && !!l);
-      if (d && txt.current) txt.current.textContent = d.getAttribute('data-cur');
-      // magnetická tlačítka
+      const t = e.target instanceof Element ? e.target : null; if (!t || !tag.current) return;
+      const d = t.closest('[data-cur]');
+      if (d) tag.current.firstChild.textContent = d.getAttribute('data-cur');
+      tag.current.classList.toggle('on', !!d);
     };
+    const leave = () => tag.current && tag.current.classList.remove('on');
     const mag = (e) => {
+      if (reduce) return;
       const el = e.target instanceof Element && e.target.closest('.magnet'); if (!el) return;
       const r = el.getBoundingClientRect();
       el.style.setProperty('--bx', `${(e.clientX - r.left - r.width / 2) * 0.18}px`);
@@ -30,32 +32,19 @@ export function CustomCursor() {
       const el = e.target instanceof Element && e.target.closest('.magnet');
       if (el && !el.contains(e.relatedTarget)) { el.style.setProperty('--bx', '0px'); el.style.setProperty('--by', '0px'); }
     };
-    const frame = (now) => {
-      const dt = Math.min(0.05, (now - last) / 1000); last = now;
-      C.rx += (C.x - C.rx) * Math.min(1, dt * 14); C.ry += (C.y - C.ry) * Math.min(1, dt * 14);
-      if (cur.current) cur.current.style.transform = `translate3d(${C.rx}px,${C.ry}px,0)`;
-      if (dot.current) dot.current.style.transform = `translate3d(${C.x}px,${C.y}px,0)`;
-      raf = requestAnimationFrame(frame);
-    };
-    raf = requestAnimationFrame(frame);
-    window.addEventListener('pointermove', move);
-    window.addEventListener('pointerdown', down);
-    window.addEventListener('pointerup', up);
+    window.addEventListener('pointermove', move, { passive: true });
     document.addEventListener('pointerover', over);
-    document.addEventListener('pointermove', mag);
+    document.documentElement.addEventListener('pointerleave', leave);
+    document.addEventListener('pointermove', mag, { passive: true });
     document.addEventListener('pointerout', magOut);
     return () => {
       cancelAnimationFrame(raf); html.classList.remove('b-has-cur');
-      window.removeEventListener('pointermove', move); window.removeEventListener('pointerdown', down); window.removeEventListener('pointerup', up);
-      document.removeEventListener('pointerover', over); document.removeEventListener('pointermove', mag); document.removeEventListener('pointerout', magOut);
+      window.removeEventListener('pointermove', move); document.removeEventListener('pointerover', over);
+      document.documentElement.removeEventListener('pointerleave', leave);
+      document.removeEventListener('pointermove', mag); document.removeEventListener('pointerout', magOut);
     };
   }, []);
-  return (
-    <>
-      <div className="b-cur" ref={cur} aria-hidden="true"><span ref={txt} /></div>
-      <div className="b-cur-dot" ref={dot} aria-hidden="true" />
-    </>
-  );
+  return <div className="b-cur-tag" ref={tag} aria-hidden="true"><span /></div>;
 }
 
 /* Česká typografie: nezlomitelné mezery po jednopísmenných slovech, mezi číslem a jednotkou,

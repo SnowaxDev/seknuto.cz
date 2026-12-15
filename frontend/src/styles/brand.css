@@ -286,16 +286,6 @@ a.b-chip:hover,button.b-chip:hover{box-shadow:inset 0 0 0 1.5px var(--g);color:v
 @keyframes b-page{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 
 /* ---------- kurzor ---------- */
-.b-cur,.b-cur-dot{position:fixed;left:0;top:0;z-index:120;pointer-events:none;border-radius:50%;will-change:transform;display:none}
-html.b-has-cur .b-cur,html.b-has-cur .b-cur-dot{display:grid}
-html.b-has-cur .site, html.b-has-cur .site *{cursor:none!important}
-.b-cur{width:40px;height:40px;margin:-20px 0 0 -20px;box-shadow:inset 0 0 0 1.5px var(--g-lt);place-items:center;transition:width .35s var(--ease-out),height .35s var(--ease-out),margin .35s var(--ease-out),background .3s,box-shadow .3s;font:800 12px/1 Montserrat;color:var(--ink)}
-.b-cur span{opacity:0;transition:opacity .2s}
-.b-cur.hov{width:58px;height:58px;margin:-29px 0 0 -29px;background:rgba(134,212,146,.16)}
-.b-cur.big{width:88px;height:88px;margin:-44px 0 0 -44px;background:var(--g-lt);box-shadow:none}
-.b-cur.big span{opacity:1}
-.b-cur.down{width:30px;height:30px;margin:-15px 0 0 -15px}
-.b-cur-dot{width:6px;height:6px;margin:-3px 0 0 -3px;background:var(--g-lt)}
 
 /* ---------- sekačková sekce ---------- */
 .b-mow{position:relative;height:320vh}
@@ -447,8 +437,7 @@ body.bk-lock .sticky-contact-bar{display:none!important}
 }
 /* Vlastní kurzor nikdy na dotykových zařízeních (pojistka k JS kontrole pointer:fine) */
 @media (hover:none),(pointer:coarse){
-  .b-cur,.b-cur-dot,html.b-has-cur .b-cur,html.b-has-cur .b-cur-dot{display:none!important}
-  html.b-has-cur .site,html.b-has-cur .site *{cursor:auto!important}
+  .b-cur-tag{display:none!important}
 }
 /* WhatsApp bublina: vpravo dole (vlevo dole je na tabletu/desktopu cookie lišta),
    na tabletu menší, ať nepřekrývá obsah */
@@ -530,3 +519,13 @@ body.site-theme{
 @media (max-width:340px){.cc-actions{flex-wrap:wrap}.cc-actions>button{flex:1 1 7rem}}
 /* Desktop: plovoucí WhatsApp bublina vpravo dole nesmí na konci stránky zakrýt odkazy v patičce. */
 @media (min-width:768px){.b-ftr .legal{padding-right:84px}}
+
+/* Kurzor: vlastní šipka (okamžitá, bez dotahování), na odkazech a tlačítkách normální ručička.
+   Štítek data-cur („Detail“, „Volat“) se ukáže vpravo dole u kurzoru. */
+html.b-has-cur .site{cursor:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2228%22 height=%2228%22 viewBox=%220 0 28 28%22%3E%3Cpath d=%22M4.5 3.2 23.2 12.4c.9.45.8 1.75-.17 2.03l-7.6 2.22-3.55 7.2c-.44.9-1.75.82-2.08-.13L4.5 3.2Z%22 fill=%22none%22 stroke=%22%23121512%22 stroke-width=%223.8%22 stroke-linejoin=%22round%22 opacity=%22.55%22/%3E%3Cpath d=%22M4.5 3.2 23.2 12.4c.9.45.8 1.75-.17 2.03l-7.6 2.22-3.55 7.2c-.44.9-1.75.82-2.08-.13L4.5 3.2Z%22 fill=%22%233FA34D%22 stroke=%22%23f3f5f0%22 stroke-width=%221.8%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E") 4 3,auto}
+html.b-has-cur .site :is(a,button,summary,label,[role=button],.b-chip){cursor:pointer}
+html.b-has-cur .site :is(input,textarea,[contenteditable]){cursor:text}
+.b-cur-tag{position:fixed;left:0;top:0;z-index:120;pointer-events:none;display:none;will-change:transform}
+html.b-has-cur .b-cur-tag{display:block}
+.b-cur-tag span{display:block;margin:24px 0 0 20px;padding:7px 12px;border-radius:999px;background:var(--bg);color:var(--g-lt);font:800 12px/1 Montserrat;letter-spacing:.02em;white-space:nowrap;box-shadow:inset 0 0 0 1.5px var(--g-lt),0 8px 20px -8px rgba(0,0,0,.6);opacity:0;transform:scale(.6) translateY(-4px);transform-origin:0 0;transition:opacity .18s,transform .22s var(--ease-out)}
+.b-cur-tag.on span{opacity:1;transform:none}
