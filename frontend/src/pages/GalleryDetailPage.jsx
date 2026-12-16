@@ -257,7 +257,7 @@ export default function GalleryDetailPage() {
 
       <PageHero
         crumbs={[{ name: 'Naše práce', to: '/nase-prace' }, { name: project.title }]}
-        keyword={`Realizace${project.tag ? ` – ${project.tag}` : ''}${project.location ? `, ${project.location}` : ''}`}
+        keyword={[project.tag && project.tag !== 'Jiné' ? project.tag : 'Realizace', place].filter(Boolean).join(' · ')}
         title={project.title}
         lead={project.description || undefined}
         ctas={false}
