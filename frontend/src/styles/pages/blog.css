@@ -56,6 +56,10 @@
 [data-testid="blog-content"] :is(th,td){padding:10px 14px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line);overflow-wrap:normal}
 [data-testid="blog-content"] th{color:var(--fg);font-weight:700;background:var(--bg-3);white-space:nowrap}
 [data-testid="blog-content"] tbody tr:last-child td{border-bottom:0}
+/* Články z administrace nesou vložené světlé pozadí řádků (#FAFAFA, #F0FDF4) – na tmavém
+   motivu by světlý text zmizel. Pozadí přebijeme, pruhování necháme jemné. */
+[data-testid="blog-content"] tr{background:transparent !important}
+[data-testid="blog-content"] tbody tr:nth-child(even){background:var(--bg-2) !important}
 
 /* Kód a oddělovač */
 [data-testid="blog-content"] pre{max-width:100%;overflow-x:auto;padding:14px 16px;border-radius:var(--r);background:var(--bg-3);box-shadow:inset 0 0 0 1px var(--line);font-size:14px;margin:1.2em 0}
