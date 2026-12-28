@@ -10,7 +10,7 @@ obsahuje veškerý kód ze staré větve + tento soubor.
 - **Web:** SeknuTo.cz – zahradnické služby (sekání trávy, údržba zahrad, likvidace
   pozemků, túje, kácení, travní koberec), Dvůr Králové nad Labem + okolí ~50 km.
 - **Provozovatel:** Dušan Macháček, IČO 24889229, Fibichova 1294, 544 01 Dvůr Králové n. L.,
-  tel. 730 588 372, info@seknuto.cz. Hodnocení: 4,7/5 na Firmy.cz (jediný zdroj, žádné „5/5“).
+  tel. 730 588 372, info@seknuto.cz. Hodnocení: 4,5/5 ze 17 na Firmy.cz k 28. 12. 2026 (jediný zdroj, žádné „5/5“).
 - **Architektura:** Vercel (React 18 SPA, CRA + craco, Tailwind, prerender) →
   Render (FastAPI, Python 3.11) → MongoDB Atlas. E-maily přes Resend.
   Podrobně viz `DEPLOY.md`.
