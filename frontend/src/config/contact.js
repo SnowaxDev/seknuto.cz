@@ -27,10 +27,10 @@ export const whatsappHref = (text = WHATSAPP_DEFAULT_TEXT) =>
 export const WHATSAPP_HREF = whatsappHref();
 
 // Sociální důkaz – drženo v configu, ať se dá po nových recenzích snadno přepsat
-// Stav na Firmy.cz k 9. 11. 2026: „4,8 Fantastické“, 16 hodnocení.
+// Stav na Firmy.cz k 28. 12. 2026: 4,5 z 5, 17 hodnocení. Při změně upravit i public/llms.txt.
 export const REVIEWS = {
-  rating: 4.8,
-  count: 16,
+  rating: 4.5,
+  count: 17,
   url: 'https://www.firmy.cz/detail/13988364-seknuto-cz-dvur-kralove-nad-labem.html',
   label: 'Firmy.cz',
 };
