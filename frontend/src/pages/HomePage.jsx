@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { 
   Leaf, Phone, MessageCircle, CheckCircle, ArrowRight, 
   Scissors, TreeDeciduous, Sprout, Package, Truck, Calendar,
-  Star, Clock, MapPin, Shield, Flame, Axe
+  Star, Clock, MapPin, Shield, Flame, Axe, StarHalf
 } from 'lucide-react';
 import { WHATSAPP_HREF, PHONE_DISPLAY, REVIEWS, FIRMY_REVIEWS } from '../config/contact';
 import { STATS } from '../config/business';
@@ -19,7 +19,6 @@ import {
 import SEOHead, { SCHEMAS } from '../components/SEOHead';
 import Reveal from '../components/Reveal';
 import ContactPersons from '../components/ContactPersons';
-import CountUp from '../components/CountUp';
 import PartnersSection from '../components/PartnersSection';
 
 const SUMMER_MORE_SERVICES = [
@@ -457,7 +456,7 @@ const HomePage = () => {
                 data-testid={`stat-${idx}`}
               >
                 <p className="text-3xl md:text-4xl font-bold text-[#3FA34D] mb-2" style={{ fontFamily: 'Poppins, sans-serif' }}>
-                  <CountUp value={stat.value} />
+                  {stat.value}
                 </p>
                 <p className="text-sm text-[#4B5563]">{stat.label}</p>
               </Reveal>
@@ -486,7 +485,12 @@ const HomePage = () => {
               </p>
               <div className="flex items-center gap-1 mt-2" aria-hidden="true">
                 {[...Array(5)].map((_, i) => (
-                  <Star key={i} className={`w-5 h-5 ${i < Math.round(REVIEWS.rating) ? 'fill-amber-400 text-amber-400' : 'text-amber-300'}`} />
+                  <span key={i} className="relative w-5 h-5">
+                    <Star className={`w-5 h-5 ${i < Math.floor(REVIEWS.rating) ? 'fill-amber-400 text-amber-400' : 'text-amber-300'}`} />
+                    {i === Math.floor(REVIEWS.rating) && REVIEWS.rating % 1 >= 0.5 && (
+                      <StarHalf className="absolute inset-0 w-5 h-5 fill-amber-400 text-amber-400" />
+                    )}
+                  </span>
                 ))}
               </div>
               <p className="text-[#4B5563] text-sm mt-2">{REVIEWS.count} hodnocení na {REVIEWS.label}</p>
